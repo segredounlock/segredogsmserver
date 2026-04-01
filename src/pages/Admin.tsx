@@ -15,6 +15,7 @@ import { AdminPlaceholder } from '@/components/admin/AdminPlaceholder';
 import { AdminFinanceiro } from '@/components/admin/AdminFinanceiro';
 import { AdminLogs } from '@/components/admin/AdminLogs';
 import { AdminSecurity } from '@/components/admin/AdminSecurity';
+import { AdminBanners } from '@/components/admin/AdminBanners';
 
 const Admin = () => {
   const { user, isAdmin, loading: authLoading } = useAuth();
@@ -64,6 +65,7 @@ const Admin = () => {
         <Route path="retail-orders" element={<AdminPlaceholder title="Pedidos Varejo" description="Carrinho de compras e pedidos de varejo" />} />
         <Route path="support" element={<AdminPlaceholder title="Suporte / Tickets" description="Sistema de tickets e atendimento ao cliente" />} />
         <Route path="settings" element={<AdminPlaceholder title="Configurações" description="Configurações gerais do sistema" />} />
+        <Route path="banners" element={<AdminBanners />} />
         <Route path="help" element={<AdminPlaceholder title="Ajuda" description="Documentação e tutoriais" />} />
       </Routes>
     </AdminLayout>

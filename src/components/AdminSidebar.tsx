@@ -22,6 +22,7 @@ import {
   Shield,
   Activity,
   Globe,
+  Megaphone,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -98,6 +99,7 @@ export function AdminSidebar() {
 
   const configItems: MenuItem[] = [
     { title: 'Configurações', url: '/admin/settings', icon: Settings, color: 'text-sky-400' },
+    { title: 'Banners', url: '/admin/banners', icon: Megaphone, color: 'text-yellow-400' },
     { title: 'Config. API', url: '/admin/api-settings', icon: Key, color: 'text-pink-400' },
     { title: 'Conta API', url: '/admin/account', icon: Server, color: 'text-violet-400' },
     { title: 'Segurança', url: '/admin/security', icon: Shield, color: 'text-rose-400' },
