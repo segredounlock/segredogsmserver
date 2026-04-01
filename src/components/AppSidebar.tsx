@@ -15,6 +15,7 @@ import {
   LifeBuoy,
   History,
   User,
+  Moon,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -238,40 +239,38 @@ export function AppSidebar() {
         </div>
       )}
 
-      <SidebarFooter className="p-2">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent h-auto py-2">
-                  {collapsed && (
-                    <Avatar className="h-8 w-8 shrink-0 ring-1 ring-primary/20">
-                      <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold">
-                        {initials}
-                      </AvatarFallback>
-                    </Avatar>
-                  )}
-                  {!collapsed && (
-                    <>
-                      <LogOut className="h-4 w-4 text-destructive" />
-                      <span className="text-sm text-destructive">{t('nav.logout')}</span>
-                    </>
-                  )}
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent side="top" align="start" className="w-56">
-                <DropdownMenuItem className="gap-2">
-                  <User className="h-4 w-4" />
-                  Perfil
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={signOut} className="gap-2 text-destructive">
-                  <LogOut className="h-4 w-4" />
-                  {t('nav.logout')}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
+      <SidebarFooter className="p-3 space-y-2">
+        {!collapsed && (
+          <>
+            <div className="flex items-center justify-between">
+              <span className="text-sm text-sidebar-foreground">Tema</span>
+              <div className="flex items-center gap-2">
+                <div className="w-10 h-5 rounded-full bg-emerald-500/30 flex items-center justify-end px-0.5">
+                  <div className="h-4 w-4 rounded-full bg-sidebar-accent flex items-center justify-center">
+                    <Moon className="h-2.5 w-2.5 text-emerald-400" />
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={signOut}
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors text-sm font-medium"
+            >
+              <LogOut className="h-4 w-4" />
+              Sair
+            </button>
+          </>
+        )}
+        {collapsed && (
+          <div className="flex flex-col items-center gap-2">
+            <button className="p-1.5 rounded-lg hover:bg-sidebar-accent transition-colors">
+              <Moon className="h-4 w-4 text-emerald-400" />
+            </button>
+            <button onClick={signOut} className="p-1.5 rounded-lg hover:bg-destructive/10 transition-colors">
+              <LogOut className="h-4 w-4 text-destructive" />
+            </button>
+          </div>
+        )}
       </SidebarFooter>
     </Sidebar>
   );
