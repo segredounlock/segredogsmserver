@@ -628,32 +628,7 @@ export const AdminApiSettings = () => {
               Sync Log
             </DialogTitle>
           </DialogHeader>
-          <div className="bg-[#0d1117] rounded-lg p-4 font-mono text-xs overflow-y-auto max-h-[50vh] border border-border/30">
-            {syncLog.length === 0 && syncLogStatus === 'syncing' && (
-              <p className="text-muted-foreground animate-pulse">Conectando à API...</p>
-            )}
-            {syncLog.map((entry, i) => (
-              <div key={i} className={`py-0.5 ${entry.type === 'ERROR' ? 'text-red-400' : ''}`}>
-                {entry.type === 'ERROR' ? (
-                  <span className="text-red-400">✗ {entry.name}</span>
-                ) : (
-                  <span>
-                    <span className="text-blue-400">{entry.type}</span>
-                    <span className="text-muted-foreground"> :: </span>
-                    <span className="text-emerald-300">{entry.name}</span>
-                    {entry.credit != null && (
-                      <span className="text-yellow-400"> – {entry.credit.toFixed(2)}</span>
-                    )}
-                  </span>
-                )}
-              </div>
-            ))}
-            {syncLogStatus === 'done' && (
-              <div className="mt-3 pt-2 border-t border-border/20">
-                <span className="text-green-400">✔ Successfully synchronized</span>
-              </div>
-            )}
-          </div>
+          <SyncLogTerminal syncLog={syncLog} syncLogStatus={syncLogStatus} />
           {syncLogStatus !== 'syncing' && (
             <Button variant="outline" className="w-full mt-2" onClick={() => setSyncLogOpen(false)}>
               Fechar
