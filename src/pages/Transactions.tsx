@@ -6,13 +6,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { mockTransactions } from '@/lib/mockData';
+import { ArrowDownLeft, ArrowUpRight, RefreshCw, DollarSign } from 'lucide-react';
 
-const typeLabels: Record<string, { label: string; color: string }> = {
-  credit: { label: 'Crédito', color: 'bg-success/10 text-success border-success/20' },
-  debit: { label: 'Débito', color: 'bg-destructive/10 text-destructive border-destructive/20' },
-  deposit: { label: 'Depósito', color: 'bg-primary/10 text-primary border-primary/20' },
-  purchase: { label: 'Compra', color: 'bg-warning/10 text-warning border-warning/20' },
-  refund: { label: 'Reembolso', color: 'bg-accent/10 text-accent border-accent/20' },
+const typeConfig: Record<string, { label: string; icon: typeof ArrowDownLeft; color: string; bgColor: string }> = {
+  credit: { label: 'Crédito', icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
+  deposit: { label: 'Depósito', icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
+  debit: { label: 'Débito', icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
+  purchase: { label: 'Compra', icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
+  refund: { label: 'Reembolso', icon: RefreshCw, color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
 };
 
 const Transactions = () => {
@@ -37,34 +38,45 @@ const Transactions = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-4 md:space-y-6">
         <div>
-          <h1 className="font-heading text-2xl font-bold md:text-3xl">Histórico de Transações</h1>
-          <p className="text-sm text-muted-foreground mt-1">Todas as suas movimentações financeiras</p>
+          <h1 className="font-heading text-xl font-bold md:text-3xl">Histórico de Transações</h1>
+          <p className="text-xs md:text-sm text-muted-foreground mt-1">Todas as suas movimentações financeiras</p>
         </div>
 
         <Card className="border-0 shadow-sm">
-          <CardContent className="p-5">
+          <CardContent className="p-4 md:p-5">
             {isLoading ? (
-              <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
+              <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}</div>
             ) : (
               <div className="space-y-2">
                 {displayTx.map((tx) => {
-                  const meta = typeLabels[tx.type] || { label: tx.type, color: '' };
+                  const config = typeConfig[tx.type] || { label: tx.type, icon: DollarSign, color: 'text-muted-foreground', bgColor: 'bg-muted' };
+                  const IconComp = config.icon;
+                  const isPositive = tx.type === 'deposit' || tx.type === 'credit' || tx.type === 'refund';
                   return (
-                    <div key={tx.id} className="flex items-center justify-between border-b border-border/50 pb-3 last:border-0">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <Badge variant="outline" className={`text-xs shrink-0 ${meta.color}`}>{meta.label}</Badge>
-                        <div className="min-w-0">
-                          <p className="text-sm truncate">{tx.description || '—'}</p>
-                          <p className="text-xs text-muted-foreground">{new Date(tx.created_at).toLocaleString('pt-BR')}</p>
-                        </div>
+                    <div key={tx.id} className="flex items-center gap-3 p-3 rounded-xl bg-card/50 border border-border/50">
+                      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${config.bgColor}`}>
+                        <IconComp className={`h-4 w-4 ${config.color}`} />
                       </div>
-                      <div className="text-right shrink-0 ml-4">
-                        <p className={`font-mono text-sm font-bold ${Number(tx.amount) >= 0 ? 'text-success' : 'text-destructive'}`}>
-                          {Number(tx.amount) >= 0 ? '+' : ''}R$ {Math.abs(Number(tx.amount)).toFixed(2)}
-                        </p>
-                        <p className="text-xs text-muted-foreground">Saldo: R$ {Number(tx.balance_after).toFixed(2)}</p>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Badge variant="outline" className={`text-[10px] shrink-0 px-1.5 py-0 ${config.color} border-current/20`}>{config.label}</Badge>
+                            <span className="text-xs md:text-sm truncate">{tx.description || '—'}</span>
+                          </div>
+                          <span className={`font-mono text-xs md:text-sm font-bold shrink-0 ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
+                            {isPositive ? '+' : ''}R$ {Math.abs(Number(tx.amount)).toFixed(2)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className="text-[10px] text-muted-foreground">
+                            Saldo: R$ {Number(tx.balance_after).toFixed(2)}
+                          </span>
+                          <span className="text-[10px] text-muted-foreground/50">
+                            {new Date(tx.created_at).toLocaleDateString('pt-BR')}
+                          </span>
+                        </div>
                       </div>
                     </div>
                   );
