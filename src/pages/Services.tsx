@@ -30,6 +30,7 @@ const Services = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
+  const [selectedGroup, setSelectedGroup] = useState('');
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
 
   const { data: cachedServices = [], isLoading, error } = useQuery({
