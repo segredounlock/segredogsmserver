@@ -258,6 +258,7 @@ Deno.serve(async (req) => {
 
           await adminClient.from('cached_services').insert(rows);
           results.file = rows.length;
+          for (const r of rows) results.services.push({ type: 'File', name: r.name, credit: r.credit });
         }
       } catch (e: any) {
         if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`File: ${e.message}`);
