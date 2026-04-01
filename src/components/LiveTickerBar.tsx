@@ -33,21 +33,28 @@ const demoTickersPtBR: TickerItem[] = [
 
 export const LiveTickerBar = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const { t } = useLanguage();
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentIndex(prev => (prev + 1) % demoTickers.length);
+      setCurrentIndex(prev => (prev + 1) % demoTickersPtBR.length);
     }, 3500);
     return () => clearInterval(interval);
   }, []);
 
-  const current = demoTickers[currentIndex];
+  const current = demoTickersPtBR[currentIndex];
   const { icon: Icon, color } = tickerIcons[current.type];
+
+  const getMessage = () => {
+    if (current.messageKey) return t(current.messageKey as any);
+    if (current.messageArgs) return `${t('ticker.bought')} ${current.messageArgs}`;
+    return '';
+  };
 
   return (
     <div className="flex items-center gap-2 px-4 py-2">
       <Radio className="w-3 h-3 text-emerald-400 animate-pulse shrink-0" />
-      <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider shrink-0">AO VIVO</span>
+      <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider shrink-0">{t('ticker.live')}</span>
       <div className="h-3 w-px bg-border shrink-0" />
       <div className="flex-1 min-w-0 overflow-hidden h-5 relative">
         <AnimatePresence mode="wait">
@@ -62,7 +69,7 @@ export const LiveTickerBar = () => {
             <Icon className={`w-3 h-3 shrink-0 ${color}`} />
             <span className="text-xs truncate">
               <span className="font-medium">{current.username}</span>{' '}
-              <span className="text-muted-foreground">{current.message}</span>
+              <span className="text-muted-foreground">{getMessage()}</span>
             </span>
           </motion.div>
         </AnimatePresence>
