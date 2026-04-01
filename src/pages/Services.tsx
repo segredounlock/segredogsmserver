@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Search, Smartphone, FileText, Server, Wifi, Wrench, Loader2, AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
+import { InfoCard } from '@/components/ui/info-card';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
