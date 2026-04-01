@@ -544,15 +544,15 @@ export const AdminApiSettings = () => {
               <p className="text-xs text-muted-foreground font-semibold">Opções avançadas:</p>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={advancedOptions.skipFraudCheck} onChange={e => setAdvancedOptions(p => ({ ...p, skipFraudCheck: e.target.checked }))} className="rounded" />
-                Skip Fraud/Unauthorized Check!
+                Ignorar verificação de Fraude/Não autorizado!
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={advancedOptions.removeEmoji} onChange={e => setAdvancedOptions(p => ({ ...p, removeEmoji: e.target.checked }))} className="rounded" />
-                Remove Emoji if Database not supported
+                Remover Emoji se o banco de dados não suportar
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={advancedOptions.slowSync} onChange={e => setAdvancedOptions(p => ({ ...p, slowSync: e.target.checked }))} className="rounded" />
-                Slow synchronize for low resource limited servers (Shared Hosting)
+                Sincronização lenta para servidores com poucos recursos (Hospedagem Compartilhada)
               </label>
             </div>
             <Button
