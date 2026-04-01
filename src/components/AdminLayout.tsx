@@ -35,6 +35,7 @@ import {
   Shield,
   Globe,
   ChevronLeft,
+  ArrowLeft,
 } from 'lucide-react';
 
 const SidebarHoverWrapper = () => {
