@@ -278,8 +278,8 @@ Deno.serve(async (req) => {
 
           try {
             const imeiData = await callDhruApi(apiUrl, connData.username, connData.api_key, 'imeiservicelist');
-            const imeiList = imeiData?.SUCCESS || [];
-            if (Array.isArray(imeiList)) {
+            const imeiList = extractServices(imeiData);
+            if (imeiList.length) {
               await adminClient.from('cached_services').delete().eq('connection_id', conn.id).eq('service_type', 'imei');
               const rows = imeiList.map((s: any) => ({
                 connection_id: conn.id,
@@ -290,14 +290,14 @@ Deno.serve(async (req) => {
                 group_name: s.GROUPNAME || s.GROUP || null,
                 extra_data: s,
               }));
-              if (rows.length) { await adminClient.from('cached_services').insert(rows); result.imei = rows.length; }
+              await adminClient.from('cached_services').insert(rows); result.imei = rows.length;
             }
           } catch (e: any) { result.errors.push(`IMEI: ${e.message}`); }
 
           try {
             const fileData = await callDhruApi(apiUrl, connData.username, connData.api_key, 'fileservicelist');
-            const fileList = fileData?.SUCCESS || [];
-            if (Array.isArray(fileList)) {
+            const fileList = extractServices(fileData);
+            if (fileList.length) {
               await adminClient.from('cached_services').delete().eq('connection_id', conn.id).eq('service_type', 'file');
               const rows = fileList.map((s: any) => ({
                 connection_id: conn.id,
@@ -308,7 +308,7 @@ Deno.serve(async (req) => {
                 group_name: s.GROUPNAME || s.GROUP || null,
                 extra_data: s,
               }));
-              if (rows.length) { await adminClient.from('cached_services').insert(rows); result.file = rows.length; }
+              await adminClient.from('cached_services').insert(rows); result.file = rows.length;
             }
           } catch (e: any) { result.errors.push(`File: ${e.message}`); }
 
