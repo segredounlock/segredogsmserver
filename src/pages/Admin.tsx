@@ -30,7 +30,7 @@ const Admin = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('orders')
-        .select('*, profiles!inner(email, display_name)')
+        .select('*')
         .order('created_at', { ascending: false });
       if (error) throw error;
       return data;
