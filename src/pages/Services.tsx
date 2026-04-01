@@ -218,15 +218,18 @@ const Services = () => {
         <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
       ) : (
         <Tabs defaultValue="imei">
-          <TabsList className="w-full grid grid-cols-3">
+          <TabsList className="w-full grid grid-cols-4">
             <TabsTrigger value="imei" className="gap-1.5 text-xs md:text-sm">
-              <Smartphone className="h-4 w-4" />Serviço IMEI ({filterServices(displayImei).length})
+              <Smartphone className="h-4 w-4" />IMEI ({filterServices(displayImei).length})
             </TabsTrigger>
             <TabsTrigger value="file" className="gap-1.5 text-xs md:text-sm">
-              <Server className="h-4 w-4" />Serviços Servidor ({filterServices(displayFile).length})
+              <Server className="h-4 w-4" />Servidor ({filterServices(displayFile).length})
             </TabsTrigger>
             <TabsTrigger value="remote" className="gap-1.5 text-xs md:text-sm">
-              <Wifi className="h-4 w-4" />Serviço Remoto ({filterServices(displayRemote).length})
+              <Wifi className="h-4 w-4" />Remoto ({filterServices(displayRemote).length})
+            </TabsTrigger>
+            <TabsTrigger value="rental" className="gap-1.5 text-xs md:text-sm">
+              <Wrench className="h-4 w-4" />Aluguel ({filterServices(displayRental).length})
             </TabsTrigger>
           </TabsList>
           <TabsContent value="imei" className="mt-4">
@@ -237,6 +240,9 @@ const Services = () => {
           </TabsContent>
           <TabsContent value="remote" className="mt-4">
             <GroupedServiceList services={displayRemote} />
+          </TabsContent>
+          <TabsContent value="rental" className="mt-4">
+            <GroupedServiceList services={displayRental} />
           </TabsContent>
         </Tabs>
       )}
