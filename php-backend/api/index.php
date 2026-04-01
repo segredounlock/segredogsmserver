@@ -1,28 +1,17 @@
 <?php
 /**
  * Router Principal — Backend Intermediário
- * 
- * Recebe requisições das Edge Functions do Lovable e repassa ao fornecedor.
+ * Compatível com PHP 7.3+
  * 
  * Endpoints:
- *   POST /api/provider/account-info      — Consulta saldo/conta
- *   POST /api/provider/get-services      — Lista serviços (IMEI ou File)
- *   POST /api/provider/get-service-details — Detalhes de um serviço
- *   POST /api/provider/get-models        — Lista modelos
- *   POST /api/provider/get-providers     — Lista provedores
- *   POST /api/provider/get-mep           — Lista MEP
- *   POST /api/provider/create-order      — Cria pedido
- *   POST /api/provider/check-status      — Consulta status de pedido
- * 
- * Segurança:
- *   - Token interno via header X-Provider-Token
- *   - Rate limiting por IP
- *   - Validação de Content-Type
- *   - Nunca expõe credenciais ao chamador
- * 
- * Payload obrigatório em todo endpoint:
- *   { "api_url": string, "username": string, "api_key": string, ...params }
- *   As credenciais vêm da Edge Function (que lê do banco).
+ *   POST /api/provider/account-info
+ *   POST /api/provider/get-services
+ *   POST /api/provider/get-service-details
+ *   POST /api/provider/get-models
+ *   POST /api/provider/get-providers
+ *   POST /api/provider/get-mep
+ *   POST /api/provider/create-order
+ *   POST /api/provider/check-status
  */
 
 require_once __DIR__ . '/config.php';
@@ -32,7 +21,7 @@ require_once __DIR__ . '/helpers/Logger.php';
 require_once __DIR__ . '/providers/DhruFusionAdapter.php';
 
 // Gera request_id único
-$requestId = $_SERVER['HTTP_X_REQUEST_ID'] ?? bin2hex(random_bytes(16));
+$requestId = isset($_SERVER['HTTP_X_REQUEST_ID']) ? $_SERVER['HTTP_X_REQUEST_ID'] : bin2hex(random_bytes(16));
 
 // Middleware: valida token, method, content-type, rate limit
 Middleware::validate($requestId);
@@ -41,9 +30,9 @@ Middleware::validate($requestId);
 $body = Middleware::getJsonBody($requestId);
 
 // Extrai credenciais do fornecedor (enviadas pela Edge Function)
-$apiUrl = $body['api_url'] ?? '';
-$username = $body['username'] ?? '';
-$apiKey = $body['api_key'] ?? '';
+$apiUrl = isset($body['api_url']) ? $body['api_url'] : '';
+$username = isset($body['username']) ? $body['username'] : '';
+$apiKey = isset($body['api_key']) ? $body['api_key'] : '';
 
 if (empty($apiUrl) || empty($username) || empty($apiKey)) {
     Logger::error($requestId, $_SERVER['REQUEST_URI'], 'Credenciais do fornecedor ausentes', 'VALIDATION_ERROR');
@@ -54,14 +43,11 @@ if (empty($apiUrl) || empty($username) || empty($apiKey)) {
 $provider = new DhruFusionAdapter($apiUrl, $username, $apiKey);
 
 // Router baseado no PATH_INFO ou REQUEST_URI
-$uri = $_SERVER['PATH_INFO'] ?? '';
+$uri = isset($_SERVER['PATH_INFO']) ? $_SERVER['PATH_INFO'] : '';
 if (empty($uri)) {
-    // Fallback: extrair do REQUEST_URI
     $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-    // Remove prefixo /api/provider se presente no path completo
     $uri = preg_replace('#^.*/api/provider#', '', $uri);
 }
-// Remove /api/provider prefix
 $uri = preg_replace('#^/api/provider#', '', $uri);
 $uri = '/' . ltrim($uri, '/');
 
@@ -79,7 +65,7 @@ try {
             break;
 
         case '/get-services':
-            $action = $body['action'] ?? 'imeiservicelist';
+            $action = isset($body['action']) ? $body['action'] : 'imeiservicelist';
             $data = $provider->getServices($action);
             $elapsed = (int)((microtime(true) - $startTime) * 1000);
             Logger::response($requestId, $uri, ['keys' => array_keys($data)], $elapsed);
@@ -87,7 +73,7 @@ try {
             break;
 
         case '/get-service-details':
-            $serviceId = $body['service_id'] ?? $body['serviceId'] ?? '';
+            $serviceId = isset($body['service_id']) ? $body['service_id'] : (isset($body['serviceId']) ? $body['serviceId'] : '');
             if (empty($serviceId)) {
                 Response::error('service_id é obrigatório', 'VALIDATION_ERROR', 400, $requestId);
             }
@@ -98,7 +84,7 @@ try {
             break;
 
         case '/get-models':
-            $serviceId = $body['service_id'] ?? $body['serviceId'] ?? '';
+            $serviceId = isset($body['service_id']) ? $body['service_id'] : (isset($body['serviceId']) ? $body['serviceId'] : '');
             if (empty($serviceId)) {
                 Response::error('service_id é obrigatório', 'VALIDATION_ERROR', 400, $requestId);
             }
@@ -109,7 +95,7 @@ try {
             break;
 
         case '/get-providers':
-            $serviceId = $body['service_id'] ?? $body['serviceId'] ?? '';
+            $serviceId = isset($body['service_id']) ? $body['service_id'] : (isset($body['serviceId']) ? $body['serviceId'] : '');
             if (empty($serviceId)) {
                 Response::error('service_id é obrigatório', 'VALIDATION_ERROR', 400, $requestId);
             }
@@ -127,8 +113,7 @@ try {
             break;
 
         case '/create-order':
-            // Parâmetros do pedido
-            $orderParams = $body['order_params'] ?? [];
+            $orderParams = isset($body['order_params']) ? $body['order_params'] : [];
             if (empty($orderParams)) {
                 Response::error('order_params é obrigatório', 'VALIDATION_ERROR', 400, $requestId);
             }
@@ -139,8 +124,8 @@ try {
             break;
 
         case '/check-status':
-            $orderId = $body['order_id'] ?? $body['orderId'] ?? '';
-            $orderType = $body['order_type'] ?? $body['orderType'] ?? 'imei';
+            $orderId = isset($body['order_id']) ? $body['order_id'] : (isset($body['orderId']) ? $body['orderId'] : '');
+            $orderType = isset($body['order_type']) ? $body['order_type'] : (isset($body['orderType']) ? $body['orderType'] : 'imei');
             if (empty($orderId)) {
                 Response::error('order_id é obrigatório', 'VALIDATION_ERROR', 400, $requestId);
             }
@@ -158,7 +143,7 @@ try {
     $elapsed = (int)((microtime(true) - $startTime) * 1000);
     $parts = explode('|', $e->getMessage(), 2);
     $msg = $parts[0];
-    $category = $parts[1] ?? 'PROVIDER_ERROR';
+    $category = isset($parts[1]) ? $parts[1] : 'PROVIDER_ERROR';
     
     if ($category === 'VALIDATION_ERROR') {
         $status = 400;

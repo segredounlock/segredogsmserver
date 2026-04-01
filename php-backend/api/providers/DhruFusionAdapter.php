@@ -2,17 +2,8 @@
 /**
  * Adapter: DhruFusion API
  * 
- * Implementa a interface ProviderInterface para o DhruFusion.
+ * Compatível com PHP 7.3+
  * Toda comunicação com a API DhruFusion é feita aqui.
- * 
- * Formato de comunicação: POST com FormData + XML parameters
- * Formato de resposta: JSON com SUCCESS ou ERROR
- * 
- * Erros possíveis:
- * - PROVIDER_ERROR: Erro retornado pela API do DhruFusion
- * - TIMEOUT_ERROR: API não respondeu no tempo configurado
- * - PROVIDER_PARSE_ERROR: Resposta inválida da API
- * - PROVIDER_IP_ERROR: IP não autorizado no DhruFusion
  */
 
 require_once __DIR__ . '/ProviderInterface.php';
@@ -20,11 +11,11 @@ require_once __DIR__ . '/../helpers/Logger.php';
 
 class DhruFusionAdapter implements ProviderInterface
 {
-    private string $apiUrl;
-    private string $username;
-    private string $apiKey;
+    private $apiUrl;
+    private $username;
+    private $apiKey;
 
-    public function __construct(string $apiUrl, string $username, string $apiKey)
+    public function __construct($apiUrl, $username, $apiKey)
     {
         $url = rtrim(trim($apiUrl), '/');
         if (!preg_match('#^https?://#i', $url)) {
@@ -40,14 +31,8 @@ class DhruFusionAdapter implements ProviderInterface
 
     /**
      * Chamada genérica à API DhruFusion
-     * 
-     * @param string $action Ação da API (accountinfo, imeiservicelist, etc.)
-     * @param string $parametersXml XML de parâmetros
-     * @param string $requestId ID da requisição para logs
-     * @return array Resposta decodificada
-     * @throws \RuntimeException Em caso de erro
      */
-    private function callApi(string $action, string $parametersXml = '', string $requestId = ''): array
+    private function callApi($action, $parametersXml = '', $requestId = '')
     {
         $startTime = microtime(true);
         $timeout = defined('PROVIDER_TIMEOUT') ? PROVIDER_TIMEOUT : 30;
@@ -117,9 +102,11 @@ class DhruFusionAdapter implements ProviderInterface
     /**
      * Monta XML de parâmetros no formato DhruFusion
      */
-    private function buildXml(array $params): string
+    private function buildXml($params)
     {
-        $filtered = array_filter($params, fn($v) => $v !== null && $v !== '');
+        $filtered = array_filter($params, function($v) {
+            return $v !== null && $v !== '';
+        });
         if (empty($filtered)) return '';
         
         $inner = '';
@@ -132,50 +119,50 @@ class DhruFusionAdapter implements ProviderInterface
 
     // === Implementação da Interface ===
 
-    public function accountInfo(): array
+    public function accountInfo()
     {
-        return $this->callApi('accountinfo', '', $_SERVER['HTTP_X_REQUEST_ID'] ?? '');
+        return $this->callApi('accountinfo', '', isset($_SERVER['HTTP_X_REQUEST_ID']) ? $_SERVER['HTTP_X_REQUEST_ID'] : '');
     }
 
-    public function getServices(string $action = 'imeiservicelist'): array
+    public function getServices($action = 'imeiservicelist')
     {
         $valid = ['imeiservicelist', 'fileservicelist'];
         if (!in_array($action, $valid)) {
             throw new \RuntimeException("Ação inválida: {$action}|VALIDATION_ERROR");
         }
-        return $this->callApi($action, '', $_SERVER['HTTP_X_REQUEST_ID'] ?? '');
+        return $this->callApi($action, '', isset($_SERVER['HTTP_X_REQUEST_ID']) ? $_SERVER['HTTP_X_REQUEST_ID'] : '');
     }
 
-    public function getServiceDetails(string $serviceId): array
+    public function getServiceDetails($serviceId)
     {
-        return $this->callApi('getimeiservicedetails', $this->buildXml(['ID' => $serviceId]), $_SERVER['HTTP_X_REQUEST_ID'] ?? '');
+        return $this->callApi('getimeiservicedetails', $this->buildXml(['ID' => $serviceId]), isset($_SERVER['HTTP_X_REQUEST_ID']) ? $_SERVER['HTTP_X_REQUEST_ID'] : '');
     }
 
-    public function getModels(string $serviceId): array
+    public function getModels($serviceId)
     {
-        return $this->callApi('modellist', $this->buildXml(['ID' => $serviceId]), $_SERVER['HTTP_X_REQUEST_ID'] ?? '');
+        return $this->callApi('modellist', $this->buildXml(['ID' => $serviceId]), isset($_SERVER['HTTP_X_REQUEST_ID']) ? $_SERVER['HTTP_X_REQUEST_ID'] : '');
     }
 
-    public function getProviders(string $serviceId): array
+    public function getProviders($serviceId)
     {
-        return $this->callApi('providerlist', $this->buildXml(['ID' => $serviceId]), $_SERVER['HTTP_X_REQUEST_ID'] ?? '');
+        return $this->callApi('providerlist', $this->buildXml(['ID' => $serviceId]), isset($_SERVER['HTTP_X_REQUEST_ID']) ? $_SERVER['HTTP_X_REQUEST_ID'] : '');
     }
 
-    public function getMep(): array
+    public function getMep()
     {
-        return $this->callApi('meplist', '', $_SERVER['HTTP_X_REQUEST_ID'] ?? '');
+        return $this->callApi('meplist', '', isset($_SERVER['HTTP_X_REQUEST_ID']) ? $_SERVER['HTTP_X_REQUEST_ID'] : '');
     }
 
-    public function createOrder(array $params): array
+    public function createOrder($params)
     {
-        $action = ($params['order_type'] ?? 'imei') === 'file' ? 'placefileorder' : 'placeimeiorder';
+        $action = (isset($params['order_type']) && $params['order_type'] === 'file') ? 'placefileorder' : 'placeimeiorder';
         unset($params['order_type']);
-        return $this->callApi($action, $this->buildXml($params), $_SERVER['HTTP_X_REQUEST_ID'] ?? '');
+        return $this->callApi($action, $this->buildXml($params), isset($_SERVER['HTTP_X_REQUEST_ID']) ? $_SERVER['HTTP_X_REQUEST_ID'] : '');
     }
 
-    public function checkStatus(string $orderId, string $orderType = 'imei'): array
+    public function checkStatus($orderId, $orderType = 'imei')
     {
         $action = $orderType === 'file' ? 'getfileorder' : 'getimeiorder';
-        return $this->callApi($action, $this->buildXml(['ID' => $orderId]), $_SERVER['HTTP_X_REQUEST_ID'] ?? '');
+        return $this->callApi($action, $this->buildXml(['ID' => $orderId]), isset($_SERVER['HTTP_X_REQUEST_ID']) ? $_SERVER['HTTP_X_REQUEST_ID'] : '');
     }
 }
