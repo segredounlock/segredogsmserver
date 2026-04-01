@@ -146,7 +146,7 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
                       <Badge variant="outline" className={`text-[10px] ${statusColors[order.status] || ''}`}>
                         {statusLabels[order.status] || order.status}
                       </Badge>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">{new Date(order.created_at).toLocaleDateString('pt-BR')}</p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">{formatDateBR(order.created_at)}</p>
                     </div>
                   </div>
                 ))}

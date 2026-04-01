@@ -118,7 +118,7 @@ const Balance = () => {
                           </span>
                         </div>
                         <p className="text-[10px] text-muted-foreground mt-0.5">
-                          {new Date(tx.created_at).toLocaleDateString('pt-BR')}
+                          {formatDateBR(tx.created_at)}
                         </p>
                       </div>
                     </div>
