@@ -70,39 +70,41 @@ export const AdminServices = () => {
     return filtered.length === 0 ? (
       <p className="text-muted-foreground text-center py-12">Nenhum serviço encontrado. Sincronize as conexões em Config. API.</p>
     ) : (
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>ID</TableHead>
-            <TableHead>Grupo</TableHead>
-            <TableHead>Serviço</TableHead>
-            <TableHead>Créditos</TableHead>
-            <TableHead>API</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {filtered.map(s => (
-            <TableRow key={s.id}>
-              <TableCell className="font-mono text-xs">{s.external_id}</TableCell>
-              <TableCell><Badge variant="secondary" className="text-xs">{s.group_name || 'Geral'}</Badge></TableCell>
-              <TableCell className="font-medium max-w-[250px] truncate">{s.name}</TableCell>
-              <TableCell className="font-semibold text-primary">{s.credit ?? '?'}</TableCell>
-              <TableCell className="text-xs text-muted-foreground">{connMap[s.connection_id] || '—'}</TableCell>
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="whitespace-nowrap">ID</TableHead>
+              <TableHead className="whitespace-nowrap">Grupo</TableHead>
+              <TableHead className="whitespace-nowrap">Serviço</TableHead>
+              <TableHead className="whitespace-nowrap">Créditos</TableHead>
+              <TableHead className="whitespace-nowrap">API</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {filtered.map(s => (
+              <TableRow key={s.id}>
+                <TableCell className="font-mono text-xs whitespace-nowrap">{s.external_id}</TableCell>
+                <TableCell><Badge variant="secondary" className="text-xs whitespace-nowrap">{s.group_name || 'Geral'}</Badge></TableCell>
+                <TableCell className="font-medium max-w-[200px] truncate">{s.name}</TableCell>
+                <TableCell className="font-semibold text-primary">{s.credit ?? '?'}</TableCell>
+                <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{connMap[s.connection_id] || '—'}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     );
   };
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
         <div>
-          <h1 className="font-heading text-2xl font-bold">Serviços Sincronizados</h1>
-          <p className="text-sm text-muted-foreground mt-1">Serviços de todas as conexões API (merged)</p>
+          <h1 className="font-heading text-xl md:text-2xl font-bold">Serviços Sincronizados</h1>
+          <p className="text-xs md:text-sm text-muted-foreground mt-0.5">Serviços de todas as conexões API</p>
         </div>
-        <Button variant="outline" size="icon" onClick={() => refetch()}>
+        <Button variant="outline" size="icon" className="shrink-0" onClick={() => refetch()}>
           <RefreshCw className="h-4 w-4" />
         </Button>
       </div>
@@ -128,9 +130,9 @@ export const AdminServices = () => {
         <div className="space-y-3">{[...Array(6)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
       ) : (
         <Tabs defaultValue="imei">
-          <TabsList>
-            <TabsTrigger value="imei" className="gap-2"><Smartphone className="h-4 w-4" />IMEI ({imeiServices.length})</TabsTrigger>
-            <TabsTrigger value="file" className="gap-2"><FileText className="h-4 w-4" />Arquivo ({fileServices.length})</TabsTrigger>
+          <TabsList className="w-full grid grid-cols-2">
+            <TabsTrigger value="imei" className="gap-1.5 text-xs md:text-sm"><Smartphone className="h-4 w-4" />IMEI ({imeiServices.length})</TabsTrigger>
+            <TabsTrigger value="file" className="gap-1.5 text-xs md:text-sm"><FileText className="h-4 w-4" />Arquivo ({fileServices.length})</TabsTrigger>
           </TabsList>
           <TabsContent value="imei" className="mt-4">
             <Card className="border-0 shadow-sm"><CardContent className="p-0"><ServiceTable services={imeiServices} /></CardContent></Card>
