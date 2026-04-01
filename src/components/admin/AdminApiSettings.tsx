@@ -179,13 +179,14 @@ export const AdminApiSettings = () => {
       if (data?.success) {
         const raw = data.data;
         console.log('[AdminApiSettings] Test response raw data:', JSON.stringify(raw, null, 2));
-        const info = Array.isArray(raw?.SUCCESS) ? raw.SUCCESS[0] : (raw?.SUCCESS || raw);
-        const balance = info?.BALANCE ?? info?.balance ?? '?';
-        const currency = info?.CURRENCY ?? info?.currency ?? '';
+        const accountInfo = raw?.SUCCESS?.[0]?.AccountInfo;
+        const balance = accountInfo?.credit?.trim() || accountInfo?.creditraw || '?';
+        const currency = accountInfo?.currency || '';
+        const email = accountInfo?.mail || '';
         setBalances(prev => ({ ...prev, [id]: { balance, currency } }));
         toast({
           title: '✅ Conexão OK!',
-          description: `Saldo: ${balance} ${currency}`,
+          description: `Saldo: ${balance}${email ? ` | ${email}` : ''}`,
         });
       } else {
         toast({ title: 'Falhou', description: data?.error, variant: 'destructive' });
