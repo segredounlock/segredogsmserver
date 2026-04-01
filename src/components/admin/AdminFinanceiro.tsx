@@ -51,7 +51,7 @@ export const AdminFinanceiro = () => {
     { icon: Wallet, label: 'Saldo Total (Clientes)', value: `R$ ${totalBalance.toFixed(2)}`, color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
     { icon: TrendingUp, label: 'Entradas', value: `R$ ${totalDeposits.toFixed(2)}`, color: 'hsl(var(--primary))', bgColor: 'hsl(var(--primary) / 0.12)' },
     { icon: TrendingDown, label: 'Saídas', value: `R$ ${totalDebits.toFixed(2)}`, color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
-    { icon: DollarSign, label: 'Transações', value: String(transactions.length), color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
+    { icon: DollarSign, label: 'Transações', value: String(displayTx.length), color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
   ];
 
   return (
