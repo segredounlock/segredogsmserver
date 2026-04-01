@@ -20,9 +20,18 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
     : user?.email?.slice(0, 2).toUpperCase() || 'A';
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={false}>
       <div className="min-h-screen flex w-full">
-        <AdminSidebar />
+        <div
+          onMouseEnter={() => {
+            const trigger = document.querySelector('[data-sidebar="sidebar"]')?.closest('[data-state]');
+            if (trigger?.getAttribute('data-state') === 'collapsed') {
+              document.querySelector<HTMLButtonElement>('[data-sidebar-trigger]')?.click();
+            }
+          }}
+        >
+          <AdminSidebar />
+        </div>
         <div className="flex-1 flex flex-col min-w-0">
           <header className="sticky top-0 z-40 flex h-14 items-center gap-4 border-b bg-background/80 backdrop-blur-md px-4">
             <SidebarTrigger className="-ml-1" />
