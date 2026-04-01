@@ -72,10 +72,11 @@ const Index = () => {
 
   // Time-based greeting like GG Store
   const getGreeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 6) return { text: 'Boa madrugada', emoji: '🌙' };
-    if (hour < 12) return { text: 'Bom dia', emoji: '☀️' };
-    if (hour < 18) return { text: 'Boa tarde', emoji: '🌤️' };
+    const now = new Date();
+    const brHour = parseInt(now.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hour12: false }));
+    if (brHour < 5) return { text: 'Boa madrugada', emoji: '🌙' };
+    if (brHour < 12) return { text: 'Bom dia', emoji: '☀️' };
+    if (brHour < 18) return { text: 'Boa tarde', emoji: '🌤️' };
     return { text: 'Boa noite', emoji: '🌙' };
   };
   const greeting = getGreeting();
