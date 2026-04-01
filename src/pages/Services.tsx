@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Search, Smartphone, FileText, Server, Wifi, Loader2, AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
+import { Search, Smartphone, FileText, Server, Wifi, Wrench, Loader2, AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -51,6 +51,7 @@ const Services = () => {
   const imeiServices = cachedServices.filter(s => s.service_type === 'imei');
   const fileServices = cachedServices.filter(s => s.service_type === 'file');
   const remoteServices = cachedServices.filter(s => s.service_type === 'remote');
+  const rentalServices = cachedServices.filter(s => s.service_type === 'rental');
 
   // Extract unique group names for the filter
   const allGroupNames = useMemo(() => {
@@ -164,10 +165,12 @@ const Services = () => {
     { id: '101', service_type: 'file', external_id: '101', name: 'Samsung FRP Remove', credit: 20, group_name: 'Samsung', extra_data: { TIME: '1-24 hours' } },
   ];
   const mockRemote: CachedService[] = [];
+  const mockRental: CachedService[] = [];
 
   const displayImei = user ? imeiServices : mockImei;
   const displayFile = user ? fileServices : mockFile;
   const displayRemote = user ? remoteServices : mockRemote;
+  const displayRental = user ? rentalServices : mockRental;
   const showLoading = user && isLoading;
 
   const content = (
@@ -215,15 +218,18 @@ const Services = () => {
         <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
       ) : (
         <Tabs defaultValue="imei">
-          <TabsList className="w-full grid grid-cols-3">
+          <TabsList className="w-full grid grid-cols-4">
             <TabsTrigger value="imei" className="gap-1.5 text-xs md:text-sm">
-              <Smartphone className="h-4 w-4" />Serviço IMEI ({filterServices(displayImei).length})
+              <Smartphone className="h-4 w-4" />IMEI ({filterServices(displayImei).length})
             </TabsTrigger>
             <TabsTrigger value="file" className="gap-1.5 text-xs md:text-sm">
-              <Server className="h-4 w-4" />Serviços Servidor ({filterServices(displayFile).length})
+              <Server className="h-4 w-4" />Servidor ({filterServices(displayFile).length})
             </TabsTrigger>
             <TabsTrigger value="remote" className="gap-1.5 text-xs md:text-sm">
-              <Wifi className="h-4 w-4" />Serviço Remoto ({filterServices(displayRemote).length})
+              <Wifi className="h-4 w-4" />Remoto ({filterServices(displayRemote).length})
+            </TabsTrigger>
+            <TabsTrigger value="rental" className="gap-1.5 text-xs md:text-sm">
+              <Wrench className="h-4 w-4" />Aluguel ({filterServices(displayRental).length})
             </TabsTrigger>
           </TabsList>
           <TabsContent value="imei" className="mt-4">
@@ -234,6 +240,9 @@ const Services = () => {
           </TabsContent>
           <TabsContent value="remote" className="mt-4">
             <GroupedServiceList services={displayRemote} />
+          </TabsContent>
+          <TabsContent value="rental" className="mt-4">
+            <GroupedServiceList services={displayRental} />
           </TabsContent>
         </Tabs>
       )}
