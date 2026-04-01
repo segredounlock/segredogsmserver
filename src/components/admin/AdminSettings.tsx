@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Save, Settings, Send, Mail, Wrench, Shield, X, Lock, LockOpen } from 'lucide-react';
 import { toast } from 'sonner';
 import { AdminBanners } from './AdminBanners';
+import { InfoCard } from '@/components/ui/info-card';
 
 export const AdminSettings = () => {
   const [storeName, setStoreName] = useState('GSM Server');
