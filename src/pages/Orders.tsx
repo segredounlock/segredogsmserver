@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { mockOrders } from '@/lib/mockData';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { DashboardLayout } from '@/components/DashboardLayout';
@@ -42,6 +43,8 @@ const Orders = () => {
     },
     enabled: !!user,
   });
+
+  const displayOrders = orders.length > 0 ? orders : mockOrders;
 
   const getStatusLabel = (status: string) => {
     const key = `orders.status.${status}` as any;
@@ -111,7 +114,7 @@ const Orders = () => {
 
         {isLoading ? (
           <p className="text-center text-muted-foreground py-12">{t('common.loading')}</p>
-        ) : orders.length > 0 ? (
+        ) : (
           <Card className="border-0 shadow-sm">
             <CardContent className="p-0">
               <Table>
@@ -126,7 +129,7 @@ const Orders = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {orders.map((order) => (
+                  {displayOrders.map((order) => (
                     <TableRow key={order.id}>
                       <TableCell className="font-mono text-sm">{order.dhrufusion_order_id || order.id.slice(0, 8)}</TableCell>
                       <TableCell className="font-medium">{order.service_name}</TableCell>
@@ -149,13 +152,6 @@ const Orders = () => {
                   ))}
                 </TableBody>
               </Table>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card className="border-0 shadow-sm">
-            <CardContent className="flex flex-col items-center justify-center py-16">
-              <Package className="h-12 w-12 text-muted-foreground/50 mb-4" />
-              <p className="text-muted-foreground">{t('orders.empty')}</p>
             </CardContent>
           </Card>
         )}

@@ -5,6 +5,7 @@ import { Wallet, TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { mockTransactions } from '@/lib/mockData';
 
 const typeLabels: Record<string, { label: string; color: string }> = {
   credit: { label: 'Crédito', color: 'bg-success/10 text-success border-success/20' },
@@ -41,15 +42,16 @@ export const AdminFinanceiro = () => {
     },
   });
 
-  const totalBalance = balances.reduce((acc, b) => acc + Number(b.balance || 0), 0);
-  const totalDeposits = transactions.filter(t => t.type === 'deposit' || t.type === 'credit').reduce((acc, t) => acc + Math.abs(Number(t.amount || 0)), 0);
-  const totalDebits = transactions.filter(t => t.type === 'debit' || t.type === 'purchase').reduce((acc, t) => acc + Math.abs(Number(t.amount || 0)), 0);
+  const displayTx = transactions.length > 0 ? transactions : mockTransactions;
+  const totalBalance = balances.length > 0 ? balances.reduce((acc, b) => acc + Number(b.balance || 0), 0) : 125.50;
+  const totalDeposits = displayTx.filter(t => t.type === 'deposit' || t.type === 'credit').reduce((acc, t) => acc + Math.abs(Number(t.amount || 0)), 0);
+  const totalDebits = displayTx.filter(t => t.type === 'debit' || t.type === 'purchase').reduce((acc, t) => acc + Math.abs(Number(t.amount || 0)), 0);
 
   const stats = [
     { icon: Wallet, label: 'Saldo Total (Clientes)', value: `R$ ${totalBalance.toFixed(2)}`, color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
     { icon: TrendingUp, label: 'Entradas', value: `R$ ${totalDeposits.toFixed(2)}`, color: 'hsl(var(--primary))', bgColor: 'hsl(var(--primary) / 0.12)' },
     { icon: TrendingDown, label: 'Saídas', value: `R$ ${totalDebits.toFixed(2)}`, color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
-    { icon: DollarSign, label: 'Transações', value: String(transactions.length), color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
+    { icon: DollarSign, label: 'Transações', value: String(displayTx.length), color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
   ];
 
   return (
@@ -79,14 +81,12 @@ export const AdminFinanceiro = () => {
         <CardContent className="p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-heading text-lg font-semibold">Transações Recentes</h3>
-            <Badge variant="secondary">{transactions.length} registros</Badge>
+            <Badge variant="secondary">{displayTx.length} registros</Badge>
           </div>
           {isLoading ? (
             <div className="space-y-3">
               {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
             </div>
-          ) : transactions.length === 0 ? (
-            <p className="text-muted-foreground text-center py-8">Nenhuma transação registrada.</p>
           ) : (
             <Table>
               <TableHeader>
@@ -100,7 +100,7 @@ export const AdminFinanceiro = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {transactions.map((tx) => {
+                {displayTx.map((tx) => {
                   const meta = typeLabels[tx.type] || { label: tx.type, color: '' };
                   return (
                     <TableRow key={tx.id}>

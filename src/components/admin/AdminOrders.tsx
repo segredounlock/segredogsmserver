@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { mockOrders } from '@/lib/mockData';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -35,7 +36,9 @@ export const AdminOrders = ({ orders, ordersLoading, onRefresh }: AdminOrdersPro
   const [dhruDetails, setDhruDetails] = useState<any>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
 
-  const filteredOrders = orders.filter((o) => {
+  const displayOrders = orders.length > 0 ? orders : mockOrders;
+
+  const filteredOrders = displayOrders.filter((o) => {
     const matchSearch = !search || 
       o.service_name?.toLowerCase().includes(search.toLowerCase()) ||
       o.imei?.includes(search) ||
