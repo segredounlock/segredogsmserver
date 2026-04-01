@@ -179,7 +179,7 @@ export function AdminSidebar() {
           </motion.div>
           {!collapsed && (
             <span className="font-heading text-lg font-bold text-sidebar-primary-foreground tracking-tight">
-              ADMIN <span className="text-xs font-normal opacity-60">Panel</span>
+              SEGREDO <span className="text-xs font-normal opacity-60">ADMIN</span>
             </span>
           )}
         </div>

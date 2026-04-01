@@ -134,7 +134,7 @@ export function AppSidebar() {
           </motion.div>
           {!collapsed && (
             <span className="font-heading text-lg font-bold text-sidebar-primary-foreground tracking-tight">
-              PANEL <span className="text-xs font-normal opacity-60">2.0</span>
+              SEGREDO <span className="text-xs font-normal opacity-60">GSM</span>
             </span>
           )}
         </div>
