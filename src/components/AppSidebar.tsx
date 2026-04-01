@@ -138,6 +138,35 @@ export function AppSidebar() {
             </span>
           )}
         </div>
+        {!collapsed && (
+          <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold text-sidebar-primary-foreground">{displayName}</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                Cliente
+              </span>
+            </div>
+            <div className="flex items-center gap-2 rounded-lg bg-sidebar-accent/50 p-2">
+              <Avatar className="h-8 w-8 shrink-0 ring-2 ring-emerald-500/30">
+                <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-medium text-sidebar-primary-foreground flex items-center gap-1">
+                  SEGREDO <span className="text-amber-400">★</span>
+                </span>
+                <span className="text-[10px] text-muted-foreground truncate">
+                  {user?.email || 'user@email.com'}
+                </span>
+              </div>
+            </div>
+            <div className="rounded-lg bg-sidebar-accent/30 px-3 py-1.5">
+              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Seu Saldo</span>
+              <p className="text-lg font-bold text-emerald-400 font-mono">R$ 125,50</p>
+            </div>
+          </div>
+        )}
       </SidebarHeader>
 
       <SidebarContent>
