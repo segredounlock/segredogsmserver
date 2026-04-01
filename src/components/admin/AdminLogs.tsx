@@ -96,17 +96,17 @@ export const AdminLogs = () => {
               {logsLoading ? (
                 <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
               ) : logs.length === 0 ? (
-                <p className="text-muted-foreground text-center py-8">Nenhum log registrado.</p>
+                <p className="text-muted-foreground text-center py-8">{t('adminLogs.noLogs')}</p>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Ação</TableHead>
-                      <TableHead>Entidade</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Tempo (ms)</TableHead>
-                      <TableHead>Erro</TableHead>
-                      <TableHead>Data</TableHead>
+                      <TableHead>{t('adminLogs.action')}</TableHead>
+                      <TableHead>{t('adminLogs.entity')}</TableHead>
+                      <TableHead>{t('adminLogs.status')}</TableHead>
+                      <TableHead>{t('adminLogs.time')}</TableHead>
+                      <TableHead>{t('adminLogs.error')}</TableHead>
+                      <TableHead>{t('adminLogs.date')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
