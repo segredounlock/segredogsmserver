@@ -25,5 +25,5 @@ define('GIT_BIN', '/usr/bin/git');
 define('GITHUB_CONFIG_FILE', __DIR__ . '/github_config.json');
 
 // GitHub OAuth App — NUNCA hardcode secrets! Use variáveis de ambiente.
-define('GITHUB_CLIENT_ID', getenv('GITHUB_CLIENT_ID') ?: '');
+define('GITHUB_CLIENT_ID', getenv('GITHUB_CLIENT_ID') ?: 'Ov23li1y2mZ3qbjVB4mC');
 define('GITHUB_CLIENT_SECRET', getenv('GITHUB_CLIENT_SECRET') ?: '');
