@@ -2,6 +2,7 @@ import { DashboardLayout } from '@/components/DashboardLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { LifeBuoy, MessageCircle, Clock, CheckCircle2 } from 'lucide-react';
+import { InfoCard } from '@/components/ui/info-card';
 import { mockTickets } from '@/lib/mockData';
 
 const statusMap: Record<string, { label: string; color: string; icon: any }> = {
