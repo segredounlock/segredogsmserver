@@ -50,6 +50,7 @@ const Services = () => {
 
   const imeiServices = cachedServices.filter(s => s.service_type === 'imei');
   const fileServices = cachedServices.filter(s => s.service_type === 'file');
+  const remoteServices = cachedServices.filter(s => s.service_type === 'remote');
 
   // Extract unique group names for the filter
   const allGroupNames = useMemo(() => {
