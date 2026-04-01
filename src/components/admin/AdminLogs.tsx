@@ -57,6 +57,14 @@ export const AdminLogs = () => {
         <h1 className="font-heading text-2xl font-bold md:text-3xl">Logs & Auditoria</h1>
         <p className="text-sm text-muted-foreground mt-1">Acompanhe ações do sistema e alterações</p>
       </div>
+      <InfoCard
+        title="Logs do Sistema"
+        color="cyan"
+        lines={[
+          '📋 <strong>Monitoramento:</strong> Todos os eventos de API, sincronizações e erros são registrados automaticamente.',
+          '🔎 <strong>Auditoria:</strong> Alterações em dados críticos ficam no trail de auditoria com antes/depois.',
+        ]}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat, i) => (

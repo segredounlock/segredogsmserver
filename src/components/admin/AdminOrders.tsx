@@ -89,6 +89,14 @@ export const AdminOrders = ({ orders, ordersLoading, onRefresh }: AdminOrdersPro
 
   return (
     <div className="space-y-4">
+      <InfoCard
+        title="Pedidos do Sistema"
+        color="amber"
+        lines={[
+          '📦 <strong>Gestão:</strong> Visualize todos os pedidos IMEI/File, filtre por status e consulte detalhes na DhruFusion.',
+          '🔄 <strong>Atualizar:</strong> Use o botão de refresh para buscar status atualizado diretamente da API.',
+        ]}
+      />
       {/* Filters */}
       <div className="flex flex-col gap-3">
         <div className="relative">

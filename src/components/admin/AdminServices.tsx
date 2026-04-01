@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { InfoCard } from '@/components/ui/info-card';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';

@@ -67,6 +67,14 @@ export const AdminTransacoes = () => {
         <h1 className="font-heading text-2xl font-bold md:text-3xl">💸 Transações</h1>
         <p className="text-sm text-muted-foreground mt-1">{filtered.length} de {displayTx.length} transações</p>
       </div>
+      <InfoCard
+        title="Todas as Transações"
+        color="amber"
+        lines={[
+          '💸 <strong>Movimentações:</strong> Depósitos, compras, reembolsos e comissões de todos os usuários.',
+          '🔍 <strong>Filtros:</strong> Busque por ID, usuário ou descrição e filtre por tipo de transação.',
+        ]}
+      />
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />

@@ -61,6 +61,14 @@ export const AdminFinanceiro = () => {
         <h1 className="font-heading text-xl font-bold md:text-3xl">Financeiro</h1>
         <p className="text-xs md:text-sm text-muted-foreground mt-1">Transações, saldos e movimentações</p>
       </div>
+      <InfoCard
+        title="Gestão Financeira"
+        color="emerald"
+        lines={[
+          '💰 <strong>Resumo:</strong> Saldo total dos clientes, entradas (depósitos) e saídas (compras).',
+          '📈 <strong>Transações:</strong> Histórico completo com tipo, valor e data de cada movimentação.',
+        ]}
+      />
 
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         {stats.map((stat, i) => (
