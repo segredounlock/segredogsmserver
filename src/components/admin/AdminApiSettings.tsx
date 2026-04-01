@@ -515,10 +515,24 @@ export const AdminApiSettings = () => {
                 <input type="checkbox" checked={deleteBeforeSync.mep} onChange={e => setDeleteBeforeSync(p => ({ ...p, mep: e.target.checked }))} className="rounded" />
                 Deletar MEP list antes
               </label>
+              <Separator />
+              <p className="text-xs text-muted-foreground font-semibold">Opções avançadas:</p>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={advancedOptions.skipFraudCheck} onChange={e => setAdvancedOptions(p => ({ ...p, skipFraudCheck: e.target.checked }))} className="rounded" />
+                Skip Fraud/Unauthorized Check!
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={advancedOptions.removeEmoji} onChange={e => setAdvancedOptions(p => ({ ...p, removeEmoji: e.target.checked }))} className="rounded" />
+                Remove Emoji if Database not supported
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={advancedOptions.slowSync} onChange={e => setAdvancedOptions(p => ({ ...p, slowSync: e.target.checked }))} className="rounded" />
+                Slow synchronize for low resource limited servers (Shared Hosting)
+              </label>
             </div>
             <Button
               className="w-full"
-              onClick={() => syncDialogConnId && syncConnection(syncDialogConnId, syncOptions, deleteBeforeSync)}
+              onClick={() => syncDialogConnId && syncConnection(syncDialogConnId, syncOptions, deleteBeforeSync, advancedOptions)}
               disabled={!!syncingId || (!syncOptions.imei && !syncOptions.file && !syncOptions.model && !syncOptions.provider && !syncOptions.mep)}
             >
               {syncingId ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <RefreshCw className="h-4 w-4 mr-2" />}
