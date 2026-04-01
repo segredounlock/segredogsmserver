@@ -44,6 +44,8 @@ const Orders = () => {
     enabled: !!user,
   });
 
+  const displayOrders = orders.length > 0 ? orders : mockOrders;
+
   const getStatusLabel = (status: string) => {
     const key = `orders.status.${status}` as any;
     return t(key);
