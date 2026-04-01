@@ -20,7 +20,7 @@ export const Footer = () => {
             <Link to="/privacy" className="hover:text-foreground transition-colors">{t('footer.privacy')}</Link>
           </div>
           <p className="text-sm text-muted-foreground">
-            © {new Date().getFullYear()} UnlockPro. {t('footer.rights')}
+            © {new Date().getFullYear()} Segredo GSM Server. {t('footer.rights')}
           </p>
         </div>
       </div>
