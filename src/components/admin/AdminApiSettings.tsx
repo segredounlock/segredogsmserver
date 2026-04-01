@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,6 +30,54 @@ interface Connection {
   last_error: string | null;
   created_at: string;
 }
+
+type SyncLogEntry = { type: string; name: string; credit: number | null };
+
+const SyncLogTerminal = ({ syncLog, syncLogStatus }: { syncLog: SyncLogEntry[]; syncLogStatus: string }) => {
+  const logRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (logRef.current) {
+      logRef.current.scrollTop = logRef.current.scrollHeight;
+    }
+  }, [syncLog, syncLogStatus]);
+
+  return (
+    <div ref={logRef} className="bg-[#0d1117] rounded-lg p-4 font-mono text-xs overflow-y-auto max-h-[50vh] border border-border/30">
+      {syncLog.length === 0 && syncLogStatus === 'syncing' && (
+        <p className="text-muted-foreground animate-pulse">Conectando à API...</p>
+      )}
+      {syncLog.map((entry, i) => (
+        <div key={i} className={`py-0.5 ${entry.type === 'ERROR' ? 'text-red-400' : ''}`}>
+          {entry.type === 'ERROR' ? (
+            <span className="text-red-400">✗ {entry.name}</span>
+          ) : entry.type === 'STEP' ? (
+            <span className="text-cyan-400 font-semibold mt-1 block">{entry.name}</span>
+          ) : entry.type === 'INFO' ? (
+            <span className="text-muted-foreground italic">{entry.name}</span>
+          ) : (
+            <span>
+              <span className="text-blue-400">{entry.type}</span>
+              <span className="text-muted-foreground"> :: </span>
+              <span className="text-emerald-300">{entry.name}</span>
+              {entry.credit != null && (
+                <span className="text-yellow-400"> – {entry.credit.toFixed(2)}</span>
+              )}
+            </span>
+          )}
+        </div>
+      ))}
+      {syncLogStatus === 'syncing' && syncLog.length > 0 && (
+        <div className="py-0.5 text-muted-foreground animate-pulse">▌</div>
+      )}
+      {syncLogStatus === 'done' && (
+        <div className="mt-3 pt-2 border-t border-border/20">
+          <span className="text-green-400">✔ Successfully synchronized</span>
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const AdminApiSettings = () => {
   const { toast } = useToast();
@@ -203,58 +251,72 @@ export const AdminApiSettings = () => {
     }
   };
 
-  // Sync services
+  // Sync services — step by step with live log updates
   const syncConnection = async (id: string, options?: typeof syncOptions, deleteBefore?: typeof deleteBeforeSync, advanced?: typeof advancedOptions) => {
     setSyncingId(id);
     setSyncDialogConnId(null);
     setSyncLog([]);
     setSyncLogStatus('syncing');
     setSyncLogOpen(true);
-    try {
-      const { data, error } = await supabase.functions.invoke('dhrufusion-sync', {
-        body: {
-          action: 'sync',
-          connectionId: id,
-          options: options || syncOptions,
-          deleteBeforeSync: deleteBefore || deleteBeforeSync,
-          advancedOptions: advanced || advancedOptions,
-          setupServices,
-        },
-      });
-      if (error) throw error;
-      if (data?.success) {
-        const r = data.results;
 
-        // Animate log entries
-        const services = r.services || [];
-        for (let i = 0; i < services.length; i++) {
-          await new Promise(resolve => setTimeout(resolve, 30));
-          setSyncLog(prev => [...prev, services[i]]);
+    const opts = options || syncOptions;
+    const adv = advanced || advancedOptions;
+    const allErrors: string[] = [];
+
+    const syncStep = async (stepOpts: Record<string, boolean>, label: string) => {
+      setSyncLog(prev => [...prev, { type: 'STEP', name: `⏳ Sincronizando ${label}...`, credit: null }]);
+      try {
+        const { data, error } = await supabase.functions.invoke('dhrufusion-sync', {
+          body: {
+            action: 'sync',
+            connectionId: id,
+            options: stepOpts,
+            deleteBeforeSync: deleteBefore || deleteBeforeSync,
+            advancedOptions: adv,
+            setupServices,
+          },
+        });
+        if (error) throw error;
+        if (data?.success) {
+          const r = data.results;
+          const services = r.services || [];
+          for (let i = 0; i < services.length; i++) {
+            await new Promise(resolve => setTimeout(resolve, 40));
+            setSyncLog(prev => [...prev, services[i]]);
+          }
+          if (services.length === 0) {
+            setSyncLog(prev => [...prev, { type: 'INFO', name: `Nenhum ${label} encontrado`, credit: null }]);
+          }
+          if (r.errors?.length) {
+            for (const e of r.errors) {
+              allErrors.push(e);
+              setSyncLog(prev => [...prev, { type: 'ERROR', name: e, credit: null }]);
+            }
+          }
         }
-
-        if (r.errors?.length) {
-          setSyncLogStatus('error');
-          toast({
-            title: 'Erro ao sincronizar',
-            description: r.errors.join(' | '),
-            variant: 'destructive',
-          });
-          return;
-        }
-
-        setSyncLogStatus('done');
-        queryClient.invalidateQueries({ queryKey: ['api_connections'] });
-        queryClient.invalidateQueries({ queryKey: ['cached_services_counts'] });
+      } catch (err: any) {
+        const parsed = await parseDhruFusionError(err);
+        const msg = formatDhruErrorMessage(parsed.message, parsed.suggestedIp);
+        allErrors.push(msg);
+        setSyncLog(prev => [...prev, { type: 'ERROR', name: msg, credit: null }]);
       }
-    } catch (err: any) {
-      setSyncLogStatus('error');
-      const parsed = await parseDhruFusionError(err);
-      setSyncLog(prev => [...prev, { type: 'ERROR', name: formatDhruErrorMessage(parsed.message, parsed.suggestedIp), credit: null }]);
-      toast({
-        title: 'Erro ao sincronizar',
-        description: formatDhruErrorMessage(parsed.message, parsed.suggestedIp),
-        variant: 'destructive',
-      });
+    };
+
+    try {
+      if (opts.imei) await syncStep({ imei: true, file: false, model: false, provider: false, mep: false }, 'IMEI');
+      if (opts.file) await syncStep({ imei: false, file: true, model: false, provider: false, mep: false }, 'File');
+      if (opts.model) await syncStep({ imei: false, file: false, model: true, provider: false, mep: false }, 'Model');
+      if (opts.provider) await syncStep({ imei: false, file: false, model: false, provider: true, mep: false }, 'Provider');
+      if (opts.mep) await syncStep({ imei: false, file: false, model: false, provider: false, mep: true }, 'MEP');
+
+      if (allErrors.length) {
+        setSyncLogStatus('error');
+        toast({ title: 'Sincronização com erros', description: allErrors.join(' | '), variant: 'destructive' });
+      } else {
+        setSyncLogStatus('done');
+      }
+      queryClient.invalidateQueries({ queryKey: ['api_connections'] });
+      queryClient.invalidateQueries({ queryKey: ['cached_services_counts'] });
     } finally {
       setSyncingId(null);
     }
@@ -289,7 +351,10 @@ export const AdminApiSettings = () => {
     toast({ title: `${label} copiado!` });
   };
 
-  const maskKey = (key: string) => key.slice(0, 4) + '••••••••' + key.slice(-4);
+  const maskKey = (key?: string) => {
+    if (!key || key.length < 8) return key || '••••';
+    return key.slice(0, 4) + '••••••••' + key.slice(-4);
+  };
 
   const formatDhruErrorMessage = (message?: string, suggestedIp?: string) => {
     if (suggestedIp) return `IP não autorizado: ${suggestedIp}. Autorize em Profile > API Access.`;
@@ -614,32 +679,7 @@ export const AdminApiSettings = () => {
               Sync Log
             </DialogTitle>
           </DialogHeader>
-          <div className="bg-[#0d1117] rounded-lg p-4 font-mono text-xs overflow-y-auto max-h-[50vh] border border-border/30">
-            {syncLog.length === 0 && syncLogStatus === 'syncing' && (
-              <p className="text-muted-foreground animate-pulse">Conectando à API...</p>
-            )}
-            {syncLog.map((entry, i) => (
-              <div key={i} className={`py-0.5 ${entry.type === 'ERROR' ? 'text-red-400' : ''}`}>
-                {entry.type === 'ERROR' ? (
-                  <span className="text-red-400">✗ {entry.name}</span>
-                ) : (
-                  <span>
-                    <span className="text-blue-400">{entry.type}</span>
-                    <span className="text-muted-foreground"> :: </span>
-                    <span className="text-emerald-300">{entry.name}</span>
-                    {entry.credit != null && (
-                      <span className="text-yellow-400"> – {entry.credit.toFixed(2)}</span>
-                    )}
-                  </span>
-                )}
-              </div>
-            ))}
-            {syncLogStatus === 'done' && (
-              <div className="mt-3 pt-2 border-t border-border/20">
-                <span className="text-green-400">✔ Successfully synchronized</span>
-              </div>
-            )}
-          </div>
+          <SyncLogTerminal syncLog={syncLog} syncLogStatus={syncLogStatus} />
           {syncLogStatus !== 'syncing' && (
             <Button variant="outline" className="w-full mt-2" onClick={() => setSyncLogOpen(false)}>
               Fechar
