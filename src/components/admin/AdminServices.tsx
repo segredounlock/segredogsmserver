@@ -70,28 +70,30 @@ export const AdminServices = () => {
     return filtered.length === 0 ? (
       <p className="text-muted-foreground text-center py-12">Nenhum serviço encontrado. Sincronize as conexões em Config. API.</p>
     ) : (
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>ID</TableHead>
-            <TableHead>Grupo</TableHead>
-            <TableHead>Serviço</TableHead>
-            <TableHead>Créditos</TableHead>
-            <TableHead>API</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {filtered.map(s => (
-            <TableRow key={s.id}>
-              <TableCell className="font-mono text-xs">{s.external_id}</TableCell>
-              <TableCell><Badge variant="secondary" className="text-xs">{s.group_name || 'Geral'}</Badge></TableCell>
-              <TableCell className="font-medium max-w-[250px] truncate">{s.name}</TableCell>
-              <TableCell className="font-semibold text-primary">{s.credit ?? '?'}</TableCell>
-              <TableCell className="text-xs text-muted-foreground">{connMap[s.connection_id] || '—'}</TableCell>
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="whitespace-nowrap">ID</TableHead>
+              <TableHead className="whitespace-nowrap">Grupo</TableHead>
+              <TableHead className="whitespace-nowrap">Serviço</TableHead>
+              <TableHead className="whitespace-nowrap">Créditos</TableHead>
+              <TableHead className="whitespace-nowrap">API</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {filtered.map(s => (
+              <TableRow key={s.id}>
+                <TableCell className="font-mono text-xs whitespace-nowrap">{s.external_id}</TableCell>
+                <TableCell><Badge variant="secondary" className="text-xs whitespace-nowrap">{s.group_name || 'Geral'}</Badge></TableCell>
+                <TableCell className="font-medium max-w-[200px] truncate">{s.name}</TableCell>
+                <TableCell className="font-semibold text-primary">{s.credit ?? '?'}</TableCell>
+                <TableCell className="text-xs text-muted-foreground whitespace-nowrap">{connMap[s.connection_id] || '—'}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     );
   };
 
