@@ -22,30 +22,47 @@ interface DhruService {
 }
 
 const normalizeService = (service: Record<string, unknown>): DhruService => ({
-  SERVICE_ID: String(service.SERVICE_ID ?? service.SERVICEID ?? service.ID ?? ''),
-  SERVICE_NAME: String(service.SERVICE_NAME ?? service.SERVICENAME ?? service.NAME ?? ''),
+  SERVICE_ID: String(service.SERVICEID ?? service.SERVICE_ID ?? service.ID ?? ''),
+  SERVICE_NAME: String(service.SERVICENAME ?? service.SERVICE_NAME ?? service.NAME ?? ''),
   CREDIT: String(service.CREDIT ?? service.CREDITS ?? service.PRICE ?? ''),
   TIME: String(service.TIME ?? service.DELIVERYTIME ?? service.TAT ?? ''),
-  GROUP_NAME: String(service.GROUP_NAME ?? service.GROUPNAME ?? service.GROUP ?? ''),
+  GROUP_NAME: String(service.GROUPNAME ?? service.GROUP_NAME ?? service.GROUP ?? ''),
 });
 
 const extractServiceList = (payload: unknown): DhruService[] => {
+  const services: DhruService[] = [];
+
+  // Real DhruFusion format: { SUCCESS: [{ LIST: { "GroupName": { SERVICES: { "idx": {...} } } } }] }
+  const successArr = (payload as any)?.SUCCESS;
+  if (Array.isArray(successArr) && successArr.length > 0) {
+    const list = successArr[0]?.LIST;
+    if (list && typeof list === 'object') {
+      for (const group of Object.values(list) as any[]) {
+        const groupName = group?.GROUPNAME || '';
+        const svcMap = group?.SERVICES;
+        if (svcMap && typeof svcMap === 'object') {
+          for (const svc of Object.values(svcMap) as any[]) {
+            const normalized = normalizeService({ ...svc, GROUPNAME: groupName });
+            if (normalized.SERVICE_ID && normalized.SERVICE_NAME) {
+              services.push(normalized);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  if (services.length > 0) return services;
+
+  // Fallback: flat array or LIST key
   const source =
-    (payload as Record<string, any>)?.SUCCESS?.LIST ??
-    (payload as Record<string, any>)?.LIST ??
-    (payload as Record<string, any>)?.list ??
+    (payload as any)?.LIST ??
+    (payload as any)?.list ??
     payload;
 
   if (Array.isArray(source)) {
     return source
-      .map((item) => normalizeService(item as Record<string, unknown>))
-      .filter((item) => item.SERVICE_ID && item.SERVICE_NAME);
-  }
-
-  if (source && typeof source === 'object') {
-    return Object.values(source as Record<string, unknown>)
-      .filter((item) => item && typeof item === 'object')
-      .map((item) => normalizeService(item as Record<string, unknown>))
+      .map((item: any) => normalizeService(item))
       .filter((item) => item.SERVICE_ID && item.SERVICE_NAME);
   }
 
