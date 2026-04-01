@@ -193,7 +193,7 @@ export function AppSidebar() {
                       transition={{ y: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
                       style={{ filter: 'drop-shadow(0 0 4px rgba(16,185,129,0.5))' }}
                     >
-                      <PlusCircle className="h-4 w-4 text-emerald-400" />
+                      <PlusCircle className="h-5 w-5 text-emerald-400" />
                     </motion.div>
                     {!collapsed && <span>Novo Pedido</span>}
                   </NavLink>
