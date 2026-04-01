@@ -322,9 +322,9 @@ const Index = () => {
                           order.status === 'pending' ? 'text-warning' : 'text-destructive'
                         }`} />
                       </div>
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 overflow-hidden">
                         <div className="flex items-start justify-between gap-2">
-                          <p className="text-xs md:text-sm font-medium truncate">{order.service_name}</p>
+                          <p className="text-xs md:text-sm font-medium truncate min-w-0 flex-1">{order.service_name}</p>
                           <div className="flex items-center gap-1 shrink-0">
                             <span className={`h-2 w-2 rounded-full shrink-0 ${
                               order.status === 'completed' ? 'bg-success' :
