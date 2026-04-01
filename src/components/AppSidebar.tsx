@@ -58,22 +58,26 @@ interface MenuItem {
   color: string;
 }
 
-const mainItems: MenuItem[] = [
-  { title: 'Dashboard', url: '/', icon: LayoutDashboard, color: 'text-red-500' },
-  { title: 'Serviços', url: '/services', icon: Smartphone, color: 'text-blue-400' },
-  { title: 'Pedidos', url: '/orders', icon: Package, color: 'text-amber-400' },
+const dashboardItem: MenuItem = { title: 'Dashboard', url: '/', icon: LayoutDashboard, color: 'text-red-500' };
+
+const serviceSubItems: MenuItem[] = [
+  { title: 'Serviço IMEI', url: '/services?type=imei', icon: Smartphone, color: 'text-blue-400' },
+  { title: 'Serviço Servidor', url: '/services?type=server', icon: Server, color: 'text-indigo-400' },
+  { title: 'Serviço Remoto', url: '/services?type=remote', icon: Wifi, color: 'text-cyan-400' },
 ];
 
-const financeItems: MenuItem[] = [
-  { title: 'Saldo', url: '/balance', icon: Wallet, color: 'text-emerald-400' },
-  { title: 'Histórico', url: '/transactions', icon: History, color: 'text-purple-400' },
+const orderSubItems: MenuItem[] = [
+  { title: 'Pedidos IMEI', url: '/orders?tab=imei', icon: Smartphone, color: 'text-amber-400' },
+  { title: 'Pedidos Servidor', url: '/orders?tab=server', icon: Server, color: 'text-orange-400' },
+  { title: 'Pedidos Remotos', url: '/orders?tab=remote', icon: Wifi, color: 'text-yellow-400' },
+  { title: 'Histórico Avançado', url: '/orders?tab=all', icon: History, color: 'text-purple-400' },
 ];
 
-const supportItems: MenuItem[] = [
-  { title: 'Suporte', url: '/support', icon: LifeBuoy, color: 'text-cyan-400' },
+const newOrderSubItems: MenuItem[] = [
+  { title: 'Serviço IMEI', url: '/services?type=imei', icon: Smartphone, color: 'text-emerald-400' },
+  { title: 'Serviço Servidor', url: '/services?type=server', icon: Server, color: 'text-emerald-400' },
+  { title: 'Serviço Remoto', url: '/services?type=remote', icon: Wifi, color: 'text-emerald-400' },
 ];
-
-export function AppSidebar() {
   const { t } = useLanguage();
   const { user, isAdmin, signOut } = useAuth();
   const { state } = useSidebar();
