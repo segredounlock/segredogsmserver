@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   RefreshCw, AlertTriangle, Plus, Trash2, Eye, EyeOff, Copy,
-  CheckCircle, Loader2, Server, Wifi, WifiOff, Settings2
+  CheckCircle, Loader2, Server, Wifi, WifiOff, Settings2, Pencil
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
