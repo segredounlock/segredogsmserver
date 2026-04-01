@@ -27,7 +27,8 @@ $gitStatus = '';
 $lastCommit = '';
 $currentBranch = '';
 $repoPath = realpath(REPO_PATH);
-if ($repoPath && is_dir($repoPath . '/.git')) {
+if (!$repoPath) $repoPath = REPO_PATH;
+if (isGitRepo($repoPath)) {
     exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' log --oneline -5 2>&1', $logLines);
     $lastCommit = implode("\n", $logLines);
     exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' branch --show-current 2>&1', $branchLines);
