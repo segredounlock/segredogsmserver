@@ -58,7 +58,7 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
   const recentOrders = displayOrders.slice(0, 10);
 
   return (
-    <div className="space-y-4 md:space-y-6">
+    <div className="space-y-5 md:space-y-8">
       <InfoCard
         title="Painel Administrativo"
         color="red"
@@ -67,16 +67,16 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
           '⚡ <strong>Dica:</strong> Pedidos pendentes aparecem em destaque para ação rápida.',
         ]}
       />
-      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
         {stats.map((stat, i) => (
           <Card key={i} className="border-0 shadow-sm">
-            <CardContent className="flex items-center gap-3 p-4 md:p-5">
-              <div className="flex h-10 w-10 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: stat.bgColor }}>
+            <CardContent className="flex items-center gap-4 p-5 md:p-6">
+              <div className="flex h-12 w-12 md:h-14 md:w-14 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: stat.bgColor }}>
                 {stat.animatedIcon}
               </div>
               <div className="min-w-0">
-                <p className="font-heading text-lg md:text-2xl font-bold truncate">{stat.value}</p>
-                <p className="text-[10px] md:text-xs text-muted-foreground">{stat.label}</p>
+                <p className="font-heading text-xl md:text-3xl font-bold truncate">{stat.value}</p>
+                <p className="text-xs md:text-sm text-muted-foreground">{stat.label}</p>
               </div>
             </CardContent>
           </Card>
@@ -84,13 +84,13 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
       </div>
 
       <Card className="border-0 shadow-sm">
-        <CardContent className="p-4 md:p-5">
-          <div className="flex items-center justify-between mb-3 md:mb-4">
-            <h3 className="font-heading text-base md:text-lg font-semibold">Pedidos Recentes</h3>
-            <Badge variant="secondary" className="text-[10px]">{displayOrders.length} total</Badge>
+        <CardContent className="p-5 md:p-7">
+          <div className="flex items-center justify-between mb-4 md:mb-5">
+            <h3 className="font-heading text-lg md:text-xl font-semibold">Pedidos Recentes</h3>
+            <Badge variant="secondary" className="text-xs">{displayOrders.length} total</Badge>
           </div>
           {ordersLoading ? (
-            <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}</div>
+            <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}</div>
           ) : (
             <>
               {/* Desktop table */}
@@ -98,23 +98,23 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border/50">
-                      <th className="text-left p-2 text-xs text-muted-foreground font-medium">ID</th>
-                      <th className="text-left p-2 text-xs text-muted-foreground font-medium">Serviço</th>
-                      <th className="text-left p-2 text-xs text-muted-foreground font-medium">Tipo</th>
-                      <th className="text-left p-2 text-xs text-muted-foreground font-medium">IMEI</th>
-                      <th className="text-left p-2 text-xs text-muted-foreground font-medium">Status</th>
-                      <th className="text-left p-2 text-xs text-muted-foreground font-medium">Data</th>
+                      <th className="text-left p-3 text-sm text-muted-foreground font-medium">ID</th>
+                      <th className="text-left p-3 text-sm text-muted-foreground font-medium">Serviço</th>
+                      <th className="text-left p-3 text-sm text-muted-foreground font-medium">Tipo</th>
+                      <th className="text-left p-3 text-sm text-muted-foreground font-medium">IMEI</th>
+                      <th className="text-left p-3 text-sm text-muted-foreground font-medium">Status</th>
+                      <th className="text-left p-3 text-sm text-muted-foreground font-medium">Data</th>
                     </tr>
                   </thead>
                   <tbody>
                     {recentOrders.map((order) => (
                       <tr key={order.id} className="border-b border-border/30 hover:bg-muted/30">
-                        <td className="p-2 font-mono text-xs">{order.dhrufusion_order_id || order.id.slice(0, 8)}</td>
-                        <td className="p-2 font-medium text-xs max-w-[200px] truncate">{order.service_name}</td>
-                        <td className="p-2"><Badge variant="outline" className="text-[10px]">{order.order_type === 'file' ? 'Arquivo' : 'IMEI'}</Badge></td>
-                        <td className="p-2 font-mono text-xs">{order.imei || '—'}</td>
-                        <td className="p-2"><Badge variant="outline" className={`text-[10px] ${statusColors[order.status] || ''}`}>{statusLabels[order.status] || order.status}</Badge></td>
-                        <td className="p-2 text-xs text-muted-foreground">{formatDateBR(order.created_at)}</td>
+                        <td className="p-3 font-mono text-sm">{order.dhrufusion_order_id || order.id.slice(0, 8)}</td>
+                        <td className="p-3 font-medium text-sm max-w-[250px] truncate">{order.service_name}</td>
+                        <td className="p-3"><Badge variant="outline" className="text-xs">{order.order_type === 'file' ? 'Arquivo' : 'IMEI'}</Badge></td>
+                        <td className="p-3 font-mono text-sm">{order.imei || '—'}</td>
+                        <td className="p-3"><Badge variant="outline" className={`text-xs ${statusColors[order.status] || ''}`}>{statusLabels[order.status] || order.status}</Badge></td>
+                        <td className="p-3 text-sm text-muted-foreground">{formatDateBR(order.created_at)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -122,29 +122,29 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
               </div>
 
               {/* Mobile card list */}
-              <div className="md:hidden space-y-2">
+              <div className="md:hidden space-y-3">
                 {recentOrders.map((order) => (
-                  <div key={order.id} className="flex items-center gap-3 p-3 rounded-xl bg-card/50 border border-border/50">
-                    <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
+                  <div key={order.id} className="flex items-center gap-4 p-4 rounded-xl bg-card/50 border border-border/50">
+                    <div className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
                       order.status === 'completed' ? 'bg-success/10' :
                       order.status === 'processing' ? 'bg-primary/10' :
                       order.status === 'pending' ? 'bg-warning/10' : 'bg-destructive/10'
                     }`}>
-                      <Zap className={`h-4 w-4 ${
+                      <Zap className={`h-5 w-5 ${
                         order.status === 'completed' ? 'text-success' :
                         order.status === 'processing' ? 'text-primary' :
                         order.status === 'pending' ? 'text-warning' : 'text-destructive'
                       }`} />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium truncate">{order.service_name}</p>
-                      <p className="text-[10px] text-muted-foreground">{order.imei || order.id.slice(0, 8)}</p>
+                      <p className="text-sm font-medium truncate">{order.service_name}</p>
+                      <p className="text-xs text-muted-foreground">{order.imei || order.id.slice(0, 8)}</p>
                     </div>
                     <div className="text-right shrink-0">
-                      <Badge variant="outline" className={`text-[10px] ${statusColors[order.status] || ''}`}>
+                      <Badge variant="outline" className={`text-xs ${statusColors[order.status] || ''}`}>
                         {statusLabels[order.status] || order.status}
                       </Badge>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">{formatDateBR(order.created_at)}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{formatDateBR(order.created_at)}</p>
                     </div>
                   </div>
                 ))}

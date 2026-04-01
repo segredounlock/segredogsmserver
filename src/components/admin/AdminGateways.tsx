@@ -77,19 +77,19 @@ export const AdminGateways = () => {
                 : 'border-border/50 hover:border-border'
             }`}
           >
-            <CardContent className="p-5 space-y-4">
+            <CardContent className="p-6 space-y-5">
               {/* Header: animated icon + name + badge */}
               <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <gw.IconComponent size={44} />
+                <div className="flex items-center gap-4">
+                  <gw.IconComponent size={48} />
                   <div>
-                    <p className="font-heading font-semibold text-sm leading-tight">{gw.name}</p>
-                    <p className="text-[10px] text-muted-foreground font-mono">{gw.slug}</p>
+                    <p className="font-heading font-semibold text-base leading-tight">{gw.name}</p>
+                    <p className="text-xs text-muted-foreground font-mono">{gw.slug}</p>
                   </div>
                 </div>
                 <Badge
                   variant={gw.active ? 'destructive' : 'secondary'}
-                  className="text-[10px] shrink-0"
+                  className="text-xs shrink-0"
                 >
                   {gw.active ? 'Ativo' : 'Inativo'}
                 </Badge>
@@ -97,34 +97,34 @@ export const AdminGateways = () => {
 
               {/* Connection status */}
               {gw.connected && (
-                <div className="flex items-center gap-2 text-xs">
-                  <div className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_6px_1px_rgba(52,211,153,0.5)]" />
+                <div className="flex items-center gap-2 text-sm">
+                  <div className="h-2.5 w-2.5 rounded-full bg-emerald-400 shadow-[0_0_6px_1px_rgba(52,211,153,0.5)]" />
                   <span className="text-emerald-400 font-medium">Conectado</span>
-                  <RefreshCw className="h-3.5 w-3.5 ml-auto text-muted-foreground cursor-pointer hover:text-foreground transition-colors" />
+                  <RefreshCw className="h-4 w-4 ml-auto text-muted-foreground cursor-pointer hover:text-foreground transition-colors" />
                 </div>
               )}
 
               {/* Min deposit */}
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Depósito mínimo: <span className="font-bold text-foreground">R$ {gw.minDeposit.toFixed(2)}</span>
               </p>
 
               {/* Payment methods */}
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {gw.methods.map(m => (
-                  <Badge key={m} variant="outline" className="text-[10px] px-2.5 py-0.5 rounded-full">{m}</Badge>
+                  <Badge key={m} variant="outline" className="text-xs px-3 py-1 rounded-full">{m}</Badge>
                 ))}
               </div>
 
               {/* Toggle */}
               <div className="flex items-center justify-between pt-1">
-                <span className="text-xs text-muted-foreground">Ativar Gateway</span>
+                <span className="text-sm text-muted-foreground">Ativar Gateway</span>
                 <Switch checked={gw.active} onCheckedChange={() => toggleActive(gw.id)} />
               </div>
 
               {/* Config button */}
-              <Button variant="outline" size="sm" className="w-full gap-2 text-xs">
-                <Settings2 className="h-3.5 w-3.5" /> Configurar
+              <Button variant="outline" size="default" className="w-full gap-2 text-sm">
+                <Settings2 className="h-4 w-4" /> Configurar
               </Button>
             </CardContent>
           </Card>
