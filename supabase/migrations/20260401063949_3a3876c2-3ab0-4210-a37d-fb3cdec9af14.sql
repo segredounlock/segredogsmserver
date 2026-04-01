@@ -1,0 +1,1 @@
+CREATE POLICY "Public can read active services" ON public.services FOR SELECT TO anon USING (is_active = true);
