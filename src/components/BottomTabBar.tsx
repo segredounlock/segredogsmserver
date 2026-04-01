@@ -17,17 +17,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
-const glowMap: Record<string, string> = {
-  'text-red-500': 'rgba(239,68,68,0.5)',
-  'text-blue-500': 'rgba(59,130,246,0.5)',
-  'text-emerald-500': 'rgba(16,185,129,0.5)',
-  'text-amber-500': 'rgba(245,158,11,0.5)',
-  'text-purple-500': 'rgba(168,85,247,0.5)',
-  'text-cyan-500': 'rgba(6,182,212,0.5)',
-  'text-pink-500': 'rgba(236,72,153,0.5)',
-  'text-yellow-500': 'rgba(234,179,8,0.5)',
-  'text-orange-500': 'rgba(249,115,22,0.5)',
-};
+import { getGlow, getGlowSolid } from '@/lib/glow-utils';
 
 interface Tab {
   label: string;

@@ -217,16 +217,8 @@ const AdminContent = ({ children }: { children: React.ReactNode }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const displayName = user?.user_metadata?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'Admin';
-
-  const initials = user?.user_metadata?.full_name
-    ? user.user_metadata.full_name
-        .split(' ')
-        .map((n: string) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2)
-    : user?.email?.slice(0, 2).toUpperCase() || 'A';
+  const displayName = getDisplayName(user, 'Admin');
+  const initials = getUserInitials(user, 'A');
 
   const greeting = getGreeting();
   const dateStr = formatFullDateBR();

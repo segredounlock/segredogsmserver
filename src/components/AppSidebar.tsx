@@ -37,15 +37,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
-// Color-to-glow mapping (section 18.2)
-const glowMap: Record<string, string> = {
-  'text-red-500': 'rgba(239,68,68,0.5)',
-  'text-blue-400': 'rgba(96,165,250,0.5)',
-  'text-amber-400': 'rgba(251,191,36,0.5)',
-  'text-emerald-400': 'rgba(16,185,129,0.5)',
-  'text-purple-400': 'rgba(139,92,246,0.5)',
-  'text-cyan-400': 'rgba(34,211,238,0.5)',
-};
+import { getGlow } from '@/lib/glow-utils';
+import { getUserInitials, getDisplayName } from '@/lib/user-utils';
 
 interface MenuItem {
   title: string;
