@@ -12,6 +12,93 @@ header('Content-Type: application/json');
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
 
 switch ($action) {
+    // === Conectar repositório ===
+    case 'connect_repo':
+        $repoUrl = trim($_POST['repo_url'] ?? '');
+        $token = trim($_POST['github_token'] ?? '');
+        $branch = trim($_POST['branch'] ?? 'main');
+        
+        if (empty($repoUrl)) {
+            header('Location: index.php?page=github&connect_error=' . urlencode('URL do repositório é obrigatória'));
+            exit;
+        }
+
+        $repoPath = realpath(REPO_PATH);
+        if (!$repoPath) $repoPath = REPO_PATH;
+        
+        // Se for HTTPS com token, injeta no URL
+        $cloneUrl = $repoUrl;
+        if (!empty($token) && strpos($repoUrl, 'https://') === 0) {
+            $cloneUrl = str_replace('https://', 'https://' . $token . '@', $repoUrl);
+        }
+        
+        $logFile = dirname(__DIR__) . '/deploy/deploy.log';
+        $logLine = function($msg) use ($logFile) {
+            $line = '[' . date('Y-m-d H:i:s') . '] ' . $msg . PHP_EOL;
+            file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
+        };
+        
+        $logLine('CONNECT: Iniciando conexão com repositório: ' . $repoUrl);
+        
+        if (is_dir($repoPath . '/.git')) {
+            // Já tem git — atualiza remote e faz pull
+            $commands = [
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote set-url origin ' . escapeshellarg($cloneUrl),
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' fetch origin ' . escapeshellarg($branch),
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
+            ];
+        } else {
+            // Clone novo — clona em temp e move .git
+            $tempDir = '/tmp/repo-clone-' . time();
+            $commands = [
+                GIT_BIN . ' clone --branch ' . escapeshellarg($branch) . ' ' . escapeshellarg($cloneUrl) . ' ' . escapeshellarg($tempDir),
+                'cp -r ' . escapeshellarg($tempDir . '/.git') . ' ' . escapeshellarg($repoPath . '/.git'),
+                'rm -rf ' . escapeshellarg($tempDir),
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
+            ];
+        }
+        
+        $success = true;
+        $output = [];
+        foreach ($commands as $cmd) {
+            $result = [];
+            $exitCode = 0;
+            exec($cmd . ' 2>&1', $result, $exitCode);
+            $cmdOutput = implode("\n", $result);
+            $output[] = $cmdOutput;
+            $logLine("CMD: {$cmd} → exit={$exitCode}");
+            if ($exitCode !== 0) {
+                $success = false;
+                $logLine("ERROR: " . $cmdOutput);
+                break;
+            }
+        }
+        
+        if ($success) {
+            // Salva config
+            $config = [
+                'repo_url' => $repoUrl,
+                'branch' => $branch,
+                'webhook_secret' => $ghConfig['webhook_secret'] ?? '',
+                'connected_at' => date('Y-m-d H:i:s'),
+                'updated_at' => date('Y-m-d H:i:s'),
+            ];
+            // Load existing config to preserve webhook_secret
+            $existingConfig = [];
+            if (file_exists(GITHUB_CONFIG_FILE)) {
+                $existingConfig = json_decode(file_get_contents(GITHUB_CONFIG_FILE), true) ?: [];
+            }
+            $config['webhook_secret'] = $existingConfig['webhook_secret'] ?? '';
+            file_put_contents(GITHUB_CONFIG_FILE, json_encode($config, JSON_PRETTY_PRINT), LOCK_EX);
+            
+            $logLine('SUCCESS: Repositório conectado com sucesso');
+            header('Location: index.php?page=github&connected=1');
+        } else {
+            $logLine('FAILED: Falha ao conectar repositório');
+            header('Location: index.php?page=github&connect_error=' . urlencode('Falha: ' . implode(' | ', $output)));
+        }
+        exit;
+
     // === Salvar config GitHub ===
     case 'save_github':
         $config = [

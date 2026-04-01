@@ -195,25 +195,68 @@ if ($page === 'logout') {
                 <?php if (isset($_GET['saved'])): ?>
                     <div class="alert alert-success">✅ Configuração salva com sucesso!</div>
                 <?php endif; ?>
+                <?php if (isset($_GET['connected'])): ?>
+                    <div class="alert alert-success">✅ Repositório conectado com sucesso!</div>
+                <?php elseif (isset($_GET['connect_error'])): ?>
+                    <div class="alert alert-error">❌ <?= htmlspecialchars(urldecode($_GET['connect_error'])) ?></div>
+                <?php endif; ?>
 
+                <!-- Conexão ao Repositório -->
                 <div class="card" style="margin-bottom:16px">
-                    <h3>Repositório GitHub</h3>
-                    <form method="POST" action="api.php?action=save_github">
+                    <h3>🔌 Conectar Repositório</h3>
+                    <?php
+                    $isConnected = $repoPath && is_dir($repoPath . '/.git');
+                    ?>
+                    <?php if ($isConnected): ?>
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+                            <span class="badge badge-green">● Conectado</span>
+                            <span style="color:#94a3b8;font-size:13px">Branch: <strong><?= htmlspecialchars($currentBranch ?: 'main') ?></strong></span>
+                        </div>
+                        <?php if ($lastCommit): ?>
+                        <div style="margin-bottom:12px">
+                            <small style="color:#64748b">Último commit:</small>
+                            <div class="log-viewer" style="max-height:80px;margin-top:4px"><?= htmlspecialchars(explode("\n", $lastCommit)[0]) ?></div>
+                        </div>
+                        <?php endif; ?>
+                        <button class="btn btn-secondary" onclick="if(confirm('Deseja reconectar? Isto vai resincronizar o repositório.')) document.getElementById('connect-form').style.display='block'">🔄 Reconectar</button>
+                    <?php else: ?>
+                        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+                            <span class="badge badge-red">● Desconectado</span>
+                            <span style="color:#94a3b8;font-size:13px">Nenhum repositório vinculado</span>
+                        </div>
+                    <?php endif; ?>
+                    
+                    <form method="POST" action="api.php?action=connect_repo" id="connect-form" style="<?= $isConnected ? 'display:none;' : '' ?>margin-top:16px">
                         <div class="form-group">
-                            <label>URL do Repositório</label>
-                            <input type="url" name="repo_url" value="<?= htmlspecialchars($ghConfig['repo_url'] ?? '') ?>" placeholder="https://github.com/seu-usuario/seu-repo.git">
-                            <small>Cole a URL do repositório GitHub conectado ao Lovable</small>
+                            <label>URL do Repositório (SSH ou HTTPS)</label>
+                            <input type="text" name="repo_url" value="<?= htmlspecialchars($ghConfig['repo_url'] ?? '') ?>" placeholder="git@github.com:segredounlock/segredogsmserver.git">
+                            <small>Ex: git@github.com:usuario/repo.git ou https://github.com/usuario/repo.git</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Personal Access Token (PAT) — para HTTPS</label>
+                            <input type="password" name="github_token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx">
+                            <small>Necessário apenas para repos HTTPS privados. <a href="https://github.com/settings/tokens/new" target="_blank" style="color:#3b82f6">Gerar token no GitHub →</a></small>
                         </div>
                         <div class="form-group">
                             <label>Branch</label>
                             <input type="text" name="branch" value="<?= htmlspecialchars($ghConfig['branch'] ?? 'main') ?>" placeholder="main">
                         </div>
+                        <button type="submit" class="btn btn-success" id="btn-connect">🔗 Conectar e Sincronizar</button>
+                    </form>
+                </div>
+
+                <!-- Webhook Config -->
+                <div class="card" style="margin-bottom:16px">
+                    <h3>🔔 Webhook (Sync Automático)</h3>
+                    <form method="POST" action="api.php?action=save_github">
+                        <input type="hidden" name="repo_url" value="<?= htmlspecialchars($ghConfig['repo_url'] ?? '') ?>">
+                        <input type="hidden" name="branch" value="<?= htmlspecialchars($ghConfig['branch'] ?? 'main') ?>">
                         <div class="form-group">
                             <label>Webhook Secret</label>
                             <input type="text" name="webhook_secret" value="<?= htmlspecialchars($ghConfig['webhook_secret'] ?? '') ?>" placeholder="Crie um secret seguro para o webhook">
                             <small>Mesmo valor que você configura no GitHub → Settings → Webhooks → Secret</small>
                         </div>
-                        <button type="submit" class="btn btn-primary">💾 Salvar Configuração</button>
+                        <button type="submit" class="btn btn-primary">💾 Salvar Webhook</button>
                     </form>
                 </div>
 
