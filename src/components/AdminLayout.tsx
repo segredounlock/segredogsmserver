@@ -244,11 +244,13 @@ const AdminContent = ({ children }: { children: React.ReactNode }) => {
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    if (hour < 6) return 'Boa madrugada';
-    if (hour < 12) return 'Bom dia';
-    if (hour < 18) return 'Boa tarde';
-    return 'Boa noite';
+    if (hour < 5) return { text: 'Boa madrugada', emoji: '🌙' };
+    if (hour < 12) return { text: 'Bom dia', emoji: '☀️' };
+    if (hour < 18) return { text: 'Boa tarde', emoji: '🌤️' };
+    return { text: 'Boa noite', emoji: '🌙' };
   };
+
+  const greeting = getGreeting();
 
   const now = new Date();
   const dateStr = now.toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
@@ -302,7 +304,7 @@ const AdminContent = ({ children }: { children: React.ReactNode }) => {
           <div className="md:hidden space-y-4 mb-4">
             <div>
               <h1 className="font-heading text-xl font-bold">
-                {getGreeting()}, <span className="text-red-500">{displayName}</span>
+                {greeting.text}, <span className="text-red-500">{displayName}</span> {greeting.emoji}
               </h1>
               <p className="text-[11px] text-muted-foreground flex items-center gap-2 mt-0.5">
                 📅 {dateStr} • {timeStr}
