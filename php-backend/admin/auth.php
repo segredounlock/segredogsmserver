@@ -12,7 +12,7 @@ function startAdminSession() {
             'lifetime' => SESSION_LIFETIME,
             'path' => '/php-backend/admin/',
             'httponly' => true,
-            'samesite' => 'Strict',
+            'samesite' => 'Lax',
         ]);
         session_start();
     }

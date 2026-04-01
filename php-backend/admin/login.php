@@ -3,10 +3,20 @@ require_once __DIR__ . '/auth.php';
 
 $error = '';
 
+$redirect = $_GET['redirect'] ?? $_POST['redirect'] ?? '';
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user = trim($_POST['username'] ?? '');
     $pass = $_POST['password'] ?? '';
     if (login($user, $pass)) {
+        // Se tem callback do GitHub pendente, processar
+        if ($redirect === 'github_callback' && !empty($_SESSION['github_pending_code'])) {
+            $code = $_SESSION['github_pending_code'];
+            $state = $_SESSION['github_pending_state'];
+            unset($_SESSION['github_pending_code'], $_SESSION['github_pending_state']);
+            header('Location: api.php?action=github_callback&code=' . urlencode($code) . '&state=' . urlencode($state));
+            exit;
+        }
         header('Location: index.php');
         exit;
     }
@@ -14,6 +24,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 if (isLoggedIn()) {
+    // Se tem callback pendente, processar
+    if ($redirect === 'github_callback' && !empty($_SESSION['github_pending_code'])) {
+        $code = $_SESSION['github_pending_code'];
+        $state = $_SESSION['github_pending_state'];
+        unset($_SESSION['github_pending_code'], $_SESSION['github_pending_state']);
+        header('Location: api.php?action=github_callback&code=' . urlencode($code) . '&state=' . urlencode($state));
+        exit;
+    }
     header('Location: index.php');
     exit;
 }
@@ -46,6 +64,9 @@ if (isLoggedIn()) {
             <div class="error"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
         <form method="POST">
+            <?php if ($redirect): ?>
+                <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect) ?>">
+            <?php endif; ?>
             <label>Usuário</label>
             <input type="text" name="username" required autofocus>
             <label>Senha</label>

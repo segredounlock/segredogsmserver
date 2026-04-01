@@ -37,8 +37,16 @@ switch ($action) {
 
     // === GitHub OAuth: callback após autorização ===
     case 'github_callback':
-        session_start();
-        requireLogin(); // verificar login agora
+        // Não exigir login imediatamente — o redirect do GitHub perde a sessão Strict
+        // Verificar se tem sessão ativa; se não, redirecionar para login com os params
+        startAdminSession();
+        if (!isLoggedIn()) {
+            // Salvar code/state na sessão temporária e mandar logar
+            $_SESSION['github_pending_code'] = $_GET['code'] ?? '';
+            $_SESSION['github_pending_state'] = $_GET['state'] ?? '';
+            header('Location: login.php?redirect=github_callback');
+            exit;
+        }
 
         $code = $_GET['code'] ?? '';
         $state = $_GET['state'] ?? '';
