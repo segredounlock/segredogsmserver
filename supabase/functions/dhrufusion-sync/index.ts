@@ -58,30 +58,57 @@ const delay = (ms: number) => ms > 0 ? new Promise(r => setTimeout(r, ms)) : Pro
 
 const extractServices = (data: any): any[] => {
   const success = data?.SUCCESS;
-  if (!success) return [];
-  if (Array.isArray(success)) return success;
-  if (success?.LIST && typeof success.LIST === 'object') {
-    const all: any[] = [];
-    for (const groupName of Object.keys(success.LIST)) {
-      const group = success.LIST[groupName];
-      const services = group?.SERVICES || group?.services;
-      if (Array.isArray(services)) {
-        for (const svc of services) all.push({ ...svc, GROUPNAME: svc.GROUPNAME || groupName });
-      } else if (typeof group === 'object' && !Array.isArray(group)) {
-        for (const key of Object.keys(group)) {
-          const item = group[key];
-          if (item && typeof item === 'object' && (item.SERVICEID || item.ID)) {
-            all.push({ ...item, GROUPNAME: item.GROUPNAME || groupName });
+  const entries = Array.isArray(success)
+    ? success
+    : success
+      ? [success]
+      : [];
+
+  const all: any[] = [];
+
+  const collectFromList = (list: any) => {
+    if (!list || typeof list !== 'object') return;
+
+    for (const groupName of Object.keys(list)) {
+      const group = list[groupName];
+      if (!group || typeof group !== 'object') continue;
+
+      const services = group.SERVICES || group.services;
+      if (services && typeof services === 'object') {
+        for (const key of Object.keys(services)) {
+          const item = services[key];
+          if (item && typeof item === 'object') {
+            all.push({ ...item, GROUPNAME: item.GROUPNAME || group.GROUPNAME || groupName });
           }
         }
       }
+
+      if (group.SERVICEID || group.ID || group.MODELID || group.PROVIDERID || group.MEPID) {
+        all.push({ ...group, GROUPNAME: group.GROUPNAME || groupName });
+      }
     }
-    if (all.length) return all;
+  };
+
+  for (const entry of entries) {
+    if (!entry || typeof entry !== 'object') continue;
+
+    if (entry.LIST && typeof entry.LIST === 'object') {
+      collectFromList(entry.LIST);
+      continue;
+    }
+
+    if (entry.SERVICEID || entry.ID || entry.MODELID || entry.PROVIDERID || entry.MEPID) {
+      all.push(entry);
+    }
   }
-  if (typeof success === 'object') {
+
+  if (all.length) return all;
+
+  if (typeof success === 'object' && !Array.isArray(success)) {
     const values = Object.values(success);
-    if (values.length && values.every((v: any) => v && typeof v === 'object' && (v.SERVICEID || v.ID))) return values as any[];
+    if (values.length && values.every((v: any) => v && typeof v === 'object')) return values as any[];
   }
+
   return [];
 };
 
