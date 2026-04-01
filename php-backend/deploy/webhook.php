@@ -10,7 +10,7 @@
 // CONFIGURAÇÃO
 // ============================================================
 define('WEBHOOK_SECRET', getenv('GITHUB_WEBHOOK_SECRET') ?: 'CHANGE_ME_TO_A_SECURE_SECRET');
-define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
+if (!defined('REPO_PATH')) define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
 define('BRANCH', getenv('DEPLOY_BRANCH') ?: 'main');
 define('LOG_FILE', __DIR__ . '/deploy.log');
 define('GIT_BIN', '/usr/bin/git');
