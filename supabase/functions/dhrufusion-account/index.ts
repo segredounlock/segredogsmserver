@@ -54,16 +54,20 @@ Deno.serve(async (req) => {
     }
 
     const apiUrl = normalizeApiUrl(rawApiUrl);
-    const payload = new URLSearchParams();
-    payload.set('username', username);
-    payload.set('apiaccesskey', apiKey);
-    payload.set('action', 'accountinfo');
-    payload.set('requestformat', 'JSON');
+
+    // Use FormData to match PHP cURL behavior (multipart/form-data)
+    const formData = new FormData();
+    formData.append('username', username);
+    formData.append('apiaccesskey', apiKey);
+    formData.append('action', 'accountinfo');
+    formData.append('requestformat', 'JSON');
+    formData.append('parameters', '');
+
+    console.log('DhruFusion account request:', { apiUrl });
 
     const response = await fetch(apiUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: payload.toString(),
+      body: formData,
     });
 
     const text = await response.text();
@@ -84,7 +88,7 @@ Deno.serve(async (req) => {
 
       return jsonResponse(data);
     } catch {
-      console.error('DhruFusion returned non-JSON. Status:', response.status, 'Endpoint:', apiUrl, 'Body preview:', text.slice(0, 200));
+      console.error('DhruFusion returned non-JSON. Status:', response.status, 'Endpoint:', apiUrl, 'Body preview:', text.slice(0, 300));
       return jsonResponse({ error: 'DhruFusion API returned an invalid response. Check the API URL.' }, 502);
     }
   } catch (error) {

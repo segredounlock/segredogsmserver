@@ -18,21 +18,14 @@ const normalizeApiUrl = (url: string) => {
   return sanitized.endsWith('/api/index.php') ? sanitized : `${sanitized}/api/index.php`;
 };
 
-const escapeXml = (value: string) =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&apos;');
-
 const buildParametersXml = (params: Record<string, unknown>) => {
   const entries = Object.entries(params).filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== '');
-  if (!entries.length) return null;
+  if (!entries.length) return '';
 
-  return `<PARAMETERS>${entries
-    .map(([key, value]) => `<${key.toUpperCase()}>${escapeXml(String(value))}</${key.toUpperCase()}>`)
-    .join('')}</PARAMETERS>`;
+  const inner = entries
+    .map(([key, value]) => `<${key.toUpperCase()}>${String(value)}</${key.toUpperCase()}>`)
+    .join('');
+  return `<PARAMETERS>${inner}</PARAMETERS>`;
 };
 
 const normalizeServiceAction = (action?: string | null) => {
@@ -120,21 +113,19 @@ Deno.serve(async (req) => {
       requestParams.ID = serviceId;
     }
 
-    const payload = new URLSearchParams();
-    payload.set('username', username);
-    payload.set('apiaccesskey', apiKey);
-    payload.set('action', action);
-    payload.set('requestformat', 'JSON');
+    // Use FormData to match PHP cURL behavior (multipart/form-data)
+    const formData = new FormData();
+    formData.append('username', username);
+    formData.append('apiaccesskey', apiKey);
+    formData.append('action', action);
+    formData.append('requestformat', 'JSON');
+    formData.append('parameters', buildParametersXml(requestParams));
 
-    const parametersXml = buildParametersXml(requestParams);
-    if (parametersXml) {
-      payload.set('parameters', parametersXml);
-    }
+    console.log('DhruFusion request:', { apiUrl, action, params: requestParams });
 
     const response = await fetch(apiUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: payload.toString(),
+      body: formData,
     });
 
     const text = await response.text();
@@ -156,7 +147,7 @@ Deno.serve(async (req) => {
 
       return jsonResponse(data);
     } catch {
-      console.error('DhruFusion returned non-JSON. Status:', response.status, 'Endpoint:', apiUrl, 'Body preview:', text.slice(0, 200));
+      console.error('DhruFusion returned non-JSON. Status:', response.status, 'Endpoint:', apiUrl, 'Body preview:', text.slice(0, 300));
       return jsonResponse({ error: 'DhruFusion API returned an invalid response. Check the API URL configuration.' }, 502);
     }
   } catch (error) {

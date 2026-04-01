@@ -18,21 +18,14 @@ const normalizeApiUrl = (url: string) => {
   return sanitized.endsWith('/api/index.php') ? sanitized : `${sanitized}/api/index.php`;
 };
 
-const escapeXml = (value: string) =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&apos;');
-
 const buildParametersXml = (params: Record<string, unknown>) => {
   const entries = Object.entries(params).filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== '');
-  if (!entries.length) return null;
+  if (!entries.length) return '';
 
-  return `<PARAMETERS>${entries
-    .map(([key, value]) => `<${key.toUpperCase()}>${escapeXml(String(value))}</${key.toUpperCase()}>`)
-    .join('')}</PARAMETERS>`;
+  const inner = entries
+    .map(([key, value]) => `<${key.toUpperCase()}>${String(value)}</${key.toUpperCase()}>`)
+    .join('');
+  return `<PARAMETERS>${inner}</PARAMETERS>`;
 };
 
 const getJsonBody = async (req: Request) => {
@@ -59,7 +52,6 @@ const getParam = (params: Record<string, unknown>, keys: string[]) => {
 
 const normalizeOrderAction = (action?: string | null) => {
   const value = (action || 'placeimeiorder').toLowerCase();
-
   switch (value) {
     case 'placeimeiorder':
     case 'placefileorder':
@@ -76,18 +68,13 @@ const buildOrderParams = (action: string, params: Record<string, unknown>) => {
 
   if (action === 'placeimeiorder' || action === 'placefileorder') {
     const serviceId = getParam(params, ['ID', 'id', 'serviceId', 'serviceid']);
-    if (!serviceId) {
-      return { error: 'serviceId required' };
-    }
+    if (!serviceId) return { error: 'serviceId required' };
     normalized.ID = serviceId;
   }
 
   if (action === 'placeimeiorder') {
     const imei = getParam(params, ['IMEI', 'imei']);
-    if (!imei) {
-      return { error: 'imei required' };
-    }
-
+    if (!imei) return { error: 'imei required' };
     normalized.IMEI = imei;
 
     const optionalMap: Record<string, string[]> = {
@@ -123,9 +110,7 @@ const buildOrderParams = (action: string, params: Record<string, unknown>) => {
 
   if (action === 'getimeiorder' || action === 'getfileorder') {
     const orderId = getParam(params, ['ID', 'id', 'orderId', 'orderid']);
-    if (!orderId) {
-      return { error: 'orderId required' };
-    }
+    if (!orderId) return { error: 'orderId required' };
     normalized.ID = orderId;
   }
 
@@ -179,21 +164,19 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: normalizedPayload.error }, 400);
     }
 
-    const payload = new URLSearchParams();
-    payload.set('username', username);
-    payload.set('apiaccesskey', apiKey);
-    payload.set('action', action);
-    payload.set('requestformat', 'JSON');
+    // Use FormData to match PHP cURL behavior (multipart/form-data)
+    const formData = new FormData();
+    formData.append('username', username);
+    formData.append('apiaccesskey', apiKey);
+    formData.append('action', action);
+    formData.append('requestformat', 'JSON');
+    formData.append('parameters', buildParametersXml(normalizedPayload.params));
 
-    const parametersXml = buildParametersXml(normalizedPayload.params);
-    if (parametersXml) {
-      payload.set('parameters', parametersXml);
-    }
+    console.log('DhruFusion order request:', { apiUrl, action, params: normalizedPayload.params });
 
     const response = await fetch(apiUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: payload.toString(),
+      body: formData,
     });
 
     const text = await response.text();
@@ -202,7 +185,7 @@ Deno.serve(async (req) => {
     try {
       data = JSON.parse(text);
     } catch {
-      console.error('DhruFusion returned non-JSON. Status:', response.status, 'Endpoint:', apiUrl, 'Body preview:', text.slice(0, 200));
+      console.error('DhruFusion returned non-JSON. Status:', response.status, 'Endpoint:', apiUrl, 'Body preview:', text.slice(0, 300));
       return jsonResponse({ error: 'DhruFusion API returned an invalid response.' }, 502);
     }
 
