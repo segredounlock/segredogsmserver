@@ -13,7 +13,7 @@ export const Footer = () => {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary">
               <Smartphone className="h-4 w-4 text-primary-foreground" />
             </div>
-            <span className="font-heading text-lg font-bold">UnlockPro</span>
+            <span className="font-heading text-lg font-bold">SEGREDO <span className="text-xs font-normal opacity-60">GSM</span></span>
           </div>
           <div className="flex items-center gap-6 text-sm text-muted-foreground">
             <Link to="/terms" className="hover:text-foreground transition-colors">{t('footer.terms')}</Link>
