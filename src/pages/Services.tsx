@@ -30,6 +30,7 @@ const Services = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
+  const [selectedGroup, setSelectedGroup] = useState('');
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
 
   const { data: cachedServices = [], isLoading, error } = useQuery({
@@ -50,11 +51,20 @@ const Services = () => {
   const imeiServices = cachedServices.filter(s => s.service_type === 'imei');
   const fileServices = cachedServices.filter(s => s.service_type === 'file');
 
+  // Extract unique group names for the filter
+  const allGroupNames = useMemo(() => {
+    const names = new Set<string>();
+    cachedServices.forEach(s => { if (s.group_name) names.add(s.group_name); });
+    return Array.from(names).sort();
+  }, [cachedServices]);
+
   const filterServices = (services: CachedService[]) =>
-    services.filter(s =>
-      s.name.toLowerCase().includes(search.toLowerCase()) ||
-      (s.group_name || '').toLowerCase().includes(search.toLowerCase())
-    );
+    services.filter(s => {
+      const matchSearch = s.name.toLowerCase().includes(search.toLowerCase()) ||
+        (s.group_name || '').toLowerCase().includes(search.toLowerCase());
+      const matchGroup = !selectedGroup || s.group_name === selectedGroup;
+      return matchSearch && matchGroup;
+    });
 
   const groupByName = (services: CachedService[]) => {
     const groups: Record<string, CachedService[]> = {};
@@ -181,9 +191,21 @@ const Services = () => {
         </Alert>
       )}
 
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input placeholder={t('services.search')} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 bg-muted/50 border-0 w-full" />
+      <div className="flex gap-2">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input placeholder={t('services.search')} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 bg-muted/50 border-0 w-full" />
+        </div>
+        <select
+          value={selectedGroup}
+          onChange={(e) => setSelectedGroup(e.target.value)}
+          className="h-10 rounded-md bg-muted/50 border-0 px-3 text-sm text-foreground min-w-[140px] focus:outline-none focus:ring-2 focus:ring-ring"
+        >
+          <option value="">Tudo Grupo</option>
+          {allGroupNames.map(g => (
+            <option key={g} value={g}>{g}</option>
+          ))}
+        </select>
       </div>
 
       {showLoading ? (
