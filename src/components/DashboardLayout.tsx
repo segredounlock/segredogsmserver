@@ -48,7 +48,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
     : user?.email?.slice(0, 2).toUpperCase() || 'U';
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={false}>
       <div className="min-h-screen flex w-full">
         <SidebarHoverWrapper />
         <div className="flex-1 flex flex-col min-w-0">
