@@ -224,20 +224,20 @@ const Index = () => {
         </div>
 
         {/* Stats Row — 3 columns */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-4">
           {[
-            { animatedIcon: <AnimatedPackage size={24} />, label: 'Produtos', value: stats.total, bg: 'bg-primary/10' },
-            { animatedIcon: <AnimatedShoppingBag size={24} />, label: 'Compras', value: stats.completed, bg: 'bg-success/10' },
-            { animatedIcon: <AnimatedTrophy size={24} />, label: 'Pontos', value: 10, bg: 'bg-warning/10' },
+            { animatedIcon: <AnimatedPackage size={28} />, label: 'Produtos', value: stats.total, bg: 'bg-primary/10' },
+            { animatedIcon: <AnimatedShoppingBag size={28} />, label: 'Compras', value: stats.completed, bg: 'bg-success/10' },
+            { animatedIcon: <AnimatedTrophy size={28} />, label: 'Pontos', value: 10, bg: 'bg-warning/10' },
           ].map((item, i) => (
             <motion.div key={i} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 + i * 0.08 }}>
               <Card className="border-0 shadow-card">
-                <CardContent className="flex flex-col items-center gap-2 p-4">
-                  <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${item.bg}`}>
+                <CardContent className="flex flex-col items-center gap-3 p-5">
+                  <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${item.bg}`}>
                     {item.animatedIcon}
                   </div>
-                  <p className="font-heading text-lg font-bold"><AnimatedCounter value={item.value} /></p>
-                  <p className="text-[10px] text-muted-foreground">{item.label}</p>
+                  <p className="font-heading text-xl font-bold"><AnimatedCounter value={item.value} /></p>
+                  <p className="text-xs text-muted-foreground">{item.label}</p>
                 </CardContent>
               </Card>
             </motion.div>
@@ -245,7 +245,7 @@ const Index = () => {
         </div>
 
         {/* Quick Actions 2x2 */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
             { icon: Store, label: 'Loja', desc: 'Ver serviços', url: '/services', color: 'text-primary', bg: 'bg-primary/10' },
             { icon: Wallet, label: 'Saldo', desc: 'Adicionar', url: '/balance', color: 'text-success', bg: 'bg-success/10' },
@@ -255,12 +255,12 @@ const Index = () => {
             <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + i * 0.05 }} whileTap={{ scale: 0.97 }}>
               <Link to={item.url}>
                 <Card className="border-0 shadow-card hover-scale cursor-pointer">
-                  <CardContent className="flex flex-col items-center gap-2 p-4">
-                    <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${item.bg}`}>
-                      <item.icon className={`h-5 w-5 ${item.color}`} />
+                  <CardContent className="flex flex-col items-center gap-3 p-5">
+                    <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${item.bg}`}>
+                      <item.icon className={`h-6 w-6 ${item.color}`} />
                     </div>
-                    <p className="text-xs font-heading font-bold">{item.label}</p>
-                    <p className="text-[10px] text-muted-foreground">{item.desc}</p>
+                    <p className="text-sm font-heading font-bold">{item.label}</p>
+                    <p className="text-xs text-muted-foreground">{item.desc}</p>
                   </CardContent>
                 </Card>
               </Link>
