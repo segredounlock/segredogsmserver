@@ -6,7 +6,7 @@
  * 
  * Configuração:
  * 1. No GitHub: Settings → Webhooks → Add webhook
- *    - Payload URL: https://api.segredounlock.com/deploy/webhook.php
+ *    - Payload URL: https://api.segredounlock.com/php-backend/deploy/webhook.php
  *    - Content type: application/json
  *    - Secret: (mesmo valor de WEBHOOK_SECRET abaixo)
  *    - Events: Just the push event
@@ -43,6 +43,16 @@ function verifySignature(string $payload, string $signature): bool {
     if (empty($signature)) return false;
     $expected = 'sha256=' . hash_hmac('sha256', $payload, WEBHOOK_SECRET);
     return hash_equals($expected, $signature);
+}
+
+/**
+ * Verifica se o path contém um repositório Git funcional via rev-parse
+ */
+function isGitRepo(string $path): bool {
+    $result = [];
+    $exitCode = 1;
+    exec(GIT_BIN . ' -C ' . escapeshellarg($path) . ' rev-parse --is-inside-work-tree 2>&1', $result, $exitCode);
+    return ($exitCode === 0 && trim(implode('', $result)) === 'true');
 }
 
 // ============================================================
@@ -86,9 +96,11 @@ if ($ref !== $expectedRef) {
 // Executar git pull
 logMsg('DEPLOY: Iniciando git pull...');
 $repoPath = realpath(REPO_PATH);
-if (!$repoPath || !is_dir($repoPath . '/.git')) {
-    logMsg("ERROR: Repositório não encontrado em: {$repoPath}");
-    jsonResponse(['error' => 'Repositório git não encontrado no servidor'], 500);
+if (!$repoPath) $repoPath = REPO_PATH;
+
+if (!isGitRepo($repoPath)) {
+    logMsg("ERROR: Repositório Git não detectado em: {$repoPath} (git rev-parse falhou)");
+    jsonResponse(['error' => 'Repositório git não encontrado no servidor', 'path' => $repoPath], 500);
 }
 
 $commands = [

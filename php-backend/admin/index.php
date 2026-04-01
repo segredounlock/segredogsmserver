@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/helpers.php';
 requireLogin();
 
 // Load GitHub config
@@ -26,7 +27,8 @@ $gitStatus = '';
 $lastCommit = '';
 $currentBranch = '';
 $repoPath = realpath(REPO_PATH);
-if ($repoPath && is_dir($repoPath . '/.git')) {
+if (!$repoPath) $repoPath = REPO_PATH;
+if (isGitRepo($repoPath)) {
     exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' log --oneline -5 2>&1', $logLines);
     $lastCommit = implode("\n", $logLines);
     exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' branch --show-current 2>&1', $branchLines);
@@ -291,7 +293,7 @@ if ($page === 'logout') {
                         <p style="color:#64748b;font-size:13px">Conecte o GitHub primeiro (passo 1).</p>
                     <?php else: ?>
                         <?php
-                        $isRepoConnected = $repoPath && is_dir($repoPath . '/.git');
+                        $isRepoConnected = isGitRepo($repoPath);
                         ?>
                         <?php if ($isRepoConnected): ?>
                             <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">

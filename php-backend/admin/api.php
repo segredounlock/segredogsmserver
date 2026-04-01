@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/helpers.php';
 
 // github_callback não exige login (é redirect do GitHub)
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
@@ -288,8 +289,9 @@ switch ($action) {
     case 'deploy':
         $type = $_GET['type'] ?? 'pull';
         $repoPath = realpath(REPO_PATH);
+        if (!$repoPath) $repoPath = REPO_PATH;
         
-        if (!$repoPath || !is_dir($repoPath . '/.git')) {
+        if (!isGitRepo($repoPath)) {
             echo json_encode(['success' => false, 'message' => 'Repositório git não encontrado.']);
             exit;
         }
