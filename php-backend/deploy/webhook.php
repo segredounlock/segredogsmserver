@@ -18,7 +18,7 @@
 // CONFIGURAÇÃO — EDITE AQUI
 // ============================================================
 define('WEBHOOK_SECRET', getenv('GITHUB_WEBHOOK_SECRET') ?: 'CHANGE_ME_TO_A_SECURE_SECRET');
-define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__)); // pasta raiz do projeto
+define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2)); // raiz do repo (2 níveis acima de deploy/)
 define('BRANCH', getenv('DEPLOY_BRANCH') ?: 'main');
 define('LOG_FILE', __DIR__ . '/deploy.log');
 define('GIT_BIN', '/usr/bin/git');
