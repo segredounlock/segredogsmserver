@@ -10,7 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Package, Eye, LogIn, Loader2, Clock, Zap } from 'lucide-react';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Package, Eye, LogIn, Loader2, Clock, Zap, Smartphone, Server, Wifi, History } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
@@ -25,6 +26,7 @@ const Orders = () => {
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [dhruDetails, setDhruDetails] = useState<any>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
+  const [activeTab, setActiveTab] = useState('all');
 
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ['orders', user?.id],
@@ -39,7 +41,17 @@ const Orders = () => {
     enabled: !!user,
   });
 
-  const displayOrders = orders.length > 0 ? orders : mockOrders;
+  const allOrders = orders.length > 0 ? orders : mockOrders;
+
+  const displayOrders = activeTab === 'all'
+    ? allOrders
+    : activeTab === 'imei'
+    ? allOrders.filter((o) => o.order_type === 'imei')
+    : activeTab === 'server'
+    ? allOrders.filter((o) => o.order_type === 'file')
+    : activeTab === 'remote'
+    ? allOrders.filter((o) => o.order_type === 'remote')
+    : allOrders;
 
   const handleViewDetails = async (order: any) => {
     setSelectedOrder(order);
@@ -99,6 +111,27 @@ const Orders = () => {
           <h1 className="font-heading text-xl font-bold md:text-3xl">{t('orders.title')}</h1>
           <p className="text-xs md:text-sm text-muted-foreground mt-1">{t('orders.subtitle')}</p>
         </div>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="bg-muted/50 h-9">
+            <TabsTrigger value="all" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Package className="h-3.5 w-3.5" />
+              Todos
+            </TabsTrigger>
+            <TabsTrigger value="imei" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Smartphone className="h-3.5 w-3.5" />
+              Pedidos IMEI
+            </TabsTrigger>
+            <TabsTrigger value="server" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Server className="h-3.5 w-3.5" />
+              Pedidos Servidor
+            </TabsTrigger>
+            <TabsTrigger value="remote" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Wifi className="h-3.5 w-3.5" />
+              Pedidos Remotos
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         {isLoading ? (
           <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}</div>
