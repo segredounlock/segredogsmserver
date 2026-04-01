@@ -351,7 +351,10 @@ export const AdminApiSettings = () => {
     toast({ title: `${label} copiado!` });
   };
 
-  const maskKey = (key: string) => key.slice(0, 4) + '••••••••' + key.slice(-4);
+  const maskKey = (key?: string) => {
+    if (!key || key.length < 8) return key || '••••';
+    return key.slice(0, 4) + '••••••••' + key.slice(-4);
+  };
 
   const formatDhruErrorMessage = (message?: string, suggestedIp?: string) => {
     if (suggestedIp) return `IP não autorizado: ${suggestedIp}. Autorize em Profile > API Access.`;
