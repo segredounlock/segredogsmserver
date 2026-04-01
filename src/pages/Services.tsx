@@ -157,7 +157,7 @@ const Services = () => {
             <TabsContent value="file" className="mt-6">
               {filterServices(displayFile).length > 0 ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {filterServices(displayFile).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} />)}
+                  {filterServices(displayFile).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} type="file" />)}
                 </div>
               ) : (
                 <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
