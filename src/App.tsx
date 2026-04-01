@@ -10,6 +10,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Services from "./pages/Services";
 import Orders from "./pages/Orders";
+import PlaceOrder from "./pages/PlaceOrder";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
