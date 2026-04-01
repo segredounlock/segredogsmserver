@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { mockOrders } from '@/lib/mockData';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { DashboardLayout } from '@/components/DashboardLayout';
