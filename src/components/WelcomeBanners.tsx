@@ -39,6 +39,10 @@ const defaultBanners: BannerConfig[] = [
     title: '📞 Qualquer dúvida, fale conosco!',
     message: 'Procure nosso atendimento no WhatsApp ou Telegram. Suporte rápido e direto!',
     accentColor: 'cyan',
+    links: [
+      { type: 'whatsapp', url: 'https://wa.me/5511999999999' },
+      { type: 'telegram', url: 'https://t.me/segredounlock' },
+    ],
   },
   {
     id: 'tutorial-video',
@@ -47,6 +51,7 @@ const defaultBanners: BannerConfig[] = [
     title: '🎬 Como colocar crédito no site',
     message: 'Assista ao tutorial completo no YouTube e aprenda como adicionar créditos na sua conta.',
     accentColor: 'purple',
+    youtubeUrl: 'https://www.youtube.com/watch?v=76vAP2qCd7s',
   },
 ];
 
