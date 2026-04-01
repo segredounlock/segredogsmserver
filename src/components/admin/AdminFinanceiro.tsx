@@ -18,6 +18,15 @@ const typeConfig: Record<string, { label: string; icon: typeof ArrowDownLeft; co
 };
 
 export const AdminFinanceiro = () => {
+  const { t } = useLanguage();
+
+  const typeConfig: Record<string, { label: string; icon: typeof ArrowDownLeft; color: string; bgColor: string }> = {
+    credit: { label: t('balance.credit'), icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
+    deposit: { label: t('balance.deposit'), icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
+    debit: { label: t('balance.debit'), icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
+    purchase: { label: t('balance.purchase'), icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
+    refund: { label: t('balance.refund'), icon: RefreshCw, color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
+  };
   const { data: transactions = [], isLoading } = useQuery({
     queryKey: ['admin', 'transactions'],
     queryFn: async () => {
