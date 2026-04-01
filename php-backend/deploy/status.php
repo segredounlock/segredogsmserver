@@ -3,9 +3,9 @@
  * Status do Deploy — Diagnóstico completo do ambiente
  */
 
-define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
-define('LOG_FILE', __DIR__ . '/deploy.log');
-define('GIT_BIN', '/usr/bin/git');
+if (!defined('REPO_PATH')) define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
+if (!defined('LOG_FILE'))  define('LOG_FILE', __DIR__ . '/deploy.log');
+if (!defined('GIT_BIN'))   define('GIT_BIN', '/usr/bin/git');
 
 // Carregar helpers se disponíveis
 $helpersFile = dirname(__DIR__) . '/admin/helpers.php';
