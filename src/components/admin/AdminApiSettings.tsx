@@ -33,6 +33,22 @@ interface Connection {
 
 type SyncLogEntry = { type: string; name: string; credit: number | null };
 
+const translateApiError = (msg: string): string => {
+  const map: Record<string, string> = {
+    'No File Service Active in your account': 'Nenhum Serviço de Arquivo ativo na sua conta',
+    'No IMEI Service Active in your account': 'Nenhum Serviço IMEI ativo na sua conta',
+    'Invalid API Key': 'Chave de API inválida',
+    'Authentication failed': 'Falha na autenticação',
+    'IP not authorized': 'IP não autorizado',
+    'Account suspended': 'Conta suspensa',
+    'Insufficient credits': 'Créditos insuficientes',
+  };
+  for (const [en, pt] of Object.entries(map)) {
+    if (msg.toLowerCase().includes(en.toLowerCase())) return msg.replace(new RegExp(en, 'i'), pt);
+  }
+  return msg;
+};
+
 const SyncLogTerminal = ({ syncLog, syncLogStatus }: { syncLog: SyncLogEntry[]; syncLogStatus: string }) => {
   const logRef = useRef<HTMLDivElement>(null);
 
@@ -72,7 +88,7 @@ const SyncLogTerminal = ({ syncLog, syncLogStatus }: { syncLog: SyncLogEntry[]; 
       )}
       {syncLogStatus === 'done' && (
         <div className="mt-3 pt-2 border-t border-border/20">
-          <span className="text-green-400">✔ Successfully synchronized</span>
+          <span className="text-green-400">✔ Sincronizado com sucesso</span>
         </div>
       )}
     </div>
@@ -289,14 +305,15 @@ export const AdminApiSettings = () => {
           }
           if (r.errors?.length) {
             for (const e of r.errors) {
-              allErrors.push(e);
-              setSyncLog(prev => [...prev, { type: 'ERROR', name: e, credit: null }]);
+              const te = translateApiError(e);
+              allErrors.push(te);
+              setSyncLog(prev => [...prev, { type: 'ERROR', name: te, credit: null }]);
             }
           }
         }
       } catch (err: any) {
         const parsed = await parseDhruFusionError(err);
-        const msg = formatDhruErrorMessage(parsed.message, parsed.suggestedIp);
+        const msg = translateApiError(formatDhruErrorMessage(parsed.message, parsed.suggestedIp));
         allErrors.push(msg);
         setSyncLog(prev => [...prev, { type: 'ERROR', name: msg, credit: null }]);
       }
@@ -676,7 +693,7 @@ export const AdminApiSettings = () => {
               {syncLogStatus === 'syncing' && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
               {syncLogStatus === 'done' && <CheckCircle className="h-4 w-4 text-green-500" />}
               {syncLogStatus === 'error' && <AlertTriangle className="h-4 w-4 text-destructive" />}
-              Sync Log
+              Log de Sincronização
             </DialogTitle>
           </DialogHeader>
           <SyncLogTerminal syncLog={syncLog} syncLogStatus={syncLogStatus} />
