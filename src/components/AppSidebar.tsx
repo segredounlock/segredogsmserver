@@ -187,9 +187,9 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup>
-          {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Ajuda</SidebarGroupLabel>}
+          {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Conta</SidebarGroupLabel>}
           <SidebarGroupContent>
-            {renderMenuGroup(supportItems, 5)}
+            {renderMenuGroup(accountItems, 5)}
           </SidebarGroupContent>
         </SidebarGroup>
 
