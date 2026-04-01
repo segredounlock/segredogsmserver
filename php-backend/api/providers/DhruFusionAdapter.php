@@ -26,12 +26,11 @@ class DhruFusionAdapter implements ProviderInterface
 
     public function __construct(string $apiUrl, string $username, string $apiKey)
     {
-        // Normaliza URL
         $url = rtrim(trim($apiUrl), '/');
         if (!preg_match('#^https?://#i', $url)) {
             $url = 'https://' . $url;
         }
-        if (!str_ends_with($url, '/api/index.php')) {
+        if (substr($url, -14) !== '/api/index.php') {
             $url .= '/api/index.php';
         }
         $this->apiUrl = $url;
