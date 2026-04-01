@@ -582,6 +582,51 @@ export const AdminApiSettings = () => {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Sync Log Terminal Dialog */}
+      <Dialog open={syncLogOpen} onOpenChange={(open) => { if (!open && syncLogStatus !== 'syncing') setSyncLogOpen(false); }}>
+        <DialogContent className="max-w-2xl max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              {syncLogStatus === 'syncing' && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
+              {syncLogStatus === 'done' && <CheckCircle className="h-4 w-4 text-green-500" />}
+              {syncLogStatus === 'error' && <AlertTriangle className="h-4 w-4 text-destructive" />}
+              Sync Log
+            </DialogTitle>
+          </DialogHeader>
+          <div className="bg-[#0d1117] rounded-lg p-4 font-mono text-xs overflow-y-auto max-h-[50vh] border border-border/30">
+            {syncLog.length === 0 && syncLogStatus === 'syncing' && (
+              <p className="text-muted-foreground animate-pulse">Conectando à API...</p>
+            )}
+            {syncLog.map((entry, i) => (
+              <div key={i} className={`py-0.5 ${entry.type === 'ERROR' ? 'text-red-400' : ''}`}>
+                {entry.type === 'ERROR' ? (
+                  <span className="text-red-400">✗ {entry.name}</span>
+                ) : (
+                  <span>
+                    <span className="text-blue-400">{entry.type}</span>
+                    <span className="text-muted-foreground"> :: </span>
+                    <span className="text-emerald-300">{entry.name}</span>
+                    {entry.credit != null && (
+                      <span className="text-yellow-400"> – {entry.credit.toFixed(2)}</span>
+                    )}
+                  </span>
+                )}
+              </div>
+            ))}
+            {syncLogStatus === 'done' && (
+              <div className="mt-3 pt-2 border-t border-border/20">
+                <span className="text-green-400">✔ Successfully synchronized</span>
+              </div>
+            )}
+          </div>
+          {syncLogStatus !== 'syncing' && (
+            <Button variant="outline" className="w-full mt-2" onClick={() => setSyncLogOpen(false)}>
+              Fechar
+            </Button>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
