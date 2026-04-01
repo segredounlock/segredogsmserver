@@ -95,6 +95,38 @@ export const AdminApiSettings = () => {
     },
   });
 
+  // Edit connection
+  const editMutation = useMutation({
+    mutationFn: async (conn: typeof newConn & { id: string }) => {
+      const { error } = await supabase.from('api_connections').update({
+        name: conn.name,
+        api_url: conn.api_url,
+        username: conn.username,
+        api_key: conn.api_key,
+      }).eq('id', conn.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['api_connections'] });
+      setNewConn({ name: '', api_url: '', username: '', api_key: '' });
+      setEditingConn(null);
+      toast({ title: 'Conexão atualizada!' });
+    },
+    onError: (err: any) => {
+      toast({ title: 'Erro', description: err.message, variant: 'destructive' });
+    },
+  });
+
+  const openEdit = (conn: Connection) => {
+    setEditingConn(conn);
+    setNewConn({ name: conn.name, api_url: conn.api_url, username: conn.username, api_key: conn.api_key });
+  };
+
+  const closeEditDialog = () => {
+    setEditingConn(null);
+    setNewConn({ name: '', api_url: '', username: '', api_key: '' });
+  };
+
   // Delete connection
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
