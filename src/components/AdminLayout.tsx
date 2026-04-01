@@ -227,6 +227,10 @@ const AdminContent = ({ children }: { children: React.ReactNode }) => {
     <div className="flex-1 flex flex-col min-w-0 max-w-full overflow-hidden">
       {/* Desktop header */}
       <header className="sticky top-0 z-40 hidden md:flex h-14 items-center gap-4 border-b bg-background/80 backdrop-blur-md px-4">
+        <button onClick={() => navigate('/')} className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors opacity-60 hover:opacity-100">
+          <ArrowLeft className="h-3 w-3" />
+          <span>Cliente</span>
+        </button>
         <div className="flex-1" />
         <div className="flex items-center gap-1">
           <LanguageToggle />
