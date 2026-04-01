@@ -152,7 +152,9 @@ Deno.serve(async (req) => {
       // Sync IMEI
       if (syncOptions.imei) try {
         const imeiData = await callProviderBackend('/get-services', { ...credentials, action: 'imeiservicelist' });
+        console.log('[dhrufusion-sync] RAW imeiData:', JSON.stringify(imeiData).substring(0, 2000));
         const imeiList = extractServices(imeiData);
+        console.log('[dhrufusion-sync] Extracted IMEI services:', imeiList.length, 'first:', JSON.stringify(imeiList[0]).substring(0, 500));
         if (imeiList.length) {
           await adminClient.from('cached_services').delete().eq('connection_id', conn.id).eq('service_type', 'imei');
           const rows = imeiList.map((s: any) => ({
