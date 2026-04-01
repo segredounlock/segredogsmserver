@@ -103,7 +103,14 @@ const Index = () => {
         >
           <div>
             <h1 className="font-heading text-2xl font-bold md:text-3xl">
-              {greeting.text}, {displayName}! {greeting.emoji}
+              {greeting.text}, {displayName}!{' '}
+              <motion.span
+                className="inline-block origin-[70%_80%]"
+                animate={{ rotate: [0, 14, -8, 14, -4, 10, 0] }}
+                transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }}
+              >
+                {greeting.emoji}
+              </motion.span>
             </h1>
             <p className="text-sm text-muted-foreground mt-1">Bem-vindo de volta ao painel</p>
           </div>
