@@ -1,26 +1,33 @@
 
 
-# Plano: Configurar GitHub OAuth no config.php
+# Plano: Corrigir "Constant already defined" no PHP
 
 ## Problema
-O `config.php` tem `GITHUB_CLIENT_ID` com fallback vazio. Como a variável de ambiente não está definida na hospedagem, o painel mostra "GITHUB_CLIENT_ID não configurado".
+
+`REPO_PATH` e `GIT_BIN` são definidas em **dois lugares**:
+1. No topo de `webhook.php` e `status.php` (linhas ~6-16)
+2. Em `admin/config.php` (linhas 21-22)
+
+Quando `webhook.php` ou `status.php` fazem `require_once admin/config.php`, o PHP tenta redefinir as constantes → Notice.
 
 ## Correção
 
-### `php-backend/admin/config.php` (linha 28)
-Colocar o Client ID como fallback (Client ID é público, não é secret):
+### `php-backend/admin/config.php` (linhas 21-22)
+Usar `defined()` para evitar redefinição:
 
 ```php
-define('GITHUB_CLIENT_ID', getenv('GITHUB_CLIENT_ID') ?: 'Ov23li1y2mZ3qbjVB4mC');
+if (!defined('REPO_PATH')) define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
+if (!defined('GIT_BIN'))   define('GIT_BIN', '/usr/bin/git');
 ```
 
-O Client Secret **continua sem fallback** — deve ser configurado como variável de ambiente no cPanel da hospedagem por segurança.
+### `php-backend/deploy/webhook.php` e `php-backend/deploy/status.php`
+Mesma proteção nas definições locais:
 
-## Ação do usuário
-Após sincronizar o arquivo no servidor:
-- No cPanel, adicionar variável de ambiente `GITHUB_CLIENT_SECRET` com o valor do seu OAuth App
-- Ou editar o `config.php` diretamente no servidor para incluir o secret
+```php
+if (!defined('REPO_PATH')) define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
+if (!defined('GIT_BIN'))   define('GIT_BIN', '/usr/bin/git');
+```
 
 ## Resultado
-O botão "Conectar GitHub" vai funcionar sem o aviso amarelo.
+Os PHP Notices de "Constant already defined" desaparecem. Comportamento funcional não muda.
 
