@@ -129,7 +129,7 @@ export const AdminBanners = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, height: 0 }}
               >
-                <Card className="border-0 shadow-card overflow-hidden">
+                <Card className={`border-0 shadow-card overflow-hidden ${colors.glow}`}>
                   {/* Collapsed header */}
                   <button
                     onClick={() => toggleOpen(banner.id)}
