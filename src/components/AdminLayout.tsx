@@ -33,6 +33,7 @@ import {
   Crown,
   Shield,
   Globe,
+  ChevronLeft,
 } from 'lucide-react';
 
 const SidebarHoverWrapper = () => {
