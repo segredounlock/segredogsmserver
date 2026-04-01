@@ -48,10 +48,10 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
   const pendingCount = displayOrders.filter((o) => o.status === 'pending').length;
 
   const stats = [
-    { icon: Database, label: 'APIs Ativas', value: String(connectionCount || 1), color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
-    { icon: Package, label: t('admin.totalOrders'), value: String(displayOrders.length), color: 'hsl(var(--primary))', bgColor: 'hsl(var(--primary) / 0.12)' },
-    { icon: Clock, label: t('admin.pendingOrders'), value: String(pendingCount), color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
-    { icon: CheckCircle, label: 'Serviços (IMEI/File)', value: `${serviceCounts.imei || 142} / ${serviceCounts.file || 38}`, color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
+    { animatedIcon: <AnimatedGear size={28} />, label: 'APIs Ativas', value: String(connectionCount || 1), bgColor: 'hsl(var(--stat-green) / 0.12)' },
+    { animatedIcon: <AnimatedPackage size={28} />, label: t('admin.totalOrders'), value: String(displayOrders.length), bgColor: 'hsl(var(--primary) / 0.12)' },
+    { animatedIcon: <AnimatedShoppingBag size={28} />, label: t('admin.pendingOrders'), value: String(pendingCount), bgColor: 'hsl(var(--stat-orange) / 0.12)' },
+    { animatedIcon: <AnimatedUsers size={28} />, label: 'Serviços (IMEI/File)', value: `${serviceCounts.imei || 142} / ${serviceCounts.file || 38}`, bgColor: 'hsl(var(--stat-teal) / 0.12)' },
   ];
 
   const recentOrders = displayOrders.slice(0, 10);
