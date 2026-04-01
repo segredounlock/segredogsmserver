@@ -8,3 +8,6 @@ region = "eu-central-1"
 
 [functions.dhrufusion-account]
 region = "eu-central-1"
+
+[functions.dhrufusion-sync]
+region = "eu-central-1"
