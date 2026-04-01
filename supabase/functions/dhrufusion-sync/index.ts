@@ -213,7 +213,7 @@ Deno.serve(async (req) => {
       const deleteBeforeSync = body.deleteBeforeSync || {};
       const advancedOptions = body.advancedOptions || { skipFraudCheck: false, removeEmoji: false, slowSync: false };
       const SLOW_DELAY = advancedOptions.slowSync ? 1500 : 0;
-      const results: Record<string, number> & { errors: string[] } = { imei: 0, file: 0, model: 0, provider: 0, mep: 0, errors: [] };
+      const results: Record<string, number> & { errors: string[]; services: { type: string; name: string; credit: number | null }[] } = { imei: 0, file: 0, model: 0, provider: 0, mep: 0, errors: [], services: [] };
 
       // Sync IMEI services
       if (syncOptions.imei) try {
