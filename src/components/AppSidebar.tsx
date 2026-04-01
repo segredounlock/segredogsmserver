@@ -15,6 +15,7 @@ import {
   LifeBuoy,
   History,
   User,
+  Moon,
 } from 'lucide-react';
 import {
   Sidebar,
