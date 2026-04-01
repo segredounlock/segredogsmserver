@@ -40,6 +40,13 @@ export const AdminApiSettings = () => {
   const [syncingId, setSyncingId] = useState<string | null>(null);
   const [visibleKeys, setVisibleKeys] = useState<Set<string>>(new Set());
   const [balances, setBalances] = useState<Record<string, { balance: string; currency: string }>>({});
+  const [syncDialogConnId, setSyncDialogConnId] = useState<string | null>(null);
+  const [syncOptions, setSyncOptions] = useState({
+    imei: true, file: true, model: true, provider: true, mep: true,
+  });
+  const [deleteBeforeSync, setDeleteBeforeSync] = useState({
+    model: false, provider: false, mep: false,
+  });
 
   // Form state for new/edit connection
   const [newConn, setNewConn] = useState({ name: '', api_url: '', username: '', api_key: '' });
@@ -185,11 +192,17 @@ export const AdminApiSettings = () => {
   };
 
   // Sync services
-  const syncConnection = async (id: string) => {
+  const syncConnection = async (id: string, options?: typeof syncOptions, deleteBefore?: typeof deleteBeforeSync) => {
     setSyncingId(id);
+    setSyncDialogConnId(null);
     try {
       const { data, error } = await supabase.functions.invoke('dhrufusion-sync', {
-        body: { action: 'sync', connectionId: id },
+        body: {
+          action: 'sync',
+          connectionId: id,
+          options: options || syncOptions,
+          deleteBeforeSync: deleteBefore || deleteBeforeSync,
+        },
       });
       if (error) throw error;
       if (data?.success) {
@@ -203,9 +216,16 @@ export const AdminApiSettings = () => {
           return;
         }
 
+        const parts: string[] = [];
+        if (r.imei) parts.push(`IMEI: ${r.imei}`);
+        if (r.file) parts.push(`Arquivo: ${r.file}`);
+        if (r.model) parts.push(`Modelos: ${r.model}`);
+        if (r.provider) parts.push(`Providers: ${r.provider}`);
+        if (r.mep) parts.push(`MEP: ${r.mep}`);
+
         toast({
           title: '✅ Sincronizado!',
-          description: `IMEI: ${r.imei} serviços, Arquivo: ${r.file} serviços`,
+          description: parts.join(', ') || 'Nenhum serviço encontrado',
         });
         queryClient.invalidateQueries({ queryKey: ['api_connections'] });
         queryClient.invalidateQueries({ queryKey: ['cached_services_counts'] });
@@ -420,7 +440,7 @@ export const AdminApiSettings = () => {
                         {isTesting ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <CheckCircle className="h-3 w-3 mr-1" />}
                         Testar
                       </Button>
-                      <Button variant="default" size="sm" onClick={() => syncConnection(conn.id)} disabled={isSyncing}>
+                      <Button variant="default" size="sm" onClick={() => setSyncDialogConnId(conn.id)} disabled={isSyncing}>
                         {isSyncing ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <RefreshCw className="h-3 w-3 mr-1" />}
                         Sincronizar
                       </Button>
@@ -434,6 +454,62 @@ export const AdminApiSettings = () => {
       )}
 
       {/* Edit Dialog */}
+      {/* Sync Dialog */}
+      <Dialog open={!!syncDialogConnId} onOpenChange={(open) => { if (!open) setSyncDialogConnId(null); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Sincronizar</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-2">
+            <div className="space-y-3">
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={syncOptions.imei} onChange={e => setSyncOptions(p => ({ ...p, imei: e.target.checked }))} className="rounded" />
+                Sincronizar Serviços IMEI
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={syncOptions.file} onChange={e => setSyncOptions(p => ({ ...p, file: e.target.checked }))} className="rounded" />
+                Sincronizar Serviços Arquivo
+              </label>
+              <Separator />
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={syncOptions.model} onChange={e => setSyncOptions(p => ({ ...p, model: e.target.checked }))} className="rounded" />
+                Sincronizar Brand / Model list
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={syncOptions.provider} onChange={e => setSyncOptions(p => ({ ...p, provider: e.target.checked }))} className="rounded" />
+                Sincronizar Country / Provider Network list
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={syncOptions.mep} onChange={e => setSyncOptions(p => ({ ...p, mep: e.target.checked }))} className="rounded" />
+                Sincronizar MEP list
+              </label>
+              <Separator />
+              <p className="text-xs text-muted-foreground font-semibold">Limpar antes de sincronizar:</p>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={deleteBeforeSync.model} onChange={e => setDeleteBeforeSync(p => ({ ...p, model: e.target.checked }))} className="rounded" />
+                Deletar Brand / Model list antes
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={deleteBeforeSync.provider} onChange={e => setDeleteBeforeSync(p => ({ ...p, provider: e.target.checked }))} className="rounded" />
+                Deletar Country / Provider Network list antes
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={deleteBeforeSync.mep} onChange={e => setDeleteBeforeSync(p => ({ ...p, mep: e.target.checked }))} className="rounded" />
+                Deletar MEP list antes
+              </label>
+            </div>
+            <Button
+              className="w-full"
+              onClick={() => syncDialogConnId && syncConnection(syncDialogConnId, syncOptions, deleteBeforeSync)}
+              disabled={!!syncingId || (!syncOptions.imei && !syncOptions.file && !syncOptions.model && !syncOptions.provider && !syncOptions.mep)}
+            >
+              {syncingId ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <RefreshCw className="h-4 w-4 mr-2" />}
+              Iniciar Sincronização
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={!!editingConn} onOpenChange={(open) => { if (!open) closeEditDialog(); }}>
         <DialogContent>
           <DialogHeader>
