@@ -338,7 +338,7 @@ const Index = () => {
                           </div>
                         </div>
                         <p className="text-[10px] md:text-xs text-muted-foreground">
-                          {new Date(order.created_at).toLocaleDateString('pt-BR')} às {new Date(order.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                          {formatDateTimeBR(order.created_at)}
                         </p>
                       </div>
                     </div>

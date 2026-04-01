@@ -243,20 +243,9 @@ const AdminContent = ({ children }: { children: React.ReactNode }) => {
         .slice(0, 2)
     : user?.email?.slice(0, 2).toUpperCase() || 'A';
 
-  const getGreeting = () => {
-    const now = new Date();
-    const brHour = parseInt(now.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hour12: false }));
-    if (brHour < 5) return { text: 'Boa madrugada', emoji: '🌙' };
-    if (brHour < 12) return { text: 'Bom dia', emoji: '☀️' };
-    if (brHour < 18) return { text: 'Boa tarde', emoji: '🌤️' };
-    return { text: 'Boa noite', emoji: '🌙' };
-  };
-
   const greeting = getGreeting();
-
-  const now = new Date();
-  const dateStr = now.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  const timeStr = now.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  const dateStr = formatFullDateBR();
+  const timeStr = formatTimeBR();
 
   return (
     <div className="flex-1 flex flex-col min-w-0 max-w-full overflow-hidden">
