@@ -26,12 +26,11 @@ class DhruFusionAdapter implements ProviderInterface
 
     public function __construct(string $apiUrl, string $username, string $apiKey)
     {
-        // Normaliza URL
         $url = rtrim(trim($apiUrl), '/');
         if (!preg_match('#^https?://#i', $url)) {
             $url = 'https://' . $url;
         }
-        if (!str_ends_with($url, '/api/index.php')) {
+        if (substr($url, -14) !== '/api/index.php') {
             $url .= '/api/index.php';
         }
         $this->apiUrl = $url;
@@ -104,7 +103,7 @@ class DhruFusionAdapter implements ProviderInterface
         if (isset($data['ERROR']) && is_array($data['ERROR'])) {
             $msg = $data['ERROR'][0]['MESSAGE'] ?? 'Erro desconhecido do fornecedor';
             $lower = strtolower($msg);
-            $isIp = str_contains($lower, 'authentication') || str_contains($lower, 'ip') || str_contains($lower, 'not authorized');
+            $isIp = (strpos($lower, 'authentication') !== false) || (strpos($lower, 'ip') !== false) || (strpos($lower, 'not authorized') !== false);
             $category = $isIp ? 'PROVIDER_IP_ERROR' : 'PROVIDER_ERROR';
             
             Logger::providerCall($requestId, $action, $postData, $data, $elapsed, 'ERROR');

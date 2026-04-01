@@ -52,7 +52,7 @@ class Logger
     /**
      * Log de resposta enviada
      */
-    public static function response(string $requestId, string $endpoint, mixed $response, int $elapsedMs, string $status = 'SUCCESS'): void
+    public static function response(string $requestId, string $endpoint, $response, int $elapsedMs, string $status = 'SUCCESS'): void
     {
         self::log([
             'request_id' => $requestId,
@@ -84,7 +84,7 @@ class Logger
     /**
      * Log de chamada ao fornecedor
      */
-    public static function providerCall(string $requestId, string $action, array $sentPayload, mixed $providerResponse, int $elapsedMs, string $status = 'SUCCESS'): void
+    public static function providerCall(string $requestId, string $action, array $sentPayload, $providerResponse, int $elapsedMs, string $status = 'SUCCESS'): void
     {
         self::log([
             'request_id' => $requestId,

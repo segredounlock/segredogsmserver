@@ -25,7 +25,7 @@ class Response
     /**
      * Resposta de sucesso
      */
-    public static function success(mixed $data, string $message = 'Operação realizada com sucesso', string $requestId = ''): void
+    public static function success($data, string $message = 'Operação realizada com sucesso', string $requestId = ''): void
     {
         self::send([
             'success' => true,
@@ -43,7 +43,7 @@ class Response
         string $errorCode = 'SYSTEM_ERROR',
         int $status = 500,
         string $requestId = '',
-        mixed $details = null
+        $details = null
     ): void {
         $body = [
             'success' => false,
