@@ -250,6 +250,7 @@ export type Database = {
           extra_data: Json | null
           group_name: string | null
           id: string
+          image_url: string | null
           is_active: boolean
           name: string
           sell_price: number | null
@@ -264,6 +265,7 @@ export type Database = {
           extra_data?: Json | null
           group_name?: string | null
           id?: string
+          image_url?: string | null
           is_active?: boolean
           name: string
           sell_price?: number | null
@@ -278,6 +280,7 @@ export type Database = {
           extra_data?: Json | null
           group_name?: string | null
           id?: string
+          image_url?: string | null
           is_active?: boolean
           name?: string
           sell_price?: number | null
