@@ -1,0 +1,25 @@
+<?php
+/**
+ * Configuração do Painel Admin
+ * 
+ * Altere ADMIN_USER e ADMIN_PASS para seus dados.
+ * ADMIN_PASS deve ser o hash bcrypt da sua senha.
+ * Gere com: php -r "echo password_hash('suasenha', PASSWORD_BCRYPT);"
+ */
+
+// Credenciais do admin
+define('ADMIN_USER', getenv('ADMIN_USER') ?: 'admin');
+// Senha padrão: admin123 (TROQUE IMEDIATAMENTE!)
+define('ADMIN_PASS_HASH', getenv('ADMIN_PASS_HASH') ?: password_hash('admin123', PASSWORD_BCRYPT));
+
+// Session
+define('SESSION_NAME', 'segredo_admin');
+define('SESSION_LIFETIME', 3600); // 1 hora
+
+// Paths
+define('DEPLOY_LOG', dirname(__DIR__) . '/deploy/deploy.log');
+define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__));
+define('GIT_BIN', '/usr/bin/git');
+
+// GitHub config storage
+define('GITHUB_CONFIG_FILE', __DIR__ . '/github_config.json');
