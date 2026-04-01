@@ -280,7 +280,7 @@ export const AdminBanners = () => {
 
                         {/* Banner Topo preview */}
                         {banner.bannerType === 'top' && (
-                          <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card`}>
+                          <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card ${colors.glow}`}>
                             <div className={`absolute top-0 left-0 right-0 h-0.5 ${colors.accent}`} />
                             <div className={`absolute top-0 left-0 bottom-0 w-0.5 ${colors.accent}`} />
                             <div className="p-3 flex gap-3 items-center">
