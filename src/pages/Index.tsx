@@ -121,14 +121,9 @@ const Index = () => {
               </div>
               {ordersLoading ? (
                 <p className="text-sm text-muted-foreground py-8 text-center">Carregando...</p>
-              ) : orders.length === 0 ? (
-                <div className="flex flex-col items-center py-8 gap-2">
-                  <Package className="h-8 w-8 text-muted-foreground/50" />
-                  <p className="text-sm text-muted-foreground">Nenhum pedido ainda</p>
-                </div>
               ) : (
                 <div className="space-y-3">
-                  {orders.slice(0, 5).map(order => (
+                  {displayOrders.slice(0, 5).map(order => (
                     <div key={order.id} className="flex items-center justify-between border-b border-border/50 pb-2 last:border-0">
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium truncate">{order.service_name}</p>
