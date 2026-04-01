@@ -93,7 +93,7 @@ export const BottomTabBar = () => {
 
             {/* Menu items list */}
             <div className="flex-1 overflow-y-auto px-3 pb-20">
-              {moreTabs.map((tab, i) => {
+              {allMoreTabs.map((tab, i) => {
                 const active = isActive(tab.url);
                 const glow = glowMap[tab.color] || 'rgba(148,163,184,0.3)';
                 return (
