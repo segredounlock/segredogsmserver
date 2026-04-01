@@ -213,7 +213,7 @@ Deno.serve(async (req) => {
       const deleteBeforeSync = body.deleteBeforeSync || {};
       const advancedOptions = body.advancedOptions || { skipFraudCheck: false, removeEmoji: false, slowSync: false };
       const SLOW_DELAY = advancedOptions.slowSync ? 1500 : 0;
-      const results: Record<string, number> & { errors: string[] } = { imei: 0, file: 0, model: 0, provider: 0, mep: 0, errors: [] };
+      const results: Record<string, number> & { errors: string[]; services: { type: string; name: string; credit: number | null }[] } = { imei: 0, file: 0, model: 0, provider: 0, mep: 0, errors: [], services: [] };
 
       // Sync IMEI services
       if (syncOptions.imei) try {
@@ -233,6 +233,7 @@ Deno.serve(async (req) => {
 
           await adminClient.from('cached_services').insert(rows);
           results.imei = rows.length;
+          for (const r of rows) results.services.push({ type: 'IMEI', name: r.name, credit: r.credit });
         }
       } catch (e: any) {
         if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`IMEI: ${e.message}`);
@@ -257,6 +258,7 @@ Deno.serve(async (req) => {
 
           await adminClient.from('cached_services').insert(rows);
           results.file = rows.length;
+          for (const r of rows) results.services.push({ type: 'File', name: r.name, credit: r.credit });
         }
       } catch (e: any) {
         if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`File: ${e.message}`);
@@ -288,6 +290,7 @@ Deno.serve(async (req) => {
               }));
               await adminClient.from('cached_services').insert(rows);
               modelCount += rows.length;
+              for (const r of rows) results.services.push({ type: 'Model', name: r.name, credit: null });
             }
           } catch { /* skip individual service errors */ }
           if (SLOW_DELAY) await delay(SLOW_DELAY);
@@ -321,6 +324,7 @@ Deno.serve(async (req) => {
               }));
               await adminClient.from('cached_services').insert(rows);
               providerCount += rows.length;
+              for (const r of rows) results.services.push({ type: 'Provider', name: r.name, credit: null });
             }
           } catch { /* skip */ }
           if (SLOW_DELAY) await delay(SLOW_DELAY);
@@ -348,6 +352,7 @@ Deno.serve(async (req) => {
           }));
           await adminClient.from('cached_services').insert(rows);
           results.mep = rows.length;
+          for (const r of rows) results.services.push({ type: 'MEP', name: r.name, credit: null });
         }
       } catch (e: any) {
         if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`MEP: ${e.message}`);

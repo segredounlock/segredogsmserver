@@ -41,6 +41,9 @@ export const AdminApiSettings = () => {
   const [visibleKeys, setVisibleKeys] = useState<Set<string>>(new Set());
   const [balances, setBalances] = useState<Record<string, { balance: string; currency: string }>>({});
   const [syncDialogConnId, setSyncDialogConnId] = useState<string | null>(null);
+  const [syncLog, setSyncLog] = useState<{ type: string; name: string; credit: number | null }[]>([]);
+  const [syncLogOpen, setSyncLogOpen] = useState(false);
+  const [syncLogStatus, setSyncLogStatus] = useState<'idle' | 'syncing' | 'done' | 'error'>('idle');
   const [syncOptions, setSyncOptions] = useState({
     imei: true, file: true, model: true, provider: true, mep: true,
   });
@@ -199,6 +202,9 @@ export const AdminApiSettings = () => {
   const syncConnection = async (id: string, options?: typeof syncOptions, deleteBefore?: typeof deleteBeforeSync, advanced?: typeof advancedOptions) => {
     setSyncingId(id);
     setSyncDialogConnId(null);
+    setSyncLog([]);
+    setSyncLogStatus('syncing');
+    setSyncLogOpen(true);
     try {
       const { data, error } = await supabase.functions.invoke('dhrufusion-sync', {
         body: {
@@ -212,7 +218,16 @@ export const AdminApiSettings = () => {
       if (error) throw error;
       if (data?.success) {
         const r = data.results;
+
+        // Animate log entries
+        const services = r.services || [];
+        for (let i = 0; i < services.length; i++) {
+          await new Promise(resolve => setTimeout(resolve, 30));
+          setSyncLog(prev => [...prev, services[i]]);
+        }
+
         if (r.errors?.length) {
+          setSyncLogStatus('error');
           toast({
             title: 'Erro ao sincronizar',
             description: r.errors.join(' | '),
@@ -221,22 +236,14 @@ export const AdminApiSettings = () => {
           return;
         }
 
-        const parts: string[] = [];
-        if (r.imei) parts.push(`IMEI: ${r.imei}`);
-        if (r.file) parts.push(`Arquivo: ${r.file}`);
-        if (r.model) parts.push(`Modelos: ${r.model}`);
-        if (r.provider) parts.push(`Providers: ${r.provider}`);
-        if (r.mep) parts.push(`MEP: ${r.mep}`);
-
-        toast({
-          title: '✅ Sincronizado!',
-          description: parts.join(', ') || 'Nenhum serviço encontrado',
-        });
+        setSyncLogStatus('done');
         queryClient.invalidateQueries({ queryKey: ['api_connections'] });
         queryClient.invalidateQueries({ queryKey: ['cached_services_counts'] });
       }
     } catch (err: any) {
+      setSyncLogStatus('error');
       const parsed = await parseDhruFusionError(err);
+      setSyncLog(prev => [...prev, { type: 'ERROR', name: formatDhruErrorMessage(parsed.message, parsed.suggestedIp), credit: null }]);
       toast({
         title: 'Erro ao sincronizar',
         description: formatDhruErrorMessage(parsed.message, parsed.suggestedIp),
@@ -573,6 +580,51 @@ export const AdminApiSettings = () => {
               Salvar Alterações
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Sync Log Terminal Dialog */}
+      <Dialog open={syncLogOpen} onOpenChange={(open) => { if (!open && syncLogStatus !== 'syncing') setSyncLogOpen(false); }}>
+        <DialogContent className="max-w-2xl max-h-[80vh]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              {syncLogStatus === 'syncing' && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
+              {syncLogStatus === 'done' && <CheckCircle className="h-4 w-4 text-green-500" />}
+              {syncLogStatus === 'error' && <AlertTriangle className="h-4 w-4 text-destructive" />}
+              Sync Log
+            </DialogTitle>
+          </DialogHeader>
+          <div className="bg-[#0d1117] rounded-lg p-4 font-mono text-xs overflow-y-auto max-h-[50vh] border border-border/30">
+            {syncLog.length === 0 && syncLogStatus === 'syncing' && (
+              <p className="text-muted-foreground animate-pulse">Conectando à API...</p>
+            )}
+            {syncLog.map((entry, i) => (
+              <div key={i} className={`py-0.5 ${entry.type === 'ERROR' ? 'text-red-400' : ''}`}>
+                {entry.type === 'ERROR' ? (
+                  <span className="text-red-400">✗ {entry.name}</span>
+                ) : (
+                  <span>
+                    <span className="text-blue-400">{entry.type}</span>
+                    <span className="text-muted-foreground"> :: </span>
+                    <span className="text-emerald-300">{entry.name}</span>
+                    {entry.credit != null && (
+                      <span className="text-yellow-400"> – {entry.credit.toFixed(2)}</span>
+                    )}
+                  </span>
+                )}
+              </div>
+            ))}
+            {syncLogStatus === 'done' && (
+              <div className="mt-3 pt-2 border-t border-border/20">
+                <span className="text-green-400">✔ Successfully synchronized</span>
+              </div>
+            )}
+          </div>
+          {syncLogStatus !== 'syncing' && (
+            <Button variant="outline" className="w-full mt-2" onClick={() => setSyncLogOpen(false)}>
+              Fechar
+            </Button>
+          )}
         </DialogContent>
       </Dialog>
     </div>
