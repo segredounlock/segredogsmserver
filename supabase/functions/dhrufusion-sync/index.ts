@@ -205,6 +205,8 @@ Deno.serve(async (req) => {
       const apiUrl = normalizeUrl(conn.api_url);
       const syncOptions = body.options || { imei: true, file: true, model: false, provider: false, mep: false };
       const deleteBeforeSync = body.deleteBeforeSync || {};
+      const advancedOptions = body.advancedOptions || { skipFraudCheck: false, removeEmoji: false, slowSync: false };
+      const SLOW_DELAY = advancedOptions.slowSync ? 1500 : 0;
       const results: Record<string, number> & { errors: string[] } = { imei: 0, file: 0, model: 0, provider: 0, mep: 0, errors: [] };
 
       // Sync IMEI services
