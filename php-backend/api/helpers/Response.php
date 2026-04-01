@@ -25,7 +25,7 @@ class Response
     /**
      * Resposta de sucesso
      */
-    public static function success(mixed $data, string $message = 'Operação realizada com sucesso', string $requestId = ''): void
+    public static function success($data, string $message = 'Operação realizada com sucesso', string $requestId = ''): void
     {
         self::send([
             'success' => true,
