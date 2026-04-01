@@ -16,6 +16,9 @@ import { AdminFinanceiro } from '@/components/admin/AdminFinanceiro';
 import { AdminLogs } from '@/components/admin/AdminLogs';
 import { AdminSecurity } from '@/components/admin/AdminSecurity';
 import { AdminBanners } from '@/components/admin/AdminBanners';
+import { AdminTransacoes } from '@/components/admin/AdminTransacoes';
+import { AdminGateways } from '@/components/admin/AdminGateways';
+import { AdminSettings } from '@/components/admin/AdminSettings';
 
 const Admin = () => {
   const { user, isAdmin, loading: authLoading } = useAuth();
@@ -48,23 +51,28 @@ const Admin = () => {
   return (
     <AdminLayout>
       <Routes>
-        <Route index element={
-          <AdminDashboard orders={allOrders} ordersLoading={ordersLoading} />
-        } />
-        <Route path="orders" element={
-          <AdminOrders orders={allOrders} ordersLoading={ordersLoading} onRefresh={() => refetchOrders()} />
-        } />
+        <Route index element={<AdminDashboard orders={allOrders} ordersLoading={ordersLoading} />} />
+        <Route path="orders" element={<AdminOrders orders={allOrders} ordersLoading={ordersLoading} onRefresh={() => refetchOrders()} />} />
         <Route path="services" element={<AdminServices />} />
         <Route path="customers" element={<AdminCustomers />} />
+        <Route path="crm" element={<AdminPlaceholder title="CRM & Fidelidade" description="Programa de fidelidade, pontos e níveis dos clientes" />} />
+        <Route path="transacoes" element={<AdminTransacoes />} />
         <Route path="financeiro" element={<AdminFinanceiro />} />
+        <Route path="chat" element={<AdminPlaceholder title="Bate-Papo" description="Chat geral da comunidade e mensagens" />} />
+        <Route path="notificacoes" element={<AdminPlaceholder title="Notificações" description="Gerenciar notificações push e avisos para clientes" />} />
+        <Route path="support" element={<AdminPlaceholder title="Suporte" description="Sistema de tickets e atendimento ao cliente" />} />
+        <Route path="logs" element={<AdminLogs />} />
+        <Route path="bot-menu" element={<AdminPlaceholder title="Menu do Bot" description="Configuração do bot Telegram e comandos" />} />
+        <Route path="mini-app" element={<AdminPlaceholder title="Mini App" description="Configuração do Mini App Telegram" />} />
+        <Route path="gateways" element={<AdminGateways />} />
+        <Route path="mercado-vip" element={<AdminPlaceholder title="Mercado VIP" description="Produtos exclusivos e marketplace VIP" />} />
+        <Route path="cupons" element={<AdminPlaceholder title="Cupons" description="Gerenciar cupons de desconto e promoções" />} />
+        <Route path="docs" element={<AdminPlaceholder title="Documentação" description="Documentação do sistema e API" />} />
+        <Route path="settings" element={<AdminSettings />} />
         <Route path="account" element={<AdminAccount />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="api-settings" element={<AdminApiSettings />} />
-        <Route path="logs" element={<AdminLogs />} />
         <Route path="security" element={<AdminSecurity />} />
-        <Route path="retail-orders" element={<AdminPlaceholder title="Pedidos Varejo" description="Carrinho de compras e pedidos de varejo" />} />
-        <Route path="support" element={<AdminPlaceholder title="Suporte / Tickets" description="Sistema de tickets e atendimento ao cliente" />} />
-        <Route path="settings" element={<AdminPlaceholder title="Configurações" description="Configurações gerais do sistema" />} />
         <Route path="banners" element={<AdminBanners />} />
         <Route path="help" element={<AdminPlaceholder title="Ajuda" description="Documentação e tutoriais" />} />
       </Routes>

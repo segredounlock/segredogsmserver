@@ -23,6 +23,15 @@ import {
   Activity,
   Globe,
   Megaphone,
+  CreditCard,
+  Bell,
+  Bot,
+  AppWindow,
+  Store,
+  Ticket,
+  FileText,
+  Crown,
+  Heart,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -45,7 +54,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
-// Glow map per icon color
 const glowMap: Record<string, string> = {
   'text-red-500': 'rgba(239,68,68,0.5)',
   'text-blue-400': 'rgba(96,165,250,0.5)',
@@ -60,6 +68,10 @@ const glowMap: Record<string, string> = {
   'text-sky-400': 'rgba(56,189,248,0.5)',
   'text-rose-400': 'rgba(251,113,133,0.5)',
   'text-violet-400': 'rgba(167,139,250,0.5)',
+  'text-lime-400': 'rgba(163,230,53,0.5)',
+  'text-teal-400': 'rgba(45,212,191,0.5)',
+  'text-indigo-400': 'rgba(129,140,248,0.5)',
+  'text-fuchsia-400': 'rgba(232,121,249,0.5)',
 };
 
 interface MenuItem {
@@ -76,34 +88,43 @@ export function AdminSidebar() {
   const collapsed = state === 'collapsed';
   const location = useLocation();
 
-  const gestaoItems: MenuItem[] = [
+  const principalItems: MenuItem[] = [
     { title: 'Dashboard', url: '/admin', icon: LayoutDashboard, color: 'text-red-500' },
-    { title: 'Serviços / Loja', url: '/admin/services', icon: Smartphone, color: 'text-blue-400' },
-    { title: 'Pedidos', url: '/admin/orders', icon: Package, color: 'text-amber-400' },
-    { title: 'Pedidos Varejo', url: '/admin/retail-orders', icon: ShoppingCart, color: 'text-green-400' },
+    { title: 'Produtos', url: '/admin/services', icon: Smartphone, color: 'text-blue-400' },
+    { title: 'Pedidos', url: '/admin/orders', icon: ShoppingCart, color: 'text-amber-400' },
   ];
 
-  const crmItems: MenuItem[] = [
-    { title: 'Clientes / CRM', url: '/admin/customers', icon: Users, color: 'text-purple-400' },
-    { title: 'Financeiro', url: '/admin/financeiro', icon: Wallet, color: 'text-emerald-400' },
+  const usuariosItems: MenuItem[] = [
+    { title: 'Usuários', url: '/admin/customers', icon: Users, color: 'text-purple-400' },
+    { title: 'CRM & Fidelidade', url: '/admin/crm', icon: Crown, color: 'text-yellow-400' },
   ];
 
-  const suporteItems: MenuItem[] = [
-    { title: 'Suporte / Tickets', url: '/admin/support', icon: MessageSquare, color: 'text-cyan-400' },
+  const financeiroItems: MenuItem[] = [
+    { title: 'Transações', url: '/admin/transacoes', icon: Wallet, color: 'text-emerald-400' },
+    { title: 'Financeiro', url: '/admin/financeiro', icon: BarChart3, color: 'text-green-400' },
+  ];
+
+  const comunicacaoItems: MenuItem[] = [
+    { title: 'Bate-Papo', url: '/admin/chat', icon: MessageSquare, color: 'text-cyan-400' },
+    { title: 'Notificações', url: '/admin/notificacoes', icon: Bell, color: 'text-orange-400' },
+    { title: 'Suporte', url: '/admin/support', icon: HelpCircle, color: 'text-pink-400' },
   ];
 
   const sistemaItems: MenuItem[] = [
-    { title: 'Relatórios', url: '/admin/reports', icon: BarChart3, color: 'text-orange-400' },
-    { title: 'Logs & Auditoria', url: '/admin/logs', icon: Activity, color: 'text-yellow-400' },
+    { title: 'Logs', url: '/admin/logs', icon: Activity, color: 'text-yellow-400' },
+    { title: 'Menu do Bot', url: '/admin/bot-menu', icon: Bot, color: 'text-teal-400' },
+    { title: 'Mini App', url: '/admin/mini-app', icon: AppWindow, color: 'text-indigo-400' },
+  ];
+
+  const integracoesItems: MenuItem[] = [
+    { title: 'Gateways', url: '/admin/gateways', icon: CreditCard, color: 'text-rose-400' },
+    { title: 'Mercado VIP', url: '/admin/mercado-vip', icon: Store, color: 'text-fuchsia-400' },
+    { title: 'Cupons', url: '/admin/cupons', icon: Ticket, color: 'text-lime-400' },
   ];
 
   const configItems: MenuItem[] = [
-    { title: 'Configurações', url: '/admin/settings', icon: Settings, color: 'text-sky-400' },
-    { title: 'Banners', url: '/admin/banners', icon: Megaphone, color: 'text-yellow-400' },
-    { title: 'Config. API', url: '/admin/api-settings', icon: Key, color: 'text-pink-400' },
-    { title: 'Conta API', url: '/admin/account', icon: Server, color: 'text-violet-400' },
-    { title: 'Segurança', url: '/admin/security', icon: Shield, color: 'text-rose-400' },
-    { title: 'Ajuda', url: '/admin/help', icon: HelpCircle, color: 'text-emerald-400' },
+    { title: 'Documentação', url: '/admin/docs', icon: FileText, color: 'text-sky-400' },
+    { title: 'Configurações', url: '/admin/settings', icon: Settings, color: 'text-violet-400' },
   ];
 
   const isActive = (path: string) =>
@@ -126,11 +147,7 @@ export function AdminSidebar() {
         const idx = startIndex + i;
         return (
           <SidebarMenuItem key={item.url}>
-            <SidebarMenuButton
-              asChild
-              isActive={active}
-              tooltip={item.title}
-            >
+            <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
               <NavLink
                 to={item.url}
                 className={`transition-all duration-200 ${active
@@ -165,11 +182,13 @@ export function AdminSidebar() {
   );
 
   const groups = [
-    { label: 'Gestão', items: gestaoItems, startIdx: 0 },
-    { label: 'Usuários & Financeiro', items: crmItems, startIdx: 4 },
-    { label: 'Suporte', items: suporteItems, startIdx: 6 },
-    { label: 'Sistema', items: sistemaItems, startIdx: 7 },
-    { label: 'Configurações', items: configItems, startIdx: 9 },
+    { label: 'Principal', items: principalItems, startIdx: 0 },
+    { label: 'Usuários', items: usuariosItems, startIdx: 3 },
+    { label: 'Financeiro', items: financeiroItems, startIdx: 5 },
+    { label: 'Comunicação', items: comunicacaoItems, startIdx: 7 },
+    { label: 'Sistema', items: sistemaItems, startIdx: 10 },
+    { label: 'Integrações', items: integracoesItems, startIdx: 13 },
+    { label: 'Configurações', items: configItems, startIdx: 16 },
   ];
 
   return (
@@ -191,7 +210,6 @@ export function AdminSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        {/* Back button */}
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -202,10 +220,7 @@ export function AdminSidebar() {
                     className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
                     activeClassName=""
                   >
-                    <motion.div
-                      whileHover={{ x: -3 }}
-                      transition={{ type: 'spring', stiffness: 300 }}
-                    >
+                    <motion.div whileHover={{ x: -3 }} transition={{ type: 'spring', stiffness: 300 }}>
                       <ArrowLeft className="h-4 w-4" />
                     </motion.div>
                     {!collapsed && <span>Voltar ao Painel</span>}
