@@ -513,6 +513,20 @@ export const AdminApiSettings = () => {
                 Sincronizar MEP list
               </label>
               <Separator />
+              <p className="text-xs text-muted-foreground font-semibold">Configurar meus serviços:</p>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={setupServices.imei} onChange={e => setSetupServices(p => ({ ...p, imei: e.target.checked }))} className="rounded" />
+                Configurar meus serviços IMEI iguais aos desta API
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={setupServices.server} onChange={e => setSetupServices(p => ({ ...p, server: e.target.checked }))} className="rounded" />
+                Configurar meus serviços Server iguais aos desta API
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={setupServices.remote} onChange={e => setSetupServices(p => ({ ...p, remote: e.target.checked }))} className="rounded" />
+                Configurar meus serviços Remote iguais aos desta API
+              </label>
+              <Separator />
               <p className="text-xs text-muted-foreground font-semibold">Limpar antes de sincronizar:</p>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={deleteBeforeSync.model} onChange={e => setDeleteBeforeSync(p => ({ ...p, model: e.target.checked }))} className="rounded" />
