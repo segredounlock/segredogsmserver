@@ -9,6 +9,7 @@ import { Search, Settings } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
+import { getDisplayName, getUserInitials } from '@/lib/user-utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { motion } from 'framer-motion';
 import { useRef, useCallback } from 'react';
@@ -36,16 +37,8 @@ const SidebarHoverWrapper = () => {
 export const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
 
-  const displayName = user?.user_metadata?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'User';
-
-  const initials = user?.user_metadata?.full_name
-    ? user.user_metadata.full_name
-        .split(' ')
-        .map((n: string) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2)
-    : user?.email?.slice(0, 2).toUpperCase() || 'U';
+  const displayName = getDisplayName(user);
+  const initials = getUserInitials(user);
 
   return (
     <SidebarProvider defaultOpen={false}>

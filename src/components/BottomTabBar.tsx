@@ -17,17 +17,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 
-const glowMap: Record<string, string> = {
-  'text-red-500': 'rgba(239,68,68,0.5)',
-  'text-blue-500': 'rgba(59,130,246,0.5)',
-  'text-emerald-500': 'rgba(16,185,129,0.5)',
-  'text-amber-500': 'rgba(245,158,11,0.5)',
-  'text-purple-500': 'rgba(168,85,247,0.5)',
-  'text-cyan-500': 'rgba(6,182,212,0.5)',
-  'text-pink-500': 'rgba(236,72,153,0.5)',
-  'text-yellow-500': 'rgba(234,179,8,0.5)',
-  'text-orange-500': 'rgba(249,115,22,0.5)',
-};
+import { getGlow, getGlowSolid } from '@/lib/glow-utils';
 
 interface Tab {
   label: string;
@@ -95,7 +85,7 @@ export const BottomTabBar = () => {
             <div className="flex-1 overflow-y-auto px-3 pb-20">
               {allMoreTabs.map((tab, i) => {
                 const active = isActive(tab.url);
-                const glow = glowMap[tab.color] || 'rgba(148,163,184,0.3)';
+                const glow = getGlow(tab.color);
                 return (
                   <motion.button
                     key={tab.url}
@@ -131,7 +121,7 @@ export const BottomTabBar = () => {
           <div className="relative flex items-center justify-around px-2 py-2">
             {mainTabs.map((tab, i) => {
               const active = isActive(tab.url);
-              const glow = glowMap[tab.color] || 'rgba(148,163,184,0.3)';
+              const glow = getGlow(tab.color);
               return (
                 <button
                   key={tab.url}
@@ -144,7 +134,7 @@ export const BottomTabBar = () => {
                     <motion.div
                       layoutId="tab-indicator"
                       className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full"
-                      style={{ backgroundColor: glow.replace('0.5)', '1)') }}
+                      style={{ backgroundColor: getGlowSolid(tab.color) }}
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                     />
                   )}

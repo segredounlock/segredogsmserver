@@ -37,15 +37,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
-// Color-to-glow mapping (section 18.2)
-const glowMap: Record<string, string> = {
-  'text-red-500': 'rgba(239,68,68,0.5)',
-  'text-blue-400': 'rgba(96,165,250,0.5)',
-  'text-amber-400': 'rgba(251,191,36,0.5)',
-  'text-emerald-400': 'rgba(16,185,129,0.5)',
-  'text-purple-400': 'rgba(139,92,246,0.5)',
-  'text-cyan-400': 'rgba(34,211,238,0.5)',
-};
+import { getGlow } from '@/lib/glow-utils';
+import { getUserInitials, getDisplayName } from '@/lib/user-utils';
 
 interface MenuItem {
   title: string;
@@ -79,22 +72,14 @@ export function AppSidebar() {
   const isActive = (path: string) =>
     path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
 
-  const initials = user?.user_metadata?.full_name
-    ? user.user_metadata.full_name
-        .split(' ')
-        .map((n: string) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2)
-    : user?.email?.slice(0, 2).toUpperCase() || 'U';
-
-  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'User';
+  const initials = getUserInitials(user);
+  const displayName = getDisplayName(user);
 
   const renderMenuGroup = (items: MenuItem[], startIndex: number) => (
     <SidebarMenu>
       {items.map((item, i) => {
         const active = isActive(item.url);
-        const glow = glowMap[item.color] || 'rgba(148,163,184,0.3)';
+        const glow = getGlow(item.color);
         const idx = startIndex + i;
         return (
           <SidebarMenuItem key={item.url}>

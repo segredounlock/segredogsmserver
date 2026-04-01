@@ -1,8 +1,10 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { getGreeting, formatDateBR, formatDateTimeBR, formatWeekdayShort } from '@/lib/brazil-time';
+import { statusColors } from '@/lib/order-utils';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
+import { getDisplayName } from '@/lib/user-utils';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { WelcomeBanners } from '@/components/WelcomeBanners';
 import { AnimatedCounter } from '@/components/AnimatedCounter';
@@ -16,13 +18,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { mockOrders, mockChartData } from '@/lib/mockData';
 import { motion } from 'framer-motion';
 
-const statusColors: Record<string, string> = {
-  pending: 'bg-warning/10 text-warning border-warning/20',
-  processing: 'bg-primary/10 text-primary border-primary/20',
-  completed: 'bg-success/10 text-success border-success/20',
-  cancelled: 'bg-destructive/10 text-destructive border-destructive/20',
-  rejected: 'bg-destructive/10 text-destructive border-destructive/20',
-};
+
 
 const Index = () => {
   const { t } = useLanguage();
@@ -73,7 +69,7 @@ const Index = () => {
 
   // Time-based greeting like GG Store
   const greeting = getGreeting();
-  const displayName = user?.user_metadata?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'User';
+  const displayName = getDisplayName(user);
 
   const statCards = [
     { icon: ShoppingCart, value: stats.total, label: 'Total de Pedidos', color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
