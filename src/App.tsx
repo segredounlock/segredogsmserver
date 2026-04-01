@@ -16,6 +16,7 @@ import Admin from "./pages/Admin";
 import Balance from "./pages/Balance";
 import Transactions from "./pages/Transactions";
 import Support from "./pages/Support";
+import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
