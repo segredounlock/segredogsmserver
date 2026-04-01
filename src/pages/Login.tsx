@@ -9,10 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
+import { translateAuthError } from '@/lib/authErrors';
 import { lovable } from '@/integrations/lovable/index';
 
 const Login = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { toast } = useToast();
   const { signIn } = useAuth();
   const navigate = useNavigate();
@@ -25,7 +26,7 @@ const Login = () => {
     setLoading(true);
     const { error } = await signIn(email, password);
     if (error) {
-      toast({ title: t('common.error'), description: error.message, variant: 'destructive' });
+      toast({ title: t('common.error'), description: translateAuthError(error.message, language), variant: 'destructive' });
     } else {
       navigate('/services');
     }

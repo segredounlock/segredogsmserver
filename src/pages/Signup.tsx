@@ -9,10 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
+import { translateAuthError } from '@/lib/authErrors';
 import { lovable } from '@/integrations/lovable/index';
 
 const Signup = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { toast } = useToast();
   const { signUp } = useAuth();
   const navigate = useNavigate();
@@ -31,7 +32,7 @@ const Signup = () => {
     setLoading(true);
     const { error } = await signUp(email, password, name);
     if (error) {
-      toast({ title: t('common.error'), description: error.message, variant: 'destructive' });
+      toast({ title: t('common.error'), description: translateAuthError(error.message, language), variant: 'destructive' });
     } else {
       toast({ title: 'Success', description: 'Account created successfully!' });
       navigate('/services');
