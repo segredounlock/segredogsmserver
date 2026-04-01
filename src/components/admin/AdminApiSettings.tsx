@@ -4,278 +4,363 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
-import { RefreshCw, AlertTriangle, Server, Key, DollarSign, Globe, CheckCircle, Loader2, Eye, EyeOff, Copy, ExternalLink } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  RefreshCw, AlertTriangle, Plus, Trash2, Eye, EyeOff, Copy,
+  CheckCircle, Loader2, Server, Wifi, WifiOff, Settings2
+} from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
-interface AdminApiSettingsProps {
-  accountInfo: any;
-  accountError: { message?: string; ipIssue?: boolean; suggestedIp?: string } | null;
-  accountLoading: boolean;
-  onRefresh: () => void;
+interface Connection {
+  id: string;
+  name: string;
+  api_url: string;
+  username: string;
+  api_key: string;
+  is_active: boolean;
+  last_sync_at: string | null;
+  last_error: string | null;
+  created_at: string;
 }
 
-export const AdminApiSettings = ({ accountInfo, accountError, accountLoading, onRefresh }: AdminApiSettingsProps) => {
+export const AdminApiSettings = () => {
   const { toast } = useToast();
-  const [showApiKey, setShowApiKey] = useState(false);
+  const queryClient = useQueryClient();
+  const [showAddDialog, setShowAddDialog] = useState(false);
+  const [testingId, setTestingId] = useState<string | null>(null);
+  const [syncingId, setSyncingId] = useState<string | null>(null);
+  const [visibleKeys, setVisibleKeys] = useState<Set<string>>(new Set());
 
-  const success = accountInfo?.SUCCESS?.[0] || accountInfo?.SUCCESS || accountInfo;
+  // Form state for new connection
+  const [newConn, setNewConn] = useState({ name: '', api_url: '', username: '', api_key: '' });
 
-  const apiConfig = {
-    name: 'COSMIM www.unlock-ro.com',
-    apiUrl: 'https://www.unlock-ro.com',
-    username: success?.USERNAME || '—',
-    apiKey: '••••••••••••••••••••',
-    currency: success?.CURRENCY || 'Auto',
-    balance: success?.BALANCE || '—',
-    ip: success?.APIIP || '—',
-    email: success?.EMAIL || '—',
+  // Fetch connections
+  const { data: connections = [], isLoading } = useQuery({
+    queryKey: ['api_connections'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('api_connections')
+        .select('*')
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      return data as Connection[];
+    },
+  });
+
+  // Fetch cached service counts
+  const { data: serviceCounts = {} } = useQuery({
+    queryKey: ['cached_services_counts'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('cached_services')
+        .select('connection_id, service_type');
+      if (error) throw error;
+      const counts: Record<string, { imei: number; file: number }> = {};
+      for (const row of data || []) {
+        const id = (row as any).connection_id;
+        if (!counts[id]) counts[id] = { imei: 0, file: 0 };
+        counts[id][(row as any).service_type as 'imei' | 'file']++;
+      }
+      return counts;
+    },
+  });
+
+  // Add connection
+  const addMutation = useMutation({
+    mutationFn: async (conn: typeof newConn) => {
+      const { error } = await supabase.from('api_connections').insert({
+        name: conn.name,
+        api_url: conn.api_url,
+        username: conn.username,
+        api_key: conn.api_key,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['api_connections'] });
+      setNewConn({ name: '', api_url: '', username: '', api_key: '' });
+      setShowAddDialog(false);
+      toast({ title: 'Conexão adicionada!' });
+    },
+    onError: (err: any) => {
+      toast({ title: 'Erro', description: err.message, variant: 'destructive' });
+    },
+  });
+
+  // Delete connection
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('api_connections').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['api_connections'] });
+      queryClient.invalidateQueries({ queryKey: ['cached_services_counts'] });
+      toast({ title: 'Conexão removida' });
+    },
+  });
+
+  // Toggle active
+  const toggleMutation = useMutation({
+    mutationFn: async ({ id, active }: { id: string; active: boolean }) => {
+      const { error } = await supabase.from('api_connections').update({ is_active: active }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['api_connections'] }),
+  });
+
+  // Test connection
+  const testConnection = async (id: string) => {
+    setTestingId(id);
+    try {
+      const { data, error } = await supabase.functions.invoke('dhrufusion-sync', {
+        body: { action: 'test', connectionId: id },
+      });
+      if (error) throw error;
+      if (data?.success) {
+        const info = data.data?.SUCCESS?.[0] || data.data?.SUCCESS || data.data;
+        toast({
+          title: '✅ Conexão OK!',
+          description: `Saldo: ${info?.BALANCE || '?'} ${info?.CURRENCY || ''}`,
+        });
+      } else {
+        toast({ title: 'Falhou', description: data?.error, variant: 'destructive' });
+      }
+    } catch (err: any) {
+      const msg = err?.message || 'Erro ao testar';
+      toast({ title: 'Erro de conexão', description: msg, variant: 'destructive' });
+    } finally {
+      setTestingId(null);
+    }
   };
 
-  const copyToClipboard = (text: string, label: string) => {
+  // Sync services
+  const syncConnection = async (id: string) => {
+    setSyncingId(id);
+    try {
+      const { data, error } = await supabase.functions.invoke('dhrufusion-sync', {
+        body: { action: 'sync', connectionId: id },
+      });
+      if (error) throw error;
+      if (data?.success) {
+        const r = data.results;
+        toast({
+          title: '✅ Sincronizado!',
+          description: `IMEI: ${r.imei} serviços, Arquivo: ${r.file} serviços${r.errors?.length ? ` (${r.errors.length} erros)` : ''}`,
+        });
+        queryClient.invalidateQueries({ queryKey: ['api_connections'] });
+        queryClient.invalidateQueries({ queryKey: ['cached_services_counts'] });
+      }
+    } catch (err: any) {
+      toast({ title: 'Erro ao sincronizar', description: err.message, variant: 'destructive' });
+    } finally {
+      setSyncingId(null);
+    }
+  };
+
+  // Sync all
+  const syncAll = async () => {
+    setSyncingId('all');
+    try {
+      const { data, error } = await supabase.functions.invoke('dhrufusion-sync', {
+        body: { action: 'sync_all' },
+      });
+      if (error) throw error;
+      toast({ title: '✅ Todas sincronizadas!' });
+      queryClient.invalidateQueries({ queryKey: ['api_connections'] });
+      queryClient.invalidateQueries({ queryKey: ['cached_services_counts'] });
+    } catch (err: any) {
+      toast({ title: 'Erro', description: err.message, variant: 'destructive' });
+    } finally {
+      setSyncingId(null);
+    }
+  };
+
+  const toggleKeyVisibility = (id: string) => {
+    const next = new Set(visibleKeys);
+    next.has(id) ? next.delete(id) : next.add(id);
+    setVisibleKeys(next);
+  };
+
+  const copy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     toast({ title: `${label} copiado!` });
   };
+
+  const maskKey = (key: string) => key.slice(0, 4) + '••••••••' + key.slice(-4);
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-heading text-2xl font-bold md:text-3xl">Configurações da API</h1>
-          <p className="text-sm text-muted-foreground mt-1">Gerencie a conexão com o servidor DhruFusion</p>
+          <h1 className="font-heading text-2xl font-bold md:text-3xl">Conexões API</h1>
+          <p className="text-sm text-muted-foreground mt-1">Gerencie múltiplas conexões DhruFusion</p>
         </div>
-        <Button variant="outline" size="sm" onClick={onRefresh}>
-          <RefreshCw className="h-4 w-4 mr-2" /> Atualizar
-        </Button>
-      </div>
-
-      {accountError && (
-        <Alert variant="destructive" className="border-destructive/30 bg-destructive/5">
-          <AlertTriangle className="h-4 w-4" />
-          <AlertDescription>
-            {accountError.ipIssue && accountError.suggestedIp ? (
-              <>Autorize este IP no DhruFusion: <strong className="font-mono">{accountError.suggestedIp}</strong>. Vá em Perfil → API Access e clique em "Restabelecer/Renovar".</>
-            ) : (
-              accountError.message
-            )}
-          </AlertDescription>
-        </Alert>
-      )}
-
-      <Tabs defaultValue="config" className="space-y-4">
-        <TabsList className="bg-muted/50 p-1">
-          <TabsTrigger value="config" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            Configuração
-          </TabsTrigger>
-          <TabsTrigger value="status" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            Status
-          </TabsTrigger>
-          <TabsTrigger value="sync" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">
-            Sincronizar
-          </TabsTrigger>
-        </TabsList>
-
-        {/* Config Tab */}
-        <TabsContent value="config">
-          {accountLoading ? (
-            <div className="space-y-4">
-              {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
-            </div>
-          ) : (
-            <Card className="border-0 shadow-sm">
-              <CardHeader>
-                <CardTitle className="text-lg">Conexão DhruFusion</CardTitle>
-                <CardDescription>Dados da API conectada ao servidor</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-5">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label className="text-muted-foreground text-xs">Nome</Label>
-                    <Input value={apiConfig.name} readOnly className="bg-muted/50 border-0 font-medium" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-muted-foreground text-xs">API URL</Label>
-                    <div className="flex gap-2">
-                      <Input value={apiConfig.apiUrl} readOnly className="bg-muted/50 border-0 font-mono text-sm" />
-                      <Button variant="ghost" size="icon" onClick={() => window.open(apiConfig.apiUrl, '_blank')}>
-                        <ExternalLink className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-muted-foreground text-xs">Username</Label>
-                    <div className="flex gap-2">
-                      <Input value={apiConfig.username} readOnly className="bg-muted/50 border-0 font-medium" />
-                      <Button variant="ghost" size="icon" onClick={() => copyToClipboard(apiConfig.username, 'Username')}>
-                        <Copy className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-muted-foreground text-xs">API Key</Label>
-                    <div className="flex gap-2">
-                      <Input
-                        value={showApiKey ? '(armazenada como secret)' : apiConfig.apiKey}
-                        readOnly
-                        type={showApiKey ? 'text' : 'password'}
-                        className="bg-muted/50 border-0 font-mono text-sm"
-                      />
-                      <Button variant="ghost" size="icon" onClick={() => setShowApiKey(!showApiKey)}>
-                        {showApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                    <p className="text-[10px] text-muted-foreground">A API Key é armazenada de forma segura como secret no servidor.</p>
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-muted-foreground text-xs">Moeda</Label>
-                    <Input value={apiConfig.currency} readOnly className="bg-muted/50 border-0" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label className="text-muted-foreground text-xs">IP Autorizado</Label>
-                    <div className="flex gap-2">
-                      <Input value={apiConfig.ip} readOnly className="bg-muted/50 border-0 font-mono text-sm" />
-                      <Button variant="ghost" size="icon" onClick={() => copyToClipboard(apiConfig.ip, 'IP')}>
-                        <Copy className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </div>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={syncAll}
+            disabled={syncingId === 'all' || connections.filter(c => c.is_active).length === 0}
+          >
+            {syncingId === 'all' ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <RefreshCw className="h-4 w-4 mr-2" />}
+            Sincronizar Todas
+          </Button>
+          <Dialog open={showAddDialog} onOpenChange={setShowAddDialog}>
+            <DialogTrigger asChild>
+              <Button size="sm"><Plus className="h-4 w-4 mr-2" /> Nova Conexão</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Adicionar Conexão DhruFusion</DialogTitle>
+              </DialogHeader>
+              <div className="space-y-4 pt-4">
+                <div className="space-y-2">
+                  <Label>Nome</Label>
+                  <Input placeholder="Ex: COSMIM unlock-ro.com" value={newConn.name} onChange={e => setNewConn({ ...newConn, name: e.target.value })} />
                 </div>
-
-                <Separator />
-
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Badge variant={accountInfo ? 'default' : 'destructive'} className="text-xs">
-                      {accountInfo ? 'Ativo' : 'Desconectado'}
-                    </Badge>
-                    <span className="text-sm text-muted-foreground">
-                      Saldo: <strong className="text-foreground">{apiConfig.balance}</strong>
-                    </span>
-                  </div>
+                <div className="space-y-2">
+                  <Label>URL da API</Label>
+                  <Input placeholder="https://www.unlock-ro.com" value={newConn.api_url} onChange={e => setNewConn({ ...newConn, api_url: e.target.value })} />
                 </div>
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
-
-        {/* Status Tab */}
-        <TabsContent value="status">
-          <Card className="border-0 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg">Status da Conexão</CardTitle>
-              <CardDescription>Verificação de conectividade com a API</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {accountLoading ? (
-                <div className="flex items-center gap-3 py-4">
-                  <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                  <span className="text-sm text-muted-foreground">Verificando conexão...</span>
+                <div className="space-y-2">
+                  <Label>Username</Label>
+                  <Input placeholder="seu_usuario" value={newConn.username} onChange={e => setNewConn({ ...newConn, username: e.target.value })} />
                 </div>
-              ) : (
-                <div className="space-y-3">
-                  <StatusRow
-                    label="API Acessível"
-                    ok={!!accountInfo && !accountError}
-                    detail={accountError ? accountError.message : 'Conectado com sucesso'}
-                  />
-                  <StatusRow
-                    label="IP Autorizado"
-                    ok={!accountError?.ipIssue}
-                    detail={accountError?.ipIssue ? `IP não autorizado${accountError.suggestedIp ? `: ${accountError.suggestedIp}` : ''}` : 'IP aceito pelo servidor'}
-                  />
-                  <StatusRow
-                    label="Credenciais Válidas"
-                    ok={!!accountInfo}
-                    detail={accountInfo ? 'Username e API Key válidos' : 'Verifique as credenciais'}
-                  />
-                  <StatusRow
-                    label="Saldo Disponível"
-                    ok={!!success?.BALANCE && parseFloat(success.BALANCE) > 0}
-                    detail={success?.BALANCE ? `Saldo: ${success.BALANCE}` : 'Sem informação de saldo'}
-                  />
+                <div className="space-y-2">
+                  <Label>API Key</Label>
+                  <Input placeholder="XXX-XXX-XXX-XXX" value={newConn.api_key} onChange={e => setNewConn({ ...newConn, api_key: e.target.value })} />
                 </div>
-              )}
-
-              <Separator />
-              <Button variant="outline" size="sm" onClick={onRefresh}>
-                <RefreshCw className="h-4 w-4 mr-2" /> Testar Conexão
-              </Button>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Sync Tab */}
-        <TabsContent value="sync">
-          <Card className="border-0 shadow-sm">
-            <CardHeader>
-              <CardTitle className="text-lg">Sincronização</CardTitle>
-              <CardDescription>Sincronize dados do servidor DhruFusion</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-3">
-                <SyncOption label="Sincronizar lista de Serviços IMEI" desc="Atualiza a lista de serviços IMEI disponíveis" />
-                <SyncOption label="Sincronizar lista de Serviços Arquivo" desc="Atualiza a lista de serviços de arquivo disponíveis" />
-                <SyncOption label="Sincronizar Marcas / Modelos" desc="Atualiza a lista de marcas e modelos" />
-                <SyncOption label="Sincronizar País / Operadora" desc="Atualiza a lista de países e operadoras" />
-                <SyncOption label="Sincronizar lista MEP" desc="Atualiza a lista MEP" />
+                <Button
+                  className="w-full"
+                  onClick={() => addMutation.mutate(newConn)}
+                  disabled={!newConn.name || !newConn.api_url || !newConn.username || !newConn.api_key || addMutation.isPending}
+                >
+                  {addMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Plus className="h-4 w-4 mr-2" />}
+                  Adicionar
+                </Button>
               </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      </div>
 
-              <Separator />
-              <p className="text-xs text-muted-foreground">
-                A sincronização busca os dados mais recentes diretamente da API DhruFusion.
-                Os serviços são carregados em tempo real a cada acesso.
-              </p>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
-    </div>
-  );
-};
-
-const StatusRow = ({ label, ok, detail }: { label: string; ok: boolean; detail?: string }) => (
-  <div className="flex items-center justify-between rounded-lg border border-border/50 p-3">
-    <div className="flex items-center gap-3">
-      {ok ? (
-        <CheckCircle className="h-5 w-5 text-success" />
+      {isLoading ? (
+        <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
+      ) : connections.length === 0 ? (
+        <Card className="border-dashed border-2">
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <Server className="h-12 w-12 text-muted-foreground mb-4" />
+            <h3 className="text-lg font-semibold mb-2">Nenhuma conexão configurada</h3>
+            <p className="text-sm text-muted-foreground mb-4">Adicione uma conexão DhruFusion para começar</p>
+            <Button onClick={() => setShowAddDialog(true)}>
+              <Plus className="h-4 w-4 mr-2" /> Nova Conexão
+            </Button>
+          </CardContent>
+        </Card>
       ) : (
-        <AlertTriangle className="h-5 w-5 text-destructive" />
+        <div className="space-y-4">
+          {connections.map(conn => {
+            const counts = serviceCounts[conn.id] || { imei: 0, file: 0 };
+            const isTesting = testingId === conn.id;
+            const isSyncing = syncingId === conn.id;
+            const keyVisible = visibleKeys.has(conn.id);
+
+            return (
+              <Card key={conn.id} className={`border-0 shadow-sm ${!conn.is_active ? 'opacity-60' : ''}`}>
+                <CardContent className="p-5">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${conn.is_active ? 'bg-primary/10' : 'bg-muted'}`}>
+                        {conn.is_active ? <Wifi className="h-5 w-5 text-primary" /> : <WifiOff className="h-5 w-5 text-muted-foreground" />}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="font-semibold truncate">{conn.name}</h3>
+                        <p className="text-xs text-muted-foreground font-mono truncate">{conn.api_url}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Switch
+                        checked={conn.is_active}
+                        onCheckedChange={(checked) => toggleMutation.mutate({ id: conn.id, active: checked })}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+                    <div>
+                      <p className="text-[10px] text-muted-foreground uppercase">Username</p>
+                      <p className="text-sm font-medium">{conn.username}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-muted-foreground uppercase">API Key</p>
+                      <div className="flex items-center gap-1">
+                        <p className="text-sm font-mono truncate">{keyVisible ? conn.api_key : maskKey(conn.api_key)}</p>
+                        <button onClick={() => toggleKeyVisibility(conn.id)} className="text-muted-foreground hover:text-foreground">
+                          {keyVisible ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                        </button>
+                        <button onClick={() => copy(conn.api_key, 'API Key')} className="text-muted-foreground hover:text-foreground">
+                          <Copy className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-muted-foreground uppercase">Serviços IMEI</p>
+                      <p className="text-sm font-bold">{counts.imei}</p>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-muted-foreground uppercase">Serviços Arquivo</p>
+                      <p className="text-sm font-bold">{counts.file}</p>
+                    </div>
+                  </div>
+
+                  {conn.last_error && (
+                    <Alert variant="destructive" className="mt-3 py-2">
+                      <AlertTriangle className="h-3 w-3" />
+                      <AlertDescription className="text-xs">{conn.last_error}</AlertDescription>
+                    </Alert>
+                  )}
+
+                  <Separator className="my-3" />
+
+                  <div className="flex items-center justify-between">
+                    <p className="text-[10px] text-muted-foreground">
+                      {conn.last_sync_at
+                        ? `Última sincr.: ${new Date(conn.last_sync_at).toLocaleString('pt-BR')}`
+                        : 'Nunca sincronizado'}
+                    </p>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:text-destructive"
+                        onClick={() => { if (confirm('Remover esta conexão?')) deleteMutation.mutate(conn.id); }}
+                      >
+                        <Trash2 className="h-3 w-3" />
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => testConnection(conn.id)} disabled={isTesting}>
+                        {isTesting ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <CheckCircle className="h-3 w-3 mr-1" />}
+                        Testar
+                      </Button>
+                      <Button variant="default" size="sm" onClick={() => syncConnection(conn.id)} disabled={isSyncing}>
+                        {isSyncing ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <RefreshCw className="h-3 w-3 mr-1" />}
+                        Sincronizar
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
       )}
-      <div>
-        <p className="text-sm font-medium">{label}</p>
-        {detail && <p className="text-xs text-muted-foreground">{detail}</p>}
-      </div>
-    </div>
-    <Badge variant={ok ? 'default' : 'destructive'} className="text-[10px]">
-      {ok ? 'OK' : 'FALHA'}
-    </Badge>
-  </div>
-);
-
-const SyncOption = ({ label, desc }: { label: string; desc: string }) => {
-  const [syncing, setSyncing] = useState(false);
-  const { toast } = useToast();
-
-  const handleSync = () => {
-    setSyncing(true);
-    setTimeout(() => {
-      setSyncing(false);
-      toast({ title: 'Sincronizado', description: label });
-    }, 1500);
-  };
-
-  return (
-    <div className="flex items-center justify-between rounded-lg border border-border/50 p-3">
-      <div>
-        <p className="text-sm font-medium">{label}</p>
-        <p className="text-xs text-muted-foreground">{desc}</p>
-      </div>
-      <Button variant="outline" size="sm" onClick={handleSync} disabled={syncing}>
-        {syncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-      </Button>
     </div>
   );
 };

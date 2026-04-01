@@ -14,6 +14,89 @@ export type Database = {
   }
   public: {
     Tables: {
+      api_connections: {
+        Row: {
+          api_key: string
+          api_url: string
+          created_at: string
+          id: string
+          is_active: boolean
+          last_error: string | null
+          last_sync_at: string | null
+          name: string
+          updated_at: string
+          username: string
+        }
+        Insert: {
+          api_key: string
+          api_url: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_error?: string | null
+          last_sync_at?: string | null
+          name: string
+          updated_at?: string
+          username: string
+        }
+        Update: {
+          api_key?: string
+          api_url?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          last_error?: string | null
+          last_sync_at?: string | null
+          name?: string
+          updated_at?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      cached_services: {
+        Row: {
+          connection_id: string
+          credit: number | null
+          external_id: string
+          extra_data: Json | null
+          group_name: string | null
+          id: string
+          name: string
+          service_type: string
+          synced_at: string
+        }
+        Insert: {
+          connection_id: string
+          credit?: number | null
+          external_id: string
+          extra_data?: Json | null
+          group_name?: string | null
+          id?: string
+          name: string
+          service_type: string
+          synced_at?: string
+        }
+        Update: {
+          connection_id?: string
+          credit?: number | null
+          external_id?: string
+          extra_data?: Json | null
+          group_name?: string | null
+          id?: string
+          name?: string
+          service_type?: string
+          synced_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cached_services_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "api_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           created_at: string
