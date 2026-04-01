@@ -70,48 +70,50 @@ export const AdminCustomers = () => {
           ) : filteredProfiles.length === 0 ? (
             <p className="text-muted-foreground text-center py-12">Nenhum cliente encontrado.</p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Função</TableHead>
-                  <TableHead>Pedidos</TableHead>
-                  <TableHead>Cadastro</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredProfiles.map((profile) => {
-                  const userRoles = getRoles(profile.user_id);
-                  const count = (orderCounts as Record<string, number>)[profile.user_id] || 0;
-                  return (
-                    <TableRow key={profile.id}>
-                      <TableCell className="font-medium">{profile.display_name || '—'}</TableCell>
-                      <TableCell className="text-sm">{profile.email || '—'}</TableCell>
-                      <TableCell>
-                        <div className="flex gap-1">
-                          {userRoles.length > 0 ? (
-                            userRoles.map((role) => (
-                              <Badge key={role} variant={role === 'admin' ? 'default' : 'secondary'} className="text-xs">
-                                {role === 'admin' ? 'Admin' : 'Usuário'}
-                              </Badge>
-                            ))
-                          ) : (
-                            <Badge variant="secondary" className="text-xs">Usuário</Badge>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="outline" className="text-xs">{count}</Badge>
-                      </TableCell>
-                      <TableCell className="text-muted-foreground text-sm">
-                        {new Date(profile.created_at).toLocaleDateString('pt-BR')}
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="whitespace-nowrap">Nome</TableHead>
+                    <TableHead className="whitespace-nowrap">Email</TableHead>
+                    <TableHead className="whitespace-nowrap">Função</TableHead>
+                    <TableHead className="whitespace-nowrap">Pedidos</TableHead>
+                    <TableHead className="whitespace-nowrap">Cadastro</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredProfiles.map((profile) => {
+                    const userRoles = getRoles(profile.user_id);
+                    const count = (orderCounts as Record<string, number>)[profile.user_id] || 0;
+                    return (
+                      <TableRow key={profile.id}>
+                        <TableCell className="font-medium whitespace-nowrap">{profile.display_name || '—'}</TableCell>
+                        <TableCell className="text-sm whitespace-nowrap">{profile.email || '—'}</TableCell>
+                        <TableCell>
+                          <div className="flex gap-1">
+                            {userRoles.length > 0 ? (
+                              userRoles.map((role) => (
+                                <Badge key={role} variant={role === 'admin' ? 'default' : 'secondary'} className="text-xs">
+                                  {role === 'admin' ? 'Admin' : 'Usuário'}
+                                </Badge>
+                              ))
+                            ) : (
+                              <Badge variant="secondary" className="text-xs">Usuário</Badge>
+                            )}
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="text-xs">{count}</Badge>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground text-sm whitespace-nowrap">
+                          {new Date(profile.created_at).toLocaleDateString('pt-BR')}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </CardContent>
       </Card>

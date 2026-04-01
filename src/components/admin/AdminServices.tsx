@@ -130,9 +130,9 @@ export const AdminServices = () => {
         <div className="space-y-3">{[...Array(6)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
       ) : (
         <Tabs defaultValue="imei">
-          <TabsList>
-            <TabsTrigger value="imei" className="gap-2"><Smartphone className="h-4 w-4" />IMEI ({imeiServices.length})</TabsTrigger>
-            <TabsTrigger value="file" className="gap-2"><FileText className="h-4 w-4" />Arquivo ({fileServices.length})</TabsTrigger>
+          <TabsList className="w-full grid grid-cols-2">
+            <TabsTrigger value="imei" className="gap-1.5 text-xs md:text-sm"><Smartphone className="h-4 w-4" />IMEI ({imeiServices.length})</TabsTrigger>
+            <TabsTrigger value="file" className="gap-1.5 text-xs md:text-sm"><FileText className="h-4 w-4" />Arquivo ({fileServices.length})</TabsTrigger>
           </TabsList>
           <TabsContent value="imei" className="mt-4">
             <Card className="border-0 shadow-sm"><CardContent className="p-0"><ServiceTable services={imeiServices} /></CardContent></Card>
