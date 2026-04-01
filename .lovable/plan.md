@@ -1,23 +1,55 @@
 
 
-## Plano: Adicionar glow sutil nas bordas dos cards de banner
+## Plano: Idioma padrão PT-BR + Traduções em todas as páginas
 
 ### O que será feito
-Adicionar um efeito de **brilho (glow) sutil** nas bordas dos cards de cada banner no `AdminBanners`, usando `box-shadow` com a cor do acento do banner.
+1. **Alterar idioma padrão** de `'en'` para `'pt-BR'` no `LanguageContext`
+2. **Adicionar chaves de tradução** no `translations.ts` para todas as strings hardcoded
+3. **Aplicar `useLanguage`** nas páginas e componentes que ainda não usam
 
-### Mudanças
+### Páginas/componentes sem tradução (strings hardcoded em PT-BR)
 
-**Arquivo: `src/components/admin/AdminBanners.tsx`**
+**Páginas cliente:**
+- `Profile.tsx` — "Informações Pessoais", "Saldo Disponível", "Programa de Indicação", etc.
+- `Balance.tsx` — "Saldo", "Crédito", "Débito", "Histórico", etc.
+- `Transactions.tsx` — "Transações", "Crédito", "Débito", etc.
+- `Support.tsx` — "Suporte", "Aberto", "Respondido", "Fechado", etc.
+- `NotFound.tsx` — "Page not found", "Return to Home"
 
-1. Atualizar o `colorMap` para incluir um valor `glow` com box-shadow para cada cor:
-   - yellow: `shadow-[0_0_15px_rgba(234,179,8,0.15)]`
-   - cyan: `shadow-[0_0_15px_rgba(34,211,238,0.15)]`
-   - green: `shadow-[0_0_15px_rgba(16,185,129,0.15)]`
-   - red: `shadow-[0_0_15px_rgba(248,113,113,0.15)]`
-   - purple: `shadow-[0_0_15px_rgba(167,139,250,0.15)]`
+**Componentes admin (sem `useLanguage`):**
+- `AdminFinanceiro.tsx`
+- `AdminTransacoes.tsx`
+- `AdminGateways.tsx`
+- `AdminBanners.tsx`
+- `AdminCustomers.tsx`
+- `AdminSettings.tsx`
+- `AdminAccount.tsx`
+- `AdminApiSettings.tsx`
+- `AdminLogs.tsx`
+- `AdminSecurity.tsx`
+- `AdminPlaceholder.tsx`
 
-2. Aplicar o glow no `<Card>` principal de cada banner (o card colapsável) e também nos cards de **pré-visualização**, usando a classe `glow` do `colorMap` correspondente à cor selecionada.
+**Outros componentes:**
+- `BottomTabBar.tsx`
+- `AppSidebar.tsx` (parcial)
+- `AdminSidebar.tsx` (parcial)
+- `WelcomeBanners.tsx`
+- `LiveTickerBar.tsx`
+
+### Mudanças técnicas
+
+**1. `src/i18n/LanguageContext.tsx`**
+- Linha 15: trocar fallback de `'en'` para `'pt-BR'`
+
+**2. `src/i18n/translations.ts`**
+- Adicionar ~100+ novas chaves para cobrir todas as strings das páginas acima (profile, balance, transactions, support, notfound, admin sections)
+
+**3. Cada página/componente listado acima**
+- Importar `useLanguage`
+- Substituir strings hardcoded por `t('chave')`
 
 ### Resultado
-Cada card de banner terá um brilho sutil ao redor da borda, na cor do acento escolhido, criando um efeito visual premium sem ser exagerado.
+- O site sempre inicia em português (a menos que o usuário já tenha escolhido inglês antes)
+- Todas as páginas respondem ao toggle de idioma
+- Experiência bilíngue completa em toda a aplicação
 
