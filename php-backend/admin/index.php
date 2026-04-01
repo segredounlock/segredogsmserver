@@ -22,19 +22,26 @@ if (file_exists(DEPLOY_LOG)) {
     $deployLog = implode("\n", $lines);
 }
 
-// Git status
+// Environment & Git status
+$envDiag = getGitEnvironmentDiagnostics();
+$deployMode = $ghConfig['deploy_mode'] ?? $envDiag['deploy_mode'];
 $gitStatus = '';
 $lastCommit = '';
 $currentBranch = '';
-$repoPath = realpath(REPO_PATH);
-if (!$repoPath) $repoPath = REPO_PATH;
-if (isGitRepo($repoPath)) {
-    exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' log --oneline -5 2>&1', $logLines);
-    $lastCommit = implode("\n", $logLines);
-    exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' branch --show-current 2>&1', $branchLines);
-    $currentBranch = trim(implode('', $branchLines));
-    exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' status --short 2>&1', $statusLines);
-    $gitStatus = implode("\n", $statusLines) ?: 'Limpo — sem alterações locais';
+$repoPath = realpath(REPO_PATH) ?: REPO_PATH;
+$isRepoReady = false;
+
+if ($envDiag['is_git_repo']) {
+    $isRepoReady = true;
+    $r = runCommand(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' log --oneline -5');
+    $lastCommit = $r['success'] ? $r['output'] : '';
+    $r = runCommand(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' branch --show-current');
+    $currentBranch = $r['success'] ? trim($r['output']) : '';
+    $r = runCommand(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' status --short');
+    $gitStatus = $r['success'] ? ($r['output'] ?: 'Limpo — sem alterações locais') : '';
+} elseif ($deployMode === 'zip' && !empty($ghConfig['repo_url'])) {
+    $isRepoReady = true;
+    $currentBranch = $ghConfig['branch'] ?? 'main';
 }
 
 $page = $_GET['page'] ?? 'dashboard';
