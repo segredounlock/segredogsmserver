@@ -324,6 +324,7 @@ Deno.serve(async (req) => {
               }));
               await adminClient.from('cached_services').insert(rows);
               providerCount += rows.length;
+              for (const r of rows) results.services.push({ type: 'Provider', name: r.name, credit: null });
             }
           } catch { /* skip */ }
           if (SLOW_DELAY) await delay(SLOW_DELAY);
