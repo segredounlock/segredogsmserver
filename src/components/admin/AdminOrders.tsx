@@ -127,40 +127,42 @@ export const AdminOrders = ({ orders, ordersLoading, onRefresh }: AdminOrdersPro
           ) : filteredOrders.length === 0 ? (
             <p className="text-muted-foreground text-center py-12">Nenhum pedido encontrado.</p>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Ref DhruFusion</TableHead>
-                  <TableHead>{t('orders.service')}</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>IMEI</TableHead>
-                  <TableHead>{t('orders.status')}</TableHead>
-                  <TableHead>{t('orders.date')}</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredOrders.map((order) => (
-                  <TableRow key={order.id}>
-                    <TableCell className="font-mono text-xs">{order.dhrufusion_order_id || order.id.slice(0, 8)}</TableCell>
-                    <TableCell className="font-medium max-w-[200px] truncate">{order.service_name}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="text-xs">{order.order_type === 'file' ? 'Arquivo' : 'IMEI'}</Badge>
-                    </TableCell>
-                    <TableCell className="font-mono text-xs">{order.imei || '—'}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className={statusColors[order.status] || ''}>{order.status}</Badge>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-sm">{new Date(order.created_at).toLocaleDateString('pt-BR')}</TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="ghost" size="sm" onClick={() => handleViewDetails(order)}>
-                        <Eye className="h-4 w-4 mr-1" /> Detalhes
-                      </Button>
-                    </TableCell>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="whitespace-nowrap">Ref DhruFusion</TableHead>
+                    <TableHead className="whitespace-nowrap">{t('orders.service')}</TableHead>
+                    <TableHead className="whitespace-nowrap">Tipo</TableHead>
+                    <TableHead className="whitespace-nowrap">IMEI</TableHead>
+                    <TableHead className="whitespace-nowrap">{t('orders.status')}</TableHead>
+                    <TableHead className="whitespace-nowrap">{t('orders.date')}</TableHead>
+                    <TableHead className="text-right whitespace-nowrap">Ações</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {filteredOrders.map((order) => (
+                    <TableRow key={order.id}>
+                      <TableCell className="font-mono text-xs whitespace-nowrap">{order.dhrufusion_order_id || order.id.slice(0, 8)}</TableCell>
+                      <TableCell className="font-medium max-w-[200px] truncate">{order.service_name}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="text-xs">{order.order_type === 'file' ? 'Arquivo' : 'IMEI'}</Badge>
+                      </TableCell>
+                      <TableCell className="font-mono text-xs whitespace-nowrap">{order.imei || '—'}</TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className={statusColors[order.status] || ''}>{order.status}</Badge>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground text-sm whitespace-nowrap">{new Date(order.created_at).toLocaleDateString('pt-BR')}</TableCell>
+                      <TableCell className="text-right">
+                        <Button variant="ghost" size="sm" onClick={() => handleViewDetails(order)}>
+                          <Eye className="h-4 w-4 mr-1" /> Detalhes
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </CardContent>
       </Card>
