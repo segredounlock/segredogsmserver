@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatDateBR } from '@/lib/brazil-time';
+import { statusColors, statusLabels } from '@/lib/order-utils';
 import { mockOrders } from '@/lib/mockData';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
