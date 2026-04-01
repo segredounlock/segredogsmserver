@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { InfoCard } from '@/components/ui/info-card';
 import { formatDateTimeBR } from '@/lib/brazil-time';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
