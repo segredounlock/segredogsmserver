@@ -163,7 +163,7 @@ export function AdminSidebar() {
                   whileTap={{ scale: 0.9 }}
                   style={!active ? { filter: `drop-shadow(0 0 4px ${glow})` } : {}}
                 >
-                  <item.icon className={`h-4 w-4 ${active ? 'text-white' : item.color}`} />
+                  <item.icon className={`h-5 w-5 ${active ? 'text-white' : item.color}`} />
                 </motion.div>
                 {!collapsed && (
                   <motion.span
