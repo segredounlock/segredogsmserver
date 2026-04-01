@@ -206,19 +206,33 @@ const ServiceGridCard = ({ service, onClick }: { service: ServiceCard; onClick: 
   const price = service.sell_price ?? service.credit ?? 0;
   const initials = cleanName(service.group_name || name).substring(0, 2).toUpperCase();
   const [bg1, bg2] = getAvatarColor(service.group_name || service.name);
+  const [imgError, setImgError] = useState(false);
+  const hasImage = service.image_url && !imgError;
 
   return (
     <button
       onClick={onClick}
       className="flex items-center gap-3 p-4 bg-card rounded-xl border border-border/40 hover:shadow-lg hover:border-primary/30 transition-all duration-200 text-left w-full group"
     >
-      {/* Service icon/avatar */}
-      <div
-        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl text-white font-bold text-sm shadow-sm"
-        style={{ background: `linear-gradient(135deg, ${bg1}, ${bg2})` }}
-      >
-        {initials}
-      </div>
+      {/* Service image or fallback avatar */}
+      {hasImage ? (
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-muted/50 overflow-hidden border border-border/30">
+          <img
+            src={service.image_url!}
+            alt={name}
+            className="h-12 w-12 object-contain"
+            loading="lazy"
+            onError={() => setImgError(true)}
+          />
+        </div>
+      ) : (
+        <div
+          className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl text-white font-bold text-sm shadow-sm"
+          style={{ background: `linear-gradient(135deg, ${bg1}, ${bg2})` }}
+        >
+          {initials}
+        </div>
+      )}
       {/* Info */}
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium leading-tight line-clamp-2 group-hover:text-primary transition-colors">
