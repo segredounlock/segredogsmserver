@@ -315,7 +315,7 @@ Deno.serve(async (req) => {
                 connection_id: conn.id,
                 service_type: 'provider',
                 external_id: String(p.PROVIDERID || p.ID || p.id || `${svc.external_id}_${providerCount}`),
-                name: p.PROVIDERNAME || p.NAME || p.name || 'Unknown',
+                name: advancedOptions.removeEmoji ? stripEmoji(p.PROVIDERNAME || p.NAME || p.name || 'Unknown') : (p.PROVIDERNAME || p.NAME || p.name || 'Unknown'),
                 group_name: `service_${svc.external_id}`,
                 extra_data: { ...p, parent_service_id: svc.external_id },
               }));
@@ -323,10 +323,11 @@ Deno.serve(async (req) => {
               providerCount += rows.length;
             }
           } catch { /* skip */ }
+          if (SLOW_DELAY) await delay(SLOW_DELAY);
         }
         results.provider = providerCount;
       } catch (e: any) {
-        results.errors.push(`Provider: ${e.message}`);
+        if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`Provider: ${e.message}`);
       }
 
       // Sync MEP list
