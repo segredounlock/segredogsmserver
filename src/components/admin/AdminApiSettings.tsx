@@ -72,11 +72,12 @@ export const AdminApiSettings = () => {
         .from('cached_services')
         .select('connection_id, service_type');
       if (error) throw error;
-      const counts: Record<string, { imei: number; file: number }> = {};
+      const counts: Record<string, { imei: number; file: number; model: number; provider: number; mep: number }> = {};
       for (const row of data || []) {
         const id = (row as any).connection_id;
-        if (!counts[id]) counts[id] = { imei: 0, file: 0 };
-        counts[id][(row as any).service_type as 'imei' | 'file']++;
+        const type = (row as any).service_type as string;
+        if (!counts[id]) counts[id] = { imei: 0, file: 0, model: 0, provider: 0, mep: 0 };
+        if (type in counts[id]) (counts[id] as any)[type]++;
       }
       return counts;
     },
@@ -350,7 +351,7 @@ export const AdminApiSettings = () => {
       ) : (
         <div className="space-y-4">
           {connections.map(conn => {
-            const counts = serviceCounts[conn.id] || { imei: 0, file: 0 };
+            const counts = serviceCounts[conn.id] || { imei: 0, file: 0, model: 0, provider: 0, mep: 0 };
             const isTesting = testingId === conn.id;
             const isSyncing = syncingId === conn.id;
             const keyVisible = visibleKeys.has(conn.id);
@@ -376,7 +377,7 @@ export const AdminApiSettings = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
                     <div>
                       <p className="text-[10px] text-muted-foreground uppercase">Username</p>
                       <p className="text-sm font-medium">{conn.username}</p>
@@ -394,19 +395,36 @@ export const AdminApiSettings = () => {
                       </div>
                     </div>
                     <div>
-                      <p className="text-[10px] text-muted-foreground uppercase">Saldo</p>
+                      <p className="text-[10px] text-muted-foreground uppercase">Saldo API</p>
                       <p className="text-sm font-bold text-primary">
                         {balances[conn.id] ? `${balances[conn.id].currency} ${balances[conn.id].balance}` : <span className="text-muted-foreground font-normal">Clique Testar</span>}
                       </p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-muted-foreground uppercase">Serviços IMEI</p>
-                      <p className="text-sm font-bold">{counts.imei}</p>
+                      <p className="text-[10px] text-muted-foreground uppercase">Última Sincr.</p>
+                      <p className="text-xs text-muted-foreground">
+                        {conn.last_sync_at ? new Date(conn.last_sync_at).toLocaleString('pt-BR') : 'Nunca'}
+                      </p>
                     </div>
-                    <div>
-                      <p className="text-[10px] text-muted-foreground uppercase">Serviços Arquivo</p>
-                      <p className="text-sm font-bold">{counts.file}</p>
-                    </div>
+                  </div>
+
+                  {/* Service counters */}
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    <Badge variant={counts.imei > 0 ? 'default' : 'secondary'} className="text-xs gap-1">
+                      IMEI <span className="font-bold">{counts.imei}</span>
+                    </Badge>
+                    <Badge variant={counts.file > 0 ? 'default' : 'secondary'} className="text-xs gap-1">
+                      Arquivo <span className="font-bold">{counts.file}</span>
+                    </Badge>
+                    <Badge variant={counts.model > 0 ? 'default' : 'secondary'} className="text-xs gap-1">
+                      Modelos <span className="font-bold">{counts.model}</span>
+                    </Badge>
+                    <Badge variant={counts.provider > 0 ? 'default' : 'secondary'} className="text-xs gap-1">
+                      Providers <span className="font-bold">{counts.provider}</span>
+                    </Badge>
+                    <Badge variant={counts.mep > 0 ? 'default' : 'secondary'} className="text-xs gap-1">
+                      MEP <span className="font-bold">{counts.mep}</span>
+                    </Badge>
                   </div>
 
                   {conn.last_error && (
@@ -419,11 +437,7 @@ export const AdminApiSettings = () => {
                   <Separator className="my-3" />
 
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] text-muted-foreground">
-                      {conn.last_sync_at
-                        ? `Última sincr.: ${new Date(conn.last_sync_at).toLocaleString('pt-BR')}`
-                        : 'Nunca sincronizado'}
-                    </p>
+                    <div />
                     <div className="flex gap-2">
                       <Button
                         variant="ghost"
