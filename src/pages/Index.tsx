@@ -91,8 +91,16 @@ const Index = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        {/* Welcome Banners */}
+        <WelcomeBanners />
+
         {/* Greeting + Quick Actions like GG Store */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+        >
           <div>
             <h1 className="font-heading text-2xl font-bold md:text-3xl">
               {greeting.text}, {displayName}! {greeting.emoji}
@@ -111,7 +119,7 @@ const Index = () => {
               </Link>
             </Button>
           </div>
-        </div>
+        </motion.div>
 
         {/* Balance Card - gradient like GG Store */}
         <Card className="border-0 bg-gradient-to-r from-primary via-primary/90 to-accent text-white overflow-hidden relative">
