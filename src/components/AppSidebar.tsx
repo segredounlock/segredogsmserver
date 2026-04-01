@@ -148,8 +148,8 @@ export function AppSidebar() {
               </span>
             </div>
             <div className="flex items-center gap-2 rounded-lg bg-sidebar-accent/50 p-2">
-              <Avatar className="h-8 w-8 shrink-0 ring-2 ring-emerald-500/30">
-                <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold">
+              <Avatar className="h-8 w-8 shrink-0 ring-2 ring-red-500/30">
+                <AvatarFallback className="bg-gradient-to-br from-destructive to-destructive/70 text-white text-xs font-bold">
                   {initials}
                 </AvatarFallback>
               </Avatar>
