@@ -169,27 +169,23 @@ export function AdminSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="border-r-0">
+      <SidebarHeader className="p-4">
+        <div className="flex items-center gap-3">
+          <motion.div
+            whileHover={{ scale: 1.1 }}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-destructive shadow-[0_0_20px_-5px_rgba(239,68,68,0.5)]"
+          >
+            <Globe className="h-5 w-5 text-destructive-foreground" />
+          </motion.div>
+          {!collapsed && (
+            <span className="font-heading text-lg font-bold text-sidebar-primary-foreground tracking-tight">
+              SEGREDO <span className="text-xs font-normal opacity-60">ADMIN</span>
+            </span>
+          )}
+        </div>
+      </SidebarHeader>
+
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Voltar ao Cliente">
-                  <NavLink
-                    to="/"
-                    className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
-                    activeClassName=""
-                  >
-                    <motion.div whileHover={{ x: -3 }} transition={{ type: 'spring', stiffness: 300 }}>
-                      <ArrowLeft className="h-4 w-4" />
-                    </motion.div>
-                    {!collapsed && <span>Voltar ao Cliente</span>}
-                  </NavLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
 
         {groups.map((group) => (
           <SidebarGroup key={group.label}>
