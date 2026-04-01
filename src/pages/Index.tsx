@@ -10,6 +10,7 @@ import { Users, DollarSign, Eye, ShoppingCart, ArrowRight, Package } from 'lucid
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { mockOrders, mockChartData } from '@/lib/mockData';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-warning/10 text-warning border-warning/20',
