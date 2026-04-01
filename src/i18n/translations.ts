@@ -200,6 +200,7 @@ export const translations = {
     'auth.login.link': 'Já tem uma conta? Entre',
     'auth.signup.link': 'Não tem uma conta? Cadastre-se',
     'auth.forgot': 'Esqueceu a senha?',
+    'auth.or': 'ou continue com email',
     'auth.reset.title': 'Redefinir Senha',
     'auth.reset.subtitle': 'Informe seu email para receber o link de redefinição',
     'auth.reset.button': 'Enviar Link',
