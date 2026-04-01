@@ -43,7 +43,7 @@ class Response
         string $errorCode = 'SYSTEM_ERROR',
         int $status = 500,
         string $requestId = '',
-        mixed $details = null
+        $details = null
     ): void {
         $body = [
             'success' => false,
