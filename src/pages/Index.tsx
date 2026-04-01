@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
@@ -76,8 +76,6 @@ const Index = () => {
           <h1 className="font-heading text-2xl font-bold md:text-3xl">Dashboard 👋</h1>
           <p className="text-sm text-muted-foreground mt-1">Visão geral dos seus pedidos</p>
         </div>
-
-        {/* Stats */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {statCards.map((stat, i) => (
             <Card key={i} className="border-0 shadow-sm">
@@ -93,9 +91,7 @@ const Index = () => {
             </Card>
           ))}
         </div>
-
         <div className="grid gap-6 lg:grid-cols-2">
-          {/* Orders Chart */}
           <Card className="border-0 shadow-sm">
             <CardContent className="p-5">
               <h3 className="font-heading text-lg font-semibold mb-6">Pedidos nos últimos 7 dias</h3>
@@ -110,8 +106,6 @@ const Index = () => {
               </ResponsiveContainer>
             </CardContent>
           </Card>
-
-          {/* Recent Orders */}
           <Card className="border-0 shadow-sm">
             <CardContent className="p-5">
               <div className="flex items-center justify-between mb-4">
@@ -143,8 +137,6 @@ const Index = () => {
             </CardContent>
           </Card>
         </div>
-
-        {/* Quick Actions */}
         <div className="grid gap-4 sm:grid-cols-2">
           <Card className="border-0 shadow-sm">
             <CardContent className="p-5">
@@ -172,7 +164,7 @@ const Index = () => {
 
 /* ─── Landing page for unauthenticated visitors ─── */
 import { Layout } from '@/components/Layout';
-import { Zap, Shield, Headphones, Smartphone, Hash, Send, Unlock, Clock, Star, ChevronRight, Loader2 } from 'lucide-react';
+import { Zap, Shield, Headphones, Smartphone, Hash, Send, Unlock, Clock, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface ServiceCard {
   id: string;
@@ -184,62 +176,59 @@ interface ServiceCard {
   extra_data: any;
 }
 
-const cleanServiceName = (name: string) => {
-  // Remove emojis and special markers but keep meaningful text
-  return name
-    .replace(/[✅✔️⚠️‼️☁️🔥💎⭐️🚀💰🛡️]/g, '')
-    .replace(/\[SERVER \d+\]/gi, '')
-    .trim();
+const cleanName = (name: string) =>
+  name.replace(/[✅✔️⚠️‼️☁️🔥💎⭐️🚀💰🛡️]/g, '').replace(/\[SERVER \d+\]/gi, '').trim();
+
+const getTime = (extra: any): string =>
+  extra?.TIME || extra?.DELIVERYTIME || extra?.time || '';
+
+// Color palette for service avatars
+const avatarColors = [
+  ['#3B82F6', '#2563EB'], // blue
+  ['#10B981', '#059669'], // green
+  ['#F59E0B', '#D97706'], // amber
+  ['#8B5CF6', '#7C3AED'], // violet
+  ['#EC4899', '#DB2777'], // pink
+  ['#06B6D4', '#0891B2'], // cyan
+  ['#F97316', '#EA580C'], // orange
+  ['#6366F1', '#4F46E5'], // indigo
+];
+
+const getAvatarColor = (name: string) => {
+  const hash = name.split('').reduce((a, c) => a + c.charCodeAt(0), 0);
+  return avatarColors[hash % avatarColors.length];
 };
 
-const getDeliveryTime = (extra: any): string => {
-  if (!extra) return '';
-  return extra.TIME || extra.DELIVERYTIME || extra.time || '';
-};
-
-const ServiceCardItem = ({ service, onClick }: { service: ServiceCard; onClick: () => void }) => {
-  const time = getDeliveryTime(service.extra_data);
+const ServiceGridCard = ({ service, onClick }: { service: ServiceCard; onClick: () => void }) => {
+  const name = cleanName(service.name);
+  const time = getTime(service.extra_data);
   const price = service.sell_price ?? service.credit ?? 0;
-  const displayName = cleanServiceName(service.name);
-  
-  // Get first letter(s) for avatar
-  const initials = (service.group_name || displayName)
-    .replace(/[✅✔️⚠️‼️☁️🔥💎⭐️🚀💰🛡️]/g, '')
-    .trim()
-    .substring(0, 2)
-    .toUpperCase();
-
-  // Color based on group name hash
-  const colors = [
-    'from-primary to-primary/80',
-    'from-accent to-accent/80', 
-    'from-success to-success/80',
-    'from-warning to-warning/80',
-    'from-stat-teal to-stat-teal/80',
-    'from-stat-pink to-stat-pink/80',
-    'from-stat-orange to-stat-orange/80',
-  ];
-  const hash = (service.group_name || service.name).split('').reduce((a, c) => a + c.charCodeAt(0), 0);
-  const colorClass = colors[hash % colors.length];
+  const initials = cleanName(service.group_name || name).substring(0, 2).toUpperCase();
+  const [bg1, bg2] = getAvatarColor(service.group_name || service.name);
 
   return (
     <button
       onClick={onClick}
-      className="group flex items-start gap-3 p-3 rounded-xl bg-card border border-border/50 hover:border-primary/30 hover:shadow-md transition-all text-left w-full"
+      className="flex items-center gap-3 p-4 bg-card rounded-xl border border-border/40 hover:shadow-lg hover:border-primary/30 transition-all duration-200 text-left w-full group"
     >
-      <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br ${colorClass} text-primary-foreground font-bold text-xs`}>
+      {/* Service icon/avatar */}
+      <div
+        className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl text-white font-bold text-sm shadow-sm"
+        style={{ background: `linear-gradient(135deg, ${bg1}, ${bg2})` }}
+      >
         {initials}
       </div>
+      {/* Info */}
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium leading-tight line-clamp-2 group-hover:text-primary transition-colors">
-          {displayName}
+          {name}
         </p>
-        <div className="flex items-center gap-2 mt-1.5">
-          <span className="text-xs font-bold text-success">
+        <div className="flex items-center gap-3 mt-2">
+          <span className="text-sm font-bold text-success">
             R$ {price.toFixed(2)}
           </span>
           {time && (
-            <span className="text-xs text-muted-foreground flex items-center gap-0.5">
+            <span className="text-xs text-warning font-medium flex items-center gap-1">
               <Clock className="h-3 w-3" />
               {time}
             </span>
@@ -250,31 +239,20 @@ const ServiceCardItem = ({ service, onClick }: { service: ServiceCard; onClick: 
   );
 };
 
-const ServiceSection = ({ title, services, onOrder }: { title: string; services: ServiceCard[]; onOrder: (s: ServiceCard) => void }) => {
-  if (services.length === 0) return null;
-  
-  return (
-    <section className="py-8">
-      <div className="container">
-        <div className="flex items-center gap-3 mb-6">
-          <div className="w-1 h-7 rounded-full bg-primary" />
-          <h2 className="font-heading text-lg font-bold uppercase tracking-wide">{title}</h2>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {services.map(s => (
-            <ServiceCardItem key={s.id} service={s} onClick={() => onOrder(s)} />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-};
+const SectionHeader = ({ title }: { title: string }) => (
+  <div className="flex items-center gap-3 mb-5">
+    <div className="w-1 h-8 rounded-full bg-success" />
+    <h2 className="font-heading text-base font-bold uppercase tracking-wider text-success">
+      {title}
+    </h2>
+  </div>
+);
 
 const LandingPage = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const [heroSlide, setHeroSlide] = useState(0);
 
-  // Fetch public services (active ones from services table)
   const { data: services = [], isLoading } = useQuery({
     queryKey: ['public-services'],
     queryFn: async () => {
@@ -288,25 +266,51 @@ const LandingPage = () => {
     },
   });
 
-  // Split into sections
-  const recentServices = services.slice(0, 12);
-  const popularServices = services
-    .filter(s => (s.sell_price ?? s.credit ?? 0) > 0)
-    .sort((a, b) => (a.sell_price ?? a.credit ?? 0) - (b.sell_price ?? b.credit ?? 0))
-    .slice(0, 12);
+  // Hero carousel auto-advance
+  const heroSlides = [
+    {
+      title: t('landing.hero.title'),
+      subtitle: t('landing.hero.subtitle'),
+      desc: t('landing.hero.description'),
+      gradient: 'from-[#1a1a2e] via-[#16213e] to-[#0f3460]',
+    },
+    {
+      title: t('landing.features.fast.title'),
+      subtitle: t('landing.features.fast.desc'),
+      desc: t('landing.features.support.desc'),
+      gradient: 'from-[#0f3460] via-[#533483] to-[#e94560]',
+    },
+  ];
 
-  // Group names for "brands" section
-  const uniqueGroups = useMemo(() => {
-    const groups = new Set<string>();
-    services.forEach(s => {
-      if (s.group_name) groups.add(s.group_name);
-    });
-    return Array.from(groups).slice(0, 12);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setHeroSlide(prev => (prev + 1) % heroSlides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [heroSlides.length]);
+
+  const recentServices = services.slice(0, 12);
+  const bestSelling = useMemo(() => {
+    return [...services]
+      .filter(s => (s.sell_price ?? s.credit ?? 0) > 0)
+      .sort(() => 0.5 - Math.random()) // shuffle for variety
+      .slice(0, 12);
   }, [services]);
 
-  const handleOrder = (service: ServiceCard) => {
-    navigate('/login');
-  };
+  const uniqueGroups = useMemo(() => {
+    const groups = new Map<string, string>();
+    services.forEach(s => {
+      if (s.group_name) {
+        const clean = cleanName(s.group_name);
+        if (clean.length > 2 && !groups.has(clean)) {
+          groups.set(clean, s.group_name);
+        }
+      }
+    });
+    return Array.from(groups.entries()).slice(0, 10);
+  }, [services]);
+
+  const handleOrder = () => navigate('/login');
 
   const features = [
     { icon: Zap, title: t('landing.features.fast.title'), desc: t('landing.features.fast.desc') },
@@ -316,144 +320,192 @@ const LandingPage = () => {
   ];
 
   const steps = [
-    { icon: Smartphone, title: t('landing.how.step1'), desc: t('landing.how.step1.desc'), num: '01' },
-    { icon: Hash, title: t('landing.how.step2'), desc: t('landing.how.step2.desc'), num: '02' },
-    { icon: Send, title: t('landing.how.step3'), desc: t('landing.how.step3.desc'), num: '03' },
-    { icon: Unlock, title: t('landing.how.step4'), desc: t('landing.how.step4.desc'), num: '04' },
+    { icon: Smartphone, title: t('landing.how.step1'), desc: t('landing.how.step1.desc'), num: '1' },
+    { icon: Hash, title: t('landing.how.step2'), desc: t('landing.how.step2.desc'), num: '2' },
+    { icon: Send, title: t('landing.how.step3'), desc: t('landing.how.step3.desc'), num: '3' },
+    { icon: Unlock, title: t('landing.how.step4'), desc: t('landing.how.step4.desc'), num: '4' },
   ];
 
   return (
     <Layout>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary via-primary/90 to-accent">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImciIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTTAgMGg2MHY2MEgweiIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0zMCAzMG0tMjggMGEyOCAyOCAwIDEgMCA1NiAwIDI4IDI4IDAgMSAwLTU2IDB6IiBmaWxsPSJub25lIiBzdHJva2U9InJnYmEoMjU1LDI1NSwyNTUsMC4wNSkiIHN0cm9rZS13aWR0aD0iMSIvPjwvcGF0dGVybj48L2RlZnM+PHJlY3QgZmlsbD0idXJsKCNnKSIgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIvPjwvc3ZnPg==')] opacity-30" />
-        <div className="container relative py-16 md:py-24">
-          <div className="mx-auto max-w-3xl text-center">
-            <h1 className="font-heading text-4xl font-bold tracking-tight text-primary-foreground md:text-6xl animate-fade-in">
+      {/* Hero Carousel */}
+      <section className="relative overflow-hidden">
+        <div className="relative">
+          {heroSlides.map((slide, i) => (
+            <div
+              key={i}
+              className={`${i === heroSlide ? 'block' : 'hidden'} bg-gradient-to-r ${slide.gradient} transition-all duration-700`}
+            >
+              <div className="container py-14 md:py-20">
+                <div className="max-w-2xl">
+                  <h1 className="font-heading text-3xl md:text-5xl font-bold text-white leading-tight">
+                    {slide.title}
+                  </h1>
+                  <p className="mt-2 text-lg md:text-xl text-white/80 font-medium">
+                    {slide.subtitle}
+                  </p>
+                  <p className="mt-3 text-sm text-white/60 max-w-lg">
+                    {slide.desc}
+                  </p>
+                  <div className="mt-6 flex gap-3">
+                    <Button size="lg" className="bg-success hover:bg-success/90 text-white font-semibold px-6" asChild>
+                      <Link to="/services">{t('landing.hero.cta')}</Link>
+                    </Button>
+                    <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 px-6" asChild>
+                      <Link to="/login">{t('nav.login')}</Link>
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+          {/* Carousel dots */}
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
+            {heroSlides.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setHeroSlide(i)}
+                className={`h-2 rounded-full transition-all ${i === heroSlide ? 'w-6 bg-white' : 'w-2 bg-white/40'}`}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Services Content */}
+      <div className="bg-background">
+        {isLoading ? (
+          <div className="flex justify-center py-16">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : (
+          <>
+            {/* Recent Added */}
+            {recentServices.length > 0 && (
+              <section className="py-8 border-b border-border/50">
+                <div className="container">
+                  <SectionHeader title="Adicionados Recentemente" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {recentServices.map(s => (
+                      <ServiceGridCard key={s.id} service={s} onClick={handleOrder} />
+                    ))}
+                  </div>
+                  {services.length > 12 && (
+                    <div className="mt-6 text-center">
+                      <Button variant="outline" asChild>
+                        <Link to="/services" className="gap-2">
+                          Ver Todos os Serviços <ArrowRight className="h-4 w-4" />
+                        </Link>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {/* Best Selling */}
+            {bestSelling.length > 0 && (
+              <section className="py-8 border-b border-border/50">
+                <div className="container">
+                  <SectionHeader title="Mais Vendidos" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {bestSelling.map(s => (
+                      <ServiceGridCard key={`best-${s.id}`} service={s} onClick={handleOrder} />
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* Categories / Official Seller */}
+            {uniqueGroups.length > 0 && (
+              <section className="py-8 border-b border-border/50">
+                <div className="container">
+                  <SectionHeader title="Categorias" />
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                    {uniqueGroups.map(([clean, original], i) => {
+                      const [bg1, bg2] = getAvatarColor(original);
+                      return (
+                        <button
+                          key={i}
+                          onClick={() => navigate('/login')}
+                          className="flex flex-col items-center gap-2 p-4 bg-card rounded-xl border border-border/40 hover:shadow-md hover:border-primary/30 transition-all group"
+                        >
+                          <div
+                            className="h-14 w-14 rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-sm"
+                            style={{ background: `linear-gradient(135deg, ${bg1}, ${bg2})` }}
+                          >
+                            {clean.substring(0, 2).toUpperCase()}
+                          </div>
+                          <p className="text-xs font-medium text-center line-clamp-2 group-hover:text-primary transition-colors">
+                            {clean}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
+            )}
+          </>
+        )}
+
+        {/* Features */}
+        <section className="py-12 border-b border-border/50">
+          <div className="container">
+            <h2 className="font-heading text-2xl font-bold text-center mb-8">{t('landing.features.title')}</h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {features.map((f, i) => (
+                <div key={i} className="text-center group">
+                  <div className="mb-3 mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                    <f.icon className="h-7 w-7 text-primary" />
+                  </div>
+                  <h3 className="font-heading text-sm font-semibold mb-1">{f.title}</h3>
+                  <p className="text-xs text-muted-foreground">{f.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section className="py-12 border-b border-border/50">
+          <div className="container">
+            <h2 className="font-heading text-2xl font-bold text-center mb-8">{t('landing.how.title')}</h2>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {steps.map((step, i) => (
+                <div key={i} className="relative text-center group">
+                  <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-full bg-success/10 group-hover:bg-success/20 transition-colors">
+                    <span className="font-heading text-xl font-bold text-success">{step.num}</span>
+                  </div>
+                  <h3 className="font-heading text-sm font-semibold mb-1">{step.title}</h3>
+                  <p className="text-xs text-muted-foreground">{step.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="bg-gradient-to-r from-success to-success/80">
+          <div className="container py-10 text-center">
+            <h2 className="font-heading text-2xl font-bold text-white md:text-3xl mb-2">
               {t('landing.hero.title')}
-            </h1>
-            <p className="mt-2 text-xl font-semibold text-primary-foreground/90 md:text-2xl">
-              {t('landing.hero.subtitle')}
-            </p>
-            <p className="mt-4 text-base text-primary-foreground/70 max-w-xl mx-auto">
+            </h2>
+            <p className="text-white/80 mb-6 max-w-lg mx-auto text-sm">
               {t('landing.hero.description')}
             </p>
-            <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <Button size="lg" variant="secondary" className="text-base px-8 font-semibold" asChild>
-                <Link to="/services">{t('landing.hero.cta')}</Link>
+            <div className="flex items-center justify-center gap-3">
+              <Button size="lg" variant="secondary" className="font-semibold px-8" asChild>
+                <Link to="/signup">{t('nav.signup')}</Link>
               </Button>
-              <Button size="lg" variant="outline" className="text-base px-8 border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10" asChild>
+              <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 px-8" asChild>
                 <Link to="/login">{t('nav.login')}</Link>
               </Button>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Services sections */}
-      {isLoading ? (
-        <div className="flex justify-center py-16">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
-      ) : (
-        <>
-          <ServiceSection
-            title={t('landing.features.fast.title') + ' — ' + t('services.title')}
-            services={recentServices}
-            onOrder={handleOrder}
-          />
-
-          {popularServices.length > 0 && (
-            <div className="bg-muted/30">
-              <ServiceSection
-                title={t('landing.features.price.title')}
-                services={popularServices}
-                onOrder={handleOrder}
-              />
-            </div>
-          )}
-
-          {/* Brands / Groups */}
-          {uniqueGroups.length > 0 && (
-            <section className="py-8 border-t">
-              <div className="container">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-1 h-7 rounded-full bg-primary" />
-                  <h2 className="font-heading text-lg font-bold uppercase tracking-wide">
-                    {t('landing.features.safe.title')} — Categorias
-                  </h2>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {uniqueGroups.map((g, i) => (
-                    <Button
-                      key={i}
-                      variant="outline"
-                      size="sm"
-                      className="text-xs"
-                      onClick={() => navigate('/login')}
-                    >
-                      {cleanServiceName(g)}
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
-        </>
-      )}
-
-      {/* Features */}
-      <section className="border-t bg-card">
-        <div className="container py-16">
-          <h2 className="font-heading text-2xl font-bold text-center mb-10 md:text-3xl">{t('landing.features.title')}</h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map((f, i) => (
-              <div key={i} className="text-center group">
-                <div className="mb-4 mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                  <f.icon className="h-7 w-7 text-primary" />
-                </div>
-                <h3 className="font-heading text-base font-semibold mb-1">{f.title}</h3>
-                <p className="text-sm text-muted-foreground">{f.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="border-t">
-        <div className="container py-16">
-          <h2 className="font-heading text-2xl font-bold text-center mb-10 md:text-3xl">{t('landing.how.title')}</h2>
-          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((step, i) => (
-              <div key={i} className="relative text-center group">
-                <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
-                  <step.icon className="h-7 w-7 text-primary" />
-                </div>
-                <span className="absolute -top-2 -right-2 font-heading text-4xl font-bold text-muted/30 select-none">{step.num}</span>
-                <h3 className="font-heading text-base font-semibold mb-1">{step.title}</h3>
-                <p className="text-sm text-muted-foreground">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="border-t bg-primary">
-        <div className="container py-12 text-center">
-          <h2 className="font-heading text-2xl font-bold text-primary-foreground md:text-3xl mb-3">{t('landing.hero.title')}</h2>
-          <p className="text-primary-foreground/80 mb-6 max-w-xl mx-auto">{t('landing.hero.description')}</p>
-          <div className="flex items-center justify-center gap-3">
-            <Button size="lg" variant="secondary" className="text-base px-8" asChild>
-              <Link to="/signup">{t('nav.signup')}</Link>
-            </Button>
-            <Button size="lg" variant="outline" className="text-base px-8 border-primary-foreground/30 text-primary-foreground hover:bg-primary-foreground/10" asChild>
-              <Link to="/login">{t('nav.login')}</Link>
-            </Button>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </Layout>
   );
 };
