@@ -59,7 +59,8 @@ const financeItems: MenuItem[] = [
   { title: 'Histórico', url: '/transactions', icon: History, color: 'text-purple-400' },
 ];
 
-const supportItems: MenuItem[] = [
+const accountItems: MenuItem[] = [
+  { title: 'Perfil', url: '/profile', icon: User, color: 'text-pink-400' },
   { title: 'Suporte', url: '/support', icon: LifeBuoy, color: 'text-cyan-400' },
 ];
 
