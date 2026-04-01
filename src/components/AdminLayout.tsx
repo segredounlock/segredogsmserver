@@ -247,9 +247,9 @@ const AdminContent = ({ children }: { children: React.ReactNode }) => {
       {/* Mobile header */}
       <header className="sticky top-0 z-40 md:hidden bg-card/95 backdrop-blur-xl border-b border-border/50" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
         <div className="flex items-center gap-3 px-4 py-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-600 shadow-[0_0_15px_-3px_rgba(239,68,68,0.5)]">
-            <Globe className="h-5 w-5 text-white" />
-          </div>
+          <button onClick={() => navigate('/')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted/50">
+            <ArrowLeft className="h-4 w-4 text-muted-foreground" />
+          </button>
           <div className="flex-1 min-w-0">
             <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Painel</p>
             <p className="text-sm font-heading font-bold">Administrador</p>
