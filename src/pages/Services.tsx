@@ -21,6 +21,37 @@ interface DhruService {
   GROUP_NAME?: string;
 }
 
+const normalizeService = (service: Record<string, unknown>): DhruService => ({
+  SERVICE_ID: String(service.SERVICE_ID ?? service.SERVICEID ?? service.ID ?? ''),
+  SERVICE_NAME: String(service.SERVICE_NAME ?? service.SERVICENAME ?? service.NAME ?? ''),
+  CREDIT: String(service.CREDIT ?? service.CREDITS ?? service.PRICE ?? ''),
+  TIME: String(service.TIME ?? service.DELIVERYTIME ?? service.TAT ?? ''),
+  GROUP_NAME: String(service.GROUP_NAME ?? service.GROUPNAME ?? service.GROUP ?? ''),
+});
+
+const extractServiceList = (payload: unknown): DhruService[] => {
+  const source =
+    (payload as Record<string, any>)?.SUCCESS?.LIST ??
+    (payload as Record<string, any>)?.LIST ??
+    (payload as Record<string, any>)?.list ??
+    payload;
+
+  if (Array.isArray(source)) {
+    return source
+      .map((item) => normalizeService(item as Record<string, unknown>))
+      .filter((item) => item.SERVICE_ID && item.SERVICE_NAME);
+  }
+
+  if (source && typeof source === 'object') {
+    return Object.values(source as Record<string, unknown>)
+      .filter((item) => item && typeof item === 'object')
+      .map((item) => normalizeService(item as Record<string, unknown>))
+      .filter((item) => item.SERVICE_ID && item.SERVICE_NAME);
+  }
+
+  return [];
+};
+
 const Services = () => {
   const { t } = useLanguage();
   const { user } = useAuth();
@@ -31,12 +62,10 @@ const Services = () => {
     queryKey: ['services', 'imei'],
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke('dhrufusion-services', {
-        body: null,
-        method: 'GET',
+        body: { action: 'imeiservicelist' },
       });
       if (error) throw error;
-      const list = Array.isArray(data) ? data : data?.LIST || data?.list || [];
-      return list as DhruService[];
+      return extractServiceList(data);
     },
     enabled: !!user,
   });
@@ -44,13 +73,11 @@ const Services = () => {
   const { data: fileServices = [], isLoading: loadingFile } = useQuery({
     queryKey: ['services', 'file'],
     queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke('dhrufusion-services?action=getfileservicelist', {
-        body: null,
-        method: 'GET',
+      const { data, error } = await supabase.functions.invoke('dhrufusion-services', {
+        body: { action: 'fileservicelist' },
       });
       if (error) throw error;
-      const list = Array.isArray(data) ? data : data?.LIST || data?.list || [];
-      return list as DhruService[];
+      return extractServiceList(data);
     },
     enabled: !!user,
   });

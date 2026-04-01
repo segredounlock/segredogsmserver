@@ -71,17 +71,32 @@ const PlaceOrder = () => {
       const action = isImei ? 'placeimeiorder' : 'placefileorder';
       const orderParams: Record<string, string> = {
         action,
-        serviceid: serviceId,
-        servicename: serviceName,
+        serviceId,
+        serviceName,
       };
+
+      if (notes) {
+        orderParams.reference = notes;
+      }
+
       if (isImei) {
         orderParams.imei = imei;
-        if (model) orderParams.modelid = model;
-        if (provider) orderParams.providerid = provider;
+        if (model) orderParams.modelId = model;
+        if (provider) orderParams.providerId = provider;
       }
+
       const { data, error } = await supabase.functions.invoke('dhrufusion-orders', { body: orderParams });
       if (error) throw error;
-      const ref = data?.ID || data?.id || data?.ORDERID || 'N/A';
+
+      const ref =
+        data?.SUCCESS?.REFERENCEID ||
+        data?.REFERENCEID ||
+        data?.SUCCESS?.ID ||
+        data?.ID ||
+        data?.id ||
+        data?.ORDERID ||
+        'N/A';
+
       setOrderRef(ref);
       setStep('success');
       toast({ title: t('orders.success') });
