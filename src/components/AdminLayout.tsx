@@ -83,12 +83,18 @@ const adminMoreTabs: AdminTab[] = [
   { label: 'Bate-Papo', icon: MessageSquare, url: '/admin/chat', color: 'text-cyan-400' },
   { label: 'Notificações', icon: Bell, url: '/admin/notificacoes', color: 'text-orange-400' },
   { label: 'Suporte', icon: HelpCircle, url: '/admin/support', color: 'text-pink-400' },
+  { label: 'API & Conexões', icon: Key, url: '/admin/api-settings', color: 'text-orange-400' },
   { label: 'Logs', icon: Activity, url: '/admin/logs', color: 'text-yellow-400' },
+  { label: 'Segurança', icon: Shield, url: '/admin/security', color: 'text-red-400' },
   { label: 'Menu do Bot', icon: Bot, url: '/admin/bot-menu', color: 'text-teal-400' },
   { label: 'Mini App', icon: AppWindow, url: '/admin/mini-app', color: 'text-indigo-400' },
   { label: 'Gateways', icon: CreditCard, url: '/admin/gateways', color: 'text-rose-400' },
   { label: 'Mercado VIP', icon: Store, url: '/admin/mercado-vip', color: 'text-fuchsia-400' },
   { label: 'Cupons', icon: Ticket, url: '/admin/cupons', color: 'text-lime-400' },
+  { label: 'Relatórios', icon: PieChart, url: '/admin/reports', color: 'text-blue-300' },
+  { label: 'Banners', icon: Megaphone, url: '/admin/banners', color: 'text-pink-300' },
+  { label: 'Minha Conta', icon: User, url: '/admin/account', color: 'text-gray-400' },
+  { label: 'Documentação', icon: FileText, url: '/admin/docs', color: 'text-sky-400' },
   { label: 'Configurações', icon: Settings, url: '/admin/settings', color: 'text-violet-400' },
 ];
 
