@@ -22,19 +22,26 @@ if (file_exists(DEPLOY_LOG)) {
     $deployLog = implode("\n", $lines);
 }
 
-// Git status
+// Environment & Git status
+$envDiag = getGitEnvironmentDiagnostics();
+$deployMode = $ghConfig['deploy_mode'] ?? $envDiag['deploy_mode'];
 $gitStatus = '';
 $lastCommit = '';
 $currentBranch = '';
-$repoPath = realpath(REPO_PATH);
-if (!$repoPath) $repoPath = REPO_PATH;
-if (isGitRepo($repoPath)) {
-    exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' log --oneline -5 2>&1', $logLines);
-    $lastCommit = implode("\n", $logLines);
-    exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' branch --show-current 2>&1', $branchLines);
-    $currentBranch = trim(implode('', $branchLines));
-    exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' status --short 2>&1', $statusLines);
-    $gitStatus = implode("\n", $statusLines) ?: 'Limpo — sem alterações locais';
+$repoPath = realpath(REPO_PATH) ?: REPO_PATH;
+$isRepoReady = false;
+
+if ($envDiag['is_git_repo']) {
+    $isRepoReady = true;
+    $r = runCommand(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' log --oneline -5');
+    $lastCommit = $r['success'] ? $r['output'] : '';
+    $r = runCommand(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' branch --show-current');
+    $currentBranch = $r['success'] ? trim($r['output']) : '';
+    $r = runCommand(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' status --short');
+    $gitStatus = $r['success'] ? ($r['output'] ?: 'Limpo — sem alterações locais') : '';
+} elseif ($deployMode === 'zip' && !empty($ghConfig['repo_url'])) {
+    $isRepoReady = true;
+    $currentBranch = $ghConfig['branch'] ?? 'main';
 }
 
 $page = $_GET['page'] ?? 'dashboard';
@@ -178,12 +185,30 @@ if ($page === 'logout') {
                     </div>
                     <div class="card">
                         <h3>Repositório</h3>
-                        <div class="value <?= $currentBranch ? 'green' : 'red' ?>">
-                            <?= $currentBranch ? '● Sincronizado' : '● Não vinculado' ?>
+                        <div class="value <?= $isRepoReady ? 'green' : 'red' ?>">
+                            <?= $isRepoReady ? '● Sincronizado' : '● Não vinculado' ?>
                         </div>
                         <?php if ($currentBranch): ?>
                             <small style="color:#64748b;margin-top:8px;display:block">Branch: <?= htmlspecialchars($currentBranch) ?></small>
                         <?php endif; ?>
+                        <small style="color:#64748b;margin-top:4px;display:block">Modo: <?= htmlspecialchars($deployMode) ?></small>
+                    </div>
+                    <div class="card">
+                        <h3>Ambiente</h3>
+                        <div class="value <?= $envDiag['git_available'] ? 'green' : ($envDiag['curl_available'] ? 'yellow' : 'red') ?>">
+                            <?php if ($envDiag['git_available']): ?>
+                                ● Git OK
+                            <?php elseif ($envDiag['curl_available']): ?>
+                                ● ZIP (sem Git)
+                            <?php else: ?>
+                                ● Indisponível
+                            <?php endif; ?>
+                        </div>
+                        <small style="color:#64748b;margin-top:8px;display:block">
+                            exec: <?= $envDiag['exec_available'] ? '✅' : '❌' ?>
+                            | curl: <?= $envDiag['curl_available'] ? '✅' : '❌' ?>
+                            | zip: <?= $envDiag['zip_available'] ? '✅' : '❌' ?>
+                        </small>
                     </div>
                     <div class="card">
                         <h3>Webhook</h3>
@@ -293,11 +318,11 @@ if ($page === 'logout') {
                         <p style="color:#64748b;font-size:13px">Conecte o GitHub primeiro (passo 1).</p>
                     <?php else: ?>
                         <?php
-                        $isRepoConnected = isGitRepo($repoPath);
+                        // $isRepoReady already computed at top
                         ?>
-                        <?php if ($isRepoConnected): ?>
+                        <?php if ($isRepoReady): ?>
                             <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-                                <span class="badge badge-green">● Sincronizado</span>
+                                <span class="badge badge-green">● Sincronizado (<?= htmlspecialchars($deployMode) ?>)</span>
                                 <span style="color:#94a3b8;font-size:13px">
                                     <?= htmlspecialchars($ghConfig['repo_url'] ?? '') ?> — branch: <strong><?= htmlspecialchars($currentBranch ?: ($ghConfig['branch'] ?? 'main')) ?></strong>
                                 </span>
@@ -320,7 +345,7 @@ if ($page === 'logout') {
                         </div>
 
                         <!-- Form de conexão (preenchido ao selecionar repo ou manual) -->
-                        <form method="POST" action="api.php?action=connect_repo" id="connect-form" style="margin-top:16px;display:<?= $isRepoConnected ? 'none' : 'block' ?>">
+                        <form method="POST" action="api.php?action=connect_repo" id="connect-form" style="margin-top:16px;display:<?= $isRepoReady ? 'none' : 'block' ?>">
                             <div class="form-group">
                                 <label>URL do Repositório (HTTPS)</label>
                                 <input type="text" name="repo_url" id="repo_url" value="<?= htmlspecialchars($ghConfig['repo_url'] ?? '') ?>" placeholder="https://github.com/usuario/repo.git">
@@ -333,7 +358,7 @@ if ($page === 'logout') {
                             <button type="submit" class="btn btn-success" id="btn-connect">🔗 Conectar e Sincronizar</button>
                         </form>
 
-                        <?php if ($isRepoConnected): ?>
+                        <?php if ($isRepoReady): ?>
                             <button class="btn btn-secondary" style="margin-top:10px" onclick="document.getElementById('connect-form').style.display='block'">🔄 Trocar Repositório</button>
                         <?php endif; ?>
                     <?php endif; ?>
