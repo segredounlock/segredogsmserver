@@ -72,7 +72,7 @@ const SyncLogTerminal = ({ syncLog, syncLogStatus }: { syncLog: SyncLogEntry[]; 
       )}
       {syncLogStatus === 'done' && (
         <div className="mt-3 pt-2 border-t border-border/20">
-          <span className="text-green-400">✔ Successfully synchronized</span>
+          <span className="text-green-400">✔ Sincronizado com sucesso</span>
         </div>
       )}
     </div>
