@@ -199,7 +199,9 @@ Deno.serve(async (req) => {
         for (const svc of (imeiSvcs || []).slice(0, 50)) {
           try {
             const modelData = await callProviderBackend('/get-models', { ...credentials, service_id: svc.external_id });
+            console.log('[dhrufusion-sync] RAW modelData:', JSON.stringify(modelData).substring(0, 2000));
             const models = extractServices(modelData);
+            console.log('[dhrufusion-sync] Extracted models:', models.length, 'first:', JSON.stringify(models[0]).substring(0, 500));
             if (models.length) {
               const rows = models.map((m: any) => ({
                 connection_id: conn.id, service_type: 'model',
