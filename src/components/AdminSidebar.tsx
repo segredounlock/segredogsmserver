@@ -4,64 +4,17 @@ import { useAuth } from '@/hooks/useAuth';
 import { NavLink } from '@/components/NavLink';
 import { motion } from 'framer-motion';
 import {
-  LayoutDashboard,
-  Package,
-  Smartphone,
-  Users,
-  Server,
-  BarChart3,
-  Settings,
-  ArrowLeft,
-  LogOut,
-  ChevronUp,
-  Key,
-  ShoppingCart,
-  MessageSquare,
-  HelpCircle,
-  Wallet,
-  Shield,
-  Activity,
-  Globe,
-  Megaphone,
-  CreditCard,
-  Bell,
-  Bot,
-  AppWindow,
-  Store,
-  Ticket,
-  FileText,
-  Crown,
-  Heart,
-  User,
-  PieChart,
-  Moon,
+  LayoutDashboard, Package, Smartphone, Users, BarChart3, Settings, LogOut, Key, ShoppingCart, MessageSquare, HelpCircle, Wallet, Shield, Activity, Globe, Megaphone, CreditCard, Bell, Bot, AppWindow, Store, Ticket, FileText, Crown, User, PieChart, Moon,
 } from 'lucide-react';
 import {
-  Sidebar,
-  SidebarContent,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarGroupContent,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarFooter,
-  SidebarHeader,
-  useSidebar,
+  Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarFooter, SidebarHeader, useSidebar,
 } from '@/components/ui/sidebar';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-
 import { getGlow } from '@/lib/glow-utils';
 import { getUserInitials } from '@/lib/user-utils';
 
 interface MenuItem {
-  title: string;
+  titleKey: string;
   url: string;
   icon: typeof LayoutDashboard;
   color: string;
@@ -75,53 +28,61 @@ export function AdminSidebar() {
   const location = useLocation();
 
   const principalItems: MenuItem[] = [
-    { title: 'Dashboard', url: '/admin', icon: LayoutDashboard, color: 'text-red-500' },
-    { title: 'Produtos', url: '/admin/services', icon: Smartphone, color: 'text-blue-400' },
-    { title: 'Pedidos', url: '/admin/orders', icon: ShoppingCart, color: 'text-amber-400' },
+    { titleKey: 'sidebar.dashboard', url: '/admin', icon: LayoutDashboard, color: 'text-red-500' },
+    { titleKey: 'adminSidebar.products', url: '/admin/services', icon: Smartphone, color: 'text-blue-400' },
+    { titleKey: 'sidebar.orders', url: '/admin/orders', icon: ShoppingCart, color: 'text-amber-400' },
   ];
 
   const usuariosItems: MenuItem[] = [
-    { title: 'Usuários', url: '/admin/customers', icon: Users, color: 'text-purple-400' },
-    { title: 'CRM & Fidelidade', url: '/admin/crm', icon: Crown, color: 'text-yellow-400' },
+    { titleKey: 'adminSidebar.users', url: '/admin/customers', icon: Users, color: 'text-purple-400' },
+    { titleKey: 'adminSidebar.crmLoyalty', url: '/admin/crm', icon: Crown, color: 'text-yellow-400' },
   ];
 
   const financeiroItems: MenuItem[] = [
-    { title: 'Transações', url: '/admin/transacoes', icon: Wallet, color: 'text-emerald-400' },
-    { title: 'Financeiro', url: '/admin/financeiro', icon: BarChart3, color: 'text-green-400' },
+    { titleKey: 'adminSidebar.transactions', url: '/admin/transacoes', icon: Wallet, color: 'text-emerald-400' },
+    { titleKey: 'adminSidebar.financial', url: '/admin/financeiro', icon: BarChart3, color: 'text-green-400' },
   ];
 
   const comunicacaoItems: MenuItem[] = [
-    { title: 'Bate-Papo', url: '/admin/chat', icon: MessageSquare, color: 'text-cyan-400' },
-    { title: 'Notificações', url: '/admin/notificacoes', icon: Bell, color: 'text-orange-400' },
-    { title: 'Suporte', url: '/admin/support', icon: HelpCircle, color: 'text-pink-400' },
+    { titleKey: 'adminSidebar.chat', url: '/admin/chat', icon: MessageSquare, color: 'text-cyan-400' },
+    { titleKey: 'adminSidebar.notifications', url: '/admin/notificacoes', icon: Bell, color: 'text-orange-400' },
+    { titleKey: 'tab.support', url: '/admin/support', icon: HelpCircle, color: 'text-pink-400' },
   ];
 
   const sistemaItems: MenuItem[] = [
-    { title: 'API & Conexões', url: '/admin/api-settings', icon: Key, color: 'text-orange-400' },
-    { title: 'Logs', url: '/admin/logs', icon: Activity, color: 'text-yellow-400' },
-    { title: 'Segurança', url: '/admin/security', icon: Shield, color: 'text-red-400' },
-    { title: 'Menu do Bot', url: '/admin/bot-menu', icon: Bot, color: 'text-teal-400' },
-    { title: 'Mini App', url: '/admin/mini-app', icon: AppWindow, color: 'text-indigo-400' },
+    { titleKey: 'adminSidebar.apiConnections', url: '/admin/api-settings', icon: Key, color: 'text-orange-400' },
+    { titleKey: 'adminSidebar.logs', url: '/admin/logs', icon: Activity, color: 'text-yellow-400' },
+    { titleKey: 'adminSidebar.security', url: '/admin/security', icon: Shield, color: 'text-red-400' },
+    { titleKey: 'adminSidebar.botMenu', url: '/admin/bot-menu', icon: Bot, color: 'text-teal-400' },
+    { titleKey: 'adminSidebar.miniApp', url: '/admin/mini-app', icon: AppWindow, color: 'text-indigo-400' },
   ];
 
   const integracoesItems: MenuItem[] = [
-    { title: 'Gateways', url: '/admin/gateways', icon: CreditCard, color: 'text-rose-400' },
-    { title: 'Mercado VIP', url: '/admin/mercado-vip', icon: Store, color: 'text-fuchsia-400' },
-    { title: 'Cupons', url: '/admin/cupons', icon: Ticket, color: 'text-lime-400' },
+    { titleKey: 'adminSidebar.gateways', url: '/admin/gateways', icon: CreditCard, color: 'text-rose-400' },
+    { titleKey: 'adminSidebar.vipMarket', url: '/admin/mercado-vip', icon: Store, color: 'text-fuchsia-400' },
+    { titleKey: 'adminSidebar.coupons', url: '/admin/cupons', icon: Ticket, color: 'text-lime-400' },
   ];
 
   const configItems: MenuItem[] = [
-    { title: 'Relatórios', url: '/admin/reports', icon: PieChart, color: 'text-blue-300' },
-    { title: 'Banners', url: '/admin/banners', icon: Megaphone, color: 'text-pink-300' },
-    { title: 'Minha Conta', url: '/admin/account', icon: User, color: 'text-gray-400' },
-    { title: 'Documentação', url: '/admin/docs', icon: FileText, color: 'text-sky-400' },
-    { title: 'Configurações', url: '/admin/settings', icon: Settings, color: 'text-violet-400' },
+    { titleKey: 'adminSidebar.reports', url: '/admin/reports', icon: PieChart, color: 'text-blue-300' },
+    { titleKey: 'adminSidebar.banners', url: '/admin/banners', icon: Megaphone, color: 'text-pink-300' },
+    { titleKey: 'adminSidebar.myAccount', url: '/admin/account', icon: User, color: 'text-gray-400' },
+    { titleKey: 'adminSidebar.documentation', url: '/admin/docs', icon: FileText, color: 'text-sky-400' },
+    { titleKey: 'adminSidebar.settings', url: '/admin/settings', icon: Settings, color: 'text-violet-400' },
   ];
 
-  const isActive = (path: string) =>
-    path === '/admin' ? location.pathname === '/admin' : location.pathname.startsWith(path);
-
+  const isActive = (path: string) => path === '/admin' ? location.pathname === '/admin' : location.pathname.startsWith(path);
   const initials = getUserInitials(user, 'A');
+
+  const groups = [
+    { labelKey: 'sidebar.main', items: principalItems, startIdx: 0 },
+    { labelKey: 'adminSidebar.users', items: usuariosItems, startIdx: 3 },
+    { labelKey: 'sidebar.financial', items: financeiroItems, startIdx: 5 },
+    { labelKey: 'adminSidebar.communication', items: comunicacaoItems, startIdx: 7 },
+    { labelKey: 'adminSidebar.system', items: sistemaItems, startIdx: 10 },
+    { labelKey: 'adminSidebar.integrations', items: integracoesItems, startIdx: 15 },
+    { labelKey: 'adminSidebar.config', items: configItems, startIdx: 18 },
+  ];
 
   const renderMenuGroup = (items: MenuItem[], startIndex: number) => (
     <SidebarMenu>
@@ -129,15 +90,13 @@ export function AdminSidebar() {
         const active = isActive(item.url);
         const glow = getGlow(item.color);
         const idx = startIndex + i;
+        const title = t(item.titleKey as any);
         return (
           <SidebarMenuItem key={item.url}>
-            <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
+            <SidebarMenuButton asChild isActive={active} tooltip={title}>
               <NavLink
                 to={item.url}
-                className={`transition-all duration-200 ${active
-                  ? 'bg-gradient-to-r from-primary to-primary/80 text-white shadow-glow'
-                  : 'text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent'
-                }`}
+                className={`transition-all duration-200 ${active ? 'bg-gradient-to-r from-primary to-primary/80 text-white shadow-glow' : 'text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent'}`}
                 activeClassName=""
               >
                 <motion.div
@@ -150,11 +109,8 @@ export function AdminSidebar() {
                   <item.icon className={`h-5 w-5 ${active ? 'text-white' : item.color}`} />
                 </motion.div>
                 {!collapsed && (
-                  <motion.span
-                    whileHover={{ x: 4 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  >
-                    {item.title}
+                  <motion.span whileHover={{ x: 4 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
+                    {title}
                   </motion.span>
                 )}
               </NavLink>
@@ -165,24 +121,11 @@ export function AdminSidebar() {
     </SidebarMenu>
   );
 
-  const groups = [
-    { label: 'Principal', items: principalItems, startIdx: 0 },
-    { label: 'Usuários', items: usuariosItems, startIdx: 3 },
-    { label: 'Financeiro', items: financeiroItems, startIdx: 5 },
-    { label: 'Comunicação', items: comunicacaoItems, startIdx: 7 },
-    { label: 'Sistema', items: sistemaItems, startIdx: 10 },
-    { label: 'Integrações', items: integracoesItems, startIdx: 15 },
-    { label: 'Configurações', items: configItems, startIdx: 18 },
-  ];
-
   return (
     <Sidebar collapsible="icon" className="border-r-0">
       <SidebarHeader className={collapsed ? 'flex items-center justify-center py-4 px-0' : 'p-4'}>
         <div className={`flex items-center ${collapsed ? 'justify-center' : 'gap-3'}`}>
-          <motion.div
-            whileHover={{ scale: 1.1 }}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary shadow-glow"
-          >
+          <motion.div whileHover={{ scale: 1.1 }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary shadow-glow">
             <Globe className="h-5 w-5 text-white" />
           </motion.div>
           {!collapsed && (
@@ -194,26 +137,16 @@ export function AdminSidebar() {
         {!collapsed && (
           <div className="mt-3 rounded-xl border border-red-500/20 bg-red-500/5 p-3 space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-bold text-sidebar-primary-foreground">
-                {user?.user_metadata?.full_name || 'Admin'}
-              </span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30">
-                Admin
-              </span>
+              <span className="text-sm font-bold text-sidebar-primary-foreground">{user?.user_metadata?.full_name || 'Admin'}</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30">Admin</span>
             </div>
             <div className="flex items-center gap-2 rounded-lg bg-sidebar-accent/50 p-2">
               <Avatar className="h-8 w-8 shrink-0 ring-2 ring-red-500/30">
-                <AvatarFallback className="bg-gradient-to-br from-destructive to-destructive/70 text-white text-xs font-bold">
-                  {initials}
-                </AvatarFallback>
+                <AvatarFallback className="bg-gradient-to-br from-destructive to-destructive/70 text-white text-xs font-bold">{initials}</AvatarFallback>
               </Avatar>
               <div className="flex flex-col min-w-0">
-                <span className="text-xs font-medium text-sidebar-primary-foreground flex items-center gap-1">
-                  SEGREDO <span className="text-amber-400">★</span>
-                </span>
-                <span className="text-[10px] text-muted-foreground truncate">
-                  {user?.email || 'admin@email.com'}
-                </span>
+                <span className="text-xs font-medium text-sidebar-primary-foreground flex items-center gap-1">SEGREDO <span className="text-amber-400">★</span></span>
+                <span className="text-[10px] text-muted-foreground truncate">{user?.email || 'admin@email.com'}</span>
               </div>
             </div>
           </div>
@@ -221,17 +154,14 @@ export function AdminSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-
         {groups.map((group) => (
-          <SidebarGroup key={group.label}>
+          <SidebarGroup key={group.labelKey}>
             {!collapsed && (
               <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">
-                {group.label}
+                {t(group.labelKey as any)}
               </SidebarGroupLabel>
             )}
-            <SidebarGroupContent>
-              {renderMenuGroup(group.items, group.startIdx)}
-            </SidebarGroupContent>
+            <SidebarGroupContent>{renderMenuGroup(group.items, group.startIdx)}</SidebarGroupContent>
           </SidebarGroup>
         ))}
       </SidebarContent>
@@ -240,7 +170,7 @@ export function AdminSidebar() {
         {!collapsed && (
           <>
             <div className="flex items-center justify-between">
-              <span className="text-sm text-sidebar-foreground">Tema</span>
+              <span className="text-sm text-sidebar-foreground">{t('sidebar.theme')}</span>
               <div className="flex items-center gap-2">
                 <div className="w-10 h-5 rounded-full bg-emerald-500/30 flex items-center justify-end px-0.5">
                   <div className="h-4 w-4 rounded-full bg-sidebar-accent flex items-center justify-center">
@@ -249,23 +179,16 @@ export function AdminSidebar() {
                 </div>
               </div>
             </div>
-            <button
-              onClick={signOut}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors text-sm font-medium"
-            >
+            <button onClick={signOut} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors text-sm font-medium">
               <LogOut className="h-4 w-4" />
-              Sair
+              {t('sidebar.signOut')}
             </button>
           </>
         )}
         {collapsed && (
           <div className="flex flex-col items-center gap-2">
-            <button className="p-1.5 rounded-lg hover:bg-sidebar-accent transition-colors">
-              <Moon className="h-4 w-4 text-emerald-400" />
-            </button>
-            <button onClick={signOut} className="p-1.5 rounded-lg hover:bg-destructive/10 transition-colors">
-              <LogOut className="h-4 w-4 text-destructive" />
-            </button>
+            <button className="p-1.5 rounded-lg hover:bg-sidebar-accent transition-colors"><Moon className="h-4 w-4 text-emerald-400" /></button>
+            <button onClick={signOut} className="p-1.5 rounded-lg hover:bg-destructive/10 transition-colors"><LogOut className="h-4 w-4 text-destructive" /></button>
           </div>
         )}
       </SidebarFooter>

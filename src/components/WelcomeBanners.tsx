@@ -106,7 +106,10 @@ export const saveBannerConfig = (banners: BannerConfig[]) => {
   localStorage.setItem('admin-banners', JSON.stringify(banners));
 };
 
+import { useLanguage } from '@/i18n/LanguageContext';
+
 export const WelcomeBanners = () => {
+  const { t } = useLanguage();
   const [dismissed, setDismissed] = useState<Set<string>>(() => {
     try {
       const stored = sessionStorage.getItem('dismissed-banners');
@@ -210,7 +213,7 @@ export const WelcomeBanners = () => {
                         onClick={() => dismiss(b.id)}
                         className="text-xs h-7 px-4 rounded-lg"
                       >
-                        Entendi
+                        {t('banners.understood')}
                       </Button>
                     </div>
                   </div>

@@ -9,26 +9,24 @@ import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { mockTransactions } from '@/lib/mockData';
-
-const typeConfig: Record<string, { label: string; icon: typeof ArrowDownLeft; color: string; bgColor: string }> = {
-  credit: { label: 'Crédito', icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
-  deposit: { label: 'Depósito', icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
-  debit: { label: 'Débito', icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
-  purchase: { label: 'Compra', icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
-  refund: { label: 'Reembolso', icon: RefreshCw, color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
-};
+import { useLanguage } from '@/i18n/LanguageContext';
 
 const Balance = () => {
   const { user } = useAuth();
+  const { t } = useLanguage();
+
+  const typeConfig: Record<string, { label: string; icon: typeof ArrowDownLeft; color: string; bgColor: string }> = {
+    credit: { label: t('balance.credit'), icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
+    deposit: { label: t('balance.deposit'), icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
+    debit: { label: t('balance.debit'), icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
+    purchase: { label: t('balance.purchase'), icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
+    refund: { label: t('balance.refund'), icon: RefreshCw, color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
+  };
 
   const { data: balance, isLoading: balLoading } = useQuery({
     queryKey: ['user-balance', user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('user_balances')
-        .select('*')
-        .eq('user_id', user!.id)
-        .maybeSingle();
+      const { data, error } = await supabase.from('user_balances').select('*').eq('user_id', user!.id).maybeSingle();
       if (error) throw error;
       return data;
     },
@@ -38,12 +36,7 @@ const Balance = () => {
   const { data: transactions = [], isLoading: txLoading } = useQuery({
     queryKey: ['user-transactions', user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('balance_transactions')
-        .select('*')
-        .eq('user_id', user!.id)
-        .order('created_at', { ascending: false })
-        .limit(20);
+      const { data, error } = await supabase.from('balance_transactions').select('*').eq('user_id', user!.id).order('created_at', { ascending: false }).limit(20);
       if (error) throw error;
       return data;
     },
@@ -57,17 +50,10 @@ const Balance = () => {
     <DashboardLayout>
       <div className="space-y-5 md:space-y-8">
         <div>
-          <h1 className="font-heading text-2xl font-bold md:text-3xl">Saldo</h1>
-          <p className="text-sm md:text-base text-muted-foreground mt-1">Seu saldo e movimentações</p>
+          <h1 className="font-heading text-2xl font-bold md:text-3xl">{t('balance.title')}</h1>
+          <p className="text-sm md:text-base text-muted-foreground mt-1">{t('balance.subtitle')}</p>
         </div>
-        <InfoCard
-          title="Seu Saldo"
-          color="emerald"
-          lines={[
-            '💰 <strong>Saldo:</strong> Adicione créditos para fazer pedidos de desbloqueio.',
-            '📜 <strong>Histórico:</strong> Veja todas as entradas e saídas da sua conta abaixo.',
-          ]}
-        />
+        <InfoCard title={t('balance.infoTitle')} color="emerald" lines={[t('balance.infoLine1'), t('balance.infoLine2')]} />
 
         <div className="grid gap-4 grid-cols-2">
           <Card className="border-0 shadow-sm">
@@ -76,14 +62,10 @@ const Balance = () => {
                 <Wallet className="h-6 w-6 md:h-8 md:w-8 text-success" />
               </div>
               <div className="min-w-0">
-                {balLoading ? (
-                  <Skeleton className="h-8 w-28" />
-                ) : (
-                  <p className="font-heading text-xl md:text-4xl font-bold truncate">
-                    R$ {Number(displayBalance).toFixed(2)}
-                  </p>
+                {balLoading ? <Skeleton className="h-8 w-28" /> : (
+                  <p className="font-heading text-xl md:text-4xl font-bold truncate">R$ {Number(displayBalance).toFixed(2)}</p>
                 )}
-                <p className="text-xs md:text-sm text-muted-foreground mt-1">Saldo disponível</p>
+                <p className="text-xs md:text-sm text-muted-foreground mt-1">{t('balance.available')}</p>
               </div>
             </CardContent>
           </Card>
@@ -94,7 +76,7 @@ const Balance = () => {
               </div>
               <div>
                 <p className="font-heading text-xl md:text-4xl font-bold">{displayTx.length}</p>
-                <p className="text-xs md:text-sm text-muted-foreground mt-1">Transações</p>
+                <p className="text-xs md:text-sm text-muted-foreground mt-1">{t('balance.transactions')}</p>
               </div>
             </CardContent>
           </Card>
@@ -102,7 +84,7 @@ const Balance = () => {
 
         <Card className="border-0 shadow-sm">
           <CardContent className="p-5 md:p-7">
-            <h3 className="font-heading text-lg md:text-xl font-semibold mb-4 md:mb-5">Histórico</h3>
+            <h3 className="font-heading text-lg md:text-xl font-semibold mb-4 md:mb-5">{t('balance.history')}</h3>
             {txLoading ? (
               <div className="space-y-3">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}</div>
             ) : (
@@ -126,9 +108,7 @@ const Balance = () => {
                             {isPositive ? '+' : ''}R$ {Math.abs(Number(tx.amount)).toFixed(2)}
                           </span>
                         </div>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {formatDateBR(tx.created_at)}
-                        </p>
+                        <p className="text-xs text-muted-foreground mt-1">{formatDateBR(tx.created_at)}</p>
                       </div>
                     </div>
                   );

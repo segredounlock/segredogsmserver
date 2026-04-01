@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { mockTransactions } from '@/lib/mockData';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 const typeConfig: Record<string, { label: string; icon: typeof ArrowDownLeft; color: string; bgColor: string }> = {
   credit: { label: 'Crédito', icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
@@ -17,6 +18,15 @@ const typeConfig: Record<string, { label: string; icon: typeof ArrowDownLeft; co
 };
 
 export const AdminFinanceiro = () => {
+  const { t } = useLanguage();
+
+  const typeConfig: Record<string, { label: string; icon: typeof ArrowDownLeft; color: string; bgColor: string }> = {
+    credit: { label: t('balance.credit'), icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
+    deposit: { label: t('balance.deposit'), icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
+    debit: { label: t('balance.debit'), icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
+    purchase: { label: t('balance.purchase'), icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
+    refund: { label: t('balance.refund'), icon: RefreshCw, color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
+  };
   const { data: transactions = [], isLoading } = useQuery({
     queryKey: ['admin', 'transactions'],
     queryFn: async () => {
@@ -49,24 +59,24 @@ export const AdminFinanceiro = () => {
   const totalDebits = displayTx.filter(t => t.type === 'debit' || t.type === 'purchase').reduce((acc, t) => acc + Math.abs(Number(t.amount || 0)), 0);
 
   const stats = [
-    { icon: Wallet, label: 'Saldo Total', value: `R$ ${totalBalance.toFixed(2)}`, color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
-    { icon: TrendingUp, label: 'Entradas', value: `R$ ${totalDeposits.toFixed(2)}`, color: 'hsl(var(--primary))', bgColor: 'hsl(var(--primary) / 0.12)' },
-    { icon: TrendingDown, label: 'Saídas', value: `R$ ${totalDebits.toFixed(2)}`, color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
-    { icon: DollarSign, label: 'Transações', value: String(displayTx.length), color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
+    { icon: Wallet, label: t('adminFin.totalBalance'), value: `R$ ${totalBalance.toFixed(2)}`, color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
+    { icon: TrendingUp, label: t('adminFin.deposits'), value: `R$ ${totalDeposits.toFixed(2)}`, color: 'hsl(var(--primary))', bgColor: 'hsl(var(--primary) / 0.12)' },
+    { icon: TrendingDown, label: t('adminFin.withdrawals'), value: `R$ ${totalDebits.toFixed(2)}`, color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
+    { icon: DollarSign, label: t('balance.transactions'), value: String(displayTx.length), color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
   ];
 
   return (
     <div className="space-y-5 md:space-y-8">
       <div>
-        <h1 className="font-heading text-2xl font-bold md:text-3xl">Financeiro</h1>
-        <p className="text-sm md:text-base text-muted-foreground mt-1">Transações, saldos e movimentações</p>
+        <h1 className="font-heading text-2xl font-bold md:text-3xl">{t('adminFin.title')}</h1>
+        <p className="text-sm md:text-base text-muted-foreground mt-1">{t('adminFin.subtitle')}</p>
       </div>
       <InfoCard
-        title="Gestão Financeira"
+        title={t('adminFin.infoTitle')}
         color="emerald"
         lines={[
-          '💰 <strong>Resumo:</strong> Saldo total dos clientes, entradas (depósitos) e saídas (compras).',
-          '📈 <strong>Transações:</strong> Histórico completo com tipo, valor e data de cada movimentação.',
+          '💰 <strong>' + t('adminFin.totalBalance') + ':</strong> ' + t('adminFin.subtitle'),
+          '📈 <strong>' + t('balance.transactions') + ':</strong> ' + t('transactions.infoLine1'),
         ]}
       />
 
@@ -89,8 +99,8 @@ export const AdminFinanceiro = () => {
       <Card className="border-0 shadow-sm">
         <CardContent className="p-5 md:p-7">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-heading text-lg md:text-xl font-semibold">Transações Recentes</h3>
-            <Badge variant="secondary" className="text-xs">{displayTx.length} registros</Badge>
+            <h3 className="font-heading text-lg md:text-xl font-semibold">{t('adminFin.recentTransactions')}</h3>
+            <Badge variant="secondary" className="text-xs">{displayTx.length} {t('adminFin.records')}</Badge>
           </div>
           {isLoading ? (
             <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}</div>
