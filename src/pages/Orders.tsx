@@ -112,7 +112,8 @@ const Orders = () => {
 
         {isLoading ? (
           <p className="text-center text-muted-foreground py-12">{t('common.loading')}</p>
-        ) : orders.length > 0 ? (
+        ) : (orders.length > 0 ? orders : mockOrders).length > 0 ? (
+          (() => { const displayOrders = orders.length > 0 ? orders : mockOrders; return (
           <Card className="border-0 shadow-sm">
             <CardContent className="p-0">
               <Table>
