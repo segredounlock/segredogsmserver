@@ -1,14 +1,7 @@
 <?php
 /**
  * Middleware: Validação de token, CORS e rate limiting
- * 
- * Toda requisição passa por este middleware antes de chegar ao router.
- * 
- * Validações:
- * - Método OPTIONS (CORS preflight)
- * - Content-Type application/json
- * - Header X-Provider-Token com token válido
- * - Rate limiting por IP (opcional)
+ * Compatível com PHP 7.3+
  */
 
 require_once __DIR__ . '/helpers/Response.php';
@@ -18,11 +11,8 @@ class Middleware
 {
     /**
      * Executa todas as validações de segurança
-     * 
-     * @param string $requestId ID único da requisição
-     * @return void Encerra a execução em caso de erro
      */
-    public static function validate(string $requestId): void
+    public static function validate($requestId)
     {
         // CORS preflight
         if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -42,14 +32,14 @@ class Middleware
         }
 
         // Content-Type
-        $ct = $_SERVER['CONTENT_TYPE'] ?? '';
+        $ct = isset($_SERVER['CONTENT_TYPE']) ? $_SERVER['CONTENT_TYPE'] : '';
         if (stripos($ct, 'application/json') === false) {
             Logger::error($requestId, $_SERVER['REQUEST_URI'], 'Content-Type inválido', 'VALIDATION_ERROR');
             Response::error('Content-Type deve ser application/json', 'VALIDATION_ERROR', 400, $requestId);
         }
 
         // Token de autenticação
-        $token = $_SERVER['HTTP_X_PROVIDER_TOKEN'] ?? '';
+        $token = isset($_SERVER['HTTP_X_PROVIDER_TOKEN']) ? $_SERVER['HTTP_X_PROVIDER_TOKEN'] : '';
         if (empty($token) || $token !== PROVIDER_TOKEN) {
             Logger::error($requestId, $_SERVER['REQUEST_URI'], 'Token inválido ou ausente', 'AUTH_ERROR');
             Response::error('Não autorizado', 'AUTH_ERROR', 401, $requestId);
@@ -64,12 +54,12 @@ class Middleware
     /**
      * Rate limiting simples por IP usando arquivo temporário
      */
-    private static function rateLimit(string $requestId): void
+    private static function rateLimit($requestId)
     {
-        $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+        $ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : 'unknown';
         $file = sys_get_temp_dir() . '/rl_' . md5($ip) . '.json';
         $now = time();
-        $window = 60; // 1 minuto
+        $window = 60;
 
         $data = ['count' => 0, 'start' => $now];
         if (file_exists($file)) {
@@ -77,8 +67,7 @@ class Middleware
             $data = json_decode($raw, true) ?: $data;
         }
 
-        // Reset window se expirou
-        if ($now - ($data['start'] ?? 0) > $window) {
+        if ($now - (isset($data['start']) ? $data['start'] : 0) > $window) {
             $data = ['count' => 0, 'start' => $now];
         }
 
@@ -93,10 +82,8 @@ class Middleware
 
     /**
      * Lê e valida o body JSON da requisição
-     * 
-     * @return array Payload decodificado
      */
-    public static function getJsonBody(string $requestId): array
+    public static function getJsonBody($requestId)
     {
         $raw = file_get_contents('php://input');
         if (empty($raw)) {
