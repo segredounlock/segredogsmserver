@@ -6,7 +6,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { DollarSign, Package, CheckCircle, Clock, Users, Eye, Settings, Loader2 } from 'lucide-react';
+import { DollarSign, Package, CheckCircle, Clock, Users, Eye, Settings, Loader2, AlertTriangle } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Navigate } from 'react-router-dom';
@@ -15,14 +16,16 @@ const Admin = () => {
   const { t } = useLanguage();
   const { user, isAdmin, loading: authLoading } = useAuth();
 
-  const { data: accountInfo } = useQuery({
+  const { data: accountInfo, error: accountError } = useQuery({
     queryKey: ['admin', 'account'],
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke('dhrufusion-account');
       if (error) throw error;
+      if (data?.ip_issue) throw { ip_issue: true, message: data.error };
       return data;
     },
     enabled: !!user && isAdmin,
+    retry: false,
   });
 
   const { data: allOrders = [], isLoading: ordersLoading } = useQuery({
