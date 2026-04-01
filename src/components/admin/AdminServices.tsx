@@ -99,12 +99,12 @@ export const AdminServices = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
         <div>
-          <h1 className="font-heading text-2xl font-bold">Serviços Sincronizados</h1>
-          <p className="text-sm text-muted-foreground mt-1">Serviços de todas as conexões API (merged)</p>
+          <h1 className="font-heading text-xl md:text-2xl font-bold">Serviços Sincronizados</h1>
+          <p className="text-xs md:text-sm text-muted-foreground mt-0.5">Serviços de todas as conexões API</p>
         </div>
-        <Button variant="outline" size="icon" onClick={() => refetch()}>
+        <Button variant="outline" size="icon" className="shrink-0" onClick={() => refetch()}>
           <RefreshCw className="h-4 w-4" />
         </Button>
       </div>
