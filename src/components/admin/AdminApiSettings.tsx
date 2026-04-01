@@ -72,11 +72,12 @@ export const AdminApiSettings = () => {
         .from('cached_services')
         .select('connection_id, service_type');
       if (error) throw error;
-      const counts: Record<string, { imei: number; file: number }> = {};
+      const counts: Record<string, { imei: number; file: number; model: number; provider: number; mep: number }> = {};
       for (const row of data || []) {
         const id = (row as any).connection_id;
-        if (!counts[id]) counts[id] = { imei: 0, file: 0 };
-        counts[id][(row as any).service_type as 'imei' | 'file']++;
+        const type = (row as any).service_type as string;
+        if (!counts[id]) counts[id] = { imei: 0, file: 0, model: 0, provider: 0, mep: 0 };
+        if (type in counts[id]) (counts[id] as any)[type]++;
       }
       return counts;
     },
