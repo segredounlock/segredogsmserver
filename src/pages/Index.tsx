@@ -73,10 +73,10 @@ const Index = () => {
   const displayName = getDisplayName(user);
 
   const statCards = [
-    { icon: ShoppingCart, value: stats.total, label: 'Total de Pedidos', color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
-    { icon: Package, value: stats.pending, label: 'Pendentes', color: 'hsl(var(--stat-pink))', bgColor: 'hsl(var(--stat-pink) / 0.12)' },
-    { icon: Eye, value: stats.processing, label: 'Processando', color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
-    { icon: DollarSign, value: stats.completed, label: 'Concluídos', color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
+    { animatedIcon: <AnimatedShoppingBag size={24} />, value: stats.total, label: 'Total de Pedidos', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
+    { animatedIcon: <AnimatedPackage size={24} />, value: stats.pending, label: 'Pendentes', bgColor: 'hsl(var(--stat-pink) / 0.12)' },
+    { animatedIcon: <AnimatedWallet size={24} />, value: stats.processing, label: 'Processando', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
+    { animatedIcon: <AnimatedTrophy size={24} />, value: stats.completed, label: 'Concluídos', bgColor: 'hsl(var(--stat-green) / 0.12)' },
   ];
 
   return (
