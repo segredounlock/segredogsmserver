@@ -12,7 +12,7 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(() => {
     const saved = localStorage.getItem('app-language');
-    return (saved === 'pt-BR' || saved === 'en') ? saved : 'en';
+    return (saved === 'pt-BR' || saved === 'en') ? saved : 'pt-BR';
   });
 
   const setLanguage = useCallback((lang: Language) => {
