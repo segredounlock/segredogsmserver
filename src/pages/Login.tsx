@@ -26,7 +26,6 @@ const Login = () => {
     setLoading(true);
     const { error } = await signIn(email, password);
     if (error) {
-      const { language } = useLanguage as any;
       toast({ title: t('common.error'), description: translateAuthError(error.message, language), variant: 'destructive' });
     } else {
       navigate('/services');
