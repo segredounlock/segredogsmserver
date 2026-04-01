@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
@@ -11,10 +11,22 @@ import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
-import { ArrowLeft, ArrowRight, CheckCircle, Loader2, Smartphone, FileText, AlertCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle, Loader2, Smartphone, FileText, AlertCircle, Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 type Step = 'details' | 'review' | 'success';
+
+const fileToBase64 = (file: File): Promise<string> =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = reader.result as string;
+      // Remove data:...;base64, prefix
+      resolve(result.split(',')[1] || result);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
 
 const PlaceOrder = () => {
   const { t } = useLanguage();
@@ -22,6 +34,7 @@ const PlaceOrder = () => {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const serviceId = searchParams.get('serviceId') || '';
   const serviceName = searchParams.get('serviceName') || '';
@@ -34,6 +47,7 @@ const PlaceOrder = () => {
   const [model, setModel] = useState('');
   const [provider, setProvider] = useState('');
   const [notes, setNotes] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [orderRef, setOrderRef] = useState('');
 
@@ -75,14 +89,18 @@ const PlaceOrder = () => {
         serviceName,
       };
 
-      if (notes) {
-        orderParams.reference = notes;
-      }
+      if (notes) orderParams.reference = notes;
 
       if (isImei) {
         orderParams.imei = imei;
         if (model) orderParams.modelId = model;
         if (provider) orderParams.providerId = provider;
+      } else {
+        // File order: encode file as base64
+        if (selectedFile) {
+          orderParams.fileName = selectedFile.name;
+          orderParams.fileData = await fileToBase64(selectedFile);
+        }
       }
 
       const { data, error } = await supabase.functions.invoke('dhrufusion-orders', { body: orderParams });
@@ -150,7 +168,7 @@ const PlaceOrder = () => {
               <CardDescription>{serviceCredit} {t('services.credits')} · {t('services.time')}: {serviceTime || 'N/A'}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {isImei && (
+              {isImei ? (
                 <>
                   <div className="space-y-2">
                     <Label htmlFor="imei">{t('order.imei.label')} *</Label>
@@ -167,6 +185,27 @@ const PlaceOrder = () => {
                     <Input id="provider" placeholder={t('order.provider.placeholder')} value={provider} onChange={(e) => setProvider(e.target.value)} />
                   </div>
                 </>
+              ) : (
+                <div className="space-y-2">
+                  <Label>Arquivo *</Label>
+                  <div
+                    className="border-2 border-dashed rounded-lg p-6 text-center cursor-pointer hover:border-primary/50 transition-colors"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
+                    {selectedFile ? (
+                      <p className="text-sm font-medium">{selectedFile.name} ({(selectedFile.size / 1024).toFixed(1)} KB)</p>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">Clique para selecionar um arquivo</p>
+                    )}
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      className="hidden"
+                      onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                    />
+                  </div>
+                </div>
               )}
               <div className="space-y-2">
                 <Label htmlFor="notes">{t('order.notes')} ({t('order.optional')})</Label>
@@ -192,6 +231,7 @@ const PlaceOrder = () => {
                 <Separator />
                 <div className="flex justify-between"><span className="text-sm text-muted-foreground">{t('order.type')}</span><Badge variant="secondary">{isImei ? 'IMEI' : 'File'}</Badge></div>
                 {isImei && <><Separator /><div className="flex justify-between"><span className="text-sm text-muted-foreground">IMEI</span><span className="text-sm font-mono">{imei}</span></div></>}
+                {!isImei && selectedFile && <><Separator /><div className="flex justify-between"><span className="text-sm text-muted-foreground">Arquivo</span><span className="text-sm">{selectedFile.name}</span></div></>}
                 {model && <><Separator /><div className="flex justify-between"><span className="text-sm text-muted-foreground">{t('order.model')}</span><span className="text-sm">{model}</span></div></>}
                 {provider && <><Separator /><div className="flex justify-between"><span className="text-sm text-muted-foreground">{t('order.provider')}</span><span className="text-sm">{provider}</span></div></>}
                 <Separator />
