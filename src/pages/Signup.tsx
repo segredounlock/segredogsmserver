@@ -9,10 +9,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
+import { translateAuthError } from '@/lib/authErrors';
 import { lovable } from '@/integrations/lovable/index';
 
 const Signup = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { toast } = useToast();
   const { signUp } = useAuth();
   const navigate = useNavigate();
