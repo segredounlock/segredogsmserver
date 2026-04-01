@@ -63,7 +63,7 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
           <Card key={i} className="border-0 shadow-sm">
             <CardContent className="flex items-center gap-3 p-4 md:p-5">
               <div className="flex h-10 w-10 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: stat.bgColor }}>
-                <stat.icon className="h-5 w-5 md:h-6 md:w-6" style={{ color: stat.color }} />
+                {stat.animatedIcon}
               </div>
               <div className="min-w-0">
                 <p className="font-heading text-lg md:text-2xl font-bold truncate">{stat.value}</p>
