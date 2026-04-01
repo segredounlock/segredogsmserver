@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { mockTransactions } from '@/lib/mockData';
 
 const typeLabels: Record<string, { label: string; color: string }> = {
   credit: { label: 'Crédito', color: 'bg-success/10 text-success border-success/20' },
@@ -32,6 +33,8 @@ const Transactions = () => {
     enabled: !!user,
   });
 
+  const displayTx = transactions.length > 0 ? transactions : mockTransactions;
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -44,11 +47,9 @@ const Transactions = () => {
           <CardContent className="p-5">
             {isLoading ? (
               <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}</div>
-            ) : transactions.length === 0 ? (
-              <p className="text-muted-foreground text-center py-12">Nenhuma transação encontrada.</p>
             ) : (
               <div className="space-y-2">
-                {transactions.map((tx) => {
+                {displayTx.map((tx) => {
                   const meta = typeLabels[tx.type] || { label: tx.type, color: '' };
                   return (
                     <div key={tx.id} className="flex items-center justify-between border-b border-border/50 pb-3 last:border-0">
