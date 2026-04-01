@@ -100,6 +100,14 @@ export const AdminServices = () => {
 
   return (
     <div className="space-y-4">
+      <InfoCard
+        title="Serviços Sincronizados"
+        color="emerald"
+        lines={[
+          '📡 <strong>Sincronização:</strong> Serviços IMEI e File são importados automaticamente das suas conexões API.',
+          '🔄 <strong>Atualizar:</strong> Configure novas conexões em "Config. API" e sincronize para ver novos serviços.',
+        ]}
+      />
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
         <div>
           <h1 className="font-heading text-xl md:text-2xl font-bold">Serviços Sincronizados</h1>

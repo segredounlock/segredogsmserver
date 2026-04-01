@@ -33,6 +33,14 @@ export const AdminSettings = () => {
         </h1>
         <p className="text-sm text-muted-foreground mt-1">Gerencie as configurações do sistema</p>
       </div>
+      <InfoCard
+        title="Configurações do Sistema"
+        color="purple"
+        lines={[
+          '⚙️ <strong>Geral:</strong> Nome da loja, 2FA, telegram, email e permissões.',
+          '🚩 <strong>Banners:</strong> Configure banners promocionais na aba dedicada.',
+        ]}
+      />
 
       <Tabs defaultValue="geral" className="w-full">
         <TabsList className="w-full justify-start overflow-x-auto">

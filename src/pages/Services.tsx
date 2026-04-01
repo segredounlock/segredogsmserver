@@ -180,6 +180,14 @@ const Services = () => {
         <h1 className="font-heading text-2xl font-bold md:text-3xl">{t('services.title')}</h1>
         <p className="text-sm text-muted-foreground mt-1">{t('services.subtitle')}</p>
       </div>
+      <InfoCard
+        title="Serviços Disponíveis"
+        color="emerald"
+        lines={[
+          '📱 <strong>IMEI/Servidor/Remoto:</strong> Navegue pelas categorias para encontrar o serviço desejado.',
+          '🛒 <strong>Comprar:</strong> Clique em "Pedir" para iniciar um novo pedido de desbloqueio.',
+        ]}
+      />
 
       {error && (
         <Alert variant="destructive" className="border-destructive/30 bg-destructive/5">
