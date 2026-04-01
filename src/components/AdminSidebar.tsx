@@ -192,7 +192,7 @@ export function AdminSidebar() {
   ];
 
   return (
-    <Sidebar collapsible="icon" className="border-r-0">
+    <Sidebar collapsible="offcanvas" className="border-r-0">
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-3">
           <motion.div
