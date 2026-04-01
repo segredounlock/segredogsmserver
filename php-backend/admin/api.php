@@ -216,9 +216,11 @@ switch ($action) {
             file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
         };
         
-        $logLine('CONNECT: Iniciando conexão com repositório: ' . $repoUrl);
+        $logLine('CONNECT: repo_path=' . $repoPath);
         
-        if (is_dir($repoPath . '/.git')) {
+        if (isGitRepo($repoPath)) {
+            // Repo já existe — atualizar remote e sincronizar
+            $logLine('CONNECT: Repo existente detectado, atualizando...');
             $commands = [
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote set-url origin ' . escapeshellarg($cloneUrl),
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' fetch origin ' . escapeshellarg($branch),
@@ -227,14 +229,14 @@ switch ($action) {
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
             ];
         } else {
-            $tempDir = '/tmp/repo-clone-' . time();
+            // Bootstrap direto no diretório final (sem clone temporário)
+            $logLine('CONNECT: Nenhum repo detectado, inicializando com git init...');
             $commands = [
-                GIT_BIN . ' clone --filter=blob:none --no-checkout ' . escapeshellarg($cloneUrl) . ' ' . escapeshellarg($tempDir),
-                GIT_BIN . ' -C ' . escapeshellarg($tempDir) . ' sparse-checkout init --cone',
-                GIT_BIN . ' -C ' . escapeshellarg($tempDir) . ' sparse-checkout set php-backend',
-                GIT_BIN . ' -C ' . escapeshellarg($tempDir) . ' checkout ' . escapeshellarg($branch),
-                'cp -r ' . escapeshellarg($tempDir . '/.git') . ' ' . escapeshellarg($repoPath . '/.git'),
-                'rm -rf ' . escapeshellarg($tempDir),
+                GIT_BIN . ' init ' . escapeshellarg($repoPath),
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote add origin ' . escapeshellarg($cloneUrl) . ' 2>&1 || ' . GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote set-url origin ' . escapeshellarg($cloneUrl),
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' fetch --filter=blob:none origin ' . escapeshellarg($branch),
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout init --cone',
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout set php-backend',
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
             ];
         }
@@ -373,6 +375,42 @@ switch ($action) {
         $logFile = dirname(__DIR__) . '/deploy/deploy.log';
         file_put_contents($logFile, '[' . date('Y-m-d H:i:s') . '] Logs limpos pelo admin.' . PHP_EOL, LOCK_EX);
         echo json_encode(['success' => true]);
+        exit;
+
+    // === Diagnóstico do repositório ===
+    case 'git_diag':
+        $repoPath = realpath(REPO_PATH);
+        if (!$repoPath) $repoPath = REPO_PATH;
+        
+        $diag = [
+            'repo_path' => $repoPath,
+            'repo_path_exists' => is_dir($repoPath),
+            'git_dir_exists' => is_dir($repoPath . '/.git'),
+            'git_file_exists' => is_file($repoPath . '/.git'),
+        ];
+        
+        // Tentar rev-parse
+        $revResult = [];
+        $revExit = 1;
+        exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' rev-parse --is-inside-work-tree 2>&1', $revResult, $revExit);
+        $diag['rev_parse_exit'] = $revExit;
+        $diag['rev_parse_output'] = trim(implode(' ', $revResult));
+        
+        // Git dir
+        $gdResult = [];
+        exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' rev-parse --git-dir 2>&1', $gdResult);
+        $diag['git_dir'] = trim(implode(' ', $gdResult));
+        
+        // Listar conteúdo raiz
+        $diag['root_contents'] = scandir($repoPath) ?: [];
+        
+        // isGitRepo result
+        $diag['isGitRepo'] = isGitRepo($repoPath);
+        
+        // Git version
+        $diag['git_version'] = trim(shell_exec(GIT_BIN . ' --version 2>&1') ?: '');
+        
+        echo json_encode($diag, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         exit;
 
     default:
