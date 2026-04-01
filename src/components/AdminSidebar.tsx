@@ -96,7 +96,9 @@ export function AdminSidebar() {
   ];
 
   const sistemaItems: MenuItem[] = [
+    { title: 'API & Conexões', url: '/admin/api-settings', icon: Key, color: 'text-orange-400' },
     { title: 'Logs', url: '/admin/logs', icon: Activity, color: 'text-yellow-400' },
+    { title: 'Segurança', url: '/admin/security', icon: Shield, color: 'text-red-400' },
     { title: 'Menu do Bot', url: '/admin/bot-menu', icon: Bot, color: 'text-teal-400' },
     { title: 'Mini App', url: '/admin/mini-app', icon: AppWindow, color: 'text-indigo-400' },
   ];
@@ -108,6 +110,9 @@ export function AdminSidebar() {
   ];
 
   const configItems: MenuItem[] = [
+    { title: 'Relatórios', url: '/admin/reports', icon: PieChart, color: 'text-blue-300' },
+    { title: 'Banners', url: '/admin/banners', icon: Megaphone, color: 'text-pink-300' },
+    { title: 'Minha Conta', url: '/admin/account', icon: User, color: 'text-gray-400' },
     { title: 'Documentação', url: '/admin/docs', icon: FileText, color: 'text-sky-400' },
     { title: 'Configurações', url: '/admin/settings', icon: Settings, color: 'text-violet-400' },
   ];
