@@ -2,6 +2,7 @@ import { useLocation } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { NavLink } from '@/components/NavLink';
+import { motion } from 'framer-motion';
 import {
   LayoutDashboard,
   Smartphone,
@@ -36,16 +37,37 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
-// Each menu item gets its own icon color like GG Store
-const iconColors: Record<string, string> = {
-  '/': 'text-red-500',
-  '/services': 'text-blue-400',
-  '/orders': 'text-amber-400',
-  '/balance': 'text-emerald-400',
-  '/transactions': 'text-purple-400',
-  '/support': 'text-cyan-400',
-  '/admin': 'text-red-500',
+// Color-to-glow mapping (section 18.2)
+const glowMap: Record<string, string> = {
+  'text-red-500': 'rgba(239,68,68,0.5)',
+  'text-blue-400': 'rgba(96,165,250,0.5)',
+  'text-amber-400': 'rgba(251,191,36,0.5)',
+  'text-emerald-400': 'rgba(16,185,129,0.5)',
+  'text-purple-400': 'rgba(139,92,246,0.5)',
+  'text-cyan-400': 'rgba(34,211,238,0.5)',
 };
+
+interface MenuItem {
+  title: string;
+  url: string;
+  icon: typeof LayoutDashboard;
+  color: string;
+}
+
+const mainItems: MenuItem[] = [
+  { title: 'Dashboard', url: '/', icon: LayoutDashboard, color: 'text-red-500' },
+  { title: 'Serviços', url: '/services', icon: Smartphone, color: 'text-blue-400' },
+  { title: 'Pedidos', url: '/orders', icon: Package, color: 'text-amber-400' },
+];
+
+const financeItems: MenuItem[] = [
+  { title: 'Saldo', url: '/balance', icon: Wallet, color: 'text-emerald-400' },
+  { title: 'Histórico', url: '/transactions', icon: History, color: 'text-purple-400' },
+];
+
+const supportItems: MenuItem[] = [
+  { title: 'Suporte', url: '/support', icon: LifeBuoy, color: 'text-cyan-400' },
+];
 
 export function AppSidebar() {
   const { t } = useLanguage();
@@ -53,21 +75,6 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === 'collapsed';
   const location = useLocation();
-
-  const mainItems = [
-    { title: 'Dashboard', url: '/', icon: LayoutDashboard },
-    { title: t('nav.services'), url: '/services', icon: Smartphone },
-    { title: t('nav.orders'), url: '/orders', icon: Package },
-  ];
-
-  const financeItems = [
-    { title: 'Saldo', url: '/balance', icon: Wallet },
-    { title: 'Histórico', url: '/transactions', icon: History },
-  ];
-
-  const supportItems = [
-    { title: 'Suporte', url: '/support', icon: LifeBuoy },
-  ];
 
   const isActive = (path: string) =>
     path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
@@ -83,11 +90,12 @@ export function AppSidebar() {
 
   const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'User';
 
-  const renderMenuGroup = (items: typeof mainItems) => (
+  const renderMenuGroup = (items: MenuItem[], startIndex: number) => (
     <SidebarMenu>
-      {items.map((item) => {
+      {items.map((item, i) => {
         const active = isActive(item.url);
-        const color = iconColors[item.url] || 'text-sidebar-foreground';
+        const glow = glowMap[item.color] || 'rgba(148,163,184,0.3)';
+        const idx = startIndex + i;
         return (
           <SidebarMenuItem key={item.url}>
             <SidebarMenuButton
@@ -97,14 +105,30 @@ export function AppSidebar() {
             >
               <NavLink
                 to={item.url}
-                className={`transition-all duration-200 ${active 
-                  ? 'bg-gradient-to-r from-primary to-primary/80 text-white shadow-glow' 
+                className={`transition-all duration-200 ${active
+                  ? 'bg-gradient-to-r from-primary to-primary/80 text-white shadow-glow'
                   : 'text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent'
                 }`}
                 activeClassName=""
               >
-                <item.icon className={`h-4 w-4 ${active ? 'text-white' : color}`} />
-                {!collapsed && <span>{item.title}</span>}
+                {/* Floating icon with glow */}
+                <motion.div
+                  animate={{ y: [0, -3, 0] }}
+                  transition={{ y: { duration: 1.5, repeat: Infinity, ease: 'easeInOut', delay: idx * 0.15 } }}
+                  whileHover={{ scale: 1.2, rotate: [0, -10, 10, 0] }}
+                  whileTap={{ scale: 0.9 }}
+                  style={!active ? { filter: `drop-shadow(0 0 4px ${glow})` } : {}}
+                >
+                  <item.icon className={`h-4 w-4 ${active ? 'text-white' : item.color}`} />
+                </motion.div>
+                {!collapsed && (
+                  <motion.span
+                    whileHover={{ x: 4 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                  >
+                    {item.title}
+                  </motion.span>
+                )}
               </NavLink>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -117,9 +141,12 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r-0">
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary shadow-glow">
+          <motion.div
+            whileHover={{ scale: 1.1 }}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary shadow-glow"
+          >
             <Smartphone className="h-5 w-5 text-white" />
-          </div>
+          </motion.div>
           {!collapsed && (
             <span className="font-heading text-lg font-bold text-sidebar-primary-foreground tracking-tight">
               PANEL <span className="text-xs font-normal opacity-60">2.0</span>
@@ -132,25 +159,25 @@ export function AppSidebar() {
         <SidebarGroup>
           {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Principal</SidebarGroupLabel>}
           <SidebarGroupContent>
-            {renderMenuGroup(mainItems)}
+            {renderMenuGroup(mainItems, 0)}
           </SidebarGroupContent>
         </SidebarGroup>
 
         <SidebarGroup>
           {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Financeiro</SidebarGroupLabel>}
           <SidebarGroupContent>
-            {renderMenuGroup(financeItems)}
+            {renderMenuGroup(financeItems, 3)}
           </SidebarGroupContent>
         </SidebarGroup>
 
         <SidebarGroup>
           {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Ajuda</SidebarGroupLabel>}
           <SidebarGroupContent>
-            {renderMenuGroup(supportItems)}
+            {renderMenuGroup(supportItems, 5)}
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Novo Pedido - action button */}
+        {/* New Order action */}
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -161,7 +188,13 @@ export function AppSidebar() {
                     className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
                     activeClassName=""
                   >
-                    <PlusCircle className="h-4 w-4 text-emerald-400" />
+                    <motion.div
+                      animate={{ y: [0, -2, 0] }}
+                      transition={{ y: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
+                      style={{ filter: 'drop-shadow(0 0 4px rgba(16,185,129,0.5))' }}
+                    >
+                      <PlusCircle className="h-4 w-4 text-emerald-400" />
+                    </motion.div>
                     {!collapsed && <span>Novo Pedido</span>}
                   </NavLink>
                 </SidebarMenuButton>
@@ -171,7 +204,7 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* Admin button - styled like GG Store red button */}
+      {/* Admin button */}
       {isAdmin && (
         <div className="px-3 mb-2">
           <NavLink
@@ -179,7 +212,13 @@ export function AppSidebar() {
             className="flex items-center gap-2 w-full px-3 py-2.5 rounded-lg bg-destructive/15 text-destructive hover:bg-destructive/25 transition-all border border-destructive/20 font-medium text-sm"
             activeClassName="bg-destructive/25"
           >
-            <ShieldCheck className="h-4 w-4" />
+            <motion.div
+              animate={{ y: [0, -2, 0] }}
+              transition={{ y: { duration: 1.5, repeat: Infinity, ease: 'easeInOut' } }}
+              style={{ filter: 'drop-shadow(0 0 4px rgba(239,68,68,0.5))' }}
+            >
+              <ShieldCheck className="h-4 w-4" />
+            </motion.div>
             {!collapsed && <span>Painel Admin</span>}
           </NavLink>
         </div>
@@ -191,8 +230,8 @@ export function AppSidebar() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent h-auto py-2">
-                  <Avatar className="h-8 w-8 shrink-0">
-                    <AvatarFallback className="bg-primary text-white text-xs font-bold">
+                  <Avatar className="h-8 w-8 shrink-0 ring-1 ring-primary/20">
+                    <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
@@ -208,7 +247,10 @@ export function AppSidebar() {
                   )}
                   {!collapsed && (
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                      </span>
                       <ChevronUp className="h-4 w-4 opacity-50" />
                     </div>
                   )}

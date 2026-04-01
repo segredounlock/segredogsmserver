@@ -2,6 +2,7 @@ import { useLocation } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { NavLink } from '@/components/NavLink';
+import { motion } from 'framer-motion';
 import {
   LayoutDashboard,
   Package,
@@ -18,7 +19,6 @@ import {
   MessageSquare,
   HelpCircle,
   Wallet,
-  FileText,
   Shield,
   Activity,
   Globe,
@@ -44,6 +44,30 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
+// Glow map per icon color
+const glowMap: Record<string, string> = {
+  'text-red-500': 'rgba(239,68,68,0.5)',
+  'text-blue-400': 'rgba(96,165,250,0.5)',
+  'text-amber-400': 'rgba(251,191,36,0.5)',
+  'text-emerald-400': 'rgba(16,185,129,0.5)',
+  'text-purple-400': 'rgba(139,92,246,0.5)',
+  'text-cyan-400': 'rgba(34,211,238,0.5)',
+  'text-orange-400': 'rgba(251,146,60,0.5)',
+  'text-yellow-400': 'rgba(250,204,21,0.5)',
+  'text-pink-400': 'rgba(244,114,182,0.5)',
+  'text-green-400': 'rgba(74,222,128,0.5)',
+  'text-sky-400': 'rgba(56,189,248,0.5)',
+  'text-rose-400': 'rgba(251,113,133,0.5)',
+  'text-violet-400': 'rgba(167,139,250,0.5)',
+};
+
+interface MenuItem {
+  title: string;
+  url: string;
+  icon: typeof LayoutDashboard;
+  color: string;
+}
+
 export function AdminSidebar() {
   const { t } = useLanguage();
   const { user, signOut } = useAuth();
@@ -51,34 +75,33 @@ export function AdminSidebar() {
   const collapsed = state === 'collapsed';
   const location = useLocation();
 
-  // GG Store-inspired menu structure
-  const gestaoItems = [
-    { title: 'Dashboard', url: '/admin', icon: LayoutDashboard },
-    { title: 'Serviços / Loja', url: '/admin/services', icon: Smartphone },
-    { title: 'Pedidos', url: '/admin/orders', icon: Package },
-    { title: 'Pedidos Varejo', url: '/admin/retail-orders', icon: ShoppingCart },
+  const gestaoItems: MenuItem[] = [
+    { title: 'Dashboard', url: '/admin', icon: LayoutDashboard, color: 'text-red-500' },
+    { title: 'Serviços / Loja', url: '/admin/services', icon: Smartphone, color: 'text-blue-400' },
+    { title: 'Pedidos', url: '/admin/orders', icon: Package, color: 'text-amber-400' },
+    { title: 'Pedidos Varejo', url: '/admin/retail-orders', icon: ShoppingCart, color: 'text-green-400' },
   ];
 
-  const crmItems = [
-    { title: 'Clientes / CRM', url: '/admin/customers', icon: Users },
-    { title: 'Financeiro', url: '/admin/financeiro', icon: Wallet },
+  const crmItems: MenuItem[] = [
+    { title: 'Clientes / CRM', url: '/admin/customers', icon: Users, color: 'text-purple-400' },
+    { title: 'Financeiro', url: '/admin/financeiro', icon: Wallet, color: 'text-emerald-400' },
   ];
 
-  const suporteItems = [
-    { title: 'Suporte / Tickets', url: '/admin/support', icon: MessageSquare },
+  const suporteItems: MenuItem[] = [
+    { title: 'Suporte / Tickets', url: '/admin/support', icon: MessageSquare, color: 'text-cyan-400' },
   ];
 
-  const sistemaItems = [
-    { title: 'Relatórios', url: '/admin/reports', icon: BarChart3 },
-    { title: 'Logs & Auditoria', url: '/admin/logs', icon: Activity },
+  const sistemaItems: MenuItem[] = [
+    { title: 'Relatórios', url: '/admin/reports', icon: BarChart3, color: 'text-orange-400' },
+    { title: 'Logs & Auditoria', url: '/admin/logs', icon: Activity, color: 'text-yellow-400' },
   ];
 
-  const configItems = [
-    { title: 'Configurações', url: '/admin/settings', icon: Settings },
-    { title: 'Config. API', url: '/admin/api-settings', icon: Key },
-    { title: 'Conta API', url: '/admin/account', icon: Server },
-    { title: 'Segurança', url: '/admin/security', icon: Shield },
-    { title: 'Ajuda', url: '/admin/help', icon: HelpCircle },
+  const configItems: MenuItem[] = [
+    { title: 'Configurações', url: '/admin/settings', icon: Settings, color: 'text-sky-400' },
+    { title: 'Config. API', url: '/admin/api-settings', icon: Key, color: 'text-pink-400' },
+    { title: 'Conta API', url: '/admin/account', icon: Server, color: 'text-violet-400' },
+    { title: 'Segurança', url: '/admin/security', icon: Shield, color: 'text-rose-400' },
+    { title: 'Ajuda', url: '/admin/help', icon: HelpCircle, color: 'text-emerald-400' },
   ];
 
   const isActive = (path: string) =>
@@ -93,44 +116,70 @@ export function AdminSidebar() {
         .slice(0, 2)
     : user?.email?.slice(0, 2).toUpperCase() || 'A';
 
-  const renderMenuGroup = (items: typeof gestaoItems) => (
+  const renderMenuGroup = (items: MenuItem[], startIndex: number) => (
     <SidebarMenu>
-      {items.map((item) => (
-        <SidebarMenuItem key={item.url}>
-          <SidebarMenuButton
-            asChild
-            isActive={isActive(item.url)}
-            tooltip={item.title}
-          >
-            <NavLink
-              to={item.url}
-              className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
-              activeClassName="bg-sidebar-primary text-sidebar-primary-foreground"
+      {items.map((item, i) => {
+        const active = isActive(item.url);
+        const glow = glowMap[item.color] || 'rgba(148,163,184,0.3)';
+        const idx = startIndex + i;
+        return (
+          <SidebarMenuItem key={item.url}>
+            <SidebarMenuButton
+              asChild
+              isActive={active}
+              tooltip={item.title}
             >
-              <item.icon className="h-4 w-4" />
-              {!collapsed && <span>{item.title}</span>}
-            </NavLink>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      ))}
+              <NavLink
+                to={item.url}
+                className={`transition-all duration-200 ${active
+                  ? 'bg-gradient-to-r from-destructive/80 to-destructive/60 text-white shadow-[0_0_20px_-5px_rgba(239,68,68,0.4)]'
+                  : 'text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent'
+                }`}
+                activeClassName=""
+              >
+                <motion.div
+                  animate={{ y: [0, -3, 0] }}
+                  transition={{ y: { duration: 1.5, repeat: Infinity, ease: 'easeInOut', delay: idx * 0.12 } }}
+                  whileHover={{ scale: 1.2, rotate: [0, -10, 10, 0] }}
+                  whileTap={{ scale: 0.9 }}
+                  style={!active ? { filter: `drop-shadow(0 0 4px ${glow})` } : {}}
+                >
+                  <item.icon className={`h-4 w-4 ${active ? 'text-white' : item.color}`} />
+                </motion.div>
+                {!collapsed && (
+                  <motion.span
+                    whileHover={{ x: 4 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                  >
+                    {item.title}
+                  </motion.span>
+                )}
+              </NavLink>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        );
+      })}
     </SidebarMenu>
   );
 
   const groups = [
-    { label: 'Gestão', items: gestaoItems },
-    { label: 'Usuários & Financeiro', items: crmItems },
-    { label: 'Suporte', items: suporteItems },
-    { label: 'Sistema', items: sistemaItems },
-    { label: 'Configurações', items: configItems },
+    { label: 'Gestão', items: gestaoItems, startIdx: 0 },
+    { label: 'Usuários & Financeiro', items: crmItems, startIdx: 4 },
+    { label: 'Suporte', items: suporteItems, startIdx: 6 },
+    { label: 'Sistema', items: sistemaItems, startIdx: 7 },
+    { label: 'Configurações', items: configItems, startIdx: 9 },
   ];
 
   return (
     <Sidebar collapsible="icon" className="border-r-0">
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-destructive">
+          <motion.div
+            whileHover={{ scale: 1.1 }}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-destructive shadow-[0_0_20px_-5px_rgba(239,68,68,0.5)]"
+          >
             <Globe className="h-5 w-5 text-destructive-foreground" />
-          </div>
+          </motion.div>
           {!collapsed && (
             <span className="font-heading text-lg font-bold text-sidebar-primary-foreground tracking-tight">
               ADMIN <span className="text-xs font-normal opacity-60">Panel</span>
@@ -140,7 +189,7 @@ export function AdminSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        {/* Back */}
+        {/* Back button */}
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -151,7 +200,12 @@ export function AdminSidebar() {
                     className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
                     activeClassName=""
                   >
-                    <ArrowLeft className="h-4 w-4" />
+                    <motion.div
+                      whileHover={{ x: -3 }}
+                      transition={{ type: 'spring', stiffness: 300 }}
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                    </motion.div>
                     {!collapsed && <span>Voltar ao Painel</span>}
                   </NavLink>
                 </SidebarMenuButton>
@@ -168,7 +222,7 @@ export function AdminSidebar() {
               </SidebarGroupLabel>
             )}
             <SidebarGroupContent>
-              {renderMenuGroup(group.items)}
+              {renderMenuGroup(group.items, group.startIdx)}
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
@@ -179,9 +233,9 @@ export function AdminSidebar() {
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <SidebarMenuButton className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent">
-                  <Avatar className="h-7 w-7">
-                    <AvatarFallback className="bg-destructive text-destructive-foreground text-xs">
+                <SidebarMenuButton className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent h-auto py-2">
+                  <Avatar className="h-7 w-7 ring-1 ring-destructive/30">
+                    <AvatarFallback className="bg-gradient-to-br from-destructive to-destructive/70 text-white text-xs font-bold">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
