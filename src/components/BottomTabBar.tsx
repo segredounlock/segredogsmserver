@@ -134,7 +134,7 @@ export const BottomTabBar = () => {
                     <motion.div
                       layoutId="tab-indicator"
                       className="absolute -top-0.5 left-1/2 -translate-x-1/2 w-6 h-0.5 rounded-full"
-                      style={{ backgroundColor: glow.replace('0.5)', '1)') }}
+                      style={{ backgroundColor: getGlowSolid(tab.color) }}
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                     />
                   )}
