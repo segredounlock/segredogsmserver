@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatDateTimeBR } from '@/lib/brazil-time';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -141,7 +142,7 @@ export const AdminTransacoes = () => {
                         </span>
                       </div>
                       <p className="text-[10px] text-muted-foreground/50 mt-0.5">
-                        {new Date(tx.created_at).toLocaleDateString('pt-BR')}, {new Date(tx.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                        {formatDateTimeBR(tx.created_at)}
                       </p>
                     </div>
                   </div>

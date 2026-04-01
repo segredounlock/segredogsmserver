@@ -1,3 +1,4 @@
+import { formatDateBR } from '@/lib/brazil-time';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Wallet, History, ArrowDownLeft, ArrowUpRight, RefreshCw, DollarSign } from 'lucide-react';
@@ -117,7 +118,7 @@ const Balance = () => {
                           </span>
                         </div>
                         <p className="text-[10px] text-muted-foreground mt-0.5">
-                          {new Date(tx.created_at).toLocaleDateString('pt-BR')}
+                          {formatDateBR(tx.created_at)}
                         </p>
                       </div>
                     </div>

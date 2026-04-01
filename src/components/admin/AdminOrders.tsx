@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatDateBR } from '@/lib/brazil-time';
 import { mockOrders } from '@/lib/mockData';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
@@ -152,7 +153,7 @@ export const AdminOrders = ({ orders, ordersLoading, onRefresh }: AdminOrdersPro
                       <TableCell>
                         <Badge variant="outline" className={statusColors[order.status] || ''}>{order.status}</Badge>
                       </TableCell>
-                      <TableCell className="text-muted-foreground text-sm whitespace-nowrap">{new Date(order.created_at).toLocaleDateString('pt-BR')}</TableCell>
+                      <TableCell className="text-muted-foreground text-sm whitespace-nowrap">{formatDateBR(order.created_at)}</TableCell>
                       <TableCell className="text-right">
                         <Button variant="ghost" size="sm" onClick={() => handleViewDetails(order)}>
                           <Eye className="h-4 w-4 mr-1" /> Detalhes

@@ -1,3 +1,4 @@
+import { formatDateBR } from '@/lib/brazil-time';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Wallet, TrendingUp, TrendingDown, DollarSign, ArrowDownLeft, ArrowUpRight, RefreshCw } from 'lucide-react';
@@ -105,7 +106,7 @@ export const AdminFinanceiro = () => {
                       <div className="flex items-center justify-between mt-0.5">
                         <span className="text-[10px] text-muted-foreground truncate">{tx.description || '—'}</span>
                         <span className="text-[10px] text-muted-foreground shrink-0 ml-2">
-                          {new Date(tx.created_at).toLocaleDateString('pt-BR')}
+                          {formatDateBR(tx.created_at)}
                         </span>
                       </div>
                     </div>

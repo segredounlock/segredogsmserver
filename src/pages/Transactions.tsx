@@ -1,3 +1,4 @@
+import { formatDateBR } from '@/lib/brazil-time';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
@@ -74,7 +75,7 @@ const Transactions = () => {
                             Saldo: R$ {Number(tx.balance_after).toFixed(2)}
                           </span>
                           <span className="text-[10px] text-muted-foreground/50">
-                            {new Date(tx.created_at).toLocaleDateString('pt-BR')}
+                            {formatDateBR(tx.created_at)}
                           </span>
                         </div>
                       </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatDateBR } from '@/lib/brazil-time';
 import { mockOrders } from '@/lib/mockData';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
@@ -142,7 +143,7 @@ const Orders = () => {
                               {statusLabels[order.status] || order.status}
                             </Badge>
                           </td>
-                          <td className="p-3 text-xs text-muted-foreground">{new Date(order.created_at).toLocaleDateString('pt-BR')}</td>
+                          <td className="p-3 text-xs text-muted-foreground">{formatDateBR(order.created_at)}</td>
                           <td className="p-3 text-right">
                             <Button variant="ghost" size="sm" onClick={() => handleViewDetails(order)} className="text-xs gap-1">
                               <Eye className="h-3.5 w-3.5" /> Detalhes
@@ -177,7 +178,7 @@ const Orders = () => {
                         <p className="text-sm font-medium truncate">{order.service_name}</p>
                         <div className="flex items-center gap-2 mt-0.5">
                           <span className="text-[10px] font-mono text-muted-foreground">{order.imei || order.id.slice(0, 8)}</span>
-                          <span className="text-[10px] text-muted-foreground">{new Date(order.created_at).toLocaleDateString('pt-BR')}</span>
+                          <span className="text-[10px] text-muted-foreground">{formatDateBR(order.created_at)}</span>
                         </div>
                       </div>
                       <Badge variant="outline" className={`text-[10px] shrink-0 ${statusColors[order.status] || ''}`}>

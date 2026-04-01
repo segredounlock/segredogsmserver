@@ -1,3 +1,4 @@
+import { formatDateBR } from '@/lib/brazil-time';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -115,7 +116,7 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
                         <td className="p-2"><Badge variant="outline" className="text-[10px]">{order.order_type === 'file' ? 'Arquivo' : 'IMEI'}</Badge></td>
                         <td className="p-2 font-mono text-xs">{order.imei || '—'}</td>
                         <td className="p-2"><Badge variant="outline" className={`text-[10px] ${statusColors[order.status] || ''}`}>{statusLabels[order.status] || order.status}</Badge></td>
-                        <td className="p-2 text-xs text-muted-foreground">{new Date(order.created_at).toLocaleDateString('pt-BR')}</td>
+                        <td className="p-2 text-xs text-muted-foreground">{formatDateBR(order.created_at)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -145,7 +146,7 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
                       <Badge variant="outline" className={`text-[10px] ${statusColors[order.status] || ''}`}>
                         {statusLabels[order.status] || order.status}
                       </Badge>
-                      <p className="text-[10px] text-muted-foreground mt-0.5">{new Date(order.created_at).toLocaleDateString('pt-BR')}</p>
+                      <p className="text-[10px] text-muted-foreground mt-0.5">{formatDateBR(order.created_at)}</p>
                     </div>
                   </div>
                 ))}

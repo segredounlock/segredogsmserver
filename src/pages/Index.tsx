@@ -1,4 +1,5 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
+import { getGreeting, formatDateBR, formatDateTimeBR, formatWeekdayShort } from '@/lib/brazil-time';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
@@ -60,7 +61,7 @@ const Index = () => {
     });
     return last7.map(date => {
       const dayStr = date.toISOString().slice(0, 10);
-      const label = date.toLocaleDateString('pt-BR', { weekday: 'short' });
+      const label = formatWeekdayShort(date.toISOString());
       const count = orders.filter(o => o.created_at?.slice(0, 10) === dayStr).length;
       return { name: label, pedidos: count };
     });
@@ -71,14 +72,6 @@ const Index = () => {
   }
 
   // Time-based greeting like GG Store
-  const getGreeting = () => {
-    const now = new Date();
-    const brHour = parseInt(now.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: 'numeric', hour12: false }));
-    if (brHour < 5) return { text: 'Boa madrugada', emoji: '🌙' };
-    if (brHour < 12) return { text: 'Bom dia', emoji: '☀️' };
-    if (brHour < 18) return { text: 'Boa tarde', emoji: '🌤️' };
-    return { text: 'Boa noite', emoji: '🌙' };
-  };
   const greeting = getGreeting();
   const displayName = user?.user_metadata?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'User';
 
@@ -345,7 +338,7 @@ const Index = () => {
                           </div>
                         </div>
                         <p className="text-[10px] md:text-xs text-muted-foreground">
-                          {new Date(order.created_at).toLocaleDateString('pt-BR')} às {new Date(order.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                          {formatDateTimeBR(order.created_at)}
                         </p>
                       </div>
                     </div>

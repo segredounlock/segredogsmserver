@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatDateBR } from '@/lib/brazil-time';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -106,7 +107,7 @@ export const AdminCustomers = () => {
                           <Badge variant="outline" className="text-xs">{count}</Badge>
                         </TableCell>
                         <TableCell className="text-muted-foreground text-sm whitespace-nowrap">
-                          {new Date(profile.created_at).toLocaleDateString('pt-BR')}
+                          {formatDateBR(profile.created_at)}
                         </TableCell>
                       </TableRow>
                     );
