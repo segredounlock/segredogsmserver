@@ -11,10 +11,13 @@ import {
   PlusCircle,
   LogOut,
   ChevronUp,
+  ChevronDown,
   Wallet,
   LifeBuoy,
   History,
   User,
+  Server,
+  Wifi,
 } from 'lucide-react';
 import {
   Sidebar,
