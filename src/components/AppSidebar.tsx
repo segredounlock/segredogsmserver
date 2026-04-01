@@ -210,34 +210,52 @@ export function AppSidebar() {
       )}
 
       <SidebarFooter className="p-2">
+        {!collapsed && (
+          <div className="mb-2 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold text-sidebar-primary-foreground">{displayName}</span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                Cliente
+              </span>
+            </div>
+            <div className="flex items-center gap-2 rounded-lg bg-sidebar-accent/50 p-2">
+              <Avatar className="h-8 w-8 shrink-0 ring-2 ring-emerald-500/30">
+                <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-medium text-sidebar-primary-foreground flex items-center gap-1">
+                  SEGREDO <span className="text-amber-400">★</span>
+                </span>
+                <span className="text-[10px] text-muted-foreground truncate">
+                  {user?.email || 'user@email.com'}
+                </span>
+              </div>
+            </div>
+            <div className="rounded-lg bg-sidebar-accent/30 px-3 py-1.5">
+              <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Seu Saldo</span>
+              <p className="text-lg font-bold text-emerald-400 font-mono">R$ 125,50</p>
+            </div>
+          </div>
+        )}
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent h-auto py-2">
-                  <Avatar className="h-8 w-8 shrink-0 ring-1 ring-primary/20">
-                    <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold">
-                      {initials}
-                    </AvatarFallback>
-                  </Avatar>
-                  {!collapsed && (
-                    <div className="flex flex-1 flex-col min-w-0">
-                      <span className="text-sm font-medium truncate text-sidebar-primary-foreground">
-                        {displayName}
-                      </span>
-                      <span className="text-[11px] text-emerald-400 font-mono">
-                        R$ 125,50
-                      </span>
-                    </div>
+                  {collapsed && (
+                    <Avatar className="h-8 w-8 shrink-0 ring-1 ring-primary/20">
+                      <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
                   )}
                   {!collapsed && (
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                      </span>
-                      <ChevronUp className="h-4 w-4 opacity-50" />
-                    </div>
+                    <>
+                      <LogOut className="h-4 w-4 text-destructive" />
+                      <span className="text-sm text-destructive">{t('nav.logout')}</span>
+                    </>
                   )}
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
