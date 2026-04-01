@@ -99,8 +99,8 @@ export const AdminFinanceiro = () => {
       <Card className="border-0 shadow-sm">
         <CardContent className="p-5 md:p-7">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-heading text-lg md:text-xl font-semibold">Transações Recentes</h3>
-            <Badge variant="secondary" className="text-xs">{displayTx.length} registros</Badge>
+            <h3 className="font-heading text-lg md:text-xl font-semibold">{t('adminFin.recentTransactions')}</h3>
+            <Badge variant="secondary" className="text-xs">{displayTx.length} {t('adminFin.records')}</Badge>
           </div>
           {isLoading ? (
             <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}</div>
