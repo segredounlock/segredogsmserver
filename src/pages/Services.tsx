@@ -23,6 +23,7 @@ interface DhruService {
 const Services = () => {
   const { t } = useLanguage();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
 
   const { data: imeiServices = [], isLoading: loadingImei } = useQuery({
