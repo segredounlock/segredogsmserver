@@ -34,6 +34,7 @@ import {
   Heart,
   User,
   PieChart,
+  Moon,
 } from 'lucide-react';
 import {
   Sidebar,
