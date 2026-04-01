@@ -51,11 +51,20 @@ const Services = () => {
   const imeiServices = cachedServices.filter(s => s.service_type === 'imei');
   const fileServices = cachedServices.filter(s => s.service_type === 'file');
 
+  // Extract unique group names for the filter
+  const allGroupNames = useMemo(() => {
+    const names = new Set<string>();
+    cachedServices.forEach(s => { if (s.group_name) names.add(s.group_name); });
+    return Array.from(names).sort();
+  }, [cachedServices]);
+
   const filterServices = (services: CachedService[]) =>
-    services.filter(s =>
-      s.name.toLowerCase().includes(search.toLowerCase()) ||
-      (s.group_name || '').toLowerCase().includes(search.toLowerCase())
-    );
+    services.filter(s => {
+      const matchSearch = s.name.toLowerCase().includes(search.toLowerCase()) ||
+        (s.group_name || '').toLowerCase().includes(search.toLowerCase());
+      const matchGroup = !selectedGroup || s.group_name === selectedGroup;
+      return matchSearch && matchGroup;
+    });
 
   const groupByName = (services: CachedService[]) => {
     const groups: Record<string, CachedService[]> = {};
