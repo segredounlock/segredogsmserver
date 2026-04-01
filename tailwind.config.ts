@@ -69,6 +69,10 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        "stat-orange": "hsl(var(--stat-orange))",
+        "stat-green": "hsl(var(--stat-green))",
+        "stat-teal": "hsl(var(--stat-teal))",
+        "stat-pink": "hsl(var(--stat-pink))",
       },
       borderRadius: {
         lg: "var(--radius)",
