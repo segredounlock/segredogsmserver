@@ -1,9 +1,8 @@
 import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { AdminSidebar } from '@/components/AdminSidebar';
+import { NotificationBell } from '@/components/NotificationBell';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageToggle } from '@/components/LanguageToggle';
-import { Bell } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -32,11 +31,9 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
             <div className="flex items-center gap-1">
               <LanguageToggle />
               <ThemeToggle />
-              <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground">
-                <Bell className="h-4 w-4" />
-              </Button>
-              <Avatar className="h-8 w-8 ml-1">
-                <AvatarFallback className="bg-destructive text-destructive-foreground text-xs">
+              <NotificationBell />
+              <Avatar className="h-8 w-8 ml-1 ring-1 ring-destructive/20">
+                <AvatarFallback className="bg-gradient-to-br from-destructive to-destructive/70 text-white text-xs">
                   {initials}
                 </AvatarFallback>
               </Avatar>
