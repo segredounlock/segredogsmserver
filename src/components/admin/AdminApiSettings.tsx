@@ -196,7 +196,7 @@ export const AdminApiSettings = () => {
   };
 
   // Sync services
-  const syncConnection = async (id: string, options?: typeof syncOptions, deleteBefore?: typeof deleteBeforeSync) => {
+  const syncConnection = async (id: string, options?: typeof syncOptions, deleteBefore?: typeof deleteBeforeSync, advanced?: typeof advancedOptions) => {
     setSyncingId(id);
     setSyncDialogConnId(null);
     try {
@@ -206,6 +206,7 @@ export const AdminApiSettings = () => {
           connectionId: id,
           options: options || syncOptions,
           deleteBeforeSync: deleteBefore || deleteBeforeSync,
+          advancedOptions: advanced || advancedOptions,
         },
       });
       if (error) throw error;
