@@ -36,10 +36,6 @@ const Index = () => {
     enabled: !!user,
   });
 
-  if (!loading && !user) {
-    return <LandingPage />;
-  }
-
   const stats = useMemo(() => {
     const total = orders.length;
     const pending = orders.filter(o => o.status === 'pending').length;
@@ -61,6 +57,10 @@ const Index = () => {
       return { name: label, pedidos: count };
     });
   }, [orders]);
+
+  if (!loading && !user) {
+    return <LandingPage />;
+  }
 
   const statCards = [
     { icon: ShoppingCart, value: stats.total, label: 'Total de Pedidos', color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
