@@ -31,7 +31,54 @@ interface Connection {
   created_at: string;
 }
 
-export const AdminApiSettings = () => {
+type SyncLogEntry = { type: string; name: string; credit: number | null };
+
+const SyncLogTerminal = ({ syncLog, syncLogStatus }: { syncLog: SyncLogEntry[]; syncLogStatus: string }) => {
+  const logRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (logRef.current) {
+      logRef.current.scrollTop = logRef.current.scrollHeight;
+    }
+  }, [syncLog, syncLogStatus]);
+
+  return (
+    <div ref={logRef} className="bg-[#0d1117] rounded-lg p-4 font-mono text-xs overflow-y-auto max-h-[50vh] border border-border/30">
+      {syncLog.length === 0 && syncLogStatus === 'syncing' && (
+        <p className="text-muted-foreground animate-pulse">Conectando à API...</p>
+      )}
+      {syncLog.map((entry, i) => (
+        <div key={i} className={`py-0.5 ${entry.type === 'ERROR' ? 'text-red-400' : ''}`}>
+          {entry.type === 'ERROR' ? (
+            <span className="text-red-400">✗ {entry.name}</span>
+          ) : entry.type === 'STEP' ? (
+            <span className="text-cyan-400 font-semibold mt-1 block">{entry.name}</span>
+          ) : entry.type === 'INFO' ? (
+            <span className="text-muted-foreground italic">{entry.name}</span>
+          ) : (
+            <span>
+              <span className="text-blue-400">{entry.type}</span>
+              <span className="text-muted-foreground"> :: </span>
+              <span className="text-emerald-300">{entry.name}</span>
+              {entry.credit != null && (
+                <span className="text-yellow-400"> – {entry.credit.toFixed(2)}</span>
+              )}
+            </span>
+          )}
+        </div>
+      ))}
+      {syncLogStatus === 'syncing' && syncLog.length > 0 && (
+        <div className="py-0.5 text-muted-foreground animate-pulse">▌</div>
+      )}
+      {syncLogStatus === 'done' && (
+        <div className="mt-3 pt-2 border-t border-border/20">
+          <span className="text-green-400">✔ Successfully synchronized</span>
+        </div>
+      )}
+    </div>
+  );
+};
+
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showAddDialog, setShowAddDialog] = useState(false);
