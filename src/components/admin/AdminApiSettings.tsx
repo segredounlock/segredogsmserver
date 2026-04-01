@@ -202,6 +202,9 @@ export const AdminApiSettings = () => {
   const syncConnection = async (id: string, options?: typeof syncOptions, deleteBefore?: typeof deleteBeforeSync, advanced?: typeof advancedOptions) => {
     setSyncingId(id);
     setSyncDialogConnId(null);
+    setSyncLog([]);
+    setSyncLogStatus('syncing');
+    setSyncLogOpen(true);
     try {
       const { data, error } = await supabase.functions.invoke('dhrufusion-sync', {
         body: {
@@ -215,7 +218,16 @@ export const AdminApiSettings = () => {
       if (error) throw error;
       if (data?.success) {
         const r = data.results;
+
+        // Animate log entries
+        const services = r.services || [];
+        for (let i = 0; i < services.length; i++) {
+          await new Promise(resolve => setTimeout(resolve, 30));
+          setSyncLog(prev => [...prev, services[i]]);
+        }
+
         if (r.errors?.length) {
+          setSyncLogStatus('error');
           toast({
             title: 'Erro ao sincronizar',
             description: r.errors.join(' | '),
@@ -224,22 +236,14 @@ export const AdminApiSettings = () => {
           return;
         }
 
-        const parts: string[] = [];
-        if (r.imei) parts.push(`IMEI: ${r.imei}`);
-        if (r.file) parts.push(`Arquivo: ${r.file}`);
-        if (r.model) parts.push(`Modelos: ${r.model}`);
-        if (r.provider) parts.push(`Providers: ${r.provider}`);
-        if (r.mep) parts.push(`MEP: ${r.mep}`);
-
-        toast({
-          title: '✅ Sincronizado!',
-          description: parts.join(', ') || 'Nenhum serviço encontrado',
-        });
+        setSyncLogStatus('done');
         queryClient.invalidateQueries({ queryKey: ['api_connections'] });
         queryClient.invalidateQueries({ queryKey: ['cached_services_counts'] });
       }
     } catch (err: any) {
+      setSyncLogStatus('error');
       const parsed = await parseDhruFusionError(err);
+      setSyncLog(prev => [...prev, { type: 'ERROR', name: formatDhruErrorMessage(parsed.message, parsed.suggestedIp), credit: null }]);
       toast({
         title: 'Erro ao sincronizar',
         description: formatDhruErrorMessage(parsed.message, parsed.suggestedIp),
