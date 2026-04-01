@@ -103,7 +103,7 @@ class DhruFusionAdapter implements ProviderInterface
         if (isset($data['ERROR']) && is_array($data['ERROR'])) {
             $msg = $data['ERROR'][0]['MESSAGE'] ?? 'Erro desconhecido do fornecedor';
             $lower = strtolower($msg);
-            $isIp = str_contains($lower, 'authentication') || str_contains($lower, 'ip') || str_contains($lower, 'not authorized');
+            $isIp = (strpos($lower, 'authentication') !== false) || (strpos($lower, 'ip') !== false) || (strpos($lower, 'not authorized') !== false);
             $category = $isIp ? 'PROVIDER_IP_ERROR' : 'PROVIDER_ERROR';
             
             Logger::providerCall($requestId, $action, $postData, $data, $elapsed, 'ERROR');
