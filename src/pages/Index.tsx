@@ -69,7 +69,7 @@ const Index = () => {
 
   // Time-based greeting like GG Store
   const greeting = getGreeting();
-  const displayName = user?.user_metadata?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'User';
+  const displayName = getDisplayName(user);
 
   const statCards = [
     { icon: ShoppingCart, value: stats.total, label: 'Total de Pedidos', color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
