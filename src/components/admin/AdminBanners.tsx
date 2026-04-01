@@ -302,7 +302,7 @@ export const AdminBanners = () => {
                         {/* Pop-up Central preview */}
                         {banner.bannerType === 'popup' && (
                           <div className="flex flex-col items-center">
-                            <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card max-w-xs w-full text-center p-5`}>
+                            <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card ${colors.glow} max-w-xs w-full text-center p-5`}>
                               <div className="flex justify-center mb-3">
                                 <Flag className="h-8 w-8 text-destructive" />
                               </div>
