@@ -23,3 +23,7 @@ define('GIT_BIN', '/usr/bin/git');
 
 // GitHub config storage
 define('GITHUB_CONFIG_FILE', __DIR__ . '/github_config.json');
+
+// GitHub OAuth App (configure após criar em github.com → Settings → Developer settings → OAuth Apps)
+define('GITHUB_CLIENT_ID', getenv('GITHUB_CLIENT_ID') ?: '');
+define('GITHUB_CLIENT_SECRET', getenv('GITHUB_CLIENT_SECRET') ?: '');
