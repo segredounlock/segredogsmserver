@@ -160,9 +160,12 @@ export const AdminApiSettings = () => {
       if (error) throw error;
       if (data?.success) {
         const info = data.data?.SUCCESS?.[0] || data.data?.SUCCESS || data.data;
+        const balance = info?.BALANCE || '?';
+        const currency = info?.CURRENCY || '';
+        setBalances(prev => ({ ...prev, [id]: { balance, currency } }));
         toast({
           title: '✅ Conexão OK!',
-          description: `Saldo: ${info?.BALANCE || '?'} ${info?.CURRENCY || ''}`,
+          description: `Saldo: ${balance} ${currency}`,
         });
       } else {
         toast({ title: 'Falhou', description: data?.error, variant: 'destructive' });
