@@ -279,7 +279,7 @@ const Index = () => {
 
 /* ─── Landing page for unauthenticated visitors ─── */
 import { Layout } from '@/components/Layout';
-import { Zap, Shield, Headphones, Smartphone, Hash, Send, Unlock, Clock, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Shield, Headphones, Smartphone as SmartphoneLanding, Hash, Send, Unlock, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface ServiceCard {
   id: string;
