@@ -14,6 +14,7 @@ import {
   Settings,
   Star,
   MoreHorizontal,
+  ShieldCheck,
 } from 'lucide-react';
 
 const glowMap: Record<string, string> = {
@@ -54,8 +55,12 @@ const moreTabs: Tab[] = [
 export const BottomTabBar = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
+
+  const allMoreTabs = isAdmin
+    ? [...moreTabs, { label: 'Painel Admin', icon: ShieldCheck, url: '/admin', color: 'text-red-500' }]
+    : moreTabs;
 
   if (!user) return null;
   if (location.pathname.startsWith('/admin')) return null;
@@ -88,7 +93,7 @@ export const BottomTabBar = () => {
 
             {/* Menu items list */}
             <div className="flex-1 overflow-y-auto px-3 pb-20">
-              {moreTabs.map((tab, i) => {
+              {allMoreTabs.map((tab, i) => {
                 const active = isActive(tab.url);
                 const glow = glowMap[tab.color] || 'rgba(148,163,184,0.3)';
                 return (
