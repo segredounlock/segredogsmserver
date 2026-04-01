@@ -112,6 +112,27 @@ const Orders = () => {
           <p className="text-xs md:text-sm text-muted-foreground mt-1">{t('orders.subtitle')}</p>
         </div>
 
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="bg-muted/50 h-9">
+            <TabsTrigger value="all" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Package className="h-3.5 w-3.5" />
+              Todos
+            </TabsTrigger>
+            <TabsTrigger value="imei" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Smartphone className="h-3.5 w-3.5" />
+              Pedidos IMEI
+            </TabsTrigger>
+            <TabsTrigger value="server" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Server className="h-3.5 w-3.5" />
+              Pedidos Servidor
+            </TabsTrigger>
+            <TabsTrigger value="remote" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Wifi className="h-3.5 w-3.5" />
+              Pedidos Remotos
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
         {isLoading ? (
           <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}</div>
         ) : (
