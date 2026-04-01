@@ -475,13 +475,13 @@ const LandingPage = () => {
       title: t('landing.hero.title'),
       subtitle: t('landing.hero.subtitle'),
       desc: t('landing.hero.description'),
-      gradient: 'from-[#1a1a2e] via-[#16213e] to-[#0f3460]',
+      gradient: 'from-[#1a0a0a] via-[#2a0a0a] to-[#0a0a0a]',
     },
     {
       title: t('landing.features.fast.title'),
       subtitle: t('landing.features.fast.desc'),
       desc: t('landing.features.support.desc'),
-      gradient: 'from-[#0f3460] via-[#533483] to-[#e94560]',
+      gradient: 'from-[#0a0a0a] via-[#2a0808] to-[#3a0a0a]',
     },
   ];
 
