@@ -4,7 +4,6 @@ import { Loader2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Navigate, Routes, Route } from 'react-router-dom';
-import { parseDhruFusionError } from '@/lib/dhrufusionErrors';
 import { AdminDashboard } from '@/components/admin/AdminDashboard';
 import { AdminOrders } from '@/components/admin/AdminOrders';
 import { AdminServices } from '@/components/admin/AdminServices';
@@ -16,21 +15,6 @@ import { AdminPlaceholder } from '@/components/admin/AdminPlaceholder';
 
 const Admin = () => {
   const { user, isAdmin, loading: authLoading } = useAuth();
-
-  const { data: accountInfo, error: accountError, isLoading: accountLoading, refetch: refetchAccount } = useQuery({
-    queryKey: ['admin', 'account'],
-    queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke('dhrufusion-account');
-      if (error) {
-        const parsed = await parseDhruFusionError(error);
-        throw parsed;
-      }
-      return data;
-    },
-    enabled: !!user && isAdmin,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
 
   const { data: allOrders = [], isLoading: ordersLoading, refetch: refetchOrders } = useQuery({
     queryKey: ['admin', 'orders'],
@@ -57,19 +41,13 @@ const Admin = () => {
     return <Navigate to="/" replace />;
   }
 
-  const dhruError = accountError as { message?: string; ipIssue?: boolean; suggestedIp?: string } | null;
-
   return (
     <AdminLayout>
       <Routes>
         <Route index element={
           <AdminDashboard
-            accountInfo={accountInfo}
-            accountError={dhruError}
-            accountLoading={accountLoading}
             orders={allOrders}
             ordersLoading={ordersLoading}
-            onRefreshAccount={() => refetchAccount()}
           />
         } />
         <Route path="orders" element={
@@ -77,9 +55,7 @@ const Admin = () => {
         } />
         <Route path="services" element={<AdminServices />} />
         <Route path="customers" element={<AdminCustomers />} />
-        <Route path="account" element={
-          <AdminAccount accountInfo={accountInfo} accountError={dhruError} accountLoading={accountLoading} onRefresh={() => refetchAccount()} />
-        } />
+        <Route path="account" element={<AdminAccount />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="api-settings" element={<AdminApiSettings />} />
         <Route path="retail-orders" element={<AdminPlaceholder title="Pedidos Varejo" description="Carrinho de compras e pedidos de varejo" />} />
