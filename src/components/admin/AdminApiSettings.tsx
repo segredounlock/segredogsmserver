@@ -35,13 +35,56 @@ type SyncLogEntry = { type: string; name: string; credit: number | null };
 
 const translateApiError = (msg: string): string => {
   const map: Record<string, string> = {
+    // Serviços
     'No File Service Active in your account': 'Nenhum Serviço de Arquivo ativo na sua conta',
     'No IMEI Service Active in your account': 'Nenhum Serviço IMEI ativo na sua conta',
+    'No Server Service Active in your account': 'Nenhum Serviço de Servidor ativo na sua conta',
+    'No Remote Service Active in your account': 'Nenhum Serviço Remoto ativo na sua conta',
+    'Service not found': 'Serviço não encontrado',
+    'Service is disabled': 'Serviço desativado',
+    'Service temporarily unavailable': 'Serviço temporariamente indisponível',
+    // Autenticação & IP
     'Invalid API Key': 'Chave de API inválida',
+    'Invalid API access key': 'Chave de acesso à API inválida',
+    'Invalid username': 'Nome de usuário inválido',
     'Authentication failed': 'Falha na autenticação',
     'IP not authorized': 'IP não autorizado',
+    'not authorized': 'não autorizado',
+    'Your IP is not allowed': 'Seu IP não é permitido',
+    'IP address is not whitelisted': 'Endereço IP não está na lista permitida',
+    'Access denied': 'Acesso negado',
+    // Conta
     'Account suspended': 'Conta suspensa',
+    'Account disabled': 'Conta desativada',
+    'Account not found': 'Conta não encontrada',
     'Insufficient credits': 'Créditos insuficientes',
+    'Insufficient balance': 'Saldo insuficiente',
+    'Not enough credit': 'Crédito insuficiente',
+    // Pedidos
+    'Order not found': 'Pedido não encontrado',
+    'Order already exists': 'Pedido já existe',
+    'Order cancelled': 'Pedido cancelado',
+    'Order rejected': 'Pedido rejeitado',
+    'Duplicate order': 'Pedido duplicado',
+    'IMEI is invalid': 'IMEI inválido',
+    'Invalid IMEI': 'IMEI inválido',
+    'IMEI not found': 'IMEI não encontrado',
+    // Conexão & Timeout
+    'Connection timed out': 'Tempo de conexão esgotado',
+    'Request timed out': 'Tempo de requisição esgotado',
+    'Server error': 'Erro no servidor',
+    'Internal server error': 'Erro interno do servidor',
+    'Bad request': 'Requisição inválida',
+    'Too many requests': 'Muitas requisições — tente novamente',
+    'Rate limit exceeded': 'Limite de requisições excedido',
+    // Genéricos
+    'Unknown error': 'Erro desconhecido',
+    'Something went wrong': 'Algo deu errado',
+    'Unexpected error': 'Erro inesperado',
+    'Invalid response': 'Resposta inválida',
+    'Parse error': 'Erro ao processar resposta',
+    'No data returned': 'Nenhum dado retornado',
+    'Empty response': 'Resposta vazia',
   };
   for (const [en, pt] of Object.entries(map)) {
     if (msg.toLowerCase().includes(en.toLowerCase())) return msg.replace(new RegExp(en, 'i'), pt);
