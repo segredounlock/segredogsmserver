@@ -1,16 +1,14 @@
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useAuth } from '@/hooks/useAuth';
 import { Layout } from '@/components/Layout';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Package, Eye } from 'lucide-react';
-
-const mockOrders = [
-  { id: 'ORD-001', service: 'iPhone Factory Unlock - AT&T', imei: '35390012XXXXXXX', status: 'completed', date: '2026-03-28', result: 'Unlocked' },
-  { id: 'ORD-002', service: 'Samsung Unlock - T-Mobile', imei: '86150403XXXXXXX', status: 'processing', date: '2026-03-30', result: null },
-  { id: 'ORD-003', service: 'Motorola Unlock - All Carriers', imei: '35420077XXXXXXX', status: 'pending', date: '2026-04-01', result: null },
-];
+import { Package, Eye, LogIn } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Link } from 'react-router-dom';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-warning/10 text-warning border-warning/20',
@@ -22,11 +20,37 @@ const statusColors: Record<string, string> = {
 
 const Orders = () => {
   const { t } = useLanguage();
+  const { user, loading: authLoading } = useAuth();
+
+  const { data: orders = [], isLoading } = useQuery({
+    queryKey: ['orders', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('orders')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
 
   const getStatusLabel = (status: string) => {
     const key = `orders.status.${status}` as any;
     return t(key);
   };
+
+  if (!authLoading && !user) {
+    return (
+      <Layout>
+        <div className="container flex flex-col items-center justify-center py-20 gap-4">
+          <LogIn className="h-12 w-12 text-muted-foreground/50" />
+          <p className="text-muted-foreground">Please sign in to view your orders.</p>
+          <Button asChild><Link to="/login">{t('nav.login')}</Link></Button>
+        </div>
+      </Layout>
+    );
+  }
 
   return (
     <Layout>
@@ -36,7 +60,9 @@ const Orders = () => {
           <p className="mt-2 text-muted-foreground">{t('orders.subtitle')}</p>
         </div>
 
-        {mockOrders.length > 0 ? (
+        {isLoading ? (
+          <p className="text-center text-muted-foreground py-12">{t('common.loading')}</p>
+        ) : orders.length > 0 ? (
           <Card>
             <CardContent className="p-0">
               <Table>
@@ -51,17 +77,19 @@ const Orders = () => {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {mockOrders.map((order) => (
+                  {orders.map((order) => (
                     <TableRow key={order.id}>
-                      <TableCell className="font-mono text-sm">{order.id}</TableCell>
-                      <TableCell className="font-medium">{order.service}</TableCell>
-                      <TableCell className="font-mono text-sm">{order.imei}</TableCell>
+                      <TableCell className="font-mono text-sm">{order.id.slice(0, 8)}</TableCell>
+                      <TableCell className="font-medium">{order.service_name}</TableCell>
+                      <TableCell className="font-mono text-sm">{order.imei || '-'}</TableCell>
                       <TableCell>
-                        <Badge variant="outline" className={statusColors[order.status]}>
+                        <Badge variant="outline" className={statusColors[order.status] || ''}>
                           {getStatusLabel(order.status)}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-muted-foreground">{order.date}</TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {new Date(order.created_at).toLocaleDateString()}
+                      </TableCell>
                       <TableCell className="text-right">
                         <Button variant="ghost" size="sm">
                           <Eye className="h-4 w-4 mr-1" />
