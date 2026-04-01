@@ -228,7 +228,6 @@ const AdminContent = ({ children }: { children: React.ReactNode }) => {
       {/* Desktop header */}
       <header className="sticky top-0 z-40 hidden md:flex h-14 items-center gap-4 border-b bg-background/80 backdrop-blur-md px-4">
         <div className="flex-1" />
-        <div className="flex-1" />
         <div className="flex items-center gap-1">
           <LanguageToggle />
           <ThemeToggle />
