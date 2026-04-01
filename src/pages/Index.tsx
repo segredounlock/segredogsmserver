@@ -4,6 +4,7 @@ import { statusColors } from '@/lib/order-utils';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
+import { getDisplayName } from '@/lib/user-utils';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { WelcomeBanners } from '@/components/WelcomeBanners';
 import { AnimatedCounter } from '@/components/AnimatedCounter';
