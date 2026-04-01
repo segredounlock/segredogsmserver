@@ -86,8 +86,8 @@ export const AdminLogs = () => {
 
       <Tabs defaultValue="logs">
         <TabsList>
-          <TabsTrigger value="logs">Logs do Sistema</TabsTrigger>
-          <TabsTrigger value="audit">Auditoria</TabsTrigger>
+          <TabsTrigger value="logs">{t('adminLogs.systemLogs')}</TabsTrigger>
+          <TabsTrigger value="audit">{t('adminLogs.auditTrail')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="logs">
