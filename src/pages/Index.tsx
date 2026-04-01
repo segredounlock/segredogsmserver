@@ -273,7 +273,7 @@ const LandingPage = () => {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('services')
-        .select('id, name, credit, sell_price, group_name, service_type, extra_data')
+        .select('id, name, credit, sell_price, group_name, service_type, extra_data, image_url')
         .eq('is_active', true)
         .order('created_at', { ascending: false });
       if (error) throw error;
