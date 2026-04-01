@@ -2,66 +2,90 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
-const jsonHeaders = {
-  ...corsHeaders,
-  'Content-Type': 'application/json',
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+
+const normalizeUrl = (raw: string) => {
+  const base = raw.trim().replace(/\/+$/, '');
+  return base.endsWith('/api/index.php') ? base : `${base}/api/index.php`;
 };
 
-const jsonResponse = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: jsonHeaders });
-
-const normalizeApiUrl = (url: string) => {
-  const sanitized = url.trim().replace(/\/+$/, '');
-  return sanitized.endsWith('/api/index.php') ? sanitized : `${sanitized}/api/index.php`;
-};
-
-const buildParametersXml = (params: Record<string, unknown>) => {
-  const entries = Object.entries(params).filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== '');
+/**
+ * Monta XML de parâmetros no formato DhruFusion.
+ * PHP: $request->appendChild($this->xmlData->createElement($key, $val))
+ */
+const buildXml = (params: Record<string, string>) => {
+  const entries = Object.entries(params).filter(([, v]) => v);
   if (!entries.length) return '';
-
-  const inner = entries
-    .map(([key, value]) => `<${key.toUpperCase()}>${String(value)}</${key.toUpperCase()}>`)
-    .join('');
+  const inner = entries.map(([k, v]) => `<${k.toUpperCase()}>${v}</${k.toUpperCase()}>`).join('');
   return `<PARAMETERS>${inner}</PARAMETERS>`;
 };
 
-const normalizeServiceAction = (action?: string | null) => {
-  const value = (action || 'imeiservicelist').toLowerCase();
+/**
+ * Ações suportadas (baseadas nos PHPs de referência):
+ *   imeiservicelist      — get_imeiservice_list.php
+ *   fileservicelist      — get_fileservice_list.php
+ *   getimeiservicedetails — get_single_imei_service_details.php (param: ID)
+ *   modellist            — get_model_list.php (param: ID = SERVICEID)
+ *   providerlist         — get_provider_list.php (param: ID = SERVICEID)
+ *   meplist              — get_mep_list.php (sem parâmetro)
+ */
+const VALID_ACTIONS = new Set([
+  'imeiservicelist',
+  'fileservicelist',
+  'getimeiservicedetails',
+  'modellist',
+  'providerlist',
+  'meplist',
+]);
 
-  switch (value) {
-    case 'getimeiservicelist':
-    case 'imeiservicelist':
-      return 'imeiservicelist';
-    case 'getfileservicelist':
-    case 'fileservicelist':
-      return 'fileservicelist';
-    case 'getimeiservicedetails':
-    case 'imeiservicedetails':
-      return 'getimeiservicedetails';
-    case 'modellist':
-      return 'modellist';
-    case 'providerlist':
-      return 'providerlist';
-    case 'meplist':
-      return 'meplist';
-    default:
-      return value;
-  }
+const normalizeAction = (raw?: string): string => {
+  const v = (raw || 'imeiservicelist').toLowerCase().trim();
+  // Aceita com ou sem prefixo "get"
+  if (v === 'getimeiservicelist') return 'imeiservicelist';
+  if (v === 'getfileservicelist') return 'fileservicelist';
+  if (v === 'imeiservicedetails') return 'getimeiservicedetails';
+  return v;
 };
 
-const getJsonBody = async (req: Request) => {
-  if (req.method === 'GET' || req.method === 'HEAD') return {} as Record<string, unknown>;
-  const contentType = req.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) return {} as Record<string, unknown>;
+const callDhruApi = async (
+  apiUrl: string,
+  username: string,
+  apiKey: string,
+  action: string,
+  parametersXml = '',
+) => {
+  const form = new FormData();
+  form.append('username', username);
+  form.append('apiaccesskey', apiKey);
+  form.append('action', action);
+  form.append('requestformat', 'JSON');
+  form.append('parameters', parametersXml);
 
+  const res = await fetch(apiUrl, { method: 'POST', body: form });
+  const text = await res.text();
+
+  let data: any;
   try {
-    return (await req.json()) as Record<string, unknown>;
+    data = JSON.parse(text);
   } catch {
-    return {} as Record<string, unknown>;
+    throw new Error(`DhruFusion retornou resposta inválida (status ${res.status}).`);
   }
+
+  if (data?.ERROR && Array.isArray(data.ERROR)) {
+    const msg = data.ERROR[0]?.MESSAGE || 'Erro desconhecido do DhruFusion';
+    const lower = msg.toLowerCase();
+    const isIp = lower.includes('authentication') || lower.includes('ip') || lower.includes('not authorized');
+    throw Object.assign(new Error(msg), { dhrufusion: true, ipIssue: isIp });
+  }
+
+  return data;
 };
 
 Deno.serve(async (req) => {
@@ -70,87 +94,62 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Auth
     const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return jsonResponse({ error: 'Unauthorized' }, 401);
-    }
+    if (!authHeader) return json({ error: 'Unauthorized' }, 401);
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_ANON_KEY')!,
-      { global: { headers: { Authorization: authHeader } } }
+      { global: { headers: { Authorization: authHeader } } },
     );
 
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return jsonResponse({ error: 'Unauthorized' }, 401);
-    }
+    const { data: { user }, error: authErr } = await supabase.auth.getUser();
+    if (authErr || !user) return json({ error: 'Unauthorized' }, 401);
 
-    const rawApiUrl = Deno.env.get('DHRUFUSION_API_URL');
+    // Credenciais
+    const rawUrl = Deno.env.get('DHRUFUSION_API_URL');
     const username = Deno.env.get('DHRUFUSION_USERNAME');
     const apiKey = Deno.env.get('DHRUFUSION_API_KEY');
-
-    if (!rawApiUrl || !username || !apiKey) {
-      console.error('Missing DhruFusion config:', { hasUrl: !!rawApiUrl, hasUser: !!username, hasKey: !!apiKey });
-      return jsonResponse({ error: 'DhruFusion API not configured' }, 500);
+    if (!rawUrl || !username || !apiKey) {
+      return json({ error: 'DhruFusion API não configurada' }, 500);
     }
 
-    const apiUrl = normalizeApiUrl(rawApiUrl);
-    const url = new URL(req.url);
-    const body = await getJsonBody(req);
-    const action = normalizeServiceAction(
-      typeof body.action === 'string' ? body.action : url.searchParams.get('action')
-    );
-    const serviceId =
-      (typeof body.serviceId === 'string' && body.serviceId) ||
-      (typeof body.serviceid === 'string' && body.serviceid) ||
-      url.searchParams.get('serviceId') ||
-      url.searchParams.get('serviceid') ||
-      undefined;
-
-    const requestParams: Record<string, string> = {};
-    if (serviceId) {
-      requestParams.ID = serviceId;
+    // Parse body
+    let body: Record<string, any> = {};
+    if (req.method === 'POST') {
+      try {
+        const ct = req.headers.get('content-type') || '';
+        if (ct.includes('application/json')) body = await req.json();
+      } catch { /* empty body ok */ }
     }
 
-    // Use FormData to match PHP cURL behavior (multipart/form-data)
-    const formData = new FormData();
-    formData.append('username', username);
-    formData.append('apiaccesskey', apiKey);
-    formData.append('action', action);
-    formData.append('requestformat', 'JSON');
-    formData.append('parameters', buildParametersXml(requestParams));
-
-    console.log('DhruFusion request:', { apiUrl, action, params: requestParams });
-
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      body: formData,
-    });
-
-    const text = await response.text();
-
-    try {
-      const data = JSON.parse(text);
-
-      // Check for DhruFusion-level errors
-      if (data?.ERROR && Array.isArray(data.ERROR)) {
-        const msg = data.ERROR[0]?.MESSAGE || 'Unknown DhruFusion error';
-        const isAuthError = msg.toLowerCase().includes('authentication') || msg.toLowerCase().includes('ip');
-        console.error('DhruFusion API error:', msg);
-        return jsonResponse({
-          error: msg,
-          dhrufusion_error: true,
-          ip_issue: isAuthError,
-        }, 502);
-      }
-
-      return jsonResponse(data);
-    } catch {
-      console.error('DhruFusion returned non-JSON. Status:', response.status, 'Endpoint:', apiUrl, 'Body preview:', text.slice(0, 300));
-      return jsonResponse({ error: 'DhruFusion API returned an invalid response. Check the API URL configuration.' }, 502);
+    const action = normalizeAction(body.action || new URL(req.url).searchParams.get('action'));
+    if (!VALID_ACTIONS.has(action)) {
+      return json({ error: `Ação inválida: ${action}` }, 400);
     }
-  } catch (error) {
-    return jsonResponse({ error: error instanceof Error ? error.message : 'Unknown error' }, 500);
+
+    // Monta parâmetros XML
+    const xmlParams: Record<string, string> = {};
+    const id = body.serviceId || body.serviceid || body.ID || body.id ||
+      new URL(req.url).searchParams.get('serviceId') || '';
+
+    // meplist não recebe ID (conforme PHP get_mep_list.php)
+    // imeiservicelist e fileservicelist não recebem ID
+    if (id && !['imeiservicelist', 'fileservicelist', 'meplist'].includes(action)) {
+      xmlParams.ID = id;
+    }
+
+    const apiUrl = normalizeUrl(rawUrl);
+    console.log('[dhrufusion-services]', { action, params: xmlParams });
+
+    const data = await callDhruApi(apiUrl, username, apiKey, action, buildXml(xmlParams));
+    return json(data);
+  } catch (err: any) {
+    console.error('[dhrufusion-services] Error:', err.message);
+    if (err.dhrufusion) {
+      return json({ error: err.message, dhrufusion_error: true, ip_issue: err.ipIssue }, 502);
+    }
+    return json({ error: err.message || 'Erro interno' }, 500);
   }
 });
