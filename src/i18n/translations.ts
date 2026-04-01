@@ -51,6 +51,7 @@ export const translations = {
     'auth.login.link': 'Already have an account? Sign in',
     'auth.signup.link': "Don't have an account? Sign up",
     'auth.forgot': 'Forgot password?',
+    'auth.or': 'or continue with email',
     'auth.reset.title': 'Reset Password',
     'auth.reset.subtitle': 'Enter your email to receive a reset link',
     'auth.reset.button': 'Send Reset Link',
