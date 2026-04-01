@@ -41,7 +41,17 @@ const Orders = () => {
     enabled: !!user,
   });
 
-  const displayOrders = orders.length > 0 ? orders : mockOrders;
+  const allOrders = orders.length > 0 ? orders : mockOrders;
+
+  const displayOrders = activeTab === 'all'
+    ? allOrders
+    : activeTab === 'imei'
+    ? allOrders.filter((o) => o.order_type === 'imei')
+    : activeTab === 'server'
+    ? allOrders.filter((o) => o.order_type === 'file')
+    : activeTab === 'remote'
+    ? allOrders.filter((o) => o.order_type === 'remote')
+    : allOrders;
 
   const handleViewDetails = async (order: any) => {
     setSelectedOrder(order);
