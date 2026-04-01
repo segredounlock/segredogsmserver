@@ -2,18 +2,14 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { DollarSign, Package, CheckCircle, Clock, TrendingUp, AlertTriangle, RefreshCw } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Package, CheckCircle, Clock, TrendingUp, Database } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 interface AdminDashboardProps {
-  accountInfo: any;
-  accountError: { message?: string; ipIssue?: boolean; suggestedIp?: string } | null;
-  accountLoading: boolean;
   orders: any[];
   ordersLoading: boolean;
-  onRefreshAccount: () => void;
 }
 
 const statusColors: Record<string, string> = {
@@ -24,67 +20,46 @@ const statusColors: Record<string, string> = {
   rejected: 'bg-destructive/10 text-destructive border-destructive/20',
 };
 
-export const AdminDashboard = ({
-  accountInfo,
-  accountError,
-  accountLoading,
-  orders,
-  ordersLoading,
-  onRefreshAccount,
-}: AdminDashboardProps) => {
+export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) => {
   const { t } = useLanguage();
 
-  const balance = accountInfo?.SUCCESS?.[0]?.BALANCE ?? accountInfo?.BALANCE ?? accountInfo?.balance ?? '—';
-  const currency = accountInfo?.SUCCESS?.[0]?.CURRENCY ?? accountInfo?.CURRENCY ?? 'USD';
+  const { data: serviceCounts = { imei: 0, file: 0 } } = useQuery({
+    queryKey: ['dashboard', 'service_counts'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('cached_services').select('service_type');
+      if (error) throw error;
+      const counts = { imei: 0, file: 0 };
+      for (const row of data || []) {
+        if ((row as any).service_type === 'imei') counts.imei++;
+        else if ((row as any).service_type === 'file') counts.file++;
+      }
+      return counts;
+    },
+  });
+
+  const { data: connectionCount = 0 } = useQuery({
+    queryKey: ['dashboard', 'connection_count'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('api_connections').select('id').eq('is_active', true);
+      if (error) throw error;
+      return data?.length || 0;
+    },
+  });
+
   const pendingCount = orders.filter((o) => o.status === 'pending').length;
   const completedCount = orders.filter((o) => o.status === 'completed').length;
-  const processingCount = orders.filter((o) => o.status === 'processing').length;
 
   const stats = [
-    { icon: DollarSign, label: t('admin.balance'), value: accountLoading ? '...' : `${currency} ${balance}`, color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
+    { icon: Database, label: 'APIs Ativas', value: String(connectionCount), color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
     { icon: Package, label: t('admin.totalOrders'), value: String(orders.length), color: 'hsl(var(--primary))', bgColor: 'hsl(var(--primary) / 0.12)' },
     { icon: Clock, label: t('admin.pendingOrders'), value: String(pendingCount), color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
-    { icon: CheckCircle, label: t('admin.completedOrders'), value: String(completedCount), color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
+    { icon: CheckCircle, label: `Serviços (IMEI/File)`, value: `${serviceCounts.imei} / ${serviceCounts.file}`, color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
   ];
 
   const recentOrders = orders.slice(0, 10);
 
   return (
     <div className="space-y-6">
-      {/* IP Error Alert */}
-      {accountError?.ipIssue && (
-        <Alert variant="destructive" className="border-destructive/30 bg-destructive/5">
-          <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>DhruFusion — IP não autorizado</AlertTitle>
-          <AlertDescription className="space-y-2">
-            {accountError.suggestedIp ? (
-              <>
-                <p>Autorize este IP no DhruFusion: <strong className="font-mono select-all">{accountError.suggestedIp}</strong></p>
-                <p>Vá em Perfil → API Access, confirme esse IP e clique em <strong>"Restabelecer/Renovar"</strong>.</p>
-              </>
-            ) : (
-              <p>Vá em Perfil → API Access, clique em <strong>"Restabelecer/Renovar"</strong> e recarregue a página.</p>
-            )}
-            <Button variant="outline" size="sm" className="mt-2" onClick={onRefreshAccount}>
-              <RefreshCw className="h-3 w-3 mr-2" /> Tentar novamente
-            </Button>
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {accountError && !accountError.ipIssue && (
-        <Alert variant="destructive" className="border-destructive/30 bg-destructive/5">
-          <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>Falha ao consultar DhruFusion</AlertTitle>
-          <AlertDescription>
-            {accountError.message}
-            <Button variant="outline" size="sm" className="mt-2 ml-2" onClick={onRefreshAccount}>
-              <RefreshCw className="h-3 w-3 mr-2" /> Tentar novamente
-            </Button>
-          </AlertDescription>
-        </Alert>
-      )}
-
       {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat, i) => (
