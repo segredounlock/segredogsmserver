@@ -56,7 +56,7 @@ export const Header = () => {
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
             <Smartphone className="h-5 w-5 text-primary-foreground" />
           </div>
-          <span className="font-heading text-xl font-bold tracking-tight">UnlockPro</span>
+          <span className="font-heading text-xl font-bold tracking-tight">SEGREDO <span className="text-xs font-normal opacity-60">GSM</span></span>
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
