@@ -102,7 +102,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
           </header>
 
           {/* Page content — extra bottom padding for mobile tab bar */}
-          <main className="flex-1 p-4 md:p-6 pb-20 md:pb-6">
+          <main className="flex-1 p-4 md:p-6 pb-20 md:pb-6 overflow-x-hidden">
             {children}
           </main>
         </div>
