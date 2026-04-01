@@ -145,17 +145,31 @@ const Index = () => {
         {/* Stat Cards */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {statCards.map((stat, i) => (
-            <Card key={i} className="border-0 shadow-card hover-scale cursor-default">
-              <CardContent className="flex items-center gap-4 p-5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: stat.bgColor }}>
-                  <stat.icon className="h-6 w-6" style={{ color: stat.color }} />
-                </div>
-                <div>
-                  <p className="font-heading text-2xl font-bold">{stat.value}</p>
-                  <p className="text-xs text-muted-foreground">{stat.label}</p>
-                </div>
-              </CardContent>
-            </Card>
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: i * 0.1 }}
+            >
+              <Card className="border-0 shadow-card hover-scale cursor-default">
+                <CardContent className="flex items-center gap-4 p-5">
+                  <motion.div
+                    whileHover={{ scale: 1.1, rotate: -5 }}
+                    transition={{ type: 'spring', stiffness: 300 }}
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
+                    style={{ backgroundColor: stat.bgColor }}
+                  >
+                    <stat.icon className="h-6 w-6" style={{ color: stat.color }} />
+                  </motion.div>
+                  <div>
+                    <p className="font-heading text-2xl font-bold">
+                      <AnimatedCounter value={stat.value} />
+                    </p>
+                    <p className="text-xs text-muted-foreground">{stat.label}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           ))}
         </div>
 
