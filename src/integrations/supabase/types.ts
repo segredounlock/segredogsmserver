@@ -241,6 +241,59 @@ export type Database = {
         }
         Relationships: []
       }
+      services: {
+        Row: {
+          connection_id: string
+          created_at: string
+          credit: number | null
+          external_id: string
+          extra_data: Json | null
+          group_name: string | null
+          id: string
+          is_active: boolean
+          name: string
+          sell_price: number | null
+          service_type: string
+          updated_at: string
+        }
+        Insert: {
+          connection_id: string
+          created_at?: string
+          credit?: number | null
+          external_id: string
+          extra_data?: Json | null
+          group_name?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          sell_price?: number | null
+          service_type?: string
+          updated_at?: string
+        }
+        Update: {
+          connection_id?: string
+          created_at?: string
+          credit?: number | null
+          external_id?: string
+          extra_data?: Json | null
+          group_name?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          sell_price?: number | null
+          service_type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "services_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "api_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       system_logs: {
         Row: {
           action_type: string

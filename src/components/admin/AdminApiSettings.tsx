@@ -50,6 +50,9 @@ export const AdminApiSettings = () => {
   const [deleteBeforeSync, setDeleteBeforeSync] = useState({
     model: false, provider: false, mep: false,
   });
+  const [setupServices, setSetupServices] = useState({
+    imei: false, server: false, remote: false,
+  });
   const [advancedOptions, setAdvancedOptions] = useState({
     skipFraudCheck: false, removeEmoji: false, slowSync: false,
   });
@@ -213,6 +216,7 @@ export const AdminApiSettings = () => {
           options: options || syncOptions,
           deleteBeforeSync: deleteBefore || deleteBeforeSync,
           advancedOptions: advanced || advancedOptions,
+          setupServices,
         },
       });
       if (error) throw error;
@@ -507,6 +511,20 @@ export const AdminApiSettings = () => {
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={syncOptions.mep} onChange={e => setSyncOptions(p => ({ ...p, mep: e.target.checked }))} className="rounded" />
                 Sincronizar MEP list
+              </label>
+              <Separator />
+              <p className="text-xs text-muted-foreground font-semibold">Configurar meus serviços:</p>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={setupServices.imei} onChange={e => setSetupServices(p => ({ ...p, imei: e.target.checked }))} className="rounded" />
+                Configurar meus serviços IMEI iguais aos desta API
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={setupServices.server} onChange={e => setSetupServices(p => ({ ...p, server: e.target.checked }))} className="rounded" />
+                Configurar meus serviços Server iguais aos desta API
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={setupServices.remote} onChange={e => setSetupServices(p => ({ ...p, remote: e.target.checked }))} className="rounded" />
+                Configurar meus serviços Remote iguais aos desta API
               </label>
               <Separator />
               <p className="text-xs text-muted-foreground font-semibold">Limpar antes de sincronizar:</p>
