@@ -1,6 +1,6 @@
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
-import { Layout } from '@/components/Layout';
+import { DashboardLayout } from '@/components/DashboardLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -42,28 +42,28 @@ const Orders = () => {
 
   if (!authLoading && !user) {
     return (
-      <Layout>
-        <div className="container flex flex-col items-center justify-center py-20 gap-4">
+      <DashboardLayout>
+        <div className="flex flex-col items-center justify-center py-20 gap-4">
           <LogIn className="h-12 w-12 text-muted-foreground/50" />
           <p className="text-muted-foreground">Please sign in to view your orders.</p>
           <Button asChild><Link to="/login">{t('nav.login')}</Link></Button>
         </div>
-      </Layout>
+      </DashboardLayout>
     );
   }
 
   return (
-    <Layout>
-      <div className="container py-12">
-        <div className="mb-8">
-          <h1 className="font-heading text-3xl font-bold md:text-4xl">{t('orders.title')}</h1>
-          <p className="mt-2 text-muted-foreground">{t('orders.subtitle')}</p>
+    <DashboardLayout>
+      <div className="space-y-6">
+        <div>
+          <h1 className="font-heading text-2xl font-bold md:text-3xl">{t('orders.title')}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{t('orders.subtitle')}</p>
         </div>
 
         {isLoading ? (
           <p className="text-center text-muted-foreground py-12">{t('common.loading')}</p>
         ) : orders.length > 0 ? (
-          <Card>
+          <Card className="border-0 shadow-sm">
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
@@ -73,7 +73,7 @@ const Orders = () => {
                     <TableHead>{t('orders.imei')}</TableHead>
                     <TableHead>{t('orders.status')}</TableHead>
                     <TableHead>{t('orders.date')}</TableHead>
-                    <TableHead className="text-right"></TableHead>
+                    <TableHead className="text-right" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -103,7 +103,7 @@ const Orders = () => {
             </CardContent>
           </Card>
         ) : (
-          <Card>
+          <Card className="border-0 shadow-sm">
             <CardContent className="flex flex-col items-center justify-center py-16">
               <Package className="h-12 w-12 text-muted-foreground/50 mb-4" />
               <p className="text-muted-foreground">{t('orders.empty')}</p>
@@ -111,7 +111,7 @@ const Orders = () => {
           </Card>
         )}
       </div>
-    </Layout>
+    </DashboardLayout>
   );
 };
 

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
-import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -11,6 +10,9 @@ import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { translateAuthError } from '@/lib/authErrors';
 import { lovable } from '@/integrations/lovable/index';
+import { Smartphone } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
+import { LanguageToggle } from '@/components/LanguageToggle';
 
 const Signup = () => {
   const { t, language } = useLanguage();
@@ -35,25 +37,36 @@ const Signup = () => {
       toast({ title: t('common.error'), description: translateAuthError(error.message, language), variant: 'destructive' });
     } else {
       toast({ title: 'Success', description: 'Account created successfully!' });
-      navigate('/services');
+      navigate('/');
     }
     setLoading(false);
   };
 
   const handleOAuth = async (provider: 'google' | 'apple') => {
-    const { error } = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: window.location.origin,
-    });
+    const { error } = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
     if (error) {
       toast({ title: t('common.error'), description: String(error), variant: 'destructive' });
     }
   };
 
   return (
-    <Layout>
-      <div className="container flex items-center justify-center py-20">
-        <Card className="w-full max-w-md">
-          <CardHeader className="text-center">
+    <div className="min-h-screen flex flex-col bg-muted/30">
+      <div className="flex items-center justify-between p-4">
+        <Link to="/" className="flex items-center gap-2">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
+            <Smartphone className="h-5 w-5 text-primary-foreground" />
+          </div>
+          <span className="font-heading text-lg font-bold">PANEL</span>
+        </Link>
+        <div className="flex items-center gap-1">
+          <LanguageToggle />
+          <ThemeToggle />
+        </div>
+      </div>
+
+      <div className="flex-1 flex items-center justify-center p-4">
+        <Card className="w-full max-w-md border-0 shadow-lg">
+          <CardHeader className="text-center pb-2">
             <CardTitle className="font-heading text-2xl">{t('auth.signup.title')}</CardTitle>
             <CardDescription>{t('auth.signup.subtitle')}</CardDescription>
           </CardHeader>
@@ -71,9 +84,7 @@ const Signup = () => {
 
             <div className="relative mb-4">
               <Separator />
-              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground">
-                {t('auth.or')}
-              </span>
+              <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-card px-2 text-xs text-muted-foreground">{t('auth.or')}</span>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -97,15 +108,13 @@ const Signup = () => {
                 {loading ? t('common.loading') : t('auth.signup.button')}
               </Button>
               <p className="text-center text-sm text-muted-foreground">
-                <Link to="/login" className="text-primary hover:underline">
-                  {t('auth.login.link')}
-                </Link>
+                <Link to="/login" className="text-primary hover:underline">{t('auth.login.link')}</Link>
               </p>
             </form>
           </CardContent>
         </Card>
       </div>
-    </Layout>
+    </div>
   );
 };
 

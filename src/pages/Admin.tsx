@@ -1,12 +1,12 @@
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
-import { Layout } from '@/components/Layout';
+import { DashboardLayout } from '@/components/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { DollarSign, Package, CheckCircle, Clock, Users, Eye, Settings, ShieldAlert, Loader2 } from 'lucide-react';
+import { DollarSign, Package, CheckCircle, Clock, Users, Eye, Settings, Loader2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Navigate } from 'react-router-dom';
@@ -40,9 +40,9 @@ const Admin = () => {
 
   if (authLoading) {
     return (
-      <Layout>
+      <DashboardLayout>
         <div className="flex justify-center py-20"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
-      </Layout>
+      </DashboardLayout>
     );
   }
 
@@ -61,29 +61,33 @@ const Admin = () => {
   const completedCount = allOrders.filter((o: any) => o.status === 'completed').length;
 
   const stats = [
-    { icon: DollarSign, label: t('admin.balance'), value: balance, color: 'text-success' },
-    { icon: Package, label: t('admin.totalOrders'), value: String(allOrders.length), color: 'text-primary' },
-    { icon: Clock, label: t('admin.pendingOrders'), value: String(pendingCount), color: 'text-warning' },
-    { icon: CheckCircle, label: t('admin.completedOrders'), value: String(completedCount), color: 'text-success' },
+    { icon: DollarSign, label: t('admin.balance'), value: balance, color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
+    { icon: Package, label: t('admin.totalOrders'), value: String(allOrders.length), color: 'hsl(var(--primary))', bgColor: 'hsl(var(--primary) / 0.12)' },
+    { icon: Clock, label: t('admin.pendingOrders'), value: String(pendingCount), color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
+    { icon: CheckCircle, label: t('admin.completedOrders'), value: String(completedCount), color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
   ];
 
   return (
-    <Layout>
-      <div className="container py-12">
-        <div className="mb-8">
-          <h1 className="font-heading text-3xl font-bold md:text-4xl">{t('admin.title')}</h1>
+    <DashboardLayout>
+      <div className="space-y-6">
+        <div>
+          <h1 className="font-heading text-2xl font-bold md:text-3xl">{t('admin.title')}</h1>
+          <p className="text-sm text-muted-foreground mt-1">Home / Admin</p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat, i) => (
-            <Card key={i}>
-              <CardContent className="flex items-center gap-4 p-6">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted">
-                  <stat.icon className={`h-6 w-6 ${stat.color}`} />
+            <Card key={i} className="border-0 shadow-sm">
+              <CardContent className="flex items-center gap-4 p-5">
+                <div
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
+                  style={{ backgroundColor: stat.bgColor }}
+                >
+                  <stat.icon className="h-6 w-6" style={{ color: stat.color }} />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
                   <p className="font-heading text-2xl font-bold">{stat.value}</p>
+                  <p className="text-xs text-muted-foreground">{stat.label}</p>
                 </div>
               </CardContent>
             </Card>
@@ -107,7 +111,7 @@ const Admin = () => {
           </TabsList>
 
           <TabsContent value="orders" className="mt-6">
-            <Card>
+            <Card className="border-0 shadow-sm">
               <CardHeader>
                 <CardTitle>{t('admin.orders')}</CardTitle>
               </CardHeader>
@@ -125,7 +129,7 @@ const Admin = () => {
                         <TableHead>{t('orders.service')}</TableHead>
                         <TableHead>{t('orders.status')}</TableHead>
                         <TableHead>{t('orders.date')}</TableHead>
-                        <TableHead className="text-right"></TableHead>
+                        <TableHead className="text-right" />
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -155,10 +159,10 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="services" className="mt-6">
-            <Card>
+            <Card className="border-0 shadow-sm">
               <CardHeader>
                 <CardTitle>{t('admin.services')}</CardTitle>
-                <CardDescription>Services are fetched live from the DhruFusion API via the Services page.</CardDescription>
+                <CardDescription>Services are fetched live from the DhruFusion API.</CardDescription>
               </CardHeader>
               <CardContent>
                 <Button asChild variant="outline"><a href="/services">View Services Catalog</a></Button>
@@ -167,7 +171,7 @@ const Admin = () => {
           </TabsContent>
 
           <TabsContent value="customers" className="mt-6">
-            <Card>
+            <Card className="border-0 shadow-sm">
               <CardHeader>
                 <CardTitle>{t('admin.customers')}</CardTitle>
               </CardHeader>
@@ -180,7 +184,7 @@ const Admin = () => {
           </TabsContent>
         </Tabs>
       </div>
-    </Layout>
+    </DashboardLayout>
   );
 };
 
