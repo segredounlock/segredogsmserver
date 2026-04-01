@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
+import { mockTransactions } from '@/lib/mockData';
 
 const typeLabels: Record<string, { label: string; color: string }> = {
   credit: { label: 'Crédito', color: 'bg-success/10 text-success border-success/20' },
@@ -47,6 +48,9 @@ const Balance = () => {
     enabled: !!user,
   });
 
+  const displayBalance = balance?.balance ?? 125.50;
+  const displayTx = transactions.length > 0 ? transactions : mockTransactions;
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -66,7 +70,7 @@ const Balance = () => {
                   <Skeleton className="h-8 w-32" />
                 ) : (
                   <p className="font-heading text-3xl font-bold">
-                    R$ {Number(balance?.balance || 0).toFixed(2)}
+                    R$ {Number(displayBalance).toFixed(2)}
                   </p>
                 )}
                 <p className="text-xs text-muted-foreground">Saldo disponível</p>
@@ -79,7 +83,7 @@ const Balance = () => {
                 <History className="h-7 w-7 text-primary" />
               </div>
               <div>
-                <p className="font-heading text-3xl font-bold">{transactions.length}</p>
+                <p className="font-heading text-3xl font-bold">{displayTx.length}</p>
                 <p className="text-xs text-muted-foreground">Transações recentes</p>
               </div>
             </CardContent>
@@ -91,11 +95,9 @@ const Balance = () => {
             <h3 className="font-heading text-lg font-semibold mb-4">Histórico</h3>
             {txLoading ? (
               <div className="space-y-3">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
-            ) : transactions.length === 0 ? (
-              <p className="text-muted-foreground text-center py-8">Nenhuma movimentação.</p>
             ) : (
               <div className="space-y-2">
-                {transactions.map((tx) => {
+                {displayTx.map((tx) => {
                   const meta = typeLabels[tx.type] || { label: tx.type, color: '' };
                   return (
                     <div key={tx.id} className="flex items-center justify-between border-b border-border/50 pb-2 last:border-0">
@@ -105,7 +107,7 @@ const Balance = () => {
                       </div>
                       <div className="text-right">
                         <p className={`font-mono text-sm font-medium ${Number(tx.amount) >= 0 ? 'text-success' : 'text-destructive'}`}>
-                          {Number(tx.amount) >= 0 ? '+' : ''}{Number(tx.amount).toFixed(2)}
+                          {Number(tx.amount) >= 0 ? '+' : ''}R$ {Math.abs(Number(tx.amount)).toFixed(2)}
                         </p>
                         <p className="text-xs text-muted-foreground">{new Date(tx.created_at).toLocaleDateString('pt-BR')}</p>
                       </div>

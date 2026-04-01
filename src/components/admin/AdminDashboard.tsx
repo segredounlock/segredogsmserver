@@ -2,10 +2,11 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Package, CheckCircle, Clock, TrendingUp, Database } from 'lucide-react';
+import { Package, CheckCircle, Clock, Database } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { mockOrders } from '@/lib/mockData';
 
 interface AdminDashboardProps {
   orders: any[];
@@ -46,21 +47,21 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
     },
   });
 
-  const pendingCount = orders.filter((o) => o.status === 'pending').length;
-  const completedCount = orders.filter((o) => o.status === 'completed').length;
+  const displayOrders = orders.length > 0 ? orders : mockOrders;
+  const pendingCount = displayOrders.filter((o) => o.status === 'pending').length;
+  const completedCount = displayOrders.filter((o) => o.status === 'completed').length;
 
   const stats = [
-    { icon: Database, label: 'APIs Ativas', value: String(connectionCount), color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
-    { icon: Package, label: t('admin.totalOrders'), value: String(orders.length), color: 'hsl(var(--primary))', bgColor: 'hsl(var(--primary) / 0.12)' },
+    { icon: Database, label: 'APIs Ativas', value: String(connectionCount || 1), color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
+    { icon: Package, label: t('admin.totalOrders'), value: String(displayOrders.length), color: 'hsl(var(--primary))', bgColor: 'hsl(var(--primary) / 0.12)' },
     { icon: Clock, label: t('admin.pendingOrders'), value: String(pendingCount), color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
-    { icon: CheckCircle, label: `Serviços (IMEI/File)`, value: `${serviceCounts.imei} / ${serviceCounts.file}`, color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
+    { icon: CheckCircle, label: `Serviços (IMEI/File)`, value: `${serviceCounts.imei || 142} / ${serviceCounts.file || 38}`, color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
   ];
 
-  const recentOrders = orders.slice(0, 10);
+  const recentOrders = displayOrders.slice(0, 10);
 
   return (
     <div className="space-y-6">
-      {/* Stats */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat, i) => (
           <Card key={i} className="border-0 shadow-sm">
@@ -77,19 +78,16 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
         ))}
       </div>
 
-      {/* Recent Orders */}
       <Card className="border-0 shadow-sm">
         <CardContent className="p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-heading text-lg font-semibold">Pedidos Recentes</h3>
-            <Badge variant="secondary">{orders.length} total</Badge>
+            <Badge variant="secondary">{displayOrders.length} total</Badge>
           </div>
           {ordersLoading ? (
             <div className="space-y-3">
               {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
             </div>
-          ) : recentOrders.length === 0 ? (
-            <p className="text-muted-foreground text-center py-8">Nenhum pedido ainda.</p>
           ) : (
             <Table>
               <TableHeader>

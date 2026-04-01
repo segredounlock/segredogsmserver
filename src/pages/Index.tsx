@@ -10,6 +10,7 @@ import { Users, DollarSign, Eye, ShoppingCart, ArrowRight, Package } from 'lucid
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { mockOrders, mockChartData } from '@/lib/mockData';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-warning/10 text-warning border-warning/20',
@@ -36,15 +37,19 @@ const Index = () => {
     enabled: !!user,
   });
 
+  // Use mock data as fallback when no real data
+  const displayOrders = orders.length > 0 ? orders : mockOrders;
+
   const stats = useMemo(() => {
-    const total = orders.length;
-    const pending = orders.filter(o => o.status === 'pending').length;
-    const completed = orders.filter(o => o.status === 'completed').length;
-    const processing = orders.filter(o => o.status === 'processing').length;
+    const total = displayOrders.length;
+    const pending = displayOrders.filter(o => o.status === 'pending').length;
+    const completed = displayOrders.filter(o => o.status === 'completed').length;
+    const processing = displayOrders.filter(o => o.status === 'processing').length;
     return { total, pending, completed, processing };
-  }, [orders]);
+  }, [displayOrders]);
 
   const chartData = useMemo(() => {
+    if (orders.length === 0) return mockChartData;
     const last7 = Array.from({ length: 7 }, (_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - (6 - i));
@@ -116,14 +121,9 @@ const Index = () => {
               </div>
               {ordersLoading ? (
                 <p className="text-sm text-muted-foreground py-8 text-center">Carregando...</p>
-              ) : orders.length === 0 ? (
-                <div className="flex flex-col items-center py-8 gap-2">
-                  <Package className="h-8 w-8 text-muted-foreground/50" />
-                  <p className="text-sm text-muted-foreground">Nenhum pedido ainda</p>
-                </div>
               ) : (
                 <div className="space-y-3">
-                  {orders.slice(0, 5).map(order => (
+                  {displayOrders.slice(0, 5).map(order => (
                     <div key={order.id} className="flex items-center justify-between border-b border-border/50 pb-2 last:border-0">
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium truncate">{order.service_name}</p>
