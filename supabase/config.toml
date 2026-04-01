@@ -1,1 +1,10 @@
 project_id = "qforfbsmlsjigcndtgal"
+
+[functions.dhrufusion-services]
+region = "eu-central-1"
+
+[functions.dhrufusion-orders]
+region = "eu-central-1"
+
+[functions.dhrufusion-account]
+region = "eu-central-1"
