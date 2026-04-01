@@ -38,6 +38,7 @@ export const AdminApiSettings = () => {
   const [testingId, setTestingId] = useState<string | null>(null);
   const [syncingId, setSyncingId] = useState<string | null>(null);
   const [visibleKeys, setVisibleKeys] = useState<Set<string>>(new Set());
+  const [balances, setBalances] = useState<Record<string, { balance: string; currency: string }>>({});
 
   // Form state for new/edit connection
   const [newConn, setNewConn] = useState({ name: '', api_url: '', username: '', api_key: '' });
@@ -159,9 +160,12 @@ export const AdminApiSettings = () => {
       if (error) throw error;
       if (data?.success) {
         const info = data.data?.SUCCESS?.[0] || data.data?.SUCCESS || data.data;
+        const balance = info?.BALANCE || '?';
+        const currency = info?.CURRENCY || '';
+        setBalances(prev => ({ ...prev, [id]: { balance, currency } }));
         toast({
           title: '✅ Conexão OK!',
-          description: `Saldo: ${info?.BALANCE || '?'} ${info?.CURRENCY || ''}`,
+          description: `Saldo: ${balance} ${currency}`,
         });
       } else {
         toast({ title: 'Falhou', description: data?.error, variant: 'destructive' });
@@ -327,7 +331,7 @@ export const AdminApiSettings = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4">
                     <div>
                       <p className="text-[10px] text-muted-foreground uppercase">Username</p>
                       <p className="text-sm font-medium">{conn.username}</p>
@@ -343,6 +347,12 @@ export const AdminApiSettings = () => {
                           <Copy className="h-3 w-3" />
                         </button>
                       </div>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-muted-foreground uppercase">Saldo</p>
+                      <p className="text-sm font-bold text-primary">
+                        {balances[conn.id] ? `${balances[conn.id].currency} ${balances[conn.id].balance}` : <span className="text-muted-foreground font-normal">Clique Testar</span>}
+                      </p>
                     </div>
                     <div>
                       <p className="text-[10px] text-muted-foreground uppercase">Serviços IMEI</p>
