@@ -5,6 +5,7 @@ import { Wallet, TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { mockTransactions } from '@/lib/mockData';
 
 const typeLabels: Record<string, { label: string; color: string }> = {
   credit: { label: 'Crédito', color: 'bg-success/10 text-success border-success/20' },
