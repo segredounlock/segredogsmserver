@@ -39,6 +39,7 @@ const App = () => (
               <Route path="/balance" element={<Balance />} />
               <Route path="/transactions" element={<Transactions />} />
               <Route path="/support" element={<Support />} />
+              <Route path="/profile" element={<Profile />} />
               <Route path="/admin/*" element={<Admin />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
