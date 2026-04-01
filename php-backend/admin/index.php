@@ -318,11 +318,11 @@ if ($page === 'logout') {
                         <p style="color:#64748b;font-size:13px">Conecte o GitHub primeiro (passo 1).</p>
                     <?php else: ?>
                         <?php
-                        $isRepoConnected = isGitRepo($repoPath);
+                        // $isRepoReady already computed at top
                         ?>
-                        <?php if ($isRepoConnected): ?>
+                        <?php if ($isRepoReady): ?>
                             <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
-                                <span class="badge badge-green">● Sincronizado</span>
+                                <span class="badge badge-green">● Sincronizado (<?= htmlspecialchars($deployMode) ?>)</span>
                                 <span style="color:#94a3b8;font-size:13px">
                                     <?= htmlspecialchars($ghConfig['repo_url'] ?? '') ?> — branch: <strong><?= htmlspecialchars($currentBranch ?: ($ghConfig['branch'] ?? 'main')) ?></strong>
                                 </span>
