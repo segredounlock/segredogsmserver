@@ -170,7 +170,15 @@ Deno.serve(async (req) => {
       if (!conn) return json({ error: 'Conexão não encontrada' }, 404);
 
       const apiUrl = normalizeUrl(conn.api_url);
+      const startTime = Date.now();
       const data = await callDhruApi(apiUrl, conn.username, conn.api_key, 'accountinfo');
+      await logAction(adminClient, {
+        userId: user.id, actionType: 'TEST_API_CONNECTION', entity: 'api',
+        entityId: body.connectionId, status: 'SUCCESS',
+        requestPayload: { connectionId: body.connectionId, connName: conn.name },
+        responsePayload: { balance: data?.SUCCESS?.[0]?.BALANCE },
+        responseTimeMs: Date.now() - startTime,
+      });
       return json({ success: true, data });
     }
 
