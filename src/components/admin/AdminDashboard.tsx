@@ -1,4 +1,5 @@
 import { formatDateBR } from '@/lib/brazil-time';
+import { statusColors, statusLabels } from '@/lib/order-utils';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
