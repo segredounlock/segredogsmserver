@@ -78,6 +78,16 @@ const Admin = () => {
           <p className="text-sm text-muted-foreground mt-1">Home / Admin</p>
         </div>
 
+        {(accountError as any)?.ip_issue && (
+          <Alert variant="destructive" className="border-destructive/30 bg-destructive/5">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>DhruFusion — IP não autorizado</AlertTitle>
+            <AlertDescription>
+              O IP do servidor mudou. Acesse o painel DhruFusion → Perfil → API Access e clique em <strong>"Restabelecer/Renovar"</strong> para resetar o IP, depois recarregue esta página.
+            </AlertDescription>
+          </Alert>
+        )}
+
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat, i) => (
             <Card key={i} className="border-0 shadow-sm">

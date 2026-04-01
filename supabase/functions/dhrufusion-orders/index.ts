@@ -206,6 +206,17 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: 'DhruFusion API returned an invalid response.' }, 502);
     }
 
+    if (data?.ERROR && Array.isArray(data.ERROR)) {
+      const msg = data.ERROR[0]?.MESSAGE || 'Unknown DhruFusion error';
+      const isAuthError = msg.toLowerCase().includes('authentication') || msg.toLowerCase().includes('ip');
+      console.error('DhruFusion API error:', msg);
+      return jsonResponse({
+        error: msg,
+        dhrufusion_error: true,
+        ip_issue: isAuthError,
+      }, 502);
+    }
+
     if (action === 'placeimeiorder' || action === 'placefileorder') {
       const adminClient = createClient(
         Deno.env.get('SUPABASE_URL')!,

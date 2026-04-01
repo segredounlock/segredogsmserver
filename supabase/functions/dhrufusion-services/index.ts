@@ -145,8 +145,13 @@ Deno.serve(async (req) => {
       // Check for DhruFusion-level errors
       if (data?.ERROR && Array.isArray(data.ERROR)) {
         const msg = data.ERROR[0]?.MESSAGE || 'Unknown DhruFusion error';
+        const isAuthError = msg.toLowerCase().includes('authentication') || msg.toLowerCase().includes('ip');
         console.error('DhruFusion API error:', msg);
-        return jsonResponse({ error: msg, dhrufusion_error: true }, 502);
+        return jsonResponse({
+          error: msg,
+          dhrufusion_error: true,
+          ip_issue: isAuthError,
+        }, 502);
       }
 
       return jsonResponse(data);
