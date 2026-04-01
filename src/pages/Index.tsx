@@ -37,15 +37,19 @@ const Index = () => {
     enabled: !!user,
   });
 
+  // Use mock data as fallback when no real data
+  const displayOrders = orders.length > 0 ? orders : mockOrders;
+
   const stats = useMemo(() => {
-    const total = orders.length;
-    const pending = orders.filter(o => o.status === 'pending').length;
-    const completed = orders.filter(o => o.status === 'completed').length;
-    const processing = orders.filter(o => o.status === 'processing').length;
+    const total = displayOrders.length;
+    const pending = displayOrders.filter(o => o.status === 'pending').length;
+    const completed = displayOrders.filter(o => o.status === 'completed').length;
+    const processing = displayOrders.filter(o => o.status === 'processing').length;
     return { total, pending, completed, processing };
-  }, [orders]);
+  }, [displayOrders]);
 
   const chartData = useMemo(() => {
+    if (orders.length === 0) return mockChartData;
     const last7 = Array.from({ length: 7 }, (_, i) => {
       const d = new Date();
       d.setDate(d.getDate() - (6 - i));
