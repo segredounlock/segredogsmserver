@@ -331,7 +331,7 @@ export const AdminApiSettings = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 mt-4">
                     <div>
                       <p className="text-[10px] text-muted-foreground uppercase">Username</p>
                       <p className="text-sm font-medium">{conn.username}</p>
@@ -347,6 +347,12 @@ export const AdminApiSettings = () => {
                           <Copy className="h-3 w-3" />
                         </button>
                       </div>
+                    </div>
+                    <div>
+                      <p className="text-[10px] text-muted-foreground uppercase">Saldo</p>
+                      <p className="text-sm font-bold text-primary">
+                        {balances[conn.id] ? `${balances[conn.id].currency} ${balances[conn.id].balance}` : <span className="text-muted-foreground font-normal">Clique Testar</span>}
+                      </p>
                     </div>
                     <div>
                       <p className="text-[10px] text-muted-foreground uppercase">Serviços IMEI</p>
