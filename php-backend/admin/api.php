@@ -377,6 +377,42 @@ switch ($action) {
         echo json_encode(['success' => true]);
         exit;
 
+    // === Diagnóstico do repositório ===
+    case 'git_diag':
+        $repoPath = realpath(REPO_PATH);
+        if (!$repoPath) $repoPath = REPO_PATH;
+        
+        $diag = [
+            'repo_path' => $repoPath,
+            'repo_path_exists' => is_dir($repoPath),
+            'git_dir_exists' => is_dir($repoPath . '/.git'),
+            'git_file_exists' => is_file($repoPath . '/.git'),
+        ];
+        
+        // Tentar rev-parse
+        $revResult = [];
+        $revExit = 1;
+        exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' rev-parse --is-inside-work-tree 2>&1', $revResult, $revExit);
+        $diag['rev_parse_exit'] = $revExit;
+        $diag['rev_parse_output'] = trim(implode(' ', $revResult));
+        
+        // Git dir
+        $gdResult = [];
+        exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' rev-parse --git-dir 2>&1', $gdResult);
+        $diag['git_dir'] = trim(implode(' ', $gdResult));
+        
+        // Listar conteúdo raiz
+        $diag['root_contents'] = scandir($repoPath) ?: [];
+        
+        // isGitRepo result
+        $diag['isGitRepo'] = isGitRepo($repoPath);
+        
+        // Git version
+        $diag['git_version'] = trim(shell_exec(GIT_BIN . ' --version 2>&1') ?: '');
+        
+        echo json_encode($diag, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        exit;
+
     default:
         echo json_encode(['error' => 'Ação inválida']);
         exit;
