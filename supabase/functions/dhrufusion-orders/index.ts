@@ -2,120 +2,87 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
-const jsonHeaders = {
-  ...corsHeaders,
-  'Content-Type': 'application/json',
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+
+const normalizeUrl = (raw: string) => {
+  const base = raw.trim().replace(/\/+$/, '');
+  return base.endsWith('/api/index.php') ? base : `${base}/api/index.php`;
 };
 
-const jsonResponse = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: jsonHeaders });
-
-const normalizeApiUrl = (url: string) => {
-  const sanitized = url.trim().replace(/\/+$/, '');
-  return sanitized.endsWith('/api/index.php') ? sanitized : `${sanitized}/api/index.php`;
-};
-
-const buildParametersXml = (params: Record<string, unknown>) => {
-  const entries = Object.entries(params).filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== '');
+const buildXml = (params: Record<string, string>) => {
+  const entries = Object.entries(params).filter(([, v]) => v);
   if (!entries.length) return '';
-
-  const inner = entries
-    .map(([key, value]) => `<${key.toUpperCase()}>${String(value)}</${key.toUpperCase()}>`)
-    .join('');
+  const inner = entries.map(([k, v]) => `<${k.toUpperCase()}>${v}</${k.toUpperCase()}>`).join('');
   return `<PARAMETERS>${inner}</PARAMETERS>`;
 };
 
-const getJsonBody = async (req: Request) => {
-  if (req.method === 'GET' || req.method === 'HEAD') return {} as Record<string, unknown>;
-  const contentType = req.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) return {} as Record<string, unknown>;
+const callDhruApi = async (
+  apiUrl: string,
+  username: string,
+  apiKey: string,
+  action: string,
+  parametersXml = '',
+) => {
+  const form = new FormData();
+  form.append('username', username);
+  form.append('apiaccesskey', apiKey);
+  form.append('action', action);
+  form.append('requestformat', 'JSON');
+  form.append('parameters', parametersXml);
 
+  const res = await fetch(apiUrl, { method: 'POST', body: form });
+  const text = await res.text();
+
+  let data: any;
   try {
-    return (await req.json()) as Record<string, unknown>;
+    data = JSON.parse(text);
   } catch {
-    return {} as Record<string, unknown>;
+    throw new Error(`DhruFusion retornou resposta inválida (status ${res.status}).`);
   }
+
+  if (data?.ERROR && Array.isArray(data.ERROR)) {
+    const msg = data.ERROR[0]?.MESSAGE || 'Erro desconhecido do DhruFusion';
+    const lower = msg.toLowerCase();
+    const isIp = lower.includes('authentication') || lower.includes('ip') || lower.includes('not authorized');
+    throw Object.assign(new Error(msg), { dhrufusion: true, ipIssue: isIp });
+  }
+
+  return data;
 };
 
-const getParam = (params: Record<string, unknown>, keys: string[]) => {
-  for (const key of keys) {
-    const value = params[key];
-    if (value !== undefined && value !== null && String(value).trim() !== '') {
-      return String(value).trim();
-    }
+const pick = (obj: Record<string, any>, keys: string[]): string | undefined => {
+  for (const k of keys) {
+    const v = obj[k];
+    if (v !== undefined && v !== null && String(v).trim()) return String(v).trim();
   }
   return undefined;
 };
 
-const normalizeOrderAction = (action?: string | null) => {
-  const value = (action || 'placeimeiorder').toLowerCase();
-  switch (value) {
-    case 'placeimeiorder':
-    case 'placefileorder':
-    case 'getimeiorder':
-    case 'getfileorder':
-      return value;
-    default:
-      return value;
-  }
-};
-
-const buildOrderParams = (action: string, params: Record<string, unknown>) => {
-  const normalized: Record<string, string> = {};
-
-  if (action === 'placeimeiorder' || action === 'placefileorder') {
-    const serviceId = getParam(params, ['ID', 'id', 'serviceId', 'serviceid']);
-    if (!serviceId) return { error: 'serviceId required' };
-    normalized.ID = serviceId;
-  }
-
-  if (action === 'placeimeiorder') {
-    const imei = getParam(params, ['IMEI', 'imei']);
-    if (!imei) return { error: 'imei required' };
-    normalized.IMEI = imei;
-
-    const optionalMap: Record<string, string[]> = {
-      MODELID: ['MODELID', 'modelId', 'modelid', 'model'],
-      PROVIDERID: ['PROVIDERID', 'providerId', 'providerid', 'provider'],
-      MEP: ['MEP', 'mep'],
-      PIN: ['PIN', 'pin'],
-      KBH: ['KBH', 'kbh'],
-      PRD: ['PRD', 'prd'],
-      TYPE: ['TYPE', 'type'],
-      REFERENCE: ['REFERENCE', 'reference', 'notes'],
-      LOCKS: ['LOCKS', 'locks'],
-    };
-
-    for (const [targetKey, sourceKeys] of Object.entries(optionalMap)) {
-      const value = getParam(params, sourceKeys);
-      if (value) normalized[targetKey] = value;
-    }
-  }
-
-  if (action === 'placefileorder') {
-    const optionalMap: Record<string, string[]> = {
-      FILENAME: ['FILENAME', 'fileName', 'filename'],
-      FILEDATA: ['FILEDATA', 'fileData', 'filedata'],
-      REFERENCE: ['REFERENCE', 'reference', 'notes'],
-    };
-
-    for (const [targetKey, sourceKeys] of Object.entries(optionalMap)) {
-      const value = getParam(params, sourceKeys);
-      if (value) normalized[targetKey] = value;
-    }
-  }
-
-  if (action === 'getimeiorder' || action === 'getfileorder') {
-    const orderId = getParam(params, ['ID', 'id', 'orderId', 'orderid']);
-    if (!orderId) return { error: 'orderId required' };
-    normalized.ID = orderId;
-  }
-
-  return { params: normalized };
-};
+/**
+ * Ações suportadas (baseadas nos PHPs):
+ *
+ * placeimeiorder — place_imei_order.php
+ *   Obrigatório: ID (SERVICEID), IMEI
+ *   Opcionais: MODELID, PROVIDERID, MEP, PIN, KBH, PRD, TYPE, REFERENCE, LOCKS
+ *
+ * placefileorder — place_file_order.php
+ *   Obrigatório: ID (SERVICEID)
+ *   Opcionais: FILENAME, FILEDATA (base64!), REFERENCE
+ *
+ * getimeiorder — get_imei_orders_details.php
+ *   Obrigatório: ID (order reference do placeimeiorder)
+ *
+ * getfileorder — get_file_order_details.php
+ *   Obrigatório: ID (order reference do placefileorder)
+ */
+const VALID_ACTIONS = new Set(['placeimeiorder', 'placefileorder', 'getimeiorder', 'getfileorder']);
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -123,111 +90,134 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // Auth
     const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return jsonResponse({ error: 'Unauthorized' }, 401);
-    }
+    if (!authHeader) return json({ error: 'Unauthorized' }, 401);
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_ANON_KEY')!,
-      { global: { headers: { Authorization: authHeader } } }
+      { global: { headers: { Authorization: authHeader } } },
     );
 
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return jsonResponse({ error: 'Unauthorized' }, 401);
-    }
+    const { data: { user }, error: authErr } = await supabase.auth.getUser();
+    if (authErr || !user) return json({ error: 'Unauthorized' }, 401);
 
-    const rawApiUrl = Deno.env.get('DHRUFUSION_API_URL');
+    // Credenciais
+    const rawUrl = Deno.env.get('DHRUFUSION_API_URL');
     const username = Deno.env.get('DHRUFUSION_USERNAME');
     const apiKey = Deno.env.get('DHRUFUSION_API_KEY');
-
-    if (!rawApiUrl || !username || !apiKey) {
-      console.error('Missing DhruFusion config:', { hasUrl: !!rawApiUrl, hasUser: !!username, hasKey: !!apiKey });
-      return jsonResponse({ error: 'DhruFusion API not configured' }, 500);
+    if (!rawUrl || !username || !apiKey) {
+      return json({ error: 'DhruFusion API não configurada' }, 500);
     }
 
-    const apiUrl = normalizeApiUrl(rawApiUrl);
-    const url = new URL(req.url);
-    const body = await getJsonBody(req);
-    const payloadSource = req.method === 'POST'
-      ? body
-      : {
-          action: url.searchParams.get('action') || 'getimeiorder',
-          orderId: url.searchParams.get('orderId') || url.searchParams.get('orderid') || undefined,
-        };
-
-    const action = normalizeOrderAction(typeof payloadSource.action === 'string' ? payloadSource.action : undefined);
-    const normalizedPayload = buildOrderParams(action, payloadSource);
-    if ('error' in normalizedPayload) {
-      return jsonResponse({ error: normalizedPayload.error }, 400);
+    // Parse body
+    let body: Record<string, any> = {};
+    if (req.method === 'POST') {
+      try {
+        const ct = req.headers.get('content-type') || '';
+        if (ct.includes('application/json')) body = await req.json();
+      } catch { /* ok */ }
+    } else {
+      const params = new URL(req.url).searchParams;
+      body = Object.fromEntries(params.entries());
     }
 
-    // Use FormData to match PHP cURL behavior (multipart/form-data)
-    const formData = new FormData();
-    formData.append('username', username);
-    formData.append('apiaccesskey', apiKey);
-    formData.append('action', action);
-    formData.append('requestformat', 'JSON');
-    formData.append('parameters', buildParametersXml(normalizedPayload.params));
-
-    console.log('DhruFusion order request:', { apiUrl, action, params: normalizedPayload.params });
-
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      body: formData,
-    });
-
-    const text = await response.text();
-
-    let data: any;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      console.error('DhruFusion returned non-JSON. Status:', response.status, 'Endpoint:', apiUrl, 'Body preview:', text.slice(0, 300));
-      return jsonResponse({ error: 'DhruFusion API returned an invalid response.' }, 502);
+    const action = (body.action || 'getimeiorder').toLowerCase().trim();
+    if (!VALID_ACTIONS.has(action)) {
+      return json({ error: `Ação inválida: ${action}` }, 400);
     }
 
-    if (data?.ERROR && Array.isArray(data.ERROR)) {
-      const msg = data.ERROR[0]?.MESSAGE || 'Unknown DhruFusion error';
-      const isAuthError = msg.toLowerCase().includes('authentication') || msg.toLowerCase().includes('ip');
-      console.error('DhruFusion API error:', msg);
-      return jsonResponse({
-        error: msg,
-        dhrufusion_error: true,
-        ip_issue: isAuthError,
-      }, 502);
+    // Monta parâmetros XML conforme ação
+    const xmlParams: Record<string, string> = {};
+
+    if (action === 'placeimeiorder') {
+      const serviceId = pick(body, ['ID', 'id', 'serviceId', 'serviceid']);
+      const imei = pick(body, ['IMEI', 'imei']);
+      if (!serviceId) return json({ error: 'serviceId é obrigatório' }, 400);
+      if (!imei) return json({ error: 'IMEI é obrigatório' }, 400);
+
+      xmlParams.ID = serviceId;
+      xmlParams.IMEI = imei;
+
+      // Campos opcionais do place_imei_order.php
+      const optionals: [string, string[]][] = [
+        ['MODELID', ['MODELID', 'modelId', 'modelid']],
+        ['PROVIDERID', ['PROVIDERID', 'providerId', 'providerid']],
+        ['MEP', ['MEP', 'mep']],
+        ['PIN', ['PIN', 'pin']],
+        ['KBH', ['KBH', 'kbh']],
+        ['PRD', ['PRD', 'prd']],
+        ['TYPE', ['TYPE', 'type']],
+        ['REFERENCE', ['REFERENCE', 'reference', 'notes']],
+        ['LOCKS', ['LOCKS', 'locks']],
+      ];
+      for (const [target, sources] of optionals) {
+        const v = pick(body, sources);
+        if (v) xmlParams[target] = v;
+      }
+    } else if (action === 'placefileorder') {
+      const serviceId = pick(body, ['ID', 'id', 'serviceId', 'serviceid']);
+      if (!serviceId) return json({ error: 'serviceId é obrigatório' }, 400);
+
+      xmlParams.ID = serviceId;
+
+      // FILENAME e FILEDATA (base64) — conforme place_file_order.php
+      const filename = pick(body, ['FILENAME', 'fileName', 'filename']);
+      const filedata = pick(body, ['FILEDATA', 'fileData', 'filedata']);
+      const reference = pick(body, ['REFERENCE', 'reference', 'notes']);
+      if (filename) xmlParams.FILENAME = filename;
+      if (filedata) xmlParams.FILEDATA = filedata;
+      if (reference) xmlParams.REFERENCE = reference;
+    } else {
+      // getimeiorder / getfileorder — param: ID (referência do pedido)
+      const orderId = pick(body, ['ID', 'id', 'orderId', 'orderid']);
+      if (!orderId) return json({ error: 'orderId é obrigatório' }, 400);
+      xmlParams.ID = orderId;
     }
 
+    const apiUrl = normalizeUrl(rawUrl);
+    console.log('[dhrufusion-orders]', { action, params: Object.keys(xmlParams) });
+
+    const data = await callDhruApi(apiUrl, username, apiKey, action, buildXml(xmlParams));
+
+    // Salva pedido no banco após place*order
     if (action === 'placeimeiorder' || action === 'placefileorder') {
-      const adminClient = createClient(
-        Deno.env.get('SUPABASE_URL')!,
-        Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
-      );
+      try {
+        const adminClient = createClient(
+          Deno.env.get('SUPABASE_URL')!,
+          Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
+        );
 
-      const orderRef =
-        data?.SUCCESS?.REFERENCEID ||
-        data?.SUCCESS?.ID ||
-        data?.REFERENCEID ||
-        data?.ID ||
-        data?.id ||
-        null;
+        const orderRef =
+          data?.SUCCESS?.REFERENCEID ||
+          data?.SUCCESS?.ID ||
+          data?.REFERENCEID ||
+          data?.ID ||
+          null;
 
-      await adminClient.from('orders').insert({
-        user_id: user.id,
-        service_name: getParam(body, ['serviceName', 'servicename']) || normalizedPayload.params.ID || 'Unknown',
-        service_id: normalizedPayload.params.ID || null,
-        order_type: action === 'placefileorder' ? 'file' : 'imei',
-        imei: normalizedPayload.params.IMEI || null,
-        status: 'pending',
-        dhrufusion_order_id: orderRef,
-        extra_fields: body,
-      });
+        await adminClient.from('orders').insert({
+          user_id: user.id,
+          service_name: pick(body, ['serviceName', 'servicename']) || xmlParams.ID || 'Unknown',
+          service_id: xmlParams.ID || null,
+          order_type: action === 'placefileorder' ? 'file' : 'imei',
+          imei: xmlParams.IMEI || null,
+          status: 'pending',
+          dhrufusion_order_id: orderRef,
+          extra_fields: body,
+        });
+      } catch (dbErr) {
+        console.error('[dhrufusion-orders] DB insert error:', dbErr);
+        // Não falha a resposta — o pedido foi feito no DhruFusion
+      }
     }
 
-    return jsonResponse(data);
-  } catch (error) {
-    return jsonResponse({ error: error instanceof Error ? error.message : 'Unknown error' }, 500);
+    return json(data);
+  } catch (err: any) {
+    console.error('[dhrufusion-orders] Error:', err.message);
+    if (err.dhrufusion) {
+      return json({ error: err.message, dhrufusion_error: true, ip_issue: err.ipIssue }, 502);
+    }
+    return json({ error: err.message || 'Erro interno' }, 500);
   }
 });

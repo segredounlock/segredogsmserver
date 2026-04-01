@@ -2,20 +2,70 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
-const jsonHeaders = {
-  ...corsHeaders,
-  'Content-Type': 'application/json',
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+  });
+
+/**
+ * Normaliza a URL da API DhruFusion.
+ * O PHP faz: DHRUFUSION_URL.'/api/index.php'
+ */
+const normalizeUrl = (raw: string) => {
+  const base = raw.trim().replace(/\/+$/, '');
+  return base.endsWith('/api/index.php') ? base : `${base}/api/index.php`;
 };
 
-const jsonResponse = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: jsonHeaders });
+/**
+ * Chama a API DhruFusion usando FormData (multipart/form-data)
+ * — exatamente como o PHP faz com cURL CURLOPT_POSTFIELDS.
+ *
+ * Formato do PHP:
+ *   $posted = array(
+ *     'username'      => USERNAME,
+ *     'apiaccesskey'  => API_ACCESS_KEY,
+ *     'action'        => $action,
+ *     'requestformat' => REQUESTFORMAT,   // "JSON"
+ *     'parameters'    => $xml,
+ *   );
+ */
+const callDhruApi = async (
+  apiUrl: string,
+  username: string,
+  apiKey: string,
+  action: string,
+  parametersXml = '',
+) => {
+  const form = new FormData();
+  form.append('username', username);
+  form.append('apiaccesskey', apiKey);
+  form.append('action', action);
+  form.append('requestformat', 'JSON');
+  form.append('parameters', parametersXml);
 
-const normalizeApiUrl = (url: string) => {
-  const sanitized = url.trim().replace(/\/+$/, '');
-  return sanitized.endsWith('/api/index.php') ? sanitized : `${sanitized}/api/index.php`;
+  const res = await fetch(apiUrl, { method: 'POST', body: form });
+  const text = await res.text();
+
+  let data: any;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`DhruFusion retornou resposta inválida (status ${res.status}). Verifique a URL da API.`);
+  }
+
+  // Erro da API DhruFusion (formato: { ERROR: [{ MESSAGE: "..." }] })
+  if (data?.ERROR && Array.isArray(data.ERROR)) {
+    const msg = data.ERROR[0]?.MESSAGE || 'Erro desconhecido do DhruFusion';
+    const lower = msg.toLowerCase();
+    const isIp = lower.includes('authentication') || lower.includes('ip') || lower.includes('not authorized');
+    throw Object.assign(new Error(msg), { dhrufusion: true, ipIssue: isIp });
+  }
+
+  return data;
 };
 
 Deno.serve(async (req) => {
@@ -24,74 +74,47 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // 1. Auth — verifica JWT
     const authHeader = req.headers.get('Authorization');
-    if (!authHeader) {
-      return jsonResponse({ error: 'Unauthorized' }, 401);
-    }
+    if (!authHeader) return json({ error: 'Unauthorized' }, 401);
 
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_ANON_KEY')!,
-      { global: { headers: { Authorization: authHeader } } }
+      { global: { headers: { Authorization: authHeader } } },
     );
 
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return jsonResponse({ error: 'Unauthorized' }, 401);
-    }
+    const { data: { user }, error: authErr } = await supabase.auth.getUser();
+    if (authErr || !user) return json({ error: 'Unauthorized' }, 401);
 
-    const { data: roleData } = await supabase.from('user_roles').select('role').eq('user_id', user.id).eq('role', 'admin').maybeSingle();
-    if (!roleData) {
-      return jsonResponse({ error: 'Forbidden' }, 403);
-    }
+    // 2. Verifica admin
+    const { data: role } = await supabase
+      .from('user_roles')
+      .select('role')
+      .eq('user_id', user.id)
+      .eq('role', 'admin')
+      .maybeSingle();
+    if (!role) return json({ error: 'Forbidden' }, 403);
 
-    const rawApiUrl = Deno.env.get('DHRUFUSION_API_URL');
+    // 3. Credenciais DhruFusion
+    const rawUrl = Deno.env.get('DHRUFUSION_API_URL');
     const username = Deno.env.get('DHRUFUSION_USERNAME');
     const apiKey = Deno.env.get('DHRUFUSION_API_KEY');
-
-    if (!rawApiUrl || !username || !apiKey) {
-      return jsonResponse({ error: 'DhruFusion API not configured' }, 500);
+    if (!rawUrl || !username || !apiKey) {
+      return json({ error: 'DhruFusion API não configurada. Defina URL, Username e API Key.' }, 500);
     }
 
-    const apiUrl = normalizeApiUrl(rawApiUrl);
+    // 4. Chama accountinfo — sem parâmetros XML (igual ao PHP get_account_info.php)
+    const apiUrl = normalizeUrl(rawUrl);
+    console.log('[dhrufusion-account] Calling:', apiUrl);
 
-    // Use FormData to match PHP cURL behavior (multipart/form-data)
-    const formData = new FormData();
-    formData.append('username', username);
-    formData.append('apiaccesskey', apiKey);
-    formData.append('action', 'accountinfo');
-    formData.append('requestformat', 'JSON');
-    formData.append('parameters', '');
-
-    console.log('DhruFusion account request:', { apiUrl });
-
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      body: formData,
-    });
-
-    const text = await response.text();
-
-    try {
-      const data = JSON.parse(text);
-
-      if (data?.ERROR && Array.isArray(data.ERROR)) {
-        const msg = data.ERROR[0]?.MESSAGE || 'Unknown DhruFusion error';
-        const isAuthError = msg.toLowerCase().includes('authentication') || msg.toLowerCase().includes('ip');
-        console.error('DhruFusion API error:', msg);
-        return jsonResponse({
-          error: msg,
-          dhrufusion_error: true,
-          ip_issue: isAuthError,
-        }, 502);
-      }
-
-      return jsonResponse(data);
-    } catch {
-      console.error('DhruFusion returned non-JSON. Status:', response.status, 'Endpoint:', apiUrl, 'Body preview:', text.slice(0, 300));
-      return jsonResponse({ error: 'DhruFusion API returned an invalid response. Check the API URL.' }, 502);
+    const data = await callDhruApi(apiUrl, username, apiKey, 'accountinfo');
+    return json(data);
+  } catch (err: any) {
+    console.error('[dhrufusion-account] Error:', err.message);
+    if (err.dhrufusion) {
+      return json({ error: err.message, dhrufusion_error: true, ip_issue: err.ipIssue }, 502);
     }
-  } catch (error) {
-    return jsonResponse({ error: error instanceof Error ? error.message : 'Unknown error' }, 500);
+    return json({ error: err.message || 'Erro interno' }, 500);
   }
 });
