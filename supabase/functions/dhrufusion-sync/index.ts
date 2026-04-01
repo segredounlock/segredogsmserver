@@ -272,6 +272,15 @@ Deno.serve(async (req) => {
         })
         .eq('id', conn.id);
 
+      await logAction(adminClient, {
+        userId: user.id, actionType: 'SYNC_API_SERVICES', entity: 'api',
+        entityId: conn.id, status: results.errors.length ? 'ERROR' : 'SUCCESS',
+        requestPayload: { connectionId: conn.id },
+        responsePayload: results,
+        errorMessage: results.errors.length ? results.errors.join('; ') : undefined,
+        errorCategory: results.errors.length ? 'API_ERROR' : undefined,
+      });
+
       return json({ success: true, results });
     }
 
