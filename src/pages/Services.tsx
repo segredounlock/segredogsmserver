@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
@@ -10,7 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Search, Smartphone, FileText, Loader2, AlertTriangle } from 'lucide-react';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Search, Smartphone, FileText, Loader2, AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -29,14 +30,16 @@ const Services = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
+  const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
 
-  // Busca serviços do cache (merged de todas as APIs)
   const { data: cachedServices = [], isLoading, error } = useQuery({
     queryKey: ['cached_services'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('cached_services')
         .select('*')
+        .in('service_type', ['imei', 'file'])
+        .order('group_name')
         .order('name');
       if (error) throw error;
       return (data || []) as CachedService[];
@@ -53,6 +56,24 @@ const Services = () => {
       (s.group_name || '').toLowerCase().includes(search.toLowerCase())
     );
 
+  const groupByName = (services: CachedService[]) => {
+    const groups: Record<string, CachedService[]> = {};
+    for (const s of services) {
+      const g = s.group_name || 'Outros';
+      if (!groups[g]) groups[g] = [];
+      groups[g].push(s);
+    }
+    return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
+  };
+
+  const toggleGroup = (key: string) => {
+    setOpenGroups(prev => {
+      const next = new Set(prev);
+      next.has(key) ? next.delete(key) : next.add(key);
+      return next;
+    });
+  };
+
   const handleOrder = (service: CachedService) => {
     if (!user) { navigate('/login'); return; }
     const params = new URLSearchParams({
@@ -65,29 +86,65 @@ const Services = () => {
     navigate(`/place-order?${params.toString()}`);
   };
 
-  const ServiceCard = ({ service }: { service: CachedService }) => (
-    <Card className="border-0 shadow-sm hover:shadow-md transition-shadow">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <Badge variant="secondary" className="text-xs">{service.group_name || 'Geral'}</Badge>
-          <span className="font-heading text-lg font-bold text-primary">
-            {service.credit ?? '?'} {t('services.credits')}
-          </span>
-        </div>
-        <CardTitle className="text-base font-semibold">{service.name}</CardTitle>
-        <CardDescription className="text-xs">
-          {t('services.time')}: {service.extra_data?.TIME || service.extra_data?.DELIVERYTIME || 'N/A'}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="pt-0">
-        <Button size="sm" className="w-full" onClick={() => handleOrder(service)}>
+  const ServiceRow = ({ service }: { service: CachedService }) => (
+    <div className="flex items-center justify-between py-2.5 px-3 rounded-md hover:bg-muted/50 transition-colors">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium truncate">{service.name}</p>
+        <p className="text-xs text-muted-foreground">
+          {service.extra_data?.TIME || service.extra_data?.DELIVERYTIME || 'N/A'}
+        </p>
+      </div>
+      <div className="flex items-center gap-3 shrink-0 ml-3">
+        <span className="text-sm font-bold text-primary whitespace-nowrap">
+          {service.credit ?? '?'} {t('services.credits')}
+        </span>
+        <Button size="sm" variant="outline" onClick={() => handleOrder(service)}>
           {t('services.order')}
         </Button>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 
-  // Mock services for non-logged users
+  const GroupedServiceList = ({ services }: { services: CachedService[] }) => {
+    const filtered = filterServices(services);
+    const groups = groupByName(filtered);
+
+    if (filtered.length === 0) {
+      return <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>;
+    }
+
+    return (
+      <div className="space-y-2">
+        {groups.map(([groupName, items]) => {
+          const key = groupName;
+          const isOpen = openGroups.has(key) || search.length > 0;
+          return (
+            <Card key={key} className="border-0 shadow-sm">
+              <button
+                onClick={() => toggleGroup(key)}
+                className="flex items-center justify-between w-full px-4 py-3 text-left hover:bg-muted/30 rounded-t-lg transition-colors"
+              >
+                <div className="flex items-center gap-2">
+                  {isOpen ? <ChevronDown className="h-4 w-4 text-muted-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+                  <span className="font-semibold text-sm">{groupName}</span>
+                  <Badge variant="secondary" className="text-xs">{items.length}</Badge>
+                </div>
+              </button>
+              {isOpen && (
+                <CardContent className="pt-0 pb-2 px-2">
+                  <div className="divide-y divide-border/50">
+                    {items.map(s => <ServiceRow key={s.id} service={s} />)}
+                  </div>
+                </CardContent>
+              )}
+            </Card>
+          );
+        })}
+      </div>
+    );
+  };
+
+  // Mock for non-logged users
   const mockImei = [
     { id: '1', service_type: 'imei', external_id: '1', name: 'iPhone Factory Unlock - AT&T', credit: 25, group_name: 'Apple', extra_data: { TIME: '1-3 days' } },
     { id: '2', service_type: 'imei', external_id: '2', name: 'Samsung Unlock - T-Mobile', credit: 15, group_name: 'Samsung', extra_data: { TIME: '1-24 hours' } },
@@ -136,26 +193,18 @@ const Services = () => {
       ) : (
         <Tabs defaultValue="imei">
           <TabsList>
-            <TabsTrigger value="imei" className="gap-2"><Smartphone className="h-4 w-4" />{t('services.imei')} ({filterServices(displayImei).length})</TabsTrigger>
-            <TabsTrigger value="file" className="gap-2"><FileText className="h-4 w-4" />{t('services.file')} ({filterServices(displayFile).length})</TabsTrigger>
+            <TabsTrigger value="imei" className="gap-2">
+              <Smartphone className="h-4 w-4" />{t('services.imei')} ({filterServices(displayImei).length})
+            </TabsTrigger>
+            <TabsTrigger value="file" className="gap-2">
+              <FileText className="h-4 w-4" />{t('services.file')} ({filterServices(displayFile).length})
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="imei" className="mt-6">
-            {filterServices(displayImei).length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {filterServices(displayImei).map(s => <ServiceCard key={s.id} service={s} />)}
-              </div>
-            ) : (
-              <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
-            )}
+            <GroupedServiceList services={displayImei} />
           </TabsContent>
           <TabsContent value="file" className="mt-6">
-            {filterServices(displayFile).length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {filterServices(displayFile).map(s => <ServiceCard key={s.id} service={s} />)}
-              </div>
-            ) : (
-              <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
-            )}
+            <GroupedServiceList services={displayFile} />
           </TabsContent>
         </Tabs>
       )}
