@@ -26,6 +26,7 @@ const Orders = () => {
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [dhruDetails, setDhruDetails] = useState<any>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
+  const [activeTab, setActiveTab] = useState('all');
 
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ['orders', user?.id],
