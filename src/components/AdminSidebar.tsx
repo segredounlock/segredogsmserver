@@ -170,8 +170,8 @@ export function AdminSidebar() {
     { label: 'Financeiro', items: financeiroItems, startIdx: 5 },
     { label: 'Comunicação', items: comunicacaoItems, startIdx: 7 },
     { label: 'Sistema', items: sistemaItems, startIdx: 10 },
-    { label: 'Integrações', items: integracoesItems, startIdx: 13 },
-    { label: 'Configurações', items: configItems, startIdx: 16 },
+    { label: 'Integrações', items: integracoesItems, startIdx: 15 },
+    { label: 'Configurações', items: configItems, startIdx: 18 },
   ];
 
   return (
