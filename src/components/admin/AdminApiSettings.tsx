@@ -41,6 +41,9 @@ export const AdminApiSettings = () => {
   const [visibleKeys, setVisibleKeys] = useState<Set<string>>(new Set());
   const [balances, setBalances] = useState<Record<string, { balance: string; currency: string }>>({});
   const [syncDialogConnId, setSyncDialogConnId] = useState<string | null>(null);
+  const [syncLog, setSyncLog] = useState<{ type: string; name: string; credit: number | null }[]>([]);
+  const [syncLogOpen, setSyncLogOpen] = useState(false);
+  const [syncLogStatus, setSyncLogStatus] = useState<'idle' | 'syncing' | 'done' | 'error'>('idle');
   const [syncOptions, setSyncOptions] = useState({
     imei: true, file: true, model: true, provider: true, mep: true,
   });
