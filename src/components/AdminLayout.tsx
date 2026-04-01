@@ -302,7 +302,7 @@ const AdminContent = ({ children }: { children: React.ReactNode }) => {
 export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <SidebarProvider defaultOpen={false}>
-      <div className="min-h-screen flex w-full admin-theme">
+      <div className="min-h-screen flex w-full">
         <SidebarHoverWrapper />
         <AdminContent>{children}</AdminContent>
       </div>
