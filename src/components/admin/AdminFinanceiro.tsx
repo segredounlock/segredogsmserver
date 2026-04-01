@@ -100,7 +100,7 @@ export const AdminFinanceiro = () => {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {transactions.map((tx) => {
+                {displayTx.map((tx) => {
                   const meta = typeLabels[tx.type] || { label: tx.type, color: '' };
                   return (
                     <TableRow key={tx.id}>
