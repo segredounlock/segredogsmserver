@@ -18,7 +18,7 @@ define('SESSION_LIFETIME', 3600); // 1 hora
 
 // Paths
 define('DEPLOY_LOG', dirname(__DIR__) . '/deploy/deploy.log');
-define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__));
+define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
 define('GIT_BIN', '/usr/bin/git');
 
 // GitHub config storage
