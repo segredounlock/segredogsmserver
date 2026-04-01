@@ -352,6 +352,7 @@ Deno.serve(async (req) => {
           }));
           await adminClient.from('cached_services').insert(rows);
           results.mep = rows.length;
+          for (const r of rows) results.services.push({ type: 'MEP', name: r.name, credit: null });
         }
       } catch (e: any) {
         if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`MEP: ${e.message}`);
