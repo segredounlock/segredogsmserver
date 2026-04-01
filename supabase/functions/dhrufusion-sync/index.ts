@@ -259,8 +259,9 @@ Deno.serve(async (req) => {
           results.file = rows.length;
         }
       } catch (e: any) {
-        results.errors.push(`File: ${e.message}`);
+        if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`File: ${e.message}`);
       }
+      if (SLOW_DELAY) await delay(SLOW_DELAY);
 
       // Sync Brand / Model list
       if (syncOptions.model) try {
