@@ -100,9 +100,8 @@ const quickActions: AdminTab[] = [
   { label: 'Config.', icon: Settings, url: '/admin/settings', color: 'text-violet-400' },
 ];
 
-// Re-exported from centralized plugin
 import { getGlow } from '@/lib/glow-utils';
-};
+import { getDisplayName, getUserInitials } from '@/lib/user-utils';
 
 const AdminBottomTabBar = () => {
   const location = useLocation();
