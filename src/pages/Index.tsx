@@ -8,7 +8,7 @@ import { AnimatedCounter } from '@/components/AnimatedCounter';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Users, DollarSign, Eye, ShoppingCart, ArrowRight, Package, Wallet, Store, Zap, Clock } from 'lucide-react';
+import { Users, DollarSign, Eye, ShoppingCart, ArrowRight, Package, Wallet, Store, Zap, Clock, Star, Calendar, Ticket } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -90,16 +90,16 @@ const Index = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-4 md:space-y-6">
         {/* Welcome Banners */}
         <WelcomeBanners />
 
-        {/* Greeting + Quick Actions like GG Store */}
+        {/* Greeting — desktop only (mobile shown in header) */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+          className="hidden md:flex flex-row items-center justify-between gap-4"
         >
           <div>
             <h1 className="font-heading text-2xl font-bold md:text-3xl">
@@ -128,60 +128,157 @@ const Index = () => {
           </div>
         </motion.div>
 
-        {/* Balance Card - gradient like GG Store */}
-        <Card className="border-0 bg-gradient-to-r from-primary via-primary/90 to-accent text-white overflow-hidden relative">
-          <CardContent className="flex items-center justify-between p-6">
-            <div>
-              <p className="text-sm text-white/70">Seu Saldo</p>
-              <p className="font-heading text-3xl font-bold mt-1">R$ 125,50</p>
-              <div className="flex items-center gap-4 mt-2">
-                <span className="text-sm text-white/70">⭐ 10 pts</span>
-              </div>
-            </div>
-            <Button size="sm" className="bg-white/20 hover:bg-white/30 text-white border-0 backdrop-blur-sm">
-              <Link to="/balance" className="flex items-center gap-2">
-                + Adicionar
-              </Link>
-            </Button>
-            {/* Decorative circles */}
-            <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/5" />
-            <div className="absolute -right-4 -bottom-10 h-24 w-24 rounded-full bg-white/5" />
-          </CardContent>
-        </Card>
-
-        {/* Stat Cards */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {statCards.map((stat, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: i * 0.1 }}
+        {/* Mobile greeting — compact */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="md:hidden flex items-center justify-between"
+        >
+          <h2 className="font-heading text-lg font-bold">
+            {greeting.text}, <span className="snake-text-effect">{displayName}</span>!{' '}
+            <motion.span
+              className="inline-block origin-[70%_80%]"
+              animate={{ rotate: [0, 14, -8, 14, -4, 10, 0] }}
+              transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }}
             >
-              <Card className="border-0 shadow-card hover-scale cursor-default">
-                <CardContent className="flex items-center gap-4 p-5">
-                  <motion.div
-                    whileHover={{ scale: 1.1, rotate: -5 }}
-                    transition={{ type: 'spring', stiffness: 300 }}
-                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: stat.bgColor }}
-                  >
-                    <stat.icon className="h-6 w-6" style={{ color: stat.color }} />
-                  </motion.div>
-                  <div>
-                    <p className="font-heading text-2xl font-bold">
-                      <AnimatedCounter value={stat.value} />
-                    </p>
-                    <p className="text-xs text-muted-foreground">{stat.label}</p>
+              {greeting.emoji}
+            </motion.span>
+          </h2>
+          <Badge variant="secondary" className="text-[10px] gap-1 shrink-0">
+            <Star className="h-3 w-3 text-warning" /> INICIANTE
+          </Badge>
+        </motion.div>
+
+        {/* Balance Card — dark style with green accent */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
+        >
+          <Card className="border-0 overflow-hidden relative" style={{ background: 'linear-gradient(135deg, hsl(var(--primary) / 0.15), hsl(var(--accent) / 0.1))' }}>
+            <motion.div
+              className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-success to-transparent"
+              animate={{ opacity: [0.4, 0.8, 0.4] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            />
+            <CardContent className="flex items-center justify-between p-5">
+              <div>
+                <p className="text-xs text-muted-foreground flex items-center gap-2">
+                  <Wallet className="h-4 w-4 text-success" />
+                  Seu Saldo
+                </p>
+                <motion.p
+                  initial={{ scale: 0.8 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 200 }}
+                  className="font-heading text-2xl md:text-3xl font-bold text-success mt-1"
+                >
+                  R$ <AnimatedCounter value={125.50} decimals={2} />
+                </motion.p>
+                <div className="flex items-center gap-3 mt-1.5">
+                  <span className="text-[11px] text-muted-foreground">Comissão: <span className="text-success font-medium">R$ 4,96</span></span>
+                  <span className="text-[11px] text-warning font-medium flex items-center gap-1">
+                    <Star className="h-3 w-3" /> 10 pts
+                  </span>
+                </div>
+              </div>
+              <Button
+                size="icon"
+                className="h-11 w-11 rounded-xl bg-success hover:bg-success/90 text-white shadow-lg shadow-success/30"
+                asChild
+              >
+                <Link to="/balance">
+                  <span className="text-xl font-bold">+</span>
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Semana + Cupons */}
+        <div className="grid grid-cols-2 gap-3">
+          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+            <Card className="border-0 shadow-card relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-success to-success/30" />
+              <CardContent className="p-4">
+                <p className="text-xs text-muted-foreground flex items-center gap-1.5 font-medium">
+                  <Calendar className="h-3.5 w-3.5" /> Semana
+                </p>
+                <div className="mt-3 space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-muted-foreground">Pedidos</span>
+                    <span className="text-sm font-bold text-primary"><AnimatedCounter value={stats.total} /></span>
                   </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs text-muted-foreground">Pontos</span>
+                    <span className="text-sm font-bold">10</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+          <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.25 }}>
+            <Card className="border-0 shadow-card relative overflow-hidden">
+              <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-warning to-warning/30" />
+              <CardContent className="p-4">
+                <p className="text-xs text-muted-foreground flex items-center gap-1.5 font-medium">
+                  <Ticket className="h-3.5 w-3.5" /> Cupons
+                </p>
+                <div className="mt-3">
+                  <p className="text-xs text-muted-foreground">Sem cupons</p>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+
+        {/* Stats Row — 3 columns */}
+        <div className="grid grid-cols-3 gap-3">
+          {[
+            { icon: Package, label: 'Produtos', value: stats.total, color: 'text-primary', bg: 'bg-primary/10' },
+            { icon: ShoppingCart, label: 'Compras', value: stats.completed, color: 'text-success', bg: 'bg-success/10' },
+            { icon: Star, label: 'Pontos', value: 10, color: 'text-warning', bg: 'bg-warning/10' },
+          ].map((item, i) => (
+            <motion.div key={i} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 + i * 0.08 }}>
+              <Card className="border-0 shadow-card">
+                <CardContent className="flex flex-col items-center gap-2 p-4">
+                  <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${item.bg}`}>
+                    <item.icon className={`h-5 w-5 ${item.color}`} />
+                  </div>
+                  <p className="font-heading text-lg font-bold"><AnimatedCounter value={item.value} /></p>
+                  <p className="text-[10px] text-muted-foreground">{item.label}</p>
                 </CardContent>
               </Card>
             </motion.div>
           ))}
         </div>
 
+        {/* Quick Actions 2x2 */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[
+            { icon: Store, label: 'Loja', desc: 'Ver serviços', url: '/services', color: 'text-primary', bg: 'bg-primary/10' },
+            { icon: Wallet, label: 'Saldo', desc: 'Adicionar', url: '/balance', color: 'text-success', bg: 'bg-success/10' },
+            { icon: Package, label: 'Pedidos', desc: 'Histórico', url: '/orders', color: 'text-warning', bg: 'bg-warning/10' },
+            { icon: Zap, label: 'Suporte', desc: 'Ajuda', url: '/support', color: 'text-cyan-400', bg: 'bg-cyan-400/10' },
+          ].map((item, i) => (
+            <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + i * 0.05 }} whileTap={{ scale: 0.97 }}>
+              <Link to={item.url}>
+                <Card className="border-0 shadow-card hover-scale cursor-pointer">
+                  <CardContent className="flex flex-col items-center gap-2 p-4">
+                    <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${item.bg}`}>
+                      <item.icon className={`h-5 w-5 ${item.color}`} />
+                    </div>
+                    <p className="text-xs font-heading font-bold">{item.label}</p>
+                    <p className="text-[10px] text-muted-foreground">{item.desc}</p>
+                  </CardContent>
+                </Card>
+              </Link>
+            </motion.div>
+          ))}
+        </div>
+
         {/* Chart + Recent Orders */}
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-4 lg:grid-cols-2">
           <Card className="border-0 shadow-card">
             <CardContent className="p-5">
               <h3 className="font-heading text-lg font-semibold mb-6">Pedidos nos últimos 7 dias</h3>
@@ -215,13 +312,13 @@ const Index = () => {
                   {displayOrders.slice(0, 5).map(order => (
                     <div key={order.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors">
                       <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        order.status === 'completed' ? 'bg-success/12' : 
-                        order.status === 'processing' ? 'bg-primary/12' : 
-                        order.status === 'pending' ? 'bg-warning/12' : 'bg-destructive/12'
+                        order.status === 'completed' ? 'bg-success/10' :
+                        order.status === 'processing' ? 'bg-primary/10' :
+                        order.status === 'pending' ? 'bg-warning/10' : 'bg-destructive/10'
                       }`}>
                         <Zap className={`h-4 w-4 ${
-                          order.status === 'completed' ? 'text-success' : 
-                          order.status === 'processing' ? 'text-primary' : 
+                          order.status === 'completed' ? 'text-success' :
+                          order.status === 'processing' ? 'text-primary' :
                           order.status === 'pending' ? 'text-warning' : 'text-destructive'
                         }`} />
                       </div>
@@ -231,78 +328,29 @@ const Index = () => {
                           {new Date(order.created_at).toLocaleDateString('pt-BR')} às {new Date(order.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                         </p>
                       </div>
-                      <div className="text-right shrink-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className={`h-2 w-2 rounded-full ${
-                            order.status === 'completed' ? 'bg-success' : 
-                            order.status === 'processing' ? 'bg-primary animate-pulse' : 
-                            order.status === 'pending' ? 'bg-warning' : 'bg-destructive'
-                          }`} />
-                          <span className={`text-xs font-medium ${
-                            order.status === 'completed' ? 'text-success' : 
-                            order.status === 'processing' ? 'text-primary' : 
-                            order.status === 'pending' ? 'text-warning' : 'text-destructive'
-                          }`}>
-                            {order.status === 'completed' ? 'Concluído' : 
-                             order.status === 'processing' ? 'Processando' : 
-                             order.status === 'pending' ? 'Pendente' : 
-                             order.status === 'cancelled' ? 'Cancelado' : 'Rejeitado'}
-                          </span>
-                        </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className={`h-2 w-2 rounded-full ${
+                          order.status === 'completed' ? 'bg-success' :
+                          order.status === 'processing' ? 'bg-primary animate-pulse' :
+                          order.status === 'pending' ? 'bg-warning' : 'bg-destructive'
+                        }`} />
+                        <span className={`text-xs font-medium ${
+                          order.status === 'completed' ? 'text-success' :
+                          order.status === 'processing' ? 'text-primary' :
+                          order.status === 'pending' ? 'text-warning' : 'text-destructive'
+                        }`}>
+                          {order.status === 'completed' ? 'Concluído' :
+                           order.status === 'processing' ? 'Processando' :
+                           order.status === 'pending' ? 'Pendente' :
+                           order.status === 'cancelled' ? 'Cancelado' : 'Rejeitado'}
+                        </span>
                       </div>
-                      <ArrowRight className="h-4 w-4 text-muted-foreground/30 shrink-0" />
                     </div>
                   ))}
                 </div>
               )}
             </CardContent>
           </Card>
-        </div>
-
-        {/* Quick Action Cards like GG Store bottom */}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <Link to="/services" className="group">
-            <Card className="border-0 shadow-card hover-scale cursor-pointer">
-              <CardContent className="p-5 flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/12">
-                  <Store className="h-6 w-6 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-heading text-sm font-bold group-hover:text-primary transition-colors">Ver Serviços</h3>
-                  <p className="text-xs text-muted-foreground">Explorar serviços disponíveis</p>
-                </div>
-                <ArrowRight className="h-4 w-4 text-muted-foreground/30 group-hover:text-primary transition-colors" />
-              </CardContent>
-            </Card>
-          </Link>
-          <Link to="/balance" className="group">
-            <Card className="border-0 shadow-card hover-scale cursor-pointer">
-              <CardContent className="p-5 flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-success/12">
-                  <Wallet className="h-6 w-6 text-success" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-heading text-sm font-bold group-hover:text-success transition-colors">Adicionar Saldo</h3>
-                  <p className="text-xs text-muted-foreground">Recarregar sua conta</p>
-                </div>
-                <ArrowRight className="h-4 w-4 text-muted-foreground/30 group-hover:text-success transition-colors" />
-              </CardContent>
-            </Card>
-          </Link>
-          <Link to="/orders" className="group">
-            <Card className="border-0 shadow-card hover-scale cursor-pointer">
-              <CardContent className="p-5 flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-warning/12">
-                  <Package className="h-6 w-6 text-warning" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-heading text-sm font-bold group-hover:text-warning transition-colors">Meus Pedidos</h3>
-                  <p className="text-xs text-muted-foreground">Ver histórico de pedidos</p>
-                </div>
-                <ArrowRight className="h-4 w-4 text-muted-foreground/30 group-hover:text-warning transition-colors" />
-              </CardContent>
-            </Card>
-          </Link>
         </div>
       </div>
     </DashboardLayout>
