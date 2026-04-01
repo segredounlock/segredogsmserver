@@ -73,7 +73,7 @@ export const BottomTabBar = () => {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: '100%' }}
             transition={{ type: 'spring', stiffness: 400, damping: 35 }}
-            className="fixed inset-0 z-50 bg-background/98 backdrop-blur-xl md:hidden flex flex-col"
+            className="fixed inset-0 z-50 bg-background backdrop-blur-xl md:hidden flex flex-col"
           >
             {/* Close button */}
             <div className="flex items-center justify-between px-5 pt-4 pb-2">
