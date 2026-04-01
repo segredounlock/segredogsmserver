@@ -13,61 +13,16 @@ import { Badge } from '@/components/ui/badge';
 import { Search, Smartphone, FileText, Loader2, AlertTriangle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { parseDhruFusionError } from '@/lib/dhrufusionErrors';
 
-interface DhruService {
-  SERVICE_ID: string;
-  SERVICE_NAME: string;
-  CREDIT: string;
-  TIME: string;
-  GROUP_NAME?: string;
+interface CachedService {
+  id: string;
+  service_type: string;
+  external_id: string;
+  name: string;
+  credit: number | null;
+  group_name: string | null;
+  extra_data: any;
 }
-
-const normalizeService = (service: Record<string, unknown>): DhruService => ({
-  SERVICE_ID: String(service.SERVICEID ?? service.SERVICE_ID ?? service.ID ?? ''),
-  SERVICE_NAME: String(service.SERVICENAME ?? service.SERVICE_NAME ?? service.NAME ?? ''),
-  CREDIT: String(service.CREDIT ?? service.CREDITS ?? service.PRICE ?? ''),
-  TIME: String(service.TIME ?? service.DELIVERYTIME ?? service.TAT ?? ''),
-  GROUP_NAME: String(service.GROUPNAME ?? service.GROUP_NAME ?? service.GROUP ?? ''),
-});
-
-const extractServiceList = (payload: unknown): DhruService[] => {
-  const services: DhruService[] = [];
-
-  const successArr = (payload as any)?.SUCCESS;
-  if (Array.isArray(successArr) && successArr.length > 0) {
-    const list = successArr[0]?.LIST;
-    if (list && typeof list === 'object') {
-      for (const group of Object.values(list) as any[]) {
-        const groupName = group?.GROUPNAME || '';
-        const svcMap = group?.SERVICES;
-        if (svcMap && typeof svcMap === 'object') {
-          for (const svc of Object.values(svcMap) as any[]) {
-            const normalized = normalizeService({ ...svc, GROUPNAME: groupName });
-            if (normalized.SERVICE_ID && normalized.SERVICE_NAME) {
-              services.push(normalized);
-            }
-          }
-        }
-      }
-    }
-  }
-
-  if (services.length > 0) return services;
-
-  const source =
-    (payload as any)?.LIST ??
-    (payload as any)?.list ??
-    payload;
-
-  if (Array.isArray(source)) {
-    return source
-      .map((item: any) => normalizeService(item))
-      .filter((item) => item.SERVICE_ID && item.SERVICE_NAME);
-  }
-
-  return [];
-};
 
 const Services = () => {
   const { t } = useLanguage();
@@ -75,93 +30,75 @@ const Services = () => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
 
-  const { data: imeiServices = [], isLoading: loadingImei, error: imeiError } = useQuery({
-    queryKey: ['services', 'imei'],
+  // Busca serviços do cache (merged de todas as APIs)
+  const { data: cachedServices = [], isLoading, error } = useQuery({
+    queryKey: ['cached_services'],
     queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke('dhrufusion-services', {
-        body: { action: 'imeiservicelist' },
-      });
-      if (error) {
-        const parsed = await parseDhruFusionError(error);
-        throw parsed;
-      }
-      return extractServiceList(data);
+      const { data, error } = await supabase
+        .from('cached_services')
+        .select('*')
+        .order('name');
+      if (error) throw error;
+      return (data || []) as CachedService[];
     },
     enabled: !!user,
-    retry: false,
-    refetchOnWindowFocus: false,
   });
 
-  const { data: fileServices = [], isLoading: loadingFile, error: fileError } = useQuery({
-    queryKey: ['services', 'file'],
-    queryFn: async () => {
-      const { data, error } = await supabase.functions.invoke('dhrufusion-services', {
-        body: { action: 'fileservicelist' },
-      });
-      if (error) {
-        const parsed = await parseDhruFusionError(error);
-        throw parsed;
-      }
-      return extractServiceList(data);
-    },
-    enabled: !!user,
-    retry: false,
-    refetchOnWindowFocus: false,
-  });
+  const imeiServices = cachedServices.filter(s => s.service_type === 'imei');
+  const fileServices = cachedServices.filter(s => s.service_type === 'file');
 
-  const filterServices = (services: DhruService[]) =>
-    services.filter((s) => s.SERVICE_NAME?.toLowerCase().includes(search.toLowerCase()));
+  const filterServices = (services: CachedService[]) =>
+    services.filter(s =>
+      s.name.toLowerCase().includes(search.toLowerCase()) ||
+      (s.group_name || '').toLowerCase().includes(search.toLowerCase())
+    );
 
-  const handleOrder = (service: DhruService, type: 'imei' | 'file') => {
-    if (!user) {
-      navigate('/login');
-      return;
-    }
+  const handleOrder = (service: CachedService) => {
+    if (!user) { navigate('/login'); return; }
     const params = new URLSearchParams({
-      serviceId: service.SERVICE_ID,
-      serviceName: service.SERVICE_NAME,
-      credit: service.CREDIT,
-      time: service.TIME || '',
-      type,
+      serviceId: service.external_id,
+      serviceName: service.name,
+      credit: String(service.credit || '0'),
+      time: service.extra_data?.TIME || service.extra_data?.DELIVERYTIME || '',
+      type: service.service_type,
     });
     navigate(`/place-order?${params.toString()}`);
   };
 
-  const ServiceCard = ({ service, type }: { service: DhruService; type: 'imei' | 'file' }) => (
+  const ServiceCard = ({ service }: { service: CachedService }) => (
     <Card className="border-0 shadow-sm hover:shadow-md transition-shadow">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <Badge variant="secondary" className="text-xs">{service.GROUP_NAME || 'General'}</Badge>
+          <Badge variant="secondary" className="text-xs">{service.group_name || 'Geral'}</Badge>
           <span className="font-heading text-lg font-bold text-primary">
-            {service.CREDIT} {t('services.credits')}
+            {service.credit ?? '?'} {t('services.credits')}
           </span>
         </div>
-        <CardTitle className="text-base font-semibold">{service.SERVICE_NAME}</CardTitle>
-        <CardDescription className="text-xs">{t('services.time')}: {service.TIME || 'N/A'}</CardDescription>
+        <CardTitle className="text-base font-semibold">{service.name}</CardTitle>
+        <CardDescription className="text-xs">
+          {t('services.time')}: {service.extra_data?.TIME || service.extra_data?.DELIVERYTIME || 'N/A'}
+        </CardDescription>
       </CardHeader>
       <CardContent className="pt-0">
-        <Button size="sm" className="w-full" onClick={() => handleOrder(service, type)}>
+        <Button size="sm" className="w-full" onClick={() => handleOrder(service)}>
           {t('services.order')}
         </Button>
       </CardContent>
     </Card>
   );
 
-  const mockImeiServices: DhruService[] = [
-    { SERVICE_ID: '1', SERVICE_NAME: 'iPhone Factory Unlock - AT&T', CREDIT: '25', TIME: '1-3 days', GROUP_NAME: 'Apple' },
-    { SERVICE_ID: '2', SERVICE_NAME: 'Samsung Unlock - T-Mobile', CREDIT: '15', TIME: '1-24 hours', GROUP_NAME: 'Samsung' },
-    { SERVICE_ID: '3', SERVICE_NAME: 'iPhone Factory Unlock - Verizon', CREDIT: '30', TIME: '1-5 days', GROUP_NAME: 'Apple' },
-    { SERVICE_ID: '4', SERVICE_NAME: 'Motorola Unlock - All Carriers', CREDIT: '12', TIME: '1-12 hours', GROUP_NAME: 'Motorola' },
+  // Mock services for non-logged users
+  const mockImei = [
+    { id: '1', service_type: 'imei', external_id: '1', name: 'iPhone Factory Unlock - AT&T', credit: 25, group_name: 'Apple', extra_data: { TIME: '1-3 days' } },
+    { id: '2', service_type: 'imei', external_id: '2', name: 'Samsung Unlock - T-Mobile', credit: 15, group_name: 'Samsung', extra_data: { TIME: '1-24 hours' } },
   ];
-  const mockFileServices: DhruService[] = [
-    { SERVICE_ID: '101', SERVICE_NAME: 'Samsung FRP Remove', CREDIT: '20', TIME: '1-24 hours', GROUP_NAME: 'Samsung' },
-    { SERVICE_ID: '102', SERVICE_NAME: 'iPhone iCloud Remove', CREDIT: '50', TIME: '3-7 days', GROUP_NAME: 'Apple' },
+  const mockFile = [
+    { id: '101', service_type: 'file', external_id: '101', name: 'Samsung FRP Remove', credit: 20, group_name: 'Samsung', extra_data: { TIME: '1-24 hours' } },
   ];
 
-  const servicesError = (imeiError || fileError) as { message?: string; ipIssue?: boolean } | null;
-  const displayImei = user ? imeiServices : mockImeiServices;
-  const displayFile = user ? fileServices : mockFileServices;
-  const isLoading = user ? (loadingImei || loadingFile) : false;
+  const displayImei = user ? imeiServices : mockImei;
+  const displayFile = user ? fileServices : mockFile;
+  const showLoading = user && isLoading;
 
   const content = (
     <div className="space-y-6">
@@ -170,14 +107,19 @@ const Services = () => {
         <p className="text-sm text-muted-foreground mt-1">{t('services.subtitle')}</p>
       </div>
 
-      {servicesError && (
+      {error && (
         <Alert variant="destructive" className="border-destructive/30 bg-destructive/5">
           <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>{servicesError.ipIssue ? 'DhruFusion — IP não autorizado' : 'Falha ao carregar serviços'}</AlertTitle>
+          <AlertTitle>Falha ao carregar serviços</AlertTitle>
+          <AlertDescription>{(error as any)?.message || 'Erro desconhecido'}</AlertDescription>
+        </Alert>
+      )}
+
+      {user && !isLoading && cachedServices.length === 0 && (
+        <Alert className="border-primary/30 bg-primary/5">
+          <AlertTriangle className="h-4 w-4" />
           <AlertDescription>
-            {servicesError.ipIssue
-              ? 'O backend ainda não está autorizado no DhruFusion. Vá em Perfil → API Access, clique em “Restabelecer/Renovar” e recarregue a página.'
-              : servicesError.message}
+            Nenhum serviço sincronizado ainda. O administrador precisa sincronizar as conexões API no painel admin.
           </AlertDescription>
         </Alert>
       )}
@@ -185,35 +127,22 @@ const Services = () => {
       <div className="max-w-md">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder={t('services.search')}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-10 bg-muted/50 border-0"
-          />
+          <Input placeholder={t('services.search')} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 bg-muted/50 border-0" />
         </div>
       </div>
 
-      {isLoading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        </div>
+      {showLoading ? (
+        <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
       ) : (
         <Tabs defaultValue="imei">
           <TabsList>
-            <TabsTrigger value="imei" className="gap-2">
-              <Smartphone className="h-4 w-4" />
-              {t('services.imei')}
-            </TabsTrigger>
-            <TabsTrigger value="file" className="gap-2">
-              <FileText className="h-4 w-4" />
-              {t('services.file')}
-            </TabsTrigger>
+            <TabsTrigger value="imei" className="gap-2"><Smartphone className="h-4 w-4" />{t('services.imei')} ({filterServices(displayImei).length})</TabsTrigger>
+            <TabsTrigger value="file" className="gap-2"><FileText className="h-4 w-4" />{t('services.file')} ({filterServices(displayFile).length})</TabsTrigger>
           </TabsList>
           <TabsContent value="imei" className="mt-6">
             {filterServices(displayImei).length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {filterServices(displayImei).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} type="imei" />)}
+                {filterServices(displayImei).map(s => <ServiceCard key={s.id} service={s} />)}
               </div>
             ) : (
               <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
@@ -222,7 +151,7 @@ const Services = () => {
           <TabsContent value="file" className="mt-6">
             {filterServices(displayFile).length > 0 ? (
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {filterServices(displayFile).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} type="file" />)}
+                {filterServices(displayFile).map(s => <ServiceCard key={s.id} service={s} />)}
               </div>
             ) : (
               <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
