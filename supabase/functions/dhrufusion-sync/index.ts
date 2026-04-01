@@ -282,7 +282,7 @@ Deno.serve(async (req) => {
                 connection_id: conn.id,
                 service_type: 'model',
                 external_id: String(m.MODELID || m.ID || m.id || `${svc.external_id}_${modelCount}`),
-                name: m.MODELNAME || m.NAME || m.name || 'Unknown',
+                name: advancedOptions.removeEmoji ? stripEmoji(m.MODELNAME || m.NAME || m.name || 'Unknown') : (m.MODELNAME || m.NAME || m.name || 'Unknown'),
                 group_name: `service_${svc.external_id}`,
                 extra_data: { ...m, parent_service_id: svc.external_id },
               }));
@@ -290,10 +290,11 @@ Deno.serve(async (req) => {
               modelCount += rows.length;
             }
           } catch { /* skip individual service errors */ }
+          if (SLOW_DELAY) await delay(SLOW_DELAY);
         }
         results.model = modelCount;
       } catch (e: any) {
-        results.errors.push(`Model: ${e.message}`);
+        if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`Model: ${e.message}`);
       }
 
       // Sync Country / Provider Network list
