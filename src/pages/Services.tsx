@@ -181,29 +181,27 @@ const Services = () => {
         </Alert>
       )}
 
-      <div className="max-w-md">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder={t('services.search')} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 bg-muted/50 border-0" />
-        </div>
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input placeholder={t('services.search')} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 bg-muted/50 border-0 w-full" />
       </div>
 
       {showLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
       ) : (
         <Tabs defaultValue="imei">
-          <TabsList>
-            <TabsTrigger value="imei" className="gap-2">
+          <TabsList className="w-full grid grid-cols-2">
+            <TabsTrigger value="imei" className="gap-1.5 text-xs md:text-sm">
               <Smartphone className="h-4 w-4" />{t('services.imei')} ({filterServices(displayImei).length})
             </TabsTrigger>
-            <TabsTrigger value="file" className="gap-2">
+            <TabsTrigger value="file" className="gap-1.5 text-xs md:text-sm">
               <FileText className="h-4 w-4" />{t('services.file')} ({filterServices(displayFile).length})
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="imei" className="mt-6">
+          <TabsContent value="imei" className="mt-4">
             <GroupedServiceList services={displayImei} />
           </TabsContent>
-          <TabsContent value="file" className="mt-6">
+          <TabsContent value="file" className="mt-4">
             <GroupedServiceList services={displayFile} />
           </TabsContent>
         </Tabs>
