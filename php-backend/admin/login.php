@@ -64,6 +64,9 @@ if (isLoggedIn()) {
             <div class="error"><?= htmlspecialchars($error) ?></div>
         <?php endif; ?>
         <form method="POST">
+            <?php if ($redirect): ?>
+                <input type="hidden" name="redirect" value="<?= htmlspecialchars($redirect) ?>">
+            <?php endif; ?>
             <label>Usuário</label>
             <input type="text" name="username" required autofocus>
             <label>Senha</label>
