@@ -358,7 +358,7 @@ if ($page === 'logout') {
                             <button type="submit" class="btn btn-success" id="btn-connect">🔗 Conectar e Sincronizar</button>
                         </form>
 
-                        <?php if ($isRepoConnected): ?>
+                        <?php if ($isRepoReady): ?>
                             <button class="btn btn-secondary" style="margin-top:10px" onclick="document.getElementById('connect-form').style.display='block'">🔄 Trocar Repositório</button>
                         <?php endif; ?>
                     <?php endif; ?>
