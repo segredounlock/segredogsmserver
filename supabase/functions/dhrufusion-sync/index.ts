@@ -290,6 +290,7 @@ Deno.serve(async (req) => {
               }));
               await adminClient.from('cached_services').insert(rows);
               modelCount += rows.length;
+              for (const r of rows) results.services.push({ type: 'Model', name: r.name, credit: null });
             }
           } catch { /* skip individual service errors */ }
           if (SLOW_DELAY) await delay(SLOW_DELAY);
