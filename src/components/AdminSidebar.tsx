@@ -22,6 +22,7 @@ import {
   Shield,
   Activity,
   Globe,
+  Megaphone,
 } from 'lucide-react';
 import {
   Sidebar,
