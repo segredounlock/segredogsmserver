@@ -5,7 +5,7 @@
  * Acesse: https://api.segredounlock.com/deploy/status.php
  */
 
-define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__));
+define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
 define('LOG_FILE', __DIR__ . '/deploy.log');
 define('GIT_BIN', '/usr/bin/git');
 
