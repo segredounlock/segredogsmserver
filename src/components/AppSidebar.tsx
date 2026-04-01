@@ -204,7 +204,7 @@ export function AppSidebar() {
             >
               <ShieldCheck className="h-5 w-5" />
             </motion.div>
-            {!collapsed && <span>Painel Admin</span>}
+            {!collapsed && <span>Painel Administrativo</span>}
           </NavLink>
         </div>
       )}
