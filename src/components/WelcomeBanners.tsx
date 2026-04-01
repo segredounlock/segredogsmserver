@@ -213,7 +213,7 @@ export const WelcomeBanners = () => {
                         onClick={() => dismiss(b.id)}
                         className="text-xs h-7 px-4 rounded-lg"
                       >
-                        Entendi
+                        {t('banners.understood')}
                       </Button>
                     </div>
                   </div>
