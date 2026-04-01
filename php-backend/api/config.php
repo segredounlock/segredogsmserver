@@ -10,7 +10,7 @@
 
 // Token compartilhado entre Edge Functions e este backend
 // Deve ser o mesmo valor configurado no secret PROVIDER_BACKEND_TOKEN
-define('PROVIDER_TOKEN', getenv('PROVIDER_TOKEN') ?: 'CHANGE_ME_TO_A_SECURE_TOKEN');
+define('PROVIDER_TOKEN', getenv('PROVIDER_TOKEN') ?: 'UyarGwR2GCrDr5cA5qIwseps6l0YIzouTmwXSmDbnNPGsniZzWF2D5JMCOcvjkSJ');
 
 // Timeout padrão para chamadas ao fornecedor (segundos)
 define('PROVIDER_TIMEOUT', (int)(getenv('PROVIDER_TIMEOUT') ?: 30));
