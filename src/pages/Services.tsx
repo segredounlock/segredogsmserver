@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { Layout } from '@/components/Layout';
@@ -22,6 +23,7 @@ interface DhruService {
 const Services = () => {
   const { t } = useLanguage();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [search, setSearch] = useState('');
 
   const { data: imeiServices = [], isLoading: loadingImei } = useQuery({
@@ -56,7 +58,22 @@ const Services = () => {
   const filterServices = (services: DhruService[]) =>
     services.filter((s) => s.SERVICE_NAME?.toLowerCase().includes(search.toLowerCase()));
 
-  const ServiceCard = ({ service }: { service: DhruService }) => (
+  const handleOrder = (service: DhruService, type: 'imei' | 'file') => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    const params = new URLSearchParams({
+      serviceId: service.SERVICE_ID,
+      serviceName: service.SERVICE_NAME,
+      credit: service.CREDIT,
+      time: service.TIME || '',
+      type,
+    });
+    navigate(`/place-order?${params.toString()}`);
+  };
+
+  const ServiceCard = ({ service, type }: { service: DhruService; type: 'imei' | 'file' }) => (
     <Card className="hover:shadow-md transition-shadow">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
@@ -69,7 +86,9 @@ const Services = () => {
         <CardDescription className="text-xs">{t('services.time')}: {service.TIME || 'N/A'}</CardDescription>
       </CardHeader>
       <CardContent className="pt-0">
-        <Button size="sm" className="w-full">{t('services.order')}</Button>
+        <Button size="sm" className="w-full" onClick={() => handleOrder(service, type)}>
+          {t('services.order')}
+        </Button>
       </CardContent>
     </Card>
   );
@@ -129,7 +148,7 @@ const Services = () => {
             <TabsContent value="imei" className="mt-6">
               {filterServices(displayImei).length > 0 ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {filterServices(displayImei).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} />)}
+                  {filterServices(displayImei).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} type="imei" />)}
                 </div>
               ) : (
                 <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
@@ -138,7 +157,7 @@ const Services = () => {
             <TabsContent value="file" className="mt-6">
               {filterServices(displayFile).length > 0 ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {filterServices(displayFile).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} />)}
+                  {filterServices(displayFile).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} type="file" />)}
                 </div>
               ) : (
                 <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>

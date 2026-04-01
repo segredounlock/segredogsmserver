@@ -10,6 +10,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Services from "./pages/Services";
 import Orders from "./pages/Orders";
+import PlaceOrder from "./pages/PlaceOrder";
 import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
@@ -29,6 +30,7 @@ const App = () => (
               <Route path="/signup" element={<Signup />} />
               <Route path="/services" element={<Services />} />
               <Route path="/orders" element={<Orders />} />
+              <Route path="/place-order" element={<PlaceOrder />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
