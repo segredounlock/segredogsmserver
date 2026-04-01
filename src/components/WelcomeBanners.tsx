@@ -15,20 +15,36 @@ export interface BannerConfig {
 // Default banners — admin can override via localStorage
 const defaultBanners: BannerConfig[] = [
   {
-    id: 'maintenance-info',
+    id: 'frp-promo',
     enabled: true,
-    icon: 'warning',
-    title: 'Mercado VIP em Atualização',
-    message: 'Alguns produtos do Mercado VIP ainda não estão disponíveis para compra pois estamos preparando tudo para você. Tenha paciência que em breve tudo estará pronto! 🚀',
-    accentColor: 'yellow',
+    icon: 'rocket',
+    title: '🔓 FRP VIA IMEI ONLINE — APROVEITEM!',
+    message: 'Serviço de remoção FRP via IMEI disponível online. Rápido, seguro e automatizado!',
+    accentColor: 'green',
+  },
+  {
+    id: 'pix-info',
+    enabled: true,
+    icon: 'rocket',
+    title: '💰 Depósito Automático via PIX',
+    message: 'Depósito automático via PIX 24h por dia, 7 dias por semana. Créditos adicionados instantaneamente!',
+    accentColor: 'green',
   },
   {
     id: 'support-info',
     enabled: true,
     icon: 'chat',
-    title: 'Canal de Suporte',
-    message: 'O suporte é feito exclusivamente pelo Chat Geral ou abrindo um Ticket na aba de Suporte. Não envie mensagens privadas — utilize os canais oficiais para ser atendido mais rápido!',
+    title: '📞 Qualquer dúvida, fale conosco!',
+    message: 'Procure nosso atendimento no WhatsApp ou Telegram. Suporte rápido e direto!',
     accentColor: 'cyan',
+  },
+  {
+    id: 'tutorial-video',
+    enabled: true,
+    icon: 'rocket',
+    title: '🎬 Como colocar crédito no site',
+    message: 'Assista ao tutorial completo no YouTube e aprenda como adicionar créditos na sua conta.',
+    accentColor: 'purple',
   },
 ];
 
