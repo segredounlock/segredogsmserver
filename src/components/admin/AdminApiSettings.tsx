@@ -79,7 +79,7 @@ const SyncLogTerminal = ({ syncLog, syncLogStatus }: { syncLog: SyncLogEntry[]; 
   );
 };
 
-  const { toast } = useToast();
+  export const AdminApiSettings = () => {
   const queryClient = useQueryClient();
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [editingConn, setEditingConn] = useState<Connection | null>(null);
