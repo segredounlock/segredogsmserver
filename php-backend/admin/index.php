@@ -345,7 +345,7 @@ if ($page === 'logout') {
                         </div>
 
                         <!-- Form de conexão (preenchido ao selecionar repo ou manual) -->
-                        <form method="POST" action="api.php?action=connect_repo" id="connect-form" style="margin-top:16px;display:<?= $isRepoConnected ? 'none' : 'block' ?>">
+                        <form method="POST" action="api.php?action=connect_repo" id="connect-form" style="margin-top:16px;display:<?= $isRepoReady ? 'none' : 'block' ?>">
                             <div class="form-group">
                                 <label>URL do Repositório (HTTPS)</label>
                                 <input type="text" name="repo_url" id="repo_url" value="<?= htmlspecialchars($ghConfig['repo_url'] ?? '') ?>" placeholder="https://github.com/usuario/repo.git">
