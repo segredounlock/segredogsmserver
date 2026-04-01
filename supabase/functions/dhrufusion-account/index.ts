@@ -1,3 +1,13 @@
+/**
+ * Edge Function: dhrufusion-account
+ * 
+ * Consulta informações da conta (saldo) via backend intermediário PHP.
+ * NÃO fala diretamente com o DhruFusion — passa pelo backend com IP fixo.
+ * 
+ * Fluxo: Frontend → Esta Edge Function → Backend PHP → DhruFusion
+ * 
+ * POST body: { connectionId?: string }
+ */
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const corsHeaders = {
@@ -11,35 +21,61 @@ const json = (body: unknown, status = 200) =>
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 
-const normalizeUrl = (raw: string) => {
-  let base = raw.trim().replace(/\/+$/, '');
-  if (!/^https?:\/\//i.test(base)) base = `https://${base}`;
-  return base.endsWith('/api/index.php') ? base : `${base}/api/index.php`;
-};
-
-const callDhruApi = async (apiUrl: string, username: string, apiKey: string, action: string, xml = '') => {
-  const form = new FormData();
-  form.append('username', username);
-  form.append('apiaccesskey', apiKey);
-  form.append('action', action);
-  form.append('requestformat', 'JSON');
-  form.append('parameters', xml);
-  const res = await fetch(apiUrl, { method: 'POST', body: form });
-  const text = await res.text();
-  let data: any;
-  try { data = JSON.parse(text); } catch { throw new Error(`Resposta inválida (status ${res.status})`); }
-  if (data?.ERROR && Array.isArray(data.ERROR)) {
-    const msg = data.ERROR[0]?.MESSAGE || 'Erro desconhecido';
-    const lower = msg.toLowerCase();
-    throw Object.assign(new Error(msg), { dhrufusion: true, ipIssue: lower.includes('authentication') || lower.includes('ip') || lower.includes('not authorized') });
-  }
-  return data;
-};
-
 /**
- * Busca accountinfo de uma conexão específica ou da primeira ativa.
- * POST body: { connectionId?: string }
+ * Chama o backend intermediário PHP
+ * 
+ * @param endpoint Caminho do endpoint (ex: '/account-info')
+ * @param payload Dados a enviar (inclui credenciais do fornecedor)
+ * @returns Resposta padronizada do backend
  */
+const callProviderBackend = async (endpoint: string, payload: Record<string, any>) => {
+  const backendUrl = Deno.env.get('PROVIDER_BACKEND_URL');
+  const backendToken = Deno.env.get('PROVIDER_BACKEND_TOKEN');
+
+  if (!backendUrl || !backendToken) {
+    throw new Error('Backend intermediário não configurado (PROVIDER_BACKEND_URL / PROVIDER_BACKEND_TOKEN)');
+  }
+
+  const url = `${backendUrl.replace(/\/+$/, '')}${endpoint}`;
+  const requestId = crypto.randomUUID();
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 35000);
+
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Provider-Token': backendToken,
+        'X-Request-ID': requestId,
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+
+    const data = await res.json();
+    
+    if (!data.success) {
+      throw Object.assign(new Error(data.message || 'Erro do backend'), {
+        errorCode: data.error_code || 'PROVIDER_ERROR',
+        requestId: data.request_id,
+        details: data.details,
+        ipIssue: data.error_code === 'PROVIDER_IP_ERROR' || data.details?.ip_issue,
+      });
+    }
+
+    return data.data;
+  } catch (err: any) {
+    clearTimeout(timeout);
+    if (err.name === 'AbortError') {
+      throw Object.assign(new Error('Timeout: backend não respondeu em 35s'), { errorCode: 'TIMEOUT_ERROR' });
+    }
+    throw err;
+  }
+};
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -61,6 +97,7 @@ Deno.serve(async (req) => {
     let body: Record<string, any> = {};
     try { if (req.method === 'POST') body = await req.json(); } catch {}
 
+    // Busca credenciais da conexão API no banco
     const adminClient = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     let conn: any = null;
 
@@ -68,27 +105,25 @@ Deno.serve(async (req) => {
       const { data } = await adminClient.from('api_connections').select('*').eq('id', body.connectionId).single();
       conn = data;
     } else {
-      // Fallback: env vars then first active DB connection
-      const envUrl = Deno.env.get('DHRUFUSION_API_URL');
-      const envUser = Deno.env.get('DHRUFUSION_USERNAME');
-      const envKey = Deno.env.get('DHRUFUSION_API_KEY');
-      if (envUrl && envUser && envKey) {
-        conn = { api_url: envUrl, username: envUser, api_key: envKey };
-      } else {
-        const { data } = await adminClient.from('api_connections').select('*').eq('is_active', true).limit(1).single();
-        conn = data;
-      }
+      const { data } = await adminClient.from('api_connections').select('*').eq('is_active', true).limit(1).single();
+      conn = data;
     }
 
     if (!conn) return json({ error: 'Nenhuma conexão API configurada' }, 500);
 
-    const apiUrl = normalizeUrl(conn.api_url);
-    console.log('[dhrufusion-account] Calling:', apiUrl);
-    const data = await callDhruApi(apiUrl, conn.username, conn.api_key, 'accountinfo');
+    // Chama backend PHP — envia credenciais no body (protegido pelo token)
+    console.log('[dhrufusion-account] Calling provider backend for connection:', conn.name);
+    const data = await callProviderBackend('/account-info', {
+      api_url: conn.api_url,
+      username: conn.username,
+      api_key: conn.api_key,
+    });
+
     return json(data);
   } catch (err: any) {
     console.error('[dhrufusion-account] Error:', err.message);
-    if (err.dhrufusion) return json({ error: err.message, dhrufusion_error: true, ip_issue: err.ipIssue }, 502);
+    if (err.ipIssue) return json({ error: err.message, dhrufusion_error: true, ip_issue: true }, 502);
+    if (err.errorCode) return json({ error: err.message, error_code: err.errorCode }, 502);
     return json({ error: err.message || 'Erro interno' }, 500);
   }
 });
