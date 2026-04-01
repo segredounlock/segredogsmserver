@@ -40,7 +40,7 @@ export const AdminTransacoes = () => {
     const matchSearch = !search || 
       tx.id?.toLowerCase().includes(search.toLowerCase()) ||
       tx.description?.toLowerCase().includes(search.toLowerCase()) ||
-      tx.user_id?.toLowerCase().includes(search.toLowerCase());
+      (tx as any).user_id?.toLowerCase().includes(search.toLowerCase());
     const matchType = filterType === 'all' || tx.type === filterType;
     return matchSearch && matchType;
   });
