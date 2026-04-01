@@ -134,7 +134,7 @@ export function AdminSidebar() {
               <NavLink
                 to={item.url}
                 className={`transition-all duration-200 ${active
-                  ? 'bg-gradient-to-r from-destructive/80 to-destructive/60 text-white shadow-[0_0_20px_-5px_rgba(239,68,68,0.4)]'
+                  ? 'bg-gradient-to-r from-primary to-primary/80 text-white shadow-glow'
                   : 'text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent'
                 }`}
                 activeClassName=""
