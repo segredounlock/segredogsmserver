@@ -103,7 +103,7 @@ const Index = () => {
         >
           <div>
             <h1 className="font-heading text-2xl font-bold md:text-3xl">
-              {greeting.text}, {displayName}!{' '}
+              {greeting.text}, <span className="snake-text-effect">{displayName}</span>!{' '}
               <motion.span
                 className="inline-block origin-[70%_80%]"
                 animate={{ rotate: [0, 14, -8, 14, -4, 10, 0] }}
