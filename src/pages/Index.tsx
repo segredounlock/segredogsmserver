@@ -279,11 +279,11 @@ const Index = () => {
 
         {/* Chart + Recent Orders */}
         <div className="grid gap-4 lg:grid-cols-2">
-          <Card className="border-0 shadow-card overflow-hidden">
+          <Card className="border-0 shadow-card">
             <CardContent className="p-3 md:p-5">
               <h3 className="font-heading text-base md:text-lg font-semibold mb-4">Pedidos nos últimos 7 dias</h3>
               <ResponsiveContainer width="100%" height={220}>
-                <BarChart data={chartData} margin={{ top: 5, right: 5, left: -15, bottom: 0 }}>
+                <BarChart data={chartData} margin={{ top: 5, right: 15, left: -15, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} />
                   <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} allowDecimals={false} tickLine={false} axisLine={false} width={30} />
