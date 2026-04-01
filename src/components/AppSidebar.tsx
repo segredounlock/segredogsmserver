@@ -11,10 +11,13 @@ import {
   PlusCircle,
   LogOut,
   ChevronUp,
+  ChevronDown,
   Wallet,
   LifeBuoy,
   History,
   User,
+  Server,
+  Wifi,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -25,10 +28,18 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
   SidebarFooter,
   SidebarHeader,
   useSidebar,
 } from '@/components/ui/sidebar';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,12 +58,6 @@ interface MenuItem {
   color: string;
 }
 
-const mainItems: MenuItem[] = [
-  { title: 'Dashboard', url: '/', icon: LayoutDashboard, color: 'text-red-500' },
-  { title: 'Serviços', url: '/services', icon: Smartphone, color: 'text-blue-400' },
-  { title: 'Pedidos', url: '/orders', icon: Package, color: 'text-amber-400' },
-];
-
 const financeItems: MenuItem[] = [
   { title: 'Saldo', url: '/balance', icon: Wallet, color: 'text-emerald-400' },
   { title: 'Histórico', url: '/transactions', icon: History, color: 'text-purple-400' },
@@ -69,56 +74,119 @@ export function AppSidebar() {
   const collapsed = state === 'collapsed';
   const location = useLocation();
 
-  const isActive = (path: string) =>
-    path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
+  const isActive = (path: string) => {
+    if (path === '/') return location.pathname === '/';
+    const [pathname] = path.split('?');
+    return location.pathname.startsWith(pathname);
+  };
 
   const initials = getUserInitials(user);
   const displayName = getDisplayName(user);
 
+  const renderIcon = (Icon: typeof LayoutDashboard, color: string, active: boolean, idx: number) => {
+    const glow = getGlow(color);
+    return (
+      <motion.div
+        animate={{ y: [0, -3, 0] }}
+        transition={{ y: { duration: 1.5, repeat: Infinity, ease: 'easeInOut', delay: idx * 0.15 } }}
+        whileHover={{ scale: 1.2, rotate: [0, -10, 10, 0] }}
+        whileTap={{ scale: 0.9 }}
+        style={!active ? { filter: `drop-shadow(0 0 4px ${glow})` } : {}}
+      >
+        <Icon className={`h-5 w-5 ${active ? 'text-white' : color}`} />
+      </motion.div>
+    );
+  };
+
+  const renderSimpleItem = (item: MenuItem, idx: number) => {
+    const active = isActive(item.url);
+    return (
+      <SidebarMenuItem key={item.url}>
+        <SidebarMenuButton asChild isActive={active} tooltip={item.title}>
+          <NavLink
+            to={item.url}
+            className={`transition-all duration-200 ${active
+              ? 'bg-gradient-to-r from-primary to-primary/80 text-white shadow-glow'
+              : 'text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent'
+            }`}
+            activeClassName=""
+          >
+            {renderIcon(item.icon, item.color, active, idx)}
+            {!collapsed && (
+              <motion.span whileHover={{ x: 4 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
+                {item.title}
+              </motion.span>
+            )}
+          </NavLink>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    );
+  };
+
+  const renderCollapsibleMenu = (
+    label: string,
+    Icon: typeof LayoutDashboard,
+    color: string,
+    subItems: MenuItem[],
+    idx: number,
+    parentPath: string,
+  ) => {
+    const parentActive = location.pathname.startsWith(parentPath);
+    const glow = getGlow(color);
+
+    return (
+      <Collapsible defaultOpen={parentActive} className="group/collapsible">
+        <SidebarMenuItem>
+          <CollapsibleTrigger asChild>
+            <SidebarMenuButton
+              tooltip={label}
+              className={`transition-all duration-200 ${parentActive
+                ? 'text-primary font-medium'
+                : 'text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent'
+              }`}
+            >
+              {renderIcon(Icon, color, false, idx)}
+              {!collapsed && (
+                <>
+                  <motion.span whileHover={{ x: 4 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }} className="flex-1">
+                    {label}
+                  </motion.span>
+                  <ChevronDown className="h-3.5 w-3.5 opacity-50 transition-transform group-data-[state=open]/collapsible:rotate-180" />
+                </>
+              )}
+            </SidebarMenuButton>
+          </CollapsibleTrigger>
+          {!collapsed && (
+            <CollapsibleContent>
+              <SidebarMenuSub>
+                {subItems.map((sub) => {
+                  const subActive = location.pathname + location.search === sub.url.replace('?', '?' );
+                  return (
+                    <SidebarMenuSubItem key={sub.url}>
+                      <SidebarMenuSubButton asChild isActive={subActive}>
+                        <NavLink
+                          to={sub.url}
+                          className="text-sidebar-foreground hover:text-sidebar-primary-foreground transition-colors text-xs"
+                          activeClassName=""
+                        >
+                          <sub.icon className={`h-3.5 w-3.5 ${sub.color}`} />
+                          <span>{sub.title}</span>
+                        </NavLink>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  );
+                })}
+              </SidebarMenuSub>
+            </CollapsibleContent>
+          )}
+        </SidebarMenuItem>
+      </Collapsible>
+    );
+  };
+
   const renderMenuGroup = (items: MenuItem[], startIndex: number) => (
     <SidebarMenu>
-      {items.map((item, i) => {
-        const active = isActive(item.url);
-        const glow = getGlow(item.color);
-        const idx = startIndex + i;
-        return (
-          <SidebarMenuItem key={item.url}>
-            <SidebarMenuButton
-              asChild
-              isActive={active}
-              tooltip={item.title}
-            >
-              <NavLink
-                to={item.url}
-                className={`transition-all duration-200 ${active
-                  ? 'bg-gradient-to-r from-primary to-primary/80 text-white shadow-glow'
-                  : 'text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent'
-                }`}
-                activeClassName=""
-              >
-                {/* Floating icon with glow */}
-                <motion.div
-                  animate={{ y: [0, -3, 0] }}
-                  transition={{ y: { duration: 1.5, repeat: Infinity, ease: 'easeInOut', delay: idx * 0.15 } }}
-                  whileHover={{ scale: 1.2, rotate: [0, -10, 10, 0] }}
-                  whileTap={{ scale: 0.9 }}
-                  style={!active ? { filter: `drop-shadow(0 0 4px ${glow})` } : {}}
-                >
-                  <item.icon className={`h-5 w-5 ${active ? 'text-white' : item.color}`} />
-                </motion.div>
-                {!collapsed && (
-                  <motion.span
-                    whileHover={{ x: 4 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  >
-                    {item.title}
-                  </motion.span>
-                )}
-              </NavLink>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        );
-      })}
+      {items.map((item, i) => renderSimpleItem(item, startIndex + i))}
     </SidebarMenu>
   );
 
@@ -141,13 +209,28 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
+        {/* Principal */}
         <SidebarGroup>
           {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Principal</SidebarGroupLabel>}
           <SidebarGroupContent>
-            {renderMenuGroup(mainItems, 0)}
+            <SidebarMenu>
+              {renderSimpleItem({ title: 'Dashboard', url: '/', icon: LayoutDashboard, color: 'text-red-500' }, 0)}
+              {renderCollapsibleMenu('Serviços', Smartphone, 'text-blue-400', [
+                { title: 'Serviço IMEI', url: '/services?type=imei', icon: Smartphone, color: 'text-blue-400' },
+                { title: 'Serviço Servidor', url: '/services?type=server', icon: Server, color: 'text-indigo-400' },
+                { title: 'Serviço Remoto', url: '/services?type=remote', icon: Wifi, color: 'text-cyan-400' },
+              ], 1, '/services')}
+              {renderCollapsibleMenu('Pedidos', Package, 'text-amber-400', [
+                { title: 'Pedidos IMEI', url: '/orders?tab=imei', icon: Smartphone, color: 'text-amber-400' },
+                { title: 'Pedidos Servidor', url: '/orders?tab=server', icon: Server, color: 'text-orange-400' },
+                { title: 'Pedidos Remotos', url: '/orders?tab=remote', icon: Wifi, color: 'text-yellow-400' },
+                { title: 'Histórico Avançado', url: '/orders?tab=all', icon: History, color: 'text-purple-400' },
+              ], 2, '/orders')}
+            </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
 
+        {/* Financeiro */}
         <SidebarGroup>
           {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Financeiro</SidebarGroupLabel>}
           <SidebarGroupContent>
@@ -155,6 +238,7 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
+        {/* Ajuda */}
         <SidebarGroup>
           {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Ajuda</SidebarGroupLabel>}
           <SidebarGroupContent>
@@ -162,28 +246,15 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* New Order action */}
+        {/* Novo Pedido com sub-menu */}
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Novo Pedido">
-                  <NavLink
-                    to="/services"
-                    className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
-                    activeClassName=""
-                  >
-                    <motion.div
-                      animate={{ y: [0, -2, 0] }}
-                      transition={{ y: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
-                      style={{ filter: 'drop-shadow(0 0 4px rgba(16,185,129,0.5))' }}
-                    >
-                      <PlusCircle className="h-5 w-5 text-emerald-400" />
-                    </motion.div>
-                    {!collapsed && <span>Novo Pedido</span>}
-                  </NavLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
+              {renderCollapsibleMenu('Novo Pedido', PlusCircle, 'text-emerald-400', [
+                { title: 'Serviço IMEI', url: '/services?type=imei', icon: Smartphone, color: 'text-emerald-400' },
+                { title: 'Serviço Servidor', url: '/services?type=server', icon: Server, color: 'text-emerald-400' },
+                { title: 'Serviço Remoto', url: '/services?type=remote', icon: Wifi, color: 'text-emerald-400' },
+              ], 6, '/place-order')}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
