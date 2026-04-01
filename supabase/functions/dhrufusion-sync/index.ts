@@ -203,21 +203,16 @@ Deno.serve(async (req) => {
       if (!conn) return json({ error: 'Conexão não encontrada' }, 404);
 
       const apiUrl = normalizeUrl(conn.api_url);
-      const results: { imei: number; file: number; errors: string[] } = { imei: 0, file: 0, errors: [] };
+      const syncOptions = body.options || { imei: true, file: true, model: false, provider: false, mep: false };
+      const deleteBeforeSync = body.deleteBeforeSync || {};
+      const results: Record<string, number> & { errors: string[] } = { imei: 0, file: 0, model: 0, provider: 0, mep: 0, errors: [] };
 
       // Sync IMEI services
-      try {
+      if (syncOptions.imei) try {
         const imeiData = await callDhruApi(apiUrl, conn.username, conn.api_key, 'imeiservicelist');
-        console.log('[dhrufusion-sync] IMEI response keys:', JSON.stringify(Object.keys(imeiData || {})));
-        if (imeiData?.SUCCESS) console.log('[dhrufusion-sync] SUCCESS type:', Array.isArray(imeiData.SUCCESS) ? 'array' : typeof imeiData.SUCCESS, 'keys:', typeof imeiData.SUCCESS === 'object' && !Array.isArray(imeiData.SUCCESS) ? JSON.stringify(Object.keys(imeiData.SUCCESS)) : '');
         const imeiList = extractServices(imeiData);
         if (imeiList.length) {
-          await adminClient
-            .from('cached_services')
-            .delete()
-            .eq('connection_id', conn.id)
-            .eq('service_type', 'imei');
-
+          await adminClient.from('cached_services').delete().eq('connection_id', conn.id).eq('service_type', 'imei');
           const rows = imeiList.map((s: any) => ({
             connection_id: conn.id,
             service_type: 'imei',
@@ -236,16 +231,11 @@ Deno.serve(async (req) => {
       }
 
       // Sync File services
-      try {
+      if (syncOptions.file) try {
         const fileData = await callDhruApi(apiUrl, conn.username, conn.api_key, 'fileservicelist');
         const fileList = extractServices(fileData);
         if (fileList.length) {
-          await adminClient
-            .from('cached_services')
-            .delete()
-            .eq('connection_id', conn.id)
-            .eq('service_type', 'file');
-
+          await adminClient.from('cached_services').delete().eq('connection_id', conn.id).eq('service_type', 'file');
           const rows = fileList.map((s: any) => ({
             connection_id: conn.id,
             service_type: 'file',
@@ -261,6 +251,94 @@ Deno.serve(async (req) => {
         }
       } catch (e: any) {
         results.errors.push(`File: ${e.message}`);
+      }
+
+      // Sync Brand / Model list
+      if (syncOptions.model) try {
+        if (deleteBeforeSync.model) {
+          await adminClient.from('cached_services').delete().eq('connection_id', conn.id).eq('service_type', 'model');
+        }
+        // modellist requires a SERVICEID — we fetch for each cached IMEI service
+        const { data: imeiServices } = await adminClient.from('cached_services')
+          .select('external_id').eq('connection_id', conn.id).eq('service_type', 'imei');
+        let modelCount = 0;
+        for (const svc of (imeiServices || []).slice(0, 50)) {
+          try {
+            const xml = `<PARAMETERS><ID>${svc.external_id}</ID></PARAMETERS>`;
+            const modelData = await callDhruApi(apiUrl, conn.username, conn.api_key, 'modellist', xml);
+            const models = extractServices(modelData);
+            if (models.length) {
+              const rows = models.map((m: any) => ({
+                connection_id: conn.id,
+                service_type: 'model',
+                external_id: String(m.MODELID || m.ID || m.id || `${svc.external_id}_${modelCount}`),
+                name: m.MODELNAME || m.NAME || m.name || 'Unknown',
+                group_name: `service_${svc.external_id}`,
+                extra_data: { ...m, parent_service_id: svc.external_id },
+              }));
+              await adminClient.from('cached_services').insert(rows);
+              modelCount += rows.length;
+            }
+          } catch { /* skip individual service errors */ }
+        }
+        results.model = modelCount;
+      } catch (e: any) {
+        results.errors.push(`Model: ${e.message}`);
+      }
+
+      // Sync Country / Provider Network list
+      if (syncOptions.provider) try {
+        if (deleteBeforeSync.provider) {
+          await adminClient.from('cached_services').delete().eq('connection_id', conn.id).eq('service_type', 'provider');
+        }
+        const { data: imeiServices } = await adminClient.from('cached_services')
+          .select('external_id').eq('connection_id', conn.id).eq('service_type', 'imei');
+        let providerCount = 0;
+        for (const svc of (imeiServices || []).slice(0, 50)) {
+          try {
+            const xml = `<PARAMETERS><ID>${svc.external_id}</ID></PARAMETERS>`;
+            const provData = await callDhruApi(apiUrl, conn.username, conn.api_key, 'providerlist', xml);
+            const providers = extractServices(provData);
+            if (providers.length) {
+              const rows = providers.map((p: any) => ({
+                connection_id: conn.id,
+                service_type: 'provider',
+                external_id: String(p.PROVIDERID || p.ID || p.id || `${svc.external_id}_${providerCount}`),
+                name: p.PROVIDERNAME || p.NAME || p.name || 'Unknown',
+                group_name: `service_${svc.external_id}`,
+                extra_data: { ...p, parent_service_id: svc.external_id },
+              }));
+              await adminClient.from('cached_services').insert(rows);
+              providerCount += rows.length;
+            }
+          } catch { /* skip */ }
+        }
+        results.provider = providerCount;
+      } catch (e: any) {
+        results.errors.push(`Provider: ${e.message}`);
+      }
+
+      // Sync MEP list
+      if (syncOptions.mep) try {
+        if (deleteBeforeSync.mep) {
+          await adminClient.from('cached_services').delete().eq('connection_id', conn.id).eq('service_type', 'mep');
+        }
+        const mepData = await callDhruApi(apiUrl, conn.username, conn.api_key, 'meplist');
+        const mepList = extractServices(mepData);
+        if (mepList.length) {
+          await adminClient.from('cached_services').delete().eq('connection_id', conn.id).eq('service_type', 'mep');
+          const rows = mepList.map((m: any) => ({
+            connection_id: conn.id,
+            service_type: 'mep',
+            external_id: String(m.MEPID || m.ID || m.id),
+            name: m.MEPNAME || m.NAME || m.name || 'Unknown',
+            extra_data: m,
+          }));
+          await adminClient.from('cached_services').insert(rows);
+          results.mep = rows.length;
+        }
+      } catch (e: any) {
+        results.errors.push(`MEP: ${e.message}`);
       }
 
       // Update last_sync
