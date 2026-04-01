@@ -1,0 +1,4 @@
+# Proteger log de deploy
+<Files "deploy.log">
+    Require all denied
+</Files>
