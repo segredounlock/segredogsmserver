@@ -378,6 +378,9 @@ export const AdminApiSettings = () => {
                       >
                         <Trash2 className="h-3 w-3" />
                       </Button>
+                      <Button variant="outline" size="sm" onClick={() => openEdit(conn)}>
+                        <Pencil className="h-3 w-3 mr-1" /> Editar
+                      </Button>
                       <Button variant="outline" size="sm" onClick={() => testConnection(conn.id)} disabled={isTesting}>
                         {isTesting ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <CheckCircle className="h-3 w-3 mr-1" />}
                         Testar
@@ -394,6 +397,41 @@ export const AdminApiSettings = () => {
           })}
         </div>
       )}
+
+      {/* Edit Dialog */}
+      <Dialog open={!!editingConn} onOpenChange={(open) => { if (!open) closeEditDialog(); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar Conexão</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-4">
+            <div className="space-y-2">
+              <Label>Nome</Label>
+              <Input value={newConn.name} onChange={e => setNewConn({ ...newConn, name: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>URL da API</Label>
+              <Input value={newConn.api_url} onChange={e => setNewConn({ ...newConn, api_url: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>Username</Label>
+              <Input value={newConn.username} onChange={e => setNewConn({ ...newConn, username: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>API Key</Label>
+              <Input value={newConn.api_key} onChange={e => setNewConn({ ...newConn, api_key: e.target.value })} />
+            </div>
+            <Button
+              className="w-full"
+              onClick={() => editingConn && editMutation.mutate({ ...newConn, id: editingConn.id })}
+              disabled={!newConn.name || !newConn.api_url || !newConn.username || !newConn.api_key || editMutation.isPending}
+            >
+              {editMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Pencil className="h-4 w-4 mr-2" />}
+              Salvar Alterações
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
