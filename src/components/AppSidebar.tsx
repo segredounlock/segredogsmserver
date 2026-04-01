@@ -13,6 +13,7 @@ import {
   Wallet,
   LifeBuoy,
   History,
+  User,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -35,6 +36,17 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
+// Each menu item gets its own icon color like GG Store
+const iconColors: Record<string, string> = {
+  '/': 'text-red-500',
+  '/services': 'text-blue-400',
+  '/orders': 'text-amber-400',
+  '/balance': 'text-emerald-400',
+  '/transactions': 'text-purple-400',
+  '/support': 'text-cyan-400',
+  '/admin': 'text-red-500',
+};
+
 export function AppSidebar() {
   const { t } = useLanguage();
   const { user, isAdmin, signOut } = useAuth();
@@ -43,7 +55,7 @@ export function AppSidebar() {
   const location = useLocation();
 
   const mainItems = [
-    { title: t('nav.home'), url: '/', icon: LayoutDashboard },
+    { title: 'Dashboard', url: '/', icon: LayoutDashboard },
     { title: t('nav.services'), url: '/services', icon: Smartphone },
     { title: t('nav.orders'), url: '/orders', icon: Package },
   ];
@@ -57,10 +69,6 @@ export function AppSidebar() {
     { title: 'Suporte', url: '/support', icon: LifeBuoy },
   ];
 
-  const adminItems = isAdmin
-    ? [{ title: t('nav.admin'), url: '/admin', icon: ShieldCheck }]
-    : [];
-
   const isActive = (path: string) =>
     path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
 
@@ -73,26 +81,35 @@ export function AppSidebar() {
         .slice(0, 2)
     : user?.email?.slice(0, 2).toUpperCase() || 'U';
 
+  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'User';
+
   const renderMenuGroup = (items: typeof mainItems) => (
     <SidebarMenu>
-      {items.map((item) => (
-        <SidebarMenuItem key={item.url}>
-          <SidebarMenuButton
-            asChild
-            isActive={isActive(item.url)}
-            tooltip={item.title}
-          >
-            <NavLink
-              to={item.url}
-              className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
-              activeClassName="bg-sidebar-primary text-sidebar-primary-foreground"
+      {items.map((item) => {
+        const active = isActive(item.url);
+        const color = iconColors[item.url] || 'text-sidebar-foreground';
+        return (
+          <SidebarMenuItem key={item.url}>
+            <SidebarMenuButton
+              asChild
+              isActive={active}
+              tooltip={item.title}
             >
-              <item.icon className="h-4 w-4" />
-              {!collapsed && <span>{item.title}</span>}
-            </NavLink>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      ))}
+              <NavLink
+                to={item.url}
+                className={`transition-all duration-200 ${active 
+                  ? 'bg-gradient-to-r from-primary to-primary/80 text-white shadow-glow' 
+                  : 'text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent'
+                }`}
+                activeClassName=""
+              >
+                <item.icon className={`h-4 w-4 ${active ? 'text-white' : color}`} />
+                {!collapsed && <span>{item.title}</span>}
+              </NavLink>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        );
+      })}
     </SidebarMenu>
   );
 
@@ -100,8 +117,8 @@ export function AppSidebar() {
     <Sidebar collapsible="icon" className="border-r-0">
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary">
-            <Smartphone className="h-5 w-5 text-sidebar-primary-foreground" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary shadow-glow">
+            <Smartphone className="h-5 w-5 text-white" />
           </div>
           {!collapsed && (
             <span className="font-heading text-lg font-bold text-sidebar-primary-foreground tracking-tight">
@@ -133,28 +150,19 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {adminItems.length > 0 && (
-          <SidebarGroup>
-            {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Admin</SidebarGroupLabel>}
-            <SidebarGroupContent>
-              {renderMenuGroup(adminItems)}
-            </SidebarGroupContent>
-          </SidebarGroup>
-        )}
-
+        {/* Novo Pedido - action button */}
         <SidebarGroup>
-          {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Ações</SidebarGroupLabel>}
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip={t('orders.place')}>
+                <SidebarMenuButton asChild tooltip="Novo Pedido">
                   <NavLink
                     to="/services"
                     className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
                     activeClassName=""
                   >
-                    <PlusCircle className="h-4 w-4" />
-                    {!collapsed && <span>{t('orders.place')}</span>}
+                    <PlusCircle className="h-4 w-4 text-emerald-400" />
+                    {!collapsed && <span>Novo Pedido</span>}
                   </NavLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -163,28 +171,54 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
 
+      {/* Admin button - styled like GG Store red button */}
+      {isAdmin && (
+        <div className="px-3 mb-2">
+          <NavLink
+            to="/admin"
+            className="flex items-center gap-2 w-full px-3 py-2.5 rounded-lg bg-destructive/15 text-destructive hover:bg-destructive/25 transition-all border border-destructive/20 font-medium text-sm"
+            activeClassName="bg-destructive/25"
+          >
+            <ShieldCheck className="h-4 w-4" />
+            {!collapsed && <span>Painel Admin</span>}
+          </NavLink>
+        </div>
+      )}
+
       <SidebarFooter className="p-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <SidebarMenuButton className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent">
-                  <Avatar className="h-7 w-7">
-                    <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground text-xs">
+                <SidebarMenuButton className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent h-auto py-2">
+                  <Avatar className="h-8 w-8 shrink-0">
+                    <AvatarFallback className="bg-primary text-white text-xs font-bold">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
                   {!collapsed && (
-                    <div className="flex flex-1 items-center justify-between">
-                      <span className="text-sm truncate max-w-[120px]">
-                        {user?.user_metadata?.full_name || user?.email || 'User'}
+                    <div className="flex flex-1 flex-col min-w-0">
+                      <span className="text-sm font-medium truncate text-sidebar-primary-foreground">
+                        {displayName}
                       </span>
+                      <span className="text-[11px] text-emerald-400 font-mono">
+                        R$ 125,50
+                      </span>
+                    </div>
+                  )}
+                  {!collapsed && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
                       <ChevronUp className="h-4 w-4 opacity-50" />
                     </div>
                   )}
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
               <DropdownMenuContent side="top" align="start" className="w-56">
+                <DropdownMenuItem className="gap-2">
+                  <User className="h-4 w-4" />
+                  Perfil
+                </DropdownMenuItem>
                 <DropdownMenuItem onClick={signOut} className="gap-2 text-destructive">
                   <LogOut className="h-4 w-4" />
                   {t('nav.logout')}

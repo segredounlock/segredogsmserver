@@ -6,7 +6,7 @@ import { DashboardLayout } from '@/components/DashboardLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Users, DollarSign, Eye, ShoppingCart, ArrowRight, Package } from 'lucide-react';
+import { Users, DollarSign, Eye, ShoppingCart, ArrowRight, Package, Wallet, Store, Zap, Clock } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -67,6 +67,17 @@ const Index = () => {
     return <LandingPage />;
   }
 
+  // Time-based greeting like GG Store
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 6) return { text: 'Boa madrugada', emoji: '🌙' };
+    if (hour < 12) return { text: 'Bom dia', emoji: '☀️' };
+    if (hour < 18) return { text: 'Boa tarde', emoji: '🌤️' };
+    return { text: 'Boa noite', emoji: '🌙' };
+  };
+  const greeting = getGreeting();
+  const displayName = user?.user_metadata?.full_name?.split(' ')[0] || user?.email?.split('@')[0] || 'User';
+
   const statCards = [
     { icon: ShoppingCart, value: stats.total, label: 'Total de Pedidos', color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
     { icon: Package, value: stats.pending, label: 'Pendentes', color: 'hsl(var(--stat-pink))', bgColor: 'hsl(var(--stat-pink) / 0.12)' },
@@ -77,13 +88,53 @@ const Index = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="font-heading text-2xl font-bold md:text-3xl">Dashboard 👋</h1>
-          <p className="text-sm text-muted-foreground mt-1">Visão geral dos seus pedidos</p>
+        {/* Greeting + Quick Actions like GG Store */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 className="font-heading text-2xl font-bold md:text-3xl">
+              {greeting.text}, {displayName}! {greeting.emoji}
+            </h1>
+            <p className="text-sm text-muted-foreground mt-1">Bem-vindo de volta ao painel</p>
+          </div>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" asChild>
+              <Link to="/services" className="gap-2">
+                <Store className="h-4 w-4" /> Ver Serviços
+              </Link>
+            </Button>
+            <Button size="sm" asChild>
+              <Link to="/services" className="gap-2">
+                <Zap className="h-4 w-4" /> Novo Pedido
+              </Link>
+            </Button>
+          </div>
         </div>
+
+        {/* Balance Card - gradient like GG Store */}
+        <Card className="border-0 bg-gradient-to-r from-primary via-primary/90 to-accent text-white overflow-hidden relative">
+          <CardContent className="flex items-center justify-between p-6">
+            <div>
+              <p className="text-sm text-white/70">Seu Saldo</p>
+              <p className="font-heading text-3xl font-bold mt-1">R$ 125,50</p>
+              <div className="flex items-center gap-4 mt-2">
+                <span className="text-sm text-white/70">⭐ 10 pts</span>
+              </div>
+            </div>
+            <Button size="sm" className="bg-white/20 hover:bg-white/30 text-white border-0 backdrop-blur-sm">
+              <Link to="/balance" className="flex items-center gap-2">
+                + Adicionar
+              </Link>
+            </Button>
+            {/* Decorative circles */}
+            <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/5" />
+            <div className="absolute -right-4 -bottom-10 h-24 w-24 rounded-full bg-white/5" />
+          </CardContent>
+        </Card>
+
+        {/* Stat Cards */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {statCards.map((stat, i) => (
-            <Card key={i} className="border-0 shadow-sm">
+            <Card key={i} className="border-0 shadow-card hover-scale cursor-default">
               <CardContent className="flex items-center gap-4 p-5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: stat.bgColor }}>
                   <stat.icon className="h-6 w-6" style={{ color: stat.color }} />
@@ -96,8 +147,10 @@ const Index = () => {
             </Card>
           ))}
         </div>
+
+        {/* Chart + Recent Orders */}
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card className="border-0 shadow-sm">
+          <Card className="border-0 shadow-card">
             <CardContent className="p-5">
               <h3 className="font-heading text-lg font-semibold mb-6">Pedidos nos últimos 7 dias</h3>
               <ResponsiveContainer width="100%" height={280}>
@@ -111,25 +164,61 @@ const Index = () => {
               </ResponsiveContainer>
             </CardContent>
           </Card>
-          <Card className="border-0 shadow-sm">
+
+          <Card className="border-0 shadow-card">
             <CardContent className="p-5">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="font-heading text-lg font-semibold">Pedidos Recentes</h3>
-                <Button variant="ghost" size="sm" asChild>
+                <h3 className="font-heading text-lg font-semibold flex items-center gap-2">
+                  <Clock className="h-5 w-5 text-primary" />
+                  Pedidos Recentes
+                </h3>
+                <Button variant="ghost" size="sm" asChild className="text-primary">
                   <Link to="/orders" className="gap-1">Ver todos <ArrowRight className="h-3 w-3" /></Link>
                 </Button>
               </div>
               {ordersLoading ? (
                 <p className="text-sm text-muted-foreground py-8 text-center">Carregando...</p>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-1">
                   {displayOrders.slice(0, 5).map(order => (
-                    <div key={order.id} className="flex items-center justify-between border-b border-border/50 pb-2 last:border-0">
+                    <div key={order.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors">
+                      <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
+                        order.status === 'completed' ? 'bg-success/12' : 
+                        order.status === 'processing' ? 'bg-primary/12' : 
+                        order.status === 'pending' ? 'bg-warning/12' : 'bg-destructive/12'
+                      }`}>
+                        <Zap className={`h-4 w-4 ${
+                          order.status === 'completed' ? 'text-success' : 
+                          order.status === 'processing' ? 'text-primary' : 
+                          order.status === 'pending' ? 'text-warning' : 'text-destructive'
+                        }`} />
+                      </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium truncate">{order.service_name}</p>
-                        <p className="text-xs text-muted-foreground">{new Date(order.created_at).toLocaleDateString('pt-BR')}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {new Date(order.created_at).toLocaleDateString('pt-BR')} às {new Date(order.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                        </p>
                       </div>
-                      <Badge variant="outline" className={`ml-2 text-xs ${statusColors[order.status] || ''}`}>{order.status}</Badge>
+                      <div className="text-right shrink-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className={`h-2 w-2 rounded-full ${
+                            order.status === 'completed' ? 'bg-success' : 
+                            order.status === 'processing' ? 'bg-primary animate-pulse' : 
+                            order.status === 'pending' ? 'bg-warning' : 'bg-destructive'
+                          }`} />
+                          <span className={`text-xs font-medium ${
+                            order.status === 'completed' ? 'text-success' : 
+                            order.status === 'processing' ? 'text-primary' : 
+                            order.status === 'pending' ? 'text-warning' : 'text-destructive'
+                          }`}>
+                            {order.status === 'completed' ? 'Concluído' : 
+                             order.status === 'processing' ? 'Processando' : 
+                             order.status === 'pending' ? 'Pendente' : 
+                             order.status === 'cancelled' ? 'Cancelado' : 'Rejeitado'}
+                          </span>
+                        </div>
+                      </div>
+                      <ArrowRight className="h-4 w-4 text-muted-foreground/30 shrink-0" />
                     </div>
                   ))}
                 </div>
@@ -137,25 +226,51 @@ const Index = () => {
             </CardContent>
           </Card>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Card className="border-0 shadow-sm">
-            <CardContent className="p-5">
-              <h3 className="font-heading text-lg font-semibold mb-4">{t('services.title')}</h3>
-              <p className="text-sm text-muted-foreground mb-4">{t('services.subtitle')}</p>
-              <Button asChild size="sm">
-                <Link to="/services" className="gap-2">{t('landing.hero.cta')} <ArrowRight className="h-4 w-4" /></Link>
-              </Button>
-            </CardContent>
-          </Card>
-          <Card className="border-0 shadow-sm">
-            <CardContent className="p-5">
-              <h3 className="font-heading text-lg font-semibold mb-4">{t('orders.title')}</h3>
-              <p className="text-sm text-muted-foreground mb-4">{t('orders.subtitle')}</p>
-              <Button asChild variant="outline" size="sm">
-                <Link to="/orders" className="gap-2">{t('landing.hero.cta2')} <ArrowRight className="h-4 w-4" /></Link>
-              </Button>
-            </CardContent>
-          </Card>
+
+        {/* Quick Action Cards like GG Store bottom */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Link to="/services" className="group">
+            <Card className="border-0 shadow-card hover-scale cursor-pointer">
+              <CardContent className="p-5 flex items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/12">
+                  <Store className="h-6 w-6 text-primary" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-heading text-sm font-bold group-hover:text-primary transition-colors">Ver Serviços</h3>
+                  <p className="text-xs text-muted-foreground">Explorar serviços disponíveis</p>
+                </div>
+                <ArrowRight className="h-4 w-4 text-muted-foreground/30 group-hover:text-primary transition-colors" />
+              </CardContent>
+            </Card>
+          </Link>
+          <Link to="/balance" className="group">
+            <Card className="border-0 shadow-card hover-scale cursor-pointer">
+              <CardContent className="p-5 flex items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-success/12">
+                  <Wallet className="h-6 w-6 text-success" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-heading text-sm font-bold group-hover:text-success transition-colors">Adicionar Saldo</h3>
+                  <p className="text-xs text-muted-foreground">Recarregar sua conta</p>
+                </div>
+                <ArrowRight className="h-4 w-4 text-muted-foreground/30 group-hover:text-success transition-colors" />
+              </CardContent>
+            </Card>
+          </Link>
+          <Link to="/orders" className="group">
+            <Card className="border-0 shadow-card hover-scale cursor-pointer">
+              <CardContent className="p-5 flex items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-warning/12">
+                  <Package className="h-6 w-6 text-warning" />
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-heading text-sm font-bold group-hover:text-warning transition-colors">Meus Pedidos</h3>
+                  <p className="text-xs text-muted-foreground">Ver histórico de pedidos</p>
+                </div>
+                <ArrowRight className="h-4 w-4 text-muted-foreground/30 group-hover:text-warning transition-colors" />
+              </CardContent>
+            </Card>
+          </Link>
         </div>
       </div>
     </DashboardLayout>
@@ -164,7 +279,7 @@ const Index = () => {
 
 /* ─── Landing page for unauthenticated visitors ─── */
 import { Layout } from '@/components/Layout';
-import { Zap, Shield, Headphones, Smartphone, Hash, Send, Unlock, Clock, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Shield, Headphones, Smartphone as SmartphoneLanding, Hash, Send, Unlock, Loader2, ChevronLeft, ChevronRight } from 'lucide-react';
 
 interface ServiceCard {
   id: string;
@@ -335,7 +450,7 @@ const LandingPage = () => {
   ];
 
   const steps = [
-    { icon: Smartphone, title: t('landing.how.step1'), desc: t('landing.how.step1.desc'), num: '1' },
+    { icon: SmartphoneLanding, title: t('landing.how.step1'), desc: t('landing.how.step1.desc'), num: '1' },
     { icon: Hash, title: t('landing.how.step2'), desc: t('landing.how.step2.desc'), num: '2' },
     { icon: Send, title: t('landing.how.step3'), desc: t('landing.how.step3.desc'), num: '3' },
     { icon: Unlock, title: t('landing.how.step4'), desc: t('landing.how.step4.desc'), num: '4' },
