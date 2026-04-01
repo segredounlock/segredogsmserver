@@ -47,24 +47,24 @@ export const AdminLogs = () => {
   const errorCount = logs.filter(l => l.status === 'ERROR').length;
 
   const stats = [
-    { icon: Activity, label: 'Total de Logs', value: String(logs.length), color: 'hsl(var(--primary))', bgColor: 'hsl(var(--primary) / 0.12)' },
-    { icon: CheckCircle, label: 'Sucesso', value: String(successCount), color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
-    { icon: AlertTriangle, label: 'Erros', value: String(errorCount), color: 'hsl(var(--destructive))', bgColor: 'hsl(var(--destructive) / 0.12)' },
-    { icon: FileText, label: 'Auditoria', value: String(audit.length), color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
+    { icon: Activity, label: t('adminLogs.totalLogs'), value: String(logs.length), color: 'hsl(var(--primary))', bgColor: 'hsl(var(--primary) / 0.12)' },
+    { icon: CheckCircle, label: t('adminLogs.success'), value: String(successCount), color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
+    { icon: AlertTriangle, label: t('adminLogs.errors'), value: String(errorCount), color: 'hsl(var(--destructive))', bgColor: 'hsl(var(--destructive) / 0.12)' },
+    { icon: FileText, label: t('adminLogs.audit'), value: String(audit.length), color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
   ];
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-heading text-2xl font-bold md:text-3xl">Logs & Auditoria</h1>
-        <p className="text-sm text-muted-foreground mt-1">Acompanhe ações do sistema e alterações</p>
+        <h1 className="font-heading text-2xl font-bold md:text-3xl">{t('adminLogs.title')}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{t('adminLogs.subtitle')}</p>
       </div>
       <InfoCard
-        title="Logs do Sistema"
+        title={t('adminLogs.infoTitle')}
         color="cyan"
         lines={[
-          '📋 <strong>Monitoramento:</strong> Todos os eventos de API, sincronizações e erros são registrados automaticamente.',
-          '🔎 <strong>Auditoria:</strong> Alterações em dados críticos ficam no trail de auditoria com antes/depois.',
+          '📋 <strong>' + t('adminLogs.totalLogs') + '</strong>',
+          '🔎 <strong>' + t('adminLogs.audit') + '</strong>',
         ]}
       />
 
