@@ -1,27 +1,19 @@
-import { Moon, Sun } from 'lucide-react';
+import { Sun, Moon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useEffect, useState } from 'react';
+import { getBrazilHour } from '@/lib/brazil-time';
 
 export const ThemeToggle = () => {
-  const [dark, setDark] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return localStorage.getItem('theme') === 'dark' ||
-      (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
-  });
+  const hour = getBrazilHour();
+  const isDaytime = hour >= 6 && hour < 18;
 
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    localStorage.setItem('theme', dark ? 'dark' : 'light');
-  }, [dark]);
-
+  // Always dark mode — icon just reflects time of day
   return (
     <Button
       variant="ghost"
       size="sm"
-      onClick={() => setDark(!dark)}
-      className="gap-1.5 text-muted-foreground hover:text-foreground"
+      className="gap-1.5 text-muted-foreground hover:text-foreground pointer-events-none"
     >
-      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      {isDaytime ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
     </Button>
   );
 };
