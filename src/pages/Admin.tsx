@@ -11,6 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Navigate } from 'react-router-dom';
+import { parseDhruFusionError } from '@/lib/dhrufusionErrors';
 
 const Admin = () => {
   const { t } = useLanguage();
@@ -20,12 +21,15 @@ const Admin = () => {
     queryKey: ['admin', 'account'],
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke('dhrufusion-account');
-      if (error) throw error;
-      if (data?.ip_issue) throw { ip_issue: true, message: data.error };
+      if (error) {
+        const parsed = await parseDhruFusionError(error);
+        throw parsed;
+      }
       return data;
     },
     enabled: !!user && isAdmin,
     retry: false,
+    refetchOnWindowFocus: false,
   });
 
   const { data: allOrders = [], isLoading: ordersLoading } = useQuery({
@@ -59,6 +63,7 @@ const Admin = () => {
     completed: 'bg-success/10 text-success border-success/20',
   };
 
+  const dhruError = accountError as { message?: string; ipIssue?: boolean } | null;
   const balance = accountInfo?.BALANCE || accountInfo?.balance || '—';
   const pendingCount = allOrders.filter((o: any) => o.status === 'pending').length;
   const completedCount = allOrders.filter((o: any) => o.status === 'completed').length;
@@ -78,13 +83,21 @@ const Admin = () => {
           <p className="text-sm text-muted-foreground mt-1">Home / Admin</p>
         </div>
 
-        {(accountError as any)?.ip_issue && (
+        {dhruError?.ipIssue && (
           <Alert variant="destructive" className="border-destructive/30 bg-destructive/5">
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>DhruFusion — IP não autorizado</AlertTitle>
             <AlertDescription>
-              O IP do servidor mudou. Acesse o painel DhruFusion → Perfil → API Access e clique em <strong>"Restabelecer/Renovar"</strong> para resetar o IP, depois recarregue esta página.
+              O backend recebeu <strong>{dhruError.message}</strong>. Acesse o painel DhruFusion → Perfil → API Access e clique em <strong>“Restabelecer/Renovar”</strong>, depois recarregue esta página.
             </AlertDescription>
+          </Alert>
+        )}
+
+        {dhruError && !dhruError.ipIssue && (
+          <Alert variant="destructive" className="border-destructive/30 bg-destructive/5">
+            <AlertTriangle className="h-4 w-4" />
+            <AlertTitle>Falha ao consultar DhruFusion</AlertTitle>
+            <AlertDescription>{dhruError.message}</AlertDescription>
           </Alert>
         )}
 
