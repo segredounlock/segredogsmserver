@@ -1,11 +1,209 @@
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { Layout } from '@/components/Layout';
-import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
+import { DashboardLayout } from '@/components/DashboardLayout';
 import { Card, CardContent } from '@/components/ui/card';
-import { Zap, Shield, Headphones, DollarSign, Smartphone, Hash, Send, Unlock } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Users, DollarSign, Eye, ShoppingCart, TrendingUp, TrendingDown, ArrowRight } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, Legend } from 'recharts';
+
+const earningsData = [
+  { name: 'Mon', earnings: 4000, orders: 400 },
+  { name: 'Tue', earnings: 3000, orders: 600 },
+  { name: 'Wed', earnings: 5000, orders: 800 },
+  { name: 'Thu', earnings: 4500, orders: 500 },
+  { name: 'Fri', earnings: 6000, orders: 900 },
+  { name: 'Sat', earnings: 3500, orders: 300 },
+  { name: 'Sun', earnings: 5500, orders: 700 },
+];
+
+const trafficData = [
+  { name: 'Mon', direct: 24000, referral: 18000, organic: 12000 },
+  { name: 'Tue', direct: 22000, referral: 19000, organic: 10000 },
+  { name: 'Wed', direct: 25000, referral: 17000, organic: 11000 },
+  { name: 'Thu', direct: 23000, referral: 20000, organic: 13000 },
+  { name: 'Fri', direct: 21000, referral: 18000, organic: 15000 },
+  { name: 'Sat', direct: 26000, referral: 16000, organic: 14000 },
+  { name: 'Sun', direct: 24000, referral: 19000, organic: 16000 },
+];
 
 const Index = () => {
+  const { t } = useLanguage();
+  const { user, loading } = useAuth();
+
+  // If not logged in, show landing page
+  if (!loading && !user) {
+    return <LandingPage />;
+  }
+
+  const stats = [
+    {
+      icon: Users,
+      value: '475',
+      label: t('admin.customers'),
+      color: 'hsl(var(--stat-orange))',
+      bgColor: 'hsl(var(--stat-orange) / 0.12)',
+    },
+    {
+      icon: DollarSign,
+      value: '$37,564',
+      label: t('admin.revenue'),
+      color: 'hsl(var(--stat-green))',
+      bgColor: 'hsl(var(--stat-green) / 0.12)',
+    },
+    {
+      icon: Eye,
+      value: '548,372',
+      label: 'Total Visitors',
+      color: 'hsl(var(--stat-teal))',
+      bgColor: 'hsl(var(--stat-teal) / 0.12)',
+    },
+    {
+      icon: ShoppingCart,
+      value: '3,819',
+      label: 'Total Sales',
+      color: 'hsl(var(--stat-pink))',
+      bgColor: 'hsl(var(--stat-pink) / 0.12)',
+    },
+  ];
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6">
+        {/* Welcome */}
+        <div>
+          <h1 className="font-heading text-2xl font-bold md:text-3xl">
+            {t('landing.hero.subtitle')} 👋
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">Home / Dashboard</p>
+        </div>
+
+        {/* Stats Grid */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {stats.map((stat, i) => (
+            <Card key={i} className="border-0 shadow-sm">
+              <CardContent className="flex items-center gap-4 p-5">
+                <div
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
+                  style={{ backgroundColor: stat.bgColor }}
+                >
+                  <stat.icon className="h-6 w-6" style={{ color: stat.color }} />
+                </div>
+                <div>
+                  <p className="font-heading text-2xl font-bold">{stat.value}</p>
+                  <p className="text-xs text-muted-foreground">{stat.label}</p>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        {/* Charts */}
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* Earnings Chart */}
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="font-heading text-lg font-semibold">Earnings</h3>
+              </div>
+              <ResponsiveContainer width="100%" height={280}>
+                <BarChart data={earningsData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--card))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Legend />
+                  <Bar dataKey="earnings" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="orders" fill="hsl(var(--stat-orange))" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          {/* Traffic Chart */}
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-5">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="font-heading text-lg font-semibold">Traffic</h3>
+              </div>
+              <div className="grid grid-cols-3 gap-4 mb-4">
+                <div className="text-center">
+                  <p className="text-xs text-primary font-medium">Direct</p>
+                  <p className="font-heading text-xl font-bold">524K</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-xs font-medium" style={{ color: 'hsl(var(--stat-green))' }}>Referral</p>
+                  <p className="font-heading text-xl font-bold">86K</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-xs font-medium" style={{ color: 'hsl(var(--stat-orange))' }}>Organic</p>
+                  <p className="font-heading text-xl font-bold">241K</p>
+                </div>
+              </div>
+              <ResponsiveContainer width="100%" height={220}>
+                <LineChart data={trafficData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--card))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px',
+                      fontSize: '12px',
+                    }}
+                  />
+                  <Line type="monotone" dataKey="direct" stroke="hsl(var(--primary))" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="referral" stroke="hsl(var(--stat-green))" strokeWidth={2} dot={false} />
+                  <Line type="monotone" dataKey="organic" stroke="hsl(var(--stat-orange))" strokeWidth={2} dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-5">
+              <h3 className="font-heading text-lg font-semibold mb-4">{t('services.title')}</h3>
+              <p className="text-sm text-muted-foreground mb-4">{t('services.subtitle')}</p>
+              <Button asChild size="sm">
+                <Link to="/services" className="gap-2">
+                  {t('landing.hero.cta')} <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+          <Card className="border-0 shadow-sm">
+            <CardContent className="p-5">
+              <h3 className="font-heading text-lg font-semibold mb-4">{t('orders.title')}</h3>
+              <p className="text-sm text-muted-foreground mb-4">{t('orders.subtitle')}</p>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/orders" className="gap-2">
+                  {t('landing.hero.cta2')} <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+/* ─── Landing page for unauthenticated visitors ─── */
+import { Layout } from '@/components/Layout';
+import { Zap, Shield, Headphones, Smartphone, Hash, Send, Unlock } from 'lucide-react';
+
+const LandingPage = () => {
   const { t } = useLanguage();
 
   const features = [
@@ -41,10 +239,10 @@ const Index = () => {
             </p>
             <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center animate-fade-in" style={{ animationDelay: '0.2s' }}>
               <Button size="lg" className="text-base px-8" asChild>
-                <Link to="/services">{t('landing.hero.cta')}</Link>
+                <Link to="/login">{t('nav.login')}</Link>
               </Button>
               <Button size="lg" variant="outline" className="text-base px-8" asChild>
-                <Link to="/orders">{t('landing.hero.cta2')}</Link>
+                <Link to="/signup">{t('nav.signup')}</Link>
               </Button>
             </div>
           </div>
@@ -106,7 +304,7 @@ const Index = () => {
             {t('landing.hero.description')}
           </p>
           <Button size="lg" variant="secondary" className="text-base px-8" asChild>
-            <Link to="/services">{t('landing.hero.cta')}</Link>
+            <Link to="/signup">{t('nav.signup')}</Link>
           </Button>
         </div>
       </section>

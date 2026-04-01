@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
+import { DashboardLayout } from '@/components/DashboardLayout';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,7 +35,6 @@ const Services = () => {
         method: 'GET',
       });
       if (error) throw error;
-      // DhruFusion returns services as an array or object
       const list = Array.isArray(data) ? data : data?.LIST || data?.list || [];
       return list as DhruService[];
     },
@@ -74,7 +74,7 @@ const Services = () => {
   };
 
   const ServiceCard = ({ service, type }: { service: DhruService; type: 'imei' | 'file' }) => (
-    <Card className="hover:shadow-md transition-shadow">
+    <Card className="border-0 shadow-sm hover:shadow-md transition-shadow">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
           <Badge variant="secondary" className="text-xs">{service.GROUP_NAME || 'General'}</Badge>
@@ -93,7 +93,6 @@ const Services = () => {
     </Card>
   );
 
-  // Fallback mock data for non-authenticated view
   const mockImeiServices: DhruService[] = [
     { SERVICE_ID: '1', SERVICE_NAME: 'iPhone Factory Unlock - AT&T', CREDIT: '25', TIME: '1-3 days', GROUP_NAME: 'Apple' },
     { SERVICE_ID: '2', SERVICE_NAME: 'Samsung Unlock - T-Mobile', CREDIT: '15', TIME: '1-24 hours', GROUP_NAME: 'Samsung' },
@@ -109,65 +108,65 @@ const Services = () => {
   const displayFile = user ? fileServices : mockFileServices;
   const isLoading = user ? (loadingImei || loadingFile) : false;
 
-  return (
-    <Layout>
-      <div className="container py-12">
-        <div className="mb-8 text-center">
-          <h1 className="font-heading text-3xl font-bold md:text-4xl">{t('services.title')}</h1>
-          <p className="mt-2 text-muted-foreground">{t('services.subtitle')}</p>
-        </div>
-
-        <div className="mx-auto mb-8 max-w-md">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder={t('services.search')}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-        </div>
-
-        {isLoading ? (
-          <div className="flex justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        ) : (
-          <Tabs defaultValue="imei" className="mx-auto max-w-4xl">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="imei" className="gap-2">
-                <Smartphone className="h-4 w-4" />
-                {t('services.imei')}
-              </TabsTrigger>
-              <TabsTrigger value="file" className="gap-2">
-                <FileText className="h-4 w-4" />
-                {t('services.file')}
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="imei" className="mt-6">
-              {filterServices(displayImei).length > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {filterServices(displayImei).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} type="imei" />)}
-                </div>
-              ) : (
-                <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
-              )}
-            </TabsContent>
-            <TabsContent value="file" className="mt-6">
-              {filterServices(displayFile).length > 0 ? (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {filterServices(displayFile).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} type="file" />)}
-                </div>
-              ) : (
-                <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
-              )}
-            </TabsContent>
-          </Tabs>
-        )}
+  const content = (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-heading text-2xl font-bold md:text-3xl">{t('services.title')}</h1>
+        <p className="text-sm text-muted-foreground mt-1">{t('services.subtitle')}</p>
       </div>
-    </Layout>
+
+      <div className="max-w-md">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder={t('services.search')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-10 bg-muted/50 border-0"
+          />
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div className="flex justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+      ) : (
+        <Tabs defaultValue="imei">
+          <TabsList>
+            <TabsTrigger value="imei" className="gap-2">
+              <Smartphone className="h-4 w-4" />
+              {t('services.imei')}
+            </TabsTrigger>
+            <TabsTrigger value="file" className="gap-2">
+              <FileText className="h-4 w-4" />
+              {t('services.file')}
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="imei" className="mt-6">
+            {filterServices(displayImei).length > 0 ? (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {filterServices(displayImei).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} type="imei" />)}
+              </div>
+            ) : (
+              <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
+            )}
+          </TabsContent>
+          <TabsContent value="file" className="mt-6">
+            {filterServices(displayFile).length > 0 ? (
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {filterServices(displayFile).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} type="file" />)}
+              </div>
+            ) : (
+              <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
+            )}
+          </TabsContent>
+        </Tabs>
+      )}
+    </div>
   );
+
+  return user ? <DashboardLayout>{content}</DashboardLayout> : <Layout><div className="container py-12">{content}</div></Layout>;
 };
 
 export default Services;
