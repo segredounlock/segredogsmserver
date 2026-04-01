@@ -16,6 +16,7 @@ const statusBadge = (status: string) => {
 };
 
 export const AdminLogs = () => {
+  const { t } = useLanguage();
   const { data: logs = [], isLoading: logsLoading } = useQuery({
     queryKey: ['admin', 'system_logs'],
     queryFn: async () => {
