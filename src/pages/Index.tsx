@@ -11,7 +11,8 @@ import { AnimatedCounter } from '@/components/AnimatedCounter';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Users, DollarSign, Eye, ShoppingCart, ArrowRight, Package, Wallet, Store, Zap, Clock, Star, Calendar, Ticket } from 'lucide-react';
+import { Users, DollarSign, Eye, ArrowRight, Wallet, Store, Zap, Clock, Star, Calendar, Ticket } from 'lucide-react';
+import { AnimatedPackage, AnimatedShoppingBag, AnimatedWallet, AnimatedTrophy } from '@/components/animated/AnimatedIcons';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -72,10 +73,10 @@ const Index = () => {
   const displayName = getDisplayName(user);
 
   const statCards = [
-    { icon: ShoppingCart, value: stats.total, label: 'Total de Pedidos', color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
-    { icon: Package, value: stats.pending, label: 'Pendentes', color: 'hsl(var(--stat-pink))', bgColor: 'hsl(var(--stat-pink) / 0.12)' },
-    { icon: Eye, value: stats.processing, label: 'Processando', color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
-    { icon: DollarSign, value: stats.completed, label: 'Concluídos', color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
+    { animatedIcon: <AnimatedShoppingBag size={24} />, value: stats.total, label: 'Total de Pedidos', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
+    { animatedIcon: <AnimatedPackage size={24} />, value: stats.pending, label: 'Pendentes', bgColor: 'hsl(var(--stat-pink) / 0.12)' },
+    { animatedIcon: <AnimatedWallet size={24} />, value: stats.processing, label: 'Processando', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
+    { animatedIcon: <AnimatedTrophy size={24} />, value: stats.completed, label: 'Concluídos', bgColor: 'hsl(var(--stat-green) / 0.12)' },
   ];
 
   return (
@@ -225,15 +226,15 @@ const Index = () => {
         {/* Stats Row — 3 columns */}
         <div className="grid grid-cols-3 gap-3">
           {[
-            { icon: Package, label: 'Produtos', value: stats.total, color: 'text-primary', bg: 'bg-primary/10' },
-            { icon: ShoppingCart, label: 'Compras', value: stats.completed, color: 'text-success', bg: 'bg-success/10' },
-            { icon: Star, label: 'Pontos', value: 10, color: 'text-warning', bg: 'bg-warning/10' },
+            { animatedIcon: <AnimatedPackage size={24} />, label: 'Produtos', value: stats.total, bg: 'bg-primary/10' },
+            { animatedIcon: <AnimatedShoppingBag size={24} />, label: 'Compras', value: stats.completed, bg: 'bg-success/10' },
+            { animatedIcon: <AnimatedTrophy size={24} />, label: 'Pontos', value: 10, bg: 'bg-warning/10' },
           ].map((item, i) => (
             <motion.div key={i} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 + i * 0.08 }}>
               <Card className="border-0 shadow-card">
                 <CardContent className="flex flex-col items-center gap-2 p-4">
                   <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${item.bg}`}>
-                    <item.icon className={`h-5 w-5 ${item.color}`} />
+                    {item.animatedIcon}
                   </div>
                   <p className="font-heading text-lg font-bold"><AnimatedCounter value={item.value} /></p>
                   <p className="text-[10px] text-muted-foreground">{item.label}</p>
@@ -248,7 +249,7 @@ const Index = () => {
           {[
             { icon: Store, label: 'Loja', desc: 'Ver serviços', url: '/services', color: 'text-primary', bg: 'bg-primary/10' },
             { icon: Wallet, label: 'Saldo', desc: 'Adicionar', url: '/balance', color: 'text-success', bg: 'bg-success/10' },
-            { icon: Package, label: 'Pedidos', desc: 'Histórico', url: '/orders', color: 'text-warning', bg: 'bg-warning/10' },
+            { icon: Clock, label: 'Pedidos', desc: 'Histórico', url: '/orders', color: 'text-warning', bg: 'bg-warning/10' },
             { icon: Zap, label: 'Suporte', desc: 'Ajuda', url: '/support', color: 'text-cyan-400', bg: 'bg-cyan-400/10' },
           ].map((item, i) => (
             <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + i * 0.05 }} whileTap={{ scale: 0.97 }}>

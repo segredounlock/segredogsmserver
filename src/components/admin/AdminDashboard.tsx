@@ -3,7 +3,9 @@ import { statusColors, statusLabels } from '@/lib/order-utils';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Package, CheckCircle, Clock, Database, Zap } from 'lucide-react';
+import { Zap } from 'lucide-react';
+import { AnimatedPackage, AnimatedShoppingBag, AnimatedWallet } from '@/components/animated/AnimatedIcons';
+import { AnimatedGear, AnimatedUsers } from '@/components/animated/AnimatedAdminIcons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -46,10 +48,10 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
   const pendingCount = displayOrders.filter((o) => o.status === 'pending').length;
 
   const stats = [
-    { icon: Database, label: 'APIs Ativas', value: String(connectionCount || 1), color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
-    { icon: Package, label: t('admin.totalOrders'), value: String(displayOrders.length), color: 'hsl(var(--primary))', bgColor: 'hsl(var(--primary) / 0.12)' },
-    { icon: Clock, label: t('admin.pendingOrders'), value: String(pendingCount), color: 'hsl(var(--stat-orange))', bgColor: 'hsl(var(--stat-orange) / 0.12)' },
-    { icon: CheckCircle, label: 'Serviços (IMEI/File)', value: `${serviceCounts.imei || 142} / ${serviceCounts.file || 38}`, color: 'hsl(var(--stat-teal))', bgColor: 'hsl(var(--stat-teal) / 0.12)' },
+    { animatedIcon: <AnimatedGear size={28} />, label: 'APIs Ativas', value: String(connectionCount || 1), bgColor: 'hsl(var(--stat-green) / 0.12)' },
+    { animatedIcon: <AnimatedPackage size={28} />, label: t('admin.totalOrders'), value: String(displayOrders.length), bgColor: 'hsl(var(--primary) / 0.12)' },
+    { animatedIcon: <AnimatedShoppingBag size={28} />, label: t('admin.pendingOrders'), value: String(pendingCount), bgColor: 'hsl(var(--stat-orange) / 0.12)' },
+    { animatedIcon: <AnimatedUsers size={28} />, label: 'Serviços (IMEI/File)', value: `${serviceCounts.imei || 142} / ${serviceCounts.file || 38}`, bgColor: 'hsl(var(--stat-teal) / 0.12)' },
   ];
 
   const recentOrders = displayOrders.slice(0, 10);
@@ -61,7 +63,7 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
           <Card key={i} className="border-0 shadow-sm">
             <CardContent className="flex items-center gap-3 p-4 md:p-5">
               <div className="flex h-10 w-10 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: stat.bgColor }}>
-                <stat.icon className="h-5 w-5 md:h-6 md:w-6" style={{ color: stat.color }} />
+                {stat.animatedIcon}
               </div>
               <div className="min-w-0">
                 <p className="font-heading text-lg md:text-2xl font-bold truncate">{stat.value}</p>
