@@ -32,6 +32,8 @@ import {
   FileText,
   Crown,
   Heart,
+  User,
+  PieChart,
 } from 'lucide-react';
 import {
   Sidebar,
