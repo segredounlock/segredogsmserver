@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   RefreshCw, AlertTriangle, Plus, Trash2, Eye, EyeOff, Copy,
-  CheckCircle, Loader2, Server, Wifi, WifiOff, Settings2
+  CheckCircle, Loader2, Server, Wifi, WifiOff, Settings2, Pencil
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -34,11 +34,12 @@ export const AdminApiSettings = () => {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showAddDialog, setShowAddDialog] = useState(false);
+  const [editingConn, setEditingConn] = useState<Connection | null>(null);
   const [testingId, setTestingId] = useState<string | null>(null);
   const [syncingId, setSyncingId] = useState<string | null>(null);
   const [visibleKeys, setVisibleKeys] = useState<Set<string>>(new Set());
 
-  // Form state for new connection
+  // Form state for new/edit connection
   const [newConn, setNewConn] = useState({ name: '', api_url: '', username: '', api_key: '' });
 
   // Fetch connections
@@ -93,6 +94,38 @@ export const AdminApiSettings = () => {
       toast({ title: 'Erro', description: err.message, variant: 'destructive' });
     },
   });
+
+  // Edit connection
+  const editMutation = useMutation({
+    mutationFn: async (conn: typeof newConn & { id: string }) => {
+      const { error } = await supabase.from('api_connections').update({
+        name: conn.name,
+        api_url: conn.api_url,
+        username: conn.username,
+        api_key: conn.api_key,
+      }).eq('id', conn.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['api_connections'] });
+      setNewConn({ name: '', api_url: '', username: '', api_key: '' });
+      setEditingConn(null);
+      toast({ title: 'Conexão atualizada!' });
+    },
+    onError: (err: any) => {
+      toast({ title: 'Erro', description: err.message, variant: 'destructive' });
+    },
+  });
+
+  const openEdit = (conn: Connection) => {
+    setEditingConn(conn);
+    setNewConn({ name: conn.name, api_url: conn.api_url, username: conn.username, api_key: conn.api_key });
+  };
+
+  const closeEditDialog = () => {
+    setEditingConn(null);
+    setNewConn({ name: '', api_url: '', username: '', api_key: '' });
+  };
 
   // Delete connection
   const deleteMutation = useMutation({
@@ -345,6 +378,9 @@ export const AdminApiSettings = () => {
                       >
                         <Trash2 className="h-3 w-3" />
                       </Button>
+                      <Button variant="outline" size="sm" onClick={() => openEdit(conn)}>
+                        <Pencil className="h-3 w-3 mr-1" /> Editar
+                      </Button>
                       <Button variant="outline" size="sm" onClick={() => testConnection(conn.id)} disabled={isTesting}>
                         {isTesting ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <CheckCircle className="h-3 w-3 mr-1" />}
                         Testar
@@ -361,6 +397,41 @@ export const AdminApiSettings = () => {
           })}
         </div>
       )}
+
+      {/* Edit Dialog */}
+      <Dialog open={!!editingConn} onOpenChange={(open) => { if (!open) closeEditDialog(); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Editar Conexão</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 pt-4">
+            <div className="space-y-2">
+              <Label>Nome</Label>
+              <Input value={newConn.name} onChange={e => setNewConn({ ...newConn, name: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>URL da API</Label>
+              <Input value={newConn.api_url} onChange={e => setNewConn({ ...newConn, api_url: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>Username</Label>
+              <Input value={newConn.username} onChange={e => setNewConn({ ...newConn, username: e.target.value })} />
+            </div>
+            <div className="space-y-2">
+              <Label>API Key</Label>
+              <Input value={newConn.api_key} onChange={e => setNewConn({ ...newConn, api_key: e.target.value })} />
+            </div>
+            <Button
+              className="w-full"
+              onClick={() => editingConn && editMutation.mutate({ ...newConn, id: editingConn.id })}
+              disabled={!newConn.name || !newConn.api_url || !newConn.username || !newConn.api_key || editMutation.isPending}
+            >
+              {editMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Pencil className="h-4 w-4 mr-2" />}
+              Salvar Alterações
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
