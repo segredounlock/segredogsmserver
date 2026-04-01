@@ -72,16 +72,8 @@ export function AppSidebar() {
   const isActive = (path: string) =>
     path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
 
-  const initials = user?.user_metadata?.full_name
-    ? user.user_metadata.full_name
-        .split(' ')
-        .map((n: string) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2)
-    : user?.email?.slice(0, 2).toUpperCase() || 'U';
-
-  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'User';
+  const initials = getUserInitials(user);
+  const displayName = getDisplayName(user);
 
   const renderMenuGroup = (items: MenuItem[], startIndex: number) => (
     <SidebarMenu>

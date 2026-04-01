@@ -113,14 +113,7 @@ export function AdminSidebar() {
   const isActive = (path: string) =>
     path === '/admin' ? location.pathname === '/admin' : location.pathname.startsWith(path);
 
-  const initials = user?.user_metadata?.full_name
-    ? user.user_metadata.full_name
-        .split(' ')
-        .map((n: string) => n[0])
-        .join('')
-        .toUpperCase()
-        .slice(0, 2)
-    : user?.email?.slice(0, 2).toUpperCase() || 'A';
+  const initials = getUserInitials(user, 'A');
 
   const renderMenuGroup = (items: MenuItem[], startIndex: number) => (
     <SidebarMenu>
