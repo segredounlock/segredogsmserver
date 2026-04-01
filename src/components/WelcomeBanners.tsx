@@ -1,46 +1,97 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertTriangle, MessageCircle, X } from 'lucide-react';
+import { AlertTriangle, MessageCircle, X, Rocket } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
-interface Banner {
+export interface BannerConfig {
   id: string;
-  icon: typeof AlertTriangle;
+  enabled: boolean;
+  icon: 'warning' | 'chat' | 'rocket';
   title: string;
   message: string;
-  borderColor: string;
-  accentBar: string;
-  bgGlow: string;
-  iconColor: string;
+  accentColor: 'yellow' | 'cyan' | 'green' | 'red' | 'purple';
 }
 
-const banners: Banner[] = [
+// Default banners — admin can override via localStorage
+const defaultBanners: BannerConfig[] = [
   {
     id: 'maintenance-info',
-    icon: AlertTriangle,
-    title: 'Manutenção Programada',
-    message: 'Alguns serviços Samsung podem ter atraso nas próximas 2h. Pedimos desculpas!',
-    borderColor: 'border-warning/30',
-    accentBar: 'bg-gradient-to-r from-warning to-warning/50',
-    bgGlow: 'bg-warning/5',
-    iconColor: 'text-warning',
+    enabled: true,
+    icon: 'warning',
+    title: 'Mercado VIP em Atualização',
+    message: 'Alguns produtos do Mercado VIP ainda não estão disponíveis para compra pois estamos preparando tudo para você. Tenha paciência que em breve tudo estará pronto! 🚀',
+    accentColor: 'yellow',
   },
   {
     id: 'support-info',
-    icon: MessageCircle,
-    title: 'Suporte 24/7',
-    message: 'Precisa de ajuda? Nosso suporte está disponível via chat ou ticket a qualquer momento.',
-    borderColor: 'border-sky-400/30',
-    accentBar: 'bg-gradient-to-r from-sky-400 to-sky-400/50',
-    bgGlow: 'bg-sky-400/5',
-    iconColor: 'text-sky-400',
+    enabled: true,
+    icon: 'chat',
+    title: 'Canal de Suporte',
+    message: 'O suporte é feito exclusivamente pelo Chat Geral ou abrindo um Ticket na aba de Suporte. Não envie mensagens privadas — utilize os canais oficiais para ser atendido mais rápido!',
+    accentColor: 'cyan',
   },
 ];
 
+const iconMap = {
+  warning: AlertTriangle,
+  chat: MessageCircle,
+  rocket: Rocket,
+};
+
+const colorMap = {
+  yellow: {
+    border: 'border-yellow-500/30',
+    accent: 'bg-gradient-to-r from-yellow-500 to-yellow-500/50',
+    iconBg: 'bg-yellow-500/15',
+    iconColor: 'text-yellow-500',
+  },
+  cyan: {
+    border: 'border-cyan-400/30',
+    accent: 'bg-gradient-to-r from-cyan-400 to-cyan-400/50',
+    iconBg: 'bg-cyan-400/15',
+    iconColor: 'text-cyan-400',
+  },
+  green: {
+    border: 'border-emerald-400/30',
+    accent: 'bg-gradient-to-r from-emerald-400 to-emerald-400/50',
+    iconBg: 'bg-emerald-400/15',
+    iconColor: 'text-emerald-400',
+  },
+  red: {
+    border: 'border-red-400/30',
+    accent: 'bg-gradient-to-r from-red-400 to-red-400/50',
+    iconBg: 'bg-red-400/15',
+    iconColor: 'text-red-400',
+  },
+  purple: {
+    border: 'border-purple-400/30',
+    accent: 'bg-gradient-to-r from-purple-400 to-purple-400/50',
+    iconBg: 'bg-purple-400/15',
+    iconColor: 'text-purple-400',
+  },
+};
+
+export const getBannerConfig = (): BannerConfig[] => {
+  try {
+    const stored = localStorage.getItem('admin-banners');
+    if (stored) return JSON.parse(stored);
+  } catch {}
+  return defaultBanners;
+};
+
+export const saveBannerConfig = (banners: BannerConfig[]) => {
+  localStorage.setItem('admin-banners', JSON.stringify(banners));
+};
+
 export const WelcomeBanners = () => {
   const [dismissed, setDismissed] = useState<Set<string>>(() => {
-    const stored = sessionStorage.getItem('dismissed-banners');
-    return stored ? new Set(JSON.parse(stored)) : new Set();
+    try {
+      const stored = sessionStorage.getItem('dismissed-banners');
+      return stored ? new Set(JSON.parse(stored)) : new Set();
+    } catch { return new Set(); }
   });
+
+  const banners = getBannerConfig().filter(b => b.enabled);
 
   const dismiss = (id: string) => {
     const next = new Set(dismissed);
@@ -53,31 +104,62 @@ export const WelcomeBanners = () => {
   if (visible.length === 0) return null;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <AnimatePresence>
-        {visible.map(b => (
-          <motion.div
-            key={b.id}
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, height: 0, marginBottom: 0 }}
-            transition={{ duration: 0.3 }}
-            className={`relative overflow-hidden rounded-lg border ${b.borderColor} bg-card`}
-          >
-            <div className={`absolute top-0 left-0 right-0 h-0.5 ${b.accentBar}`} />
-            <div className={`absolute inset-0 ${b.bgGlow}`} />
-            <div className="relative flex items-start gap-3 p-3">
-              <b.icon className={`h-5 w-5 shrink-0 mt-0.5 ${b.iconColor}`} />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium">{b.title}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{b.message}</p>
+        {visible.map(b => {
+          const Icon = iconMap[b.icon] || AlertTriangle;
+          const colors = colorMap[b.accentColor] || colorMap.yellow;
+          return (
+            <motion.div
+              key={b.id}
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+              transition={{ duration: 0.3 }}
+              className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card`}
+            >
+              {/* Accent bar top */}
+              <div className={`absolute top-0 left-0 right-0 h-0.5 ${colors.accent}`} />
+              {/* Accent bar left */}
+              <div className={`absolute top-0 left-0 bottom-0 w-0.5 ${colors.accent}`} />
+
+              <div className="relative p-4">
+                {/* Close button */}
+                <button
+                  onClick={() => dismiss(b.id)}
+                  className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+
+                <div className="flex gap-3">
+                  {/* Icon circle */}
+                  <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${colors.iconBg}`}>
+                    <Icon className={`h-6 w-6 ${colors.iconColor}`} />
+                  </div>
+
+                  {/* Content */}
+                  <div className="flex-1 min-w-0 pr-6">
+                    <p className="text-sm font-heading font-bold">{b.title}</p>
+                    <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{b.message}</p>
+
+                    {/* "Entendi" button */}
+                    <div className="flex justify-end mt-3">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => dismiss(b.id)}
+                        className="text-xs h-7 px-4 rounded-lg"
+                      >
+                        Entendi
+                      </Button>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <button onClick={() => dismiss(b.id)} className="shrink-0 text-muted-foreground hover:text-foreground transition-colors">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </motion.div>
-        ))}
+            </motion.div>
+          );
+        })}
       </AnimatePresence>
     </div>
   );
