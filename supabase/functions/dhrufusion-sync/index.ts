@@ -235,8 +235,9 @@ Deno.serve(async (req) => {
           results.imei = rows.length;
         }
       } catch (e: any) {
-        results.errors.push(`IMEI: ${e.message}`);
+        if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`IMEI: ${e.message}`);
       }
+      if (SLOW_DELAY) await delay(SLOW_DELAY);
 
       // Sync File services
       if (syncOptions.file) try {
