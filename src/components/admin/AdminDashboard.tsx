@@ -4,6 +4,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Zap } from 'lucide-react';
+import { InfoCard } from '@/components/ui/info-card';
 import { AnimatedPackage, AnimatedShoppingBag, AnimatedWallet } from '@/components/animated/AnimatedIcons';
 import { AnimatedGear, AnimatedUsers } from '@/components/animated/AnimatedAdminIcons';
 import { Skeleton } from '@/components/ui/skeleton';
