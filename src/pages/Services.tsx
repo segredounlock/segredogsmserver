@@ -165,10 +165,12 @@ const Services = () => {
     { id: '101', service_type: 'file', external_id: '101', name: 'Samsung FRP Remove', credit: 20, group_name: 'Samsung', extra_data: { TIME: '1-24 hours' } },
   ];
   const mockRemote: CachedService[] = [];
+  const mockRental: CachedService[] = [];
 
   const displayImei = user ? imeiServices : mockImei;
   const displayFile = user ? fileServices : mockFile;
   const displayRemote = user ? remoteServices : mockRemote;
+  const displayRental = user ? rentalServices : mockRental;
   const showLoading = user && isLoading;
 
   const content = (
