@@ -233,6 +233,7 @@ Deno.serve(async (req) => {
 
           await adminClient.from('cached_services').insert(rows);
           results.imei = rows.length;
+          for (const r of rows) results.services.push({ type: 'IMEI', name: r.name, credit: r.credit });
         }
       } catch (e: any) {
         if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`IMEI: ${e.message}`);
