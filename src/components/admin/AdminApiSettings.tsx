@@ -313,7 +313,7 @@ export const AdminApiSettings = () => {
         }
       } catch (err: any) {
         const parsed = await parseDhruFusionError(err);
-        const msg = formatDhruErrorMessage(parsed.message, parsed.suggestedIp);
+        const msg = translateApiError(formatDhruErrorMessage(parsed.message, parsed.suggestedIp));
         allErrors.push(msg);
         setSyncLog(prev => [...prev, { type: 'ERROR', name: msg, credit: null }]);
       }
