@@ -12,6 +12,9 @@ import { AdminAccount } from '@/components/admin/AdminAccount';
 import { AdminReports } from '@/components/admin/AdminReports';
 import { AdminApiSettings } from '@/components/admin/AdminApiSettings';
 import { AdminPlaceholder } from '@/components/admin/AdminPlaceholder';
+import { AdminFinanceiro } from '@/components/admin/AdminFinanceiro';
+import { AdminLogs } from '@/components/admin/AdminLogs';
+import { AdminSecurity } from '@/components/admin/AdminSecurity';
 
 const Admin = () => {
   const { user, isAdmin, loading: authLoading } = useAuth();
@@ -45,22 +48,21 @@ const Admin = () => {
     <AdminLayout>
       <Routes>
         <Route index element={
-          <AdminDashboard
-            orders={allOrders}
-            ordersLoading={ordersLoading}
-          />
+          <AdminDashboard orders={allOrders} ordersLoading={ordersLoading} />
         } />
         <Route path="orders" element={
           <AdminOrders orders={allOrders} ordersLoading={ordersLoading} onRefresh={() => refetchOrders()} />
         } />
         <Route path="services" element={<AdminServices />} />
         <Route path="customers" element={<AdminCustomers />} />
+        <Route path="financeiro" element={<AdminFinanceiro />} />
         <Route path="account" element={<AdminAccount />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="api-settings" element={<AdminApiSettings />} />
+        <Route path="logs" element={<AdminLogs />} />
+        <Route path="security" element={<AdminSecurity />} />
         <Route path="retail-orders" element={<AdminPlaceholder title="Pedidos Varejo" description="Carrinho de compras e pedidos de varejo" />} />
-        <Route path="utilities" element={<AdminPlaceholder title="Utilitários" description="Ferramentas e utilitários do sistema" />} />
-        <Route path="support" element={<AdminPlaceholder title="Suporte" description="Chat e tickets de suporte" />} />
+        <Route path="support" element={<AdminPlaceholder title="Suporte / Tickets" description="Sistema de tickets e atendimento ao cliente" />} />
         <Route path="settings" element={<AdminPlaceholder title="Configurações" description="Configurações gerais do sistema" />} />
         <Route path="help" element={<AdminPlaceholder title="Ajuda" description="Documentação e tutoriais" />} />
       </Routes>
