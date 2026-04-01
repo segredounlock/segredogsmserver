@@ -676,7 +676,7 @@ export const AdminApiSettings = () => {
               {syncLogStatus === 'syncing' && <Loader2 className="h-4 w-4 animate-spin text-primary" />}
               {syncLogStatus === 'done' && <CheckCircle className="h-4 w-4 text-green-500" />}
               {syncLogStatus === 'error' && <AlertTriangle className="h-4 w-4 text-destructive" />}
-              Sync Log
+              Log de Sincronização
             </DialogTitle>
           </DialogHeader>
           <SyncLogTerminal syncLog={syncLog} syncLogStatus={syncLogStatus} />
