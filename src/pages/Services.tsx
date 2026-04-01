@@ -1,50 +1,94 @@
 import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useAuth } from '@/hooks/useAuth';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Search, Smartphone, FileText } from 'lucide-react';
+import { Search, Smartphone, FileText, Loader2 } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
-// Placeholder data — will be replaced by API calls
-const mockImeiServices = [
-  { id: '1', name: 'iPhone Factory Unlock - AT&T', price: 25, time: '1-3 days', category: 'Apple' },
-  { id: '2', name: 'Samsung Unlock - T-Mobile', price: 15, time: '1-24 hours', category: 'Samsung' },
-  { id: '3', name: 'iPhone Factory Unlock - Verizon', price: 30, time: '1-5 days', category: 'Apple' },
-  { id: '4', name: 'Motorola Unlock - All Carriers', price: 12, time: '1-12 hours', category: 'Motorola' },
-  { id: '5', name: 'LG Unlock - Sprint', price: 18, time: '1-3 days', category: 'LG' },
-  { id: '6', name: 'Huawei Unlock - All Networks', price: 10, time: '1-6 hours', category: 'Huawei' },
-];
-
-const mockFileServices = [
-  { id: '101', name: 'Samsung FRP Remove', price: 20, time: '1-24 hours', category: 'Samsung' },
-  { id: '102', name: 'iPhone iCloud Remove', price: 50, time: '3-7 days', category: 'Apple' },
-];
+interface DhruService {
+  SERVICE_ID: string;
+  SERVICE_NAME: string;
+  CREDIT: string;
+  TIME: string;
+  GROUP_NAME?: string;
+}
 
 const Services = () => {
   const { t } = useLanguage();
+  const { user } = useAuth();
   const [search, setSearch] = useState('');
 
-  const filterServices = (services: typeof mockImeiServices) =>
-    services.filter((s) => s.name.toLowerCase().includes(search.toLowerCase()));
+  const { data: imeiServices = [], isLoading: loadingImei } = useQuery({
+    queryKey: ['services', 'imei'],
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke('dhrufusion-services', {
+        body: null,
+        method: 'GET',
+      });
+      if (error) throw error;
+      // DhruFusion returns services as an array or object
+      const list = Array.isArray(data) ? data : data?.LIST || data?.list || [];
+      return list as DhruService[];
+    },
+    enabled: !!user,
+  });
 
-  const ServiceCard = ({ service }: { service: typeof mockImeiServices[0] }) => (
+  const { data: fileServices = [], isLoading: loadingFile } = useQuery({
+    queryKey: ['services', 'file'],
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke('dhrufusion-services?action=getfileservicelist', {
+        body: null,
+        method: 'GET',
+      });
+      if (error) throw error;
+      const list = Array.isArray(data) ? data : data?.LIST || data?.list || [];
+      return list as DhruService[];
+    },
+    enabled: !!user,
+  });
+
+  const filterServices = (services: DhruService[]) =>
+    services.filter((s) => s.SERVICE_NAME?.toLowerCase().includes(search.toLowerCase()));
+
+  const ServiceCard = ({ service }: { service: DhruService }) => (
     <Card className="hover:shadow-md transition-shadow">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <Badge variant="secondary" className="text-xs">{service.category}</Badge>
-          <span className="font-heading text-lg font-bold text-primary">${service.price}</span>
+          <Badge variant="secondary" className="text-xs">{service.GROUP_NAME || 'General'}</Badge>
+          <span className="font-heading text-lg font-bold text-primary">
+            {service.CREDIT} {t('services.credits')}
+          </span>
         </div>
-        <CardTitle className="text-base font-semibold">{service.name}</CardTitle>
-        <CardDescription className="text-xs">{t('services.time')}: {service.time}</CardDescription>
+        <CardTitle className="text-base font-semibold">{service.SERVICE_NAME}</CardTitle>
+        <CardDescription className="text-xs">{t('services.time')}: {service.TIME || 'N/A'}</CardDescription>
       </CardHeader>
       <CardContent className="pt-0">
         <Button size="sm" className="w-full">{t('services.order')}</Button>
       </CardContent>
     </Card>
   );
+
+  // Fallback mock data for non-authenticated view
+  const mockImeiServices: DhruService[] = [
+    { SERVICE_ID: '1', SERVICE_NAME: 'iPhone Factory Unlock - AT&T', CREDIT: '25', TIME: '1-3 days', GROUP_NAME: 'Apple' },
+    { SERVICE_ID: '2', SERVICE_NAME: 'Samsung Unlock - T-Mobile', CREDIT: '15', TIME: '1-24 hours', GROUP_NAME: 'Samsung' },
+    { SERVICE_ID: '3', SERVICE_NAME: 'iPhone Factory Unlock - Verizon', CREDIT: '30', TIME: '1-5 days', GROUP_NAME: 'Apple' },
+    { SERVICE_ID: '4', SERVICE_NAME: 'Motorola Unlock - All Carriers', CREDIT: '12', TIME: '1-12 hours', GROUP_NAME: 'Motorola' },
+  ];
+  const mockFileServices: DhruService[] = [
+    { SERVICE_ID: '101', SERVICE_NAME: 'Samsung FRP Remove', CREDIT: '20', TIME: '1-24 hours', GROUP_NAME: 'Samsung' },
+    { SERVICE_ID: '102', SERVICE_NAME: 'iPhone iCloud Remove', CREDIT: '50', TIME: '3-7 days', GROUP_NAME: 'Apple' },
+  ];
+
+  const displayImei = user ? imeiServices : mockImeiServices;
+  const displayFile = user ? fileServices : mockFileServices;
+  const isLoading = user ? (loadingImei || loadingFile) : false;
 
   return (
     <Layout>
@@ -66,36 +110,42 @@ const Services = () => {
           </div>
         </div>
 
-        <Tabs defaultValue="imei" className="mx-auto max-w-4xl">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="imei" className="gap-2">
-              <Smartphone className="h-4 w-4" />
-              {t('services.imei')}
-            </TabsTrigger>
-            <TabsTrigger value="file" className="gap-2">
-              <FileText className="h-4 w-4" />
-              {t('services.file')}
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="imei" className="mt-6">
-            {filterServices(mockImeiServices).length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {filterServices(mockImeiServices).map((s) => <ServiceCard key={s.id} service={s} />)}
-              </div>
-            ) : (
-              <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
-            )}
-          </TabsContent>
-          <TabsContent value="file" className="mt-6">
-            {filterServices(mockFileServices).length > 0 ? (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {filterServices(mockFileServices).map((s) => <ServiceCard key={s.id} service={s} />)}
-              </div>
-            ) : (
-              <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
-            )}
-          </TabsContent>
-        </Tabs>
+        {isLoading ? (
+          <div className="flex justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          </div>
+        ) : (
+          <Tabs defaultValue="imei" className="mx-auto max-w-4xl">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="imei" className="gap-2">
+                <Smartphone className="h-4 w-4" />
+                {t('services.imei')}
+              </TabsTrigger>
+              <TabsTrigger value="file" className="gap-2">
+                <FileText className="h-4 w-4" />
+                {t('services.file')}
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="imei" className="mt-6">
+              {filterServices(displayImei).length > 0 ? (
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {filterServices(displayImei).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} />)}
+                </div>
+              ) : (
+                <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
+              )}
+            </TabsContent>
+            <TabsContent value="file" className="mt-6">
+              {filterServices(displayFile).length > 0 ? (
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {filterServices(displayFile).map((s) => <ServiceCard key={s.SERVICE_ID} service={s} />)}
+                </div>
+              ) : (
+                <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
+              )}
+            </TabsContent>
+          </Tabs>
+        )}
       </div>
     </Layout>
   );
