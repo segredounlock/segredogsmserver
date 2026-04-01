@@ -36,7 +36,9 @@ const Index = () => {
     enabled: !!user,
   });
 
-  const stats = useMemo(() => {
+  if (!loading && !user) {
+    return <LandingPage />;
+  }
 
   const stats = useMemo(() => {
     const total = orders.length;
