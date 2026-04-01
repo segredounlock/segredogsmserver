@@ -38,6 +38,7 @@ export const AdminApiSettings = () => {
   const [testingId, setTestingId] = useState<string | null>(null);
   const [syncingId, setSyncingId] = useState<string | null>(null);
   const [visibleKeys, setVisibleKeys] = useState<Set<string>>(new Set());
+  const [balances, setBalances] = useState<Record<string, { balance: string; currency: string }>>({});
 
   // Form state for new/edit connection
   const [newConn, setNewConn] = useState({ name: '', api_url: '', username: '', api_key: '' });
