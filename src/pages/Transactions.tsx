@@ -40,10 +40,10 @@ const Transactions = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-4 md:space-y-6">
+      <div className="space-y-5 md:space-y-8">
         <div>
-          <h1 className="font-heading text-xl font-bold md:text-3xl">Histórico de Transações</h1>
-          <p className="text-xs md:text-sm text-muted-foreground mt-1">Todas as suas movimentações financeiras</p>
+          <h1 className="font-heading text-2xl font-bold md:text-3xl">Histórico de Transações</h1>
+          <p className="text-sm md:text-base text-muted-foreground mt-1">Todas as suas movimentações financeiras</p>
         </div>
         <InfoCard
           title="Transações"
@@ -55,35 +55,35 @@ const Transactions = () => {
         />
 
         <Card className="border-0 shadow-sm">
-          <CardContent className="p-4 md:p-5">
+          <CardContent className="p-5 md:p-7">
             {isLoading ? (
-              <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}</div>
+              <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}</div>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {displayTx.map((tx) => {
                   const config = typeConfig[tx.type] || { label: tx.type, icon: DollarSign, color: 'text-muted-foreground', bgColor: 'bg-muted' };
                   const IconComp = config.icon;
                   const isPositive = tx.type === 'deposit' || tx.type === 'credit' || tx.type === 'refund';
                   return (
-                    <div key={tx.id} className="flex items-center gap-3 p-3 rounded-xl bg-card/50 border border-border/50">
-                      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${config.bgColor}`}>
-                        <IconComp className={`h-4 w-4 ${config.color}`} />
+                    <div key={tx.id} className="flex items-center gap-4 p-4 rounded-xl bg-card/50 border border-border/50">
+                      <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${config.bgColor}`}>
+                        <IconComp className={`h-5 w-5 ${config.color}`} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
-                            <Badge variant="outline" className={`text-[10px] shrink-0 px-1.5 py-0 ${config.color} border-current/20`}>{config.label}</Badge>
-                            <span className="text-xs md:text-sm truncate">{tx.description || '—'}</span>
+                            <Badge variant="outline" className={`text-xs shrink-0 px-2 py-0.5 ${config.color} border-current/20`}>{config.label}</Badge>
+                            <span className="text-sm md:text-base truncate">{tx.description || '—'}</span>
                           </div>
-                          <span className={`font-mono text-xs md:text-sm font-bold shrink-0 ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
+                          <span className={`font-mono text-sm md:text-base font-bold shrink-0 ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
                             {isPositive ? '+' : ''}R$ {Math.abs(Number(tx.amount)).toFixed(2)}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-[10px] text-muted-foreground">
+                        <div className="flex items-center gap-3 mt-1">
+                          <span className="text-xs text-muted-foreground">
                             Saldo: R$ {Number(tx.balance_after).toFixed(2)}
                           </span>
-                          <span className="text-[10px] text-muted-foreground/50">
+                          <span className="text-xs text-muted-foreground/50">
                             {formatDateBR(tx.created_at)}
                           </span>
                         </div>

@@ -20,10 +20,10 @@ const priorityMap: Record<string, { label: string; color: string }> = {
 const Support = () => {
   return (
     <DashboardLayout>
-      <div className="space-y-6">
+      <div className="space-y-6 md:space-y-8">
         <div>
           <h1 className="font-heading text-2xl font-bold md:text-3xl">Suporte</h1>
-          <p className="text-sm text-muted-foreground mt-1">Acompanhe seus tickets de suporte</p>
+          <p className="text-sm md:text-base text-muted-foreground mt-1">Acompanhe seus tickets de suporte</p>
         </div>
         <InfoCard
           title="Central de Suporte"
@@ -36,55 +36,55 @@ const Support = () => {
 
         <div className="grid gap-4 sm:grid-cols-3">
           <Card className="border-0 shadow-sm">
-            <CardContent className="flex items-center gap-4 p-5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-warning/12">
-                <Clock className="h-6 w-6 text-warning" />
+            <CardContent className="flex items-center gap-4 p-6">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-warning/12">
+                <Clock className="h-7 w-7 text-warning" />
               </div>
               <div>
-                <p className="font-heading text-2xl font-bold">{mockTickets.filter(t => t.status === 'open').length}</p>
-                <p className="text-xs text-muted-foreground">Abertos</p>
+                <p className="font-heading text-3xl font-bold">{mockTickets.filter(t => t.status === 'open').length}</p>
+                <p className="text-sm text-muted-foreground">Abertos</p>
               </div>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-sm">
-            <CardContent className="flex items-center gap-4 p-5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/12">
-                <MessageCircle className="h-6 w-6 text-primary" />
+            <CardContent className="flex items-center gap-4 p-6">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-primary/12">
+                <MessageCircle className="h-7 w-7 text-primary" />
               </div>
               <div>
-                <p className="font-heading text-2xl font-bold">{mockTickets.filter(t => t.status === 'answered').length}</p>
-                <p className="text-xs text-muted-foreground">Respondidos</p>
+                <p className="font-heading text-3xl font-bold">{mockTickets.filter(t => t.status === 'answered').length}</p>
+                <p className="text-sm text-muted-foreground">Respondidos</p>
               </div>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-sm">
-            <CardContent className="flex items-center gap-4 p-5">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-success/12">
-                <CheckCircle2 className="h-6 w-6 text-success" />
+            <CardContent className="flex items-center gap-4 p-6">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-success/12">
+                <CheckCircle2 className="h-7 w-7 text-success" />
               </div>
               <div>
-                <p className="font-heading text-2xl font-bold">{mockTickets.filter(t => t.status === 'closed').length}</p>
-                <p className="text-xs text-muted-foreground">Fechados</p>
+                <p className="font-heading text-3xl font-bold">{mockTickets.filter(t => t.status === 'closed').length}</p>
+                <p className="text-sm text-muted-foreground">Fechados</p>
               </div>
             </CardContent>
           </Card>
         </div>
 
         <Card className="border-0 shadow-sm">
-          <CardContent className="p-5">
-            <h3 className="font-heading text-lg font-semibold mb-4">Tickets Recentes</h3>
-            <div className="space-y-3">
+          <CardContent className="p-6 md:p-7">
+            <h3 className="font-heading text-lg md:text-xl font-semibold mb-5">Tickets Recentes</h3>
+            <div className="space-y-4">
               {mockTickets.map((ticket) => {
                 const status = statusMap[ticket.status] || statusMap.open;
                 const priority = priorityMap[ticket.priority] || priorityMap.low;
                 return (
-                  <div key={ticket.id} className="flex items-start justify-between border-b border-border/50 pb-3 last:border-0 gap-4">
+                  <div key={ticket.id} className="flex items-start justify-between border-b border-border/50 pb-4 last:border-0 gap-4">
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-medium">{ticket.subject}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{ticket.last_reply}</p>
+                      <p className="text-base font-medium">{ticket.subject}</p>
+                      <p className="text-sm text-muted-foreground mt-1">{ticket.last_reply}</p>
                       <p className="text-xs text-muted-foreground mt-1">{new Date(ticket.created_at).toLocaleString('pt-BR')}</p>
                     </div>
-                    <div className="flex flex-col items-end gap-1 shrink-0">
+                    <div className="flex flex-col items-end gap-1.5 shrink-0">
                       <Badge variant="outline" className={`text-xs ${status.color}`}>{status.label}</Badge>
                       <Badge variant="outline" className={`text-xs ${priority.color}`}>{priority.label}</Badge>
                     </div>

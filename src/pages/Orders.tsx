@@ -107,10 +107,10 @@ const Orders = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-4 md:space-y-6">
+      <div className="space-y-5 md:space-y-8">
         <div>
-          <h1 className="font-heading text-xl font-bold md:text-3xl">{t('orders.title')}</h1>
-          <p className="text-xs md:text-sm text-muted-foreground mt-1">{t('orders.subtitle')}</p>
+          <h1 className="font-heading text-2xl font-bold md:text-3xl">{t('orders.title')}</h1>
+          <p className="text-sm md:text-base text-muted-foreground mt-1">{t('orders.subtitle')}</p>
         </div>
         <InfoCard
           title="Meus Pedidos"
@@ -122,28 +122,28 @@ const Orders = () => {
         />
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="bg-muted/50 h-9">
-            <TabsTrigger value="all" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Package className="h-3.5 w-3.5" />
+          <TabsList className="bg-muted/50 h-11">
+            <TabsTrigger value="all" className="text-sm gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Package className="h-4 w-4" />
               Todos
             </TabsTrigger>
-            <TabsTrigger value="imei" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Smartphone className="h-3.5 w-3.5" />
-              Pedidos IMEI
+            <TabsTrigger value="imei" className="text-sm gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Smartphone className="h-4 w-4" />
+              IMEI
             </TabsTrigger>
-            <TabsTrigger value="server" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Server className="h-3.5 w-3.5" />
-              Pedidos Servidor
+            <TabsTrigger value="server" className="text-sm gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Server className="h-4 w-4" />
+              Servidor
             </TabsTrigger>
-            <TabsTrigger value="remote" className="text-xs gap-1.5 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Wifi className="h-3.5 w-3.5" />
-              Pedidos Remotos
+            <TabsTrigger value="remote" className="text-sm gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Wifi className="h-4 w-4" />
+              Remotos
             </TabsTrigger>
           </TabsList>
         </Tabs>
 
         {isLoading ? (
-          <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}</div>
+          <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}</div>
         ) : (
           <>
             {/* Desktop table */}
@@ -153,29 +153,29 @@ const Orders = () => {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border/50">
-                        <th className="text-left p-3 text-xs text-muted-foreground font-medium">ID</th>
-                        <th className="text-left p-3 text-xs text-muted-foreground font-medium">Serviço</th>
-                        <th className="text-left p-3 text-xs text-muted-foreground font-medium">IMEI</th>
-                        <th className="text-left p-3 text-xs text-muted-foreground font-medium">Status</th>
-                        <th className="text-left p-3 text-xs text-muted-foreground font-medium">Data</th>
-                        <th className="p-3" />
+                        <th className="text-left p-4 text-sm text-muted-foreground font-medium">ID</th>
+                        <th className="text-left p-4 text-sm text-muted-foreground font-medium">Serviço</th>
+                        <th className="text-left p-4 text-sm text-muted-foreground font-medium">IMEI</th>
+                        <th className="text-left p-4 text-sm text-muted-foreground font-medium">Status</th>
+                        <th className="text-left p-4 text-sm text-muted-foreground font-medium">Data</th>
+                        <th className="p-4" />
                       </tr>
                     </thead>
                     <tbody>
                       {displayOrders.map((order) => (
                         <tr key={order.id} className="border-b border-border/30 hover:bg-muted/30">
-                          <td className="p-3 font-mono text-xs">{order.dhrufusion_order_id || order.id.slice(0, 8)}</td>
-                          <td className="p-3 font-medium max-w-[200px] truncate">{order.service_name}</td>
-                          <td className="p-3 font-mono text-xs">{order.imei || '—'}</td>
-                          <td className="p-3">
-                            <Badge variant="outline" className={`text-[10px] ${statusColors[order.status] || ''}`}>
+                          <td className="p-4 font-mono text-sm">{order.dhrufusion_order_id || order.id.slice(0, 8)}</td>
+                          <td className="p-4 font-medium text-sm max-w-[250px] truncate">{order.service_name}</td>
+                          <td className="p-4 font-mono text-sm">{order.imei || '—'}</td>
+                          <td className="p-4">
+                            <Badge variant="outline" className={`text-xs ${statusColors[order.status] || ''}`}>
                               {statusLabels[order.status] || order.status}
                             </Badge>
                           </td>
-                          <td className="p-3 text-xs text-muted-foreground">{formatDateBR(order.created_at)}</td>
-                          <td className="p-3 text-right">
-                            <Button variant="ghost" size="sm" onClick={() => handleViewDetails(order)} className="text-xs gap-1">
-                              <Eye className="h-3.5 w-3.5" /> Detalhes
+                          <td className="p-4 text-sm text-muted-foreground">{formatDateBR(order.created_at)}</td>
+                          <td className="p-4 text-right">
+                            <Button variant="ghost" size="sm" onClick={() => handleViewDetails(order)} className="text-sm gap-2">
+                              <Eye className="h-4 w-4" /> Detalhes
                             </Button>
                           </td>
                         </tr>
@@ -187,17 +187,17 @@ const Orders = () => {
             </Card>
 
             {/* Mobile card list */}
-            <div className="md:hidden space-y-2">
+            <div className="md:hidden space-y-3">
               {displayOrders.map((order) => (
                 <Card key={order.id} className="border-0 shadow-sm" onClick={() => handleViewDetails(order)}>
-                  <CardContent className="p-3">
-                    <div className="flex items-center gap-3">
-                      <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
+                  <CardContent className="p-4">
+                    <div className="flex items-center gap-4">
+                      <div className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
                         order.status === 'completed' ? 'bg-success/10' :
                         order.status === 'processing' ? 'bg-primary/10' :
                         order.status === 'pending' ? 'bg-warning/10' : 'bg-destructive/10'
                       }`}>
-                        <Zap className={`h-4 w-4 ${
+                        <Zap className={`h-5 w-5 ${
                           order.status === 'completed' ? 'text-success' :
                           order.status === 'processing' ? 'text-primary' :
                           order.status === 'pending' ? 'text-warning' : 'text-destructive'
@@ -205,12 +205,12 @@ const Orders = () => {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium truncate">{order.service_name}</p>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-[10px] font-mono text-muted-foreground">{order.imei || order.id.slice(0, 8)}</span>
-                          <span className="text-[10px] text-muted-foreground">{formatDateBR(order.created_at)}</span>
+                        <div className="flex items-center gap-3 mt-1">
+                          <span className="text-xs font-mono text-muted-foreground">{order.imei || order.id.slice(0, 8)}</span>
+                          <span className="text-xs text-muted-foreground">{formatDateBR(order.created_at)}</span>
                         </div>
                       </div>
-                      <Badge variant="outline" className={`text-[10px] shrink-0 ${statusColors[order.status] || ''}`}>
+                      <Badge variant="outline" className={`text-xs shrink-0 ${statusColors[order.status] || ''}`}>
                         {statusLabels[order.status] || order.status}
                       </Badge>
                     </div>

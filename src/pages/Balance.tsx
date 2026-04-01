@@ -55,10 +55,10 @@ const Balance = () => {
 
   return (
     <DashboardLayout>
-      <div className="space-y-4 md:space-y-6">
+      <div className="space-y-5 md:space-y-8">
         <div>
-          <h1 className="font-heading text-xl font-bold md:text-3xl">Saldo</h1>
-          <p className="text-xs md:text-sm text-muted-foreground mt-1">Seu saldo e movimentações</p>
+          <h1 className="font-heading text-2xl font-bold md:text-3xl">Saldo</h1>
+          <p className="text-sm md:text-base text-muted-foreground mt-1">Seu saldo e movimentações</p>
         </div>
         <InfoCard
           title="Seu Saldo"
@@ -69,64 +69,64 @@ const Balance = () => {
           ]}
         />
 
-        <div className="grid gap-3 grid-cols-2">
+        <div className="grid gap-4 grid-cols-2">
           <Card className="border-0 shadow-sm">
-            <CardContent className="flex items-center gap-3 p-4 md:p-6">
-              <div className="flex h-10 w-10 md:h-14 md:w-14 shrink-0 items-center justify-center rounded-xl bg-success/12">
-                <Wallet className="h-5 w-5 md:h-7 md:w-7 text-success" />
+            <CardContent className="flex items-center gap-4 p-5 md:p-7">
+              <div className="flex h-12 w-12 md:h-16 md:w-16 shrink-0 items-center justify-center rounded-xl bg-success/12">
+                <Wallet className="h-6 w-6 md:h-8 md:w-8 text-success" />
               </div>
               <div className="min-w-0">
                 {balLoading ? (
-                  <Skeleton className="h-7 w-24" />
+                  <Skeleton className="h-8 w-28" />
                 ) : (
-                  <p className="font-heading text-lg md:text-3xl font-bold truncate">
+                  <p className="font-heading text-xl md:text-4xl font-bold truncate">
                     R$ {Number(displayBalance).toFixed(2)}
                   </p>
                 )}
-                <p className="text-[10px] md:text-xs text-muted-foreground">Saldo disponível</p>
+                <p className="text-xs md:text-sm text-muted-foreground mt-1">Saldo disponível</p>
               </div>
             </CardContent>
           </Card>
           <Card className="border-0 shadow-sm">
-            <CardContent className="flex items-center gap-3 p-4 md:p-6">
-              <div className="flex h-10 w-10 md:h-14 md:w-14 shrink-0 items-center justify-center rounded-xl bg-primary/12">
-                <History className="h-5 w-5 md:h-7 md:w-7 text-primary" />
+            <CardContent className="flex items-center gap-4 p-5 md:p-7">
+              <div className="flex h-12 w-12 md:h-16 md:w-16 shrink-0 items-center justify-center rounded-xl bg-primary/12">
+                <History className="h-6 w-6 md:h-8 md:w-8 text-primary" />
               </div>
               <div>
-                <p className="font-heading text-lg md:text-3xl font-bold">{displayTx.length}</p>
-                <p className="text-[10px] md:text-xs text-muted-foreground">Transações</p>
+                <p className="font-heading text-xl md:text-4xl font-bold">{displayTx.length}</p>
+                <p className="text-xs md:text-sm text-muted-foreground mt-1">Transações</p>
               </div>
             </CardContent>
           </Card>
         </div>
 
         <Card className="border-0 shadow-sm">
-          <CardContent className="p-4 md:p-5">
-            <h3 className="font-heading text-base md:text-lg font-semibold mb-3 md:mb-4">Histórico</h3>
+          <CardContent className="p-5 md:p-7">
+            <h3 className="font-heading text-lg md:text-xl font-semibold mb-4 md:mb-5">Histórico</h3>
             {txLoading ? (
-              <div className="space-y-3">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}</div>
+              <div className="space-y-3">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}</div>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-3">
                 {displayTx.map((tx) => {
                   const config = typeConfig[tx.type] || { label: tx.type, icon: DollarSign, color: 'text-muted-foreground', bgColor: 'bg-muted' };
                   const IconComp = config.icon;
                   const isPositive = tx.type === 'deposit' || tx.type === 'credit' || tx.type === 'refund';
                   return (
-                    <div key={tx.id} className="flex items-center gap-3 p-3 rounded-xl bg-card/50 border border-border/50">
-                      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${config.bgColor}`}>
-                        <IconComp className={`h-4 w-4 ${config.color}`} />
+                    <div key={tx.id} className="flex items-center gap-4 p-4 rounded-xl bg-card/50 border border-border/50">
+                      <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${config.bgColor}`}>
+                        <IconComp className={`h-5 w-5 ${config.color}`} />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2 min-w-0">
-                            <Badge variant="outline" className={`text-[10px] shrink-0 px-1.5 py-0 ${config.color} border-current/20`}>{config.label}</Badge>
-                            <span className="text-xs md:text-sm truncate">{tx.description || '—'}</span>
+                            <Badge variant="outline" className={`text-xs shrink-0 px-2 py-0.5 ${config.color} border-current/20`}>{config.label}</Badge>
+                            <span className="text-sm md:text-base truncate">{tx.description || '—'}</span>
                           </div>
-                          <span className={`font-mono text-xs md:text-sm font-bold shrink-0 ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
+                          <span className={`font-mono text-sm md:text-base font-bold shrink-0 ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
                             {isPositive ? '+' : ''}R$ {Math.abs(Number(tx.amount)).toFixed(2)}
                           </span>
                         </div>
-                        <p className="text-[10px] text-muted-foreground mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-1">
                           {formatDateBR(tx.created_at)}
                         </p>
                       </div>
