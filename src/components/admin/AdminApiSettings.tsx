@@ -159,9 +159,10 @@ export const AdminApiSettings = () => {
       });
       if (error) throw error;
       if (data?.success) {
-        const info = data.data?.SUCCESS?.[0] || data.data?.SUCCESS || data.data;
-        const balance = info?.BALANCE || '?';
-        const currency = info?.CURRENCY || '';
+        const raw = data.data;
+        const info = Array.isArray(raw?.SUCCESS) ? raw.SUCCESS[0] : (raw?.SUCCESS || raw);
+        const balance = info?.BALANCE ?? info?.balance ?? '?';
+        const currency = info?.CURRENCY ?? info?.currency ?? '';
         setBalances(prev => ({ ...prev, [id]: { balance, currency } }));
         toast({
           title: '✅ Conexão OK!',
