@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { mockTransactions } from '@/lib/mockData';
 import { ArrowDownLeft, ArrowUpRight, RefreshCw, DollarSign } from 'lucide-react';
+import { InfoCard } from '@/components/ui/info-card';
 
 const typeConfig: Record<string, { label: string; icon: typeof ArrowDownLeft; color: string; bgColor: string }> = {
   credit: { label: 'Crédito', icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
