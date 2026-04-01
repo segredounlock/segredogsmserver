@@ -294,7 +294,7 @@ const Index = () => {
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-card">
+          <Card className="border-0 shadow-card overflow-hidden">
             <CardContent className="p-3 md:p-5">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-heading text-base md:text-lg font-semibold flex items-center gap-2">
