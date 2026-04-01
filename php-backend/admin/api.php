@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/helpers.php';
 
 // github_callback não exige login (é redirect do GitHub)
 $action = $_GET['action'] ?? $_POST['action'] ?? '';
