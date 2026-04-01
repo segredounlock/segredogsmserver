@@ -55,8 +55,12 @@ const moreTabs: Tab[] = [
 export const BottomTabBar = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
+
+  const allMoreTabs = isAdmin
+    ? [...moreTabs, { label: 'Painel Admin', icon: ShieldCheck, url: '/admin', color: 'text-red-500' }]
+    : moreTabs;
 
   if (!user) return null;
   if (location.pathname.startsWith('/admin')) return null;
