@@ -31,7 +31,7 @@ const App = () => (
               <Route path="/services" element={<Services />} />
               <Route path="/orders" element={<Orders />} />
               <Route path="/place-order" element={<PlaceOrder />} />
-              <Route path="/admin" element={<Admin />} />
+              <Route path="/admin/*" element={<Admin />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </AuthProvider>
