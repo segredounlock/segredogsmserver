@@ -143,7 +143,7 @@ const Orders = () => {
                               {statusLabels[order.status] || order.status}
                             </Badge>
                           </td>
-                          <td className="p-3 text-xs text-muted-foreground">{new Date(order.created_at).toLocaleDateString('pt-BR')}</td>
+                          <td className="p-3 text-xs text-muted-foreground">{formatDateBR(order.created_at)}</td>
                           <td className="p-3 text-right">
                             <Button variant="ghost" size="sm" onClick={() => handleViewDetails(order)} className="text-xs gap-1">
                               <Eye className="h-3.5 w-3.5" /> Detalhes
