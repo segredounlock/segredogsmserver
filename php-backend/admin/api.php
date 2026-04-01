@@ -216,9 +216,11 @@ switch ($action) {
             file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
         };
         
-        $logLine('CONNECT: Iniciando conexão com repositório: ' . $repoUrl);
+        $logLine('CONNECT: repo_path=' . $repoPath);
         
-        if (is_dir($repoPath . '/.git')) {
+        if (isGitRepo($repoPath)) {
+            // Repo já existe — atualizar remote e sincronizar
+            $logLine('CONNECT: Repo existente detectado, atualizando...');
             $commands = [
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote set-url origin ' . escapeshellarg($cloneUrl),
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' fetch origin ' . escapeshellarg($branch),
@@ -227,14 +229,14 @@ switch ($action) {
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
             ];
         } else {
-            $tempDir = '/tmp/repo-clone-' . time();
+            // Bootstrap direto no diretório final (sem clone temporário)
+            $logLine('CONNECT: Nenhum repo detectado, inicializando com git init...');
             $commands = [
-                GIT_BIN . ' clone --filter=blob:none --no-checkout ' . escapeshellarg($cloneUrl) . ' ' . escapeshellarg($tempDir),
-                GIT_BIN . ' -C ' . escapeshellarg($tempDir) . ' sparse-checkout init --cone',
-                GIT_BIN . ' -C ' . escapeshellarg($tempDir) . ' sparse-checkout set php-backend',
-                GIT_BIN . ' -C ' . escapeshellarg($tempDir) . ' checkout ' . escapeshellarg($branch),
-                'cp -r ' . escapeshellarg($tempDir . '/.git') . ' ' . escapeshellarg($repoPath . '/.git'),
-                'rm -rf ' . escapeshellarg($tempDir),
+                GIT_BIN . ' init ' . escapeshellarg($repoPath),
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote add origin ' . escapeshellarg($cloneUrl) . ' 2>&1 || ' . GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote set-url origin ' . escapeshellarg($cloneUrl),
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' fetch --filter=blob:none origin ' . escapeshellarg($branch),
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout init --cone',
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout set php-backend',
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
             ];
         }
