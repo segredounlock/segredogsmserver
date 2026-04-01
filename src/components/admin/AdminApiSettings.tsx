@@ -351,7 +351,7 @@ export const AdminApiSettings = () => {
       ) : (
         <div className="space-y-4">
           {connections.map(conn => {
-            const counts = serviceCounts[conn.id] || { imei: 0, file: 0 };
+            const counts = serviceCounts[conn.id] || { imei: 0, file: 0, model: 0, provider: 0, mep: 0 };
             const isTesting = testingId === conn.id;
             const isSyncing = syncingId === conn.id;
             const keyVisible = visibleKeys.has(conn.id);
