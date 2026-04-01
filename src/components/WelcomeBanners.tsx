@@ -10,6 +10,8 @@ export interface BannerConfig {
   title: string;
   message: string;
   accentColor: 'yellow' | 'cyan' | 'green' | 'red' | 'purple';
+  youtubeUrl?: string;
+  links?: { type: 'whatsapp' | 'telegram'; url: string }[];
 }
 
 // Default banners — admin can override via localStorage
