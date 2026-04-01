@@ -254,8 +254,8 @@ const AdminContent = ({ children }: { children: React.ReactNode }) => {
   const greeting = getGreeting();
 
   const now = new Date();
-  const dateStr = now.toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-  const timeStr = now.toLocaleTimeString('pt-BR');
+  const dateStr = now.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+  const timeStr = now.toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 
   return (
     <div className="flex-1 flex flex-col min-w-0 max-w-full overflow-hidden">
