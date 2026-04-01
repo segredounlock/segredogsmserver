@@ -216,6 +216,7 @@ export const AdminApiSettings = () => {
           options: options || syncOptions,
           deleteBeforeSync: deleteBefore || deleteBeforeSync,
           advancedOptions: advanced || advancedOptions,
+          setupServices,
         },
       });
       if (error) throw error;
