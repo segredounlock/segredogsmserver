@@ -1,33 +1,26 @@
 
 
-# Plano: Corrigir "Constant already defined" no PHP
+# Plano: Hardcode GitHub Client Secret no config.php
 
-## Problema
+## O que muda
 
-`REPO_PATH` e `GIT_BIN` são definidas em **dois lugares**:
-1. No topo de `webhook.php` e `status.php` (linhas ~6-16)
-2. Em `admin/config.php` (linhas 21-22)
-
-Quando `webhook.php` ou `status.php` fazem `require_once admin/config.php`, o PHP tenta redefinir as constantes → Notice.
+Remover `getenv()` do `GITHUB_CLIENT_ID` e `GITHUB_CLIENT_SECRET` e colocar os valores direto no código. Sem variáveis de ambiente.
 
 ## Correção
 
-### `php-backend/admin/config.php` (linhas 21-22)
-Usar `defined()` para evitar redefinição:
+### `php-backend/admin/config.php` (linhas 27-29)
 
 ```php
-if (!defined('REPO_PATH')) define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
-if (!defined('GIT_BIN'))   define('GIT_BIN', '/usr/bin/git');
+// GitHub OAuth App
+define('GITHUB_CLIENT_ID', 'Ov23li1y2mZ3qbjVB4mC');
+define('GITHUB_CLIENT_SECRET', 'SEU_SECRET_AQUI');
 ```
 
-### `php-backend/deploy/webhook.php` e `php-backend/deploy/status.php`
-Mesma proteção nas definições locais:
+## Ação necessária
 
-```php
-if (!defined('REPO_PATH')) define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
-if (!defined('GIT_BIN'))   define('GIT_BIN', '/usr/bin/git');
-```
+Preciso que você me informe o **Client Secret** do seu GitHub OAuth App para eu colocar no código. Você encontra em:
 
-## Resultado
-Os PHP Notices de "Constant already defined" desaparecem. Comportamento funcional não muda.
+**GitHub → Settings → Developer settings → OAuth Apps → seu app → Client secrets**
+
+Se ainda não gerou um secret, clique em **"Generate a new client secret"** e copie o valor.
 
