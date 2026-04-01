@@ -13,7 +13,7 @@ import { translateAuthError } from '@/lib/authErrors';
 import { lovable } from '@/integrations/lovable/index';
 
 const Login = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { toast } = useToast();
   const { signIn } = useAuth();
   const navigate = useNavigate();
