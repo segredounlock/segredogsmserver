@@ -190,27 +190,8 @@ export function AdminSidebar() {
             </span>
           )}
         </div>
-      </SidebarHeader>
-
-      <SidebarContent>
-
-        {groups.map((group) => (
-          <SidebarGroup key={group.label}>
-            {!collapsed && (
-              <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">
-                {group.label}
-              </SidebarGroupLabel>
-            )}
-            <SidebarGroupContent>
-              {renderMenuGroup(group.items, group.startIdx)}
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
-      </SidebarContent>
-
-      <SidebarFooter className="p-2">
         {!collapsed && (
-          <div className="mb-2 rounded-xl border border-red-500/20 bg-red-500/5 p-3 space-y-2">
+          <div className="mt-3 rounded-xl border border-red-500/20 bg-red-500/5 p-3 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-sm font-bold text-sidebar-primary-foreground">
                 {user?.user_metadata?.full_name || 'Admin'}
@@ -236,6 +217,25 @@ export function AdminSidebar() {
             </div>
           </div>
         )}
+      </SidebarHeader>
+
+      <SidebarContent>
+
+        {groups.map((group) => (
+          <SidebarGroup key={group.label}>
+            {!collapsed && (
+              <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">
+                {group.label}
+              </SidebarGroupLabel>
+            )}
+            <SidebarGroupContent>
+              {renderMenuGroup(group.items, group.startIdx)}
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
+      </SidebarContent>
+
+      <SidebarFooter className="p-2">
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
