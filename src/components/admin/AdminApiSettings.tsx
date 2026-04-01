@@ -47,6 +47,9 @@ export const AdminApiSettings = () => {
   const [deleteBeforeSync, setDeleteBeforeSync] = useState({
     model: false, provider: false, mep: false,
   });
+  const [advancedOptions, setAdvancedOptions] = useState({
+    skipFraudCheck: false, removeEmoji: false, slowSync: false,
+  });
 
   // Form state for new/edit connection
   const [newConn, setNewConn] = useState({ name: '', api_url: '', username: '', api_key: '' });
