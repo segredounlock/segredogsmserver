@@ -141,6 +141,14 @@ Deno.serve(async (req) => {
 
     try {
       const data = JSON.parse(text);
+
+      // Check for DhruFusion-level errors
+      if (data?.ERROR && Array.isArray(data.ERROR)) {
+        const msg = data.ERROR[0]?.MESSAGE || 'Unknown DhruFusion error';
+        console.error('DhruFusion API error:', msg);
+        return jsonResponse({ error: msg, dhrufusion_error: true }, 502);
+      }
+
       return jsonResponse(data);
     } catch {
       console.error('DhruFusion returned non-JSON. Status:', response.status, 'Endpoint:', apiUrl, 'Body preview:', text.slice(0, 200));
