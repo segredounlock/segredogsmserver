@@ -53,6 +53,12 @@ const callDhruApi = async (
   return data;
 };
 
+/** Remove emojis de strings */
+const stripEmoji = (str: string) =>
+  str.replace(/[\u{1F600}-\u{1F9FF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F000}-\u{1FAFF}\u{200D}\u{20E3}\u{E0020}-\u{E007F}]/gu, '').trim();
+
+const delay = (ms: number) => ms > 0 ? new Promise(r => setTimeout(r, ms)) : Promise.resolve();
+
 /**
  * Extrai lista flat de serviços da resposta DhruFusion.
  * Formato pode ser:
@@ -205,6 +211,8 @@ Deno.serve(async (req) => {
       const apiUrl = normalizeUrl(conn.api_url);
       const syncOptions = body.options || { imei: true, file: true, model: false, provider: false, mep: false };
       const deleteBeforeSync = body.deleteBeforeSync || {};
+      const advancedOptions = body.advancedOptions || { skipFraudCheck: false, removeEmoji: false, slowSync: false };
+      const SLOW_DELAY = advancedOptions.slowSync ? 1500 : 0;
       const results: Record<string, number> & { errors: string[] } = { imei: 0, file: 0, model: 0, provider: 0, mep: 0, errors: [] };
 
       // Sync IMEI services
@@ -217,7 +225,7 @@ Deno.serve(async (req) => {
             connection_id: conn.id,
             service_type: 'imei',
             external_id: String(s.SERVICEID || s.ID || s.id),
-            name: s.SERVICENAME || s.NAME || s.name || 'Unknown',
+            name: advancedOptions.removeEmoji ? stripEmoji(s.SERVICENAME || s.NAME || s.name || 'Unknown') : (s.SERVICENAME || s.NAME || s.name || 'Unknown'),
             credit: s.CREDIT != null ? Number(s.CREDIT) : null,
             group_name: s.GROUPNAME || s.GROUP || null,
             extra_data: s,
@@ -227,8 +235,9 @@ Deno.serve(async (req) => {
           results.imei = rows.length;
         }
       } catch (e: any) {
-        results.errors.push(`IMEI: ${e.message}`);
+        if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`IMEI: ${e.message}`);
       }
+      if (SLOW_DELAY) await delay(SLOW_DELAY);
 
       // Sync File services
       if (syncOptions.file) try {
@@ -240,7 +249,7 @@ Deno.serve(async (req) => {
             connection_id: conn.id,
             service_type: 'file',
             external_id: String(s.SERVICEID || s.ID || s.id),
-            name: s.SERVICENAME || s.NAME || s.name || 'Unknown',
+            name: advancedOptions.removeEmoji ? stripEmoji(s.SERVICENAME || s.NAME || s.name || 'Unknown') : (s.SERVICENAME || s.NAME || s.name || 'Unknown'),
             credit: s.CREDIT != null ? Number(s.CREDIT) : null,
             group_name: s.GROUPNAME || s.GROUP || null,
             extra_data: s,
@@ -250,8 +259,9 @@ Deno.serve(async (req) => {
           results.file = rows.length;
         }
       } catch (e: any) {
-        results.errors.push(`File: ${e.message}`);
+        if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`File: ${e.message}`);
       }
+      if (SLOW_DELAY) await delay(SLOW_DELAY);
 
       // Sync Brand / Model list
       if (syncOptions.model) try {
@@ -272,7 +282,7 @@ Deno.serve(async (req) => {
                 connection_id: conn.id,
                 service_type: 'model',
                 external_id: String(m.MODELID || m.ID || m.id || `${svc.external_id}_${modelCount}`),
-                name: m.MODELNAME || m.NAME || m.name || 'Unknown',
+                name: advancedOptions.removeEmoji ? stripEmoji(m.MODELNAME || m.NAME || m.name || 'Unknown') : (m.MODELNAME || m.NAME || m.name || 'Unknown'),
                 group_name: `service_${svc.external_id}`,
                 extra_data: { ...m, parent_service_id: svc.external_id },
               }));
@@ -280,10 +290,11 @@ Deno.serve(async (req) => {
               modelCount += rows.length;
             }
           } catch { /* skip individual service errors */ }
+          if (SLOW_DELAY) await delay(SLOW_DELAY);
         }
         results.model = modelCount;
       } catch (e: any) {
-        results.errors.push(`Model: ${e.message}`);
+        if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`Model: ${e.message}`);
       }
 
       // Sync Country / Provider Network list
@@ -304,7 +315,7 @@ Deno.serve(async (req) => {
                 connection_id: conn.id,
                 service_type: 'provider',
                 external_id: String(p.PROVIDERID || p.ID || p.id || `${svc.external_id}_${providerCount}`),
-                name: p.PROVIDERNAME || p.NAME || p.name || 'Unknown',
+                name: advancedOptions.removeEmoji ? stripEmoji(p.PROVIDERNAME || p.NAME || p.name || 'Unknown') : (p.PROVIDERNAME || p.NAME || p.name || 'Unknown'),
                 group_name: `service_${svc.external_id}`,
                 extra_data: { ...p, parent_service_id: svc.external_id },
               }));
@@ -312,10 +323,11 @@ Deno.serve(async (req) => {
               providerCount += rows.length;
             }
           } catch { /* skip */ }
+          if (SLOW_DELAY) await delay(SLOW_DELAY);
         }
         results.provider = providerCount;
       } catch (e: any) {
-        results.errors.push(`Provider: ${e.message}`);
+        if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`Provider: ${e.message}`);
       }
 
       // Sync MEP list
@@ -331,14 +343,14 @@ Deno.serve(async (req) => {
             connection_id: conn.id,
             service_type: 'mep',
             external_id: String(m.MEPID || m.ID || m.id),
-            name: m.MEPNAME || m.NAME || m.name || 'Unknown',
+            name: advancedOptions.removeEmoji ? stripEmoji(m.MEPNAME || m.NAME || m.name || 'Unknown') : (m.MEPNAME || m.NAME || m.name || 'Unknown'),
             extra_data: m,
           }));
           await adminClient.from('cached_services').insert(rows);
           results.mep = rows.length;
         }
       } catch (e: any) {
-        results.errors.push(`MEP: ${e.message}`);
+        if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`MEP: ${e.message}`);
       }
 
       // Update last_sync
