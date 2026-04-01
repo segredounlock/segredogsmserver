@@ -217,7 +217,7 @@ export function AppSidebar() {
               transition={{ y: { duration: 1.5, repeat: Infinity, ease: 'easeInOut' } }}
               style={{ filter: 'drop-shadow(0 0 4px rgba(239,68,68,0.5))' }}
             >
-              <ShieldCheck className="h-4 w-4" />
+              <ShieldCheck className="h-5 w-5" />
             </motion.div>
             {!collapsed && <span>Painel Admin</span>}
           </NavLink>
