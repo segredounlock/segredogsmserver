@@ -293,7 +293,7 @@ if ($page === 'logout') {
                         <p style="color:#64748b;font-size:13px">Conecte o GitHub primeiro (passo 1).</p>
                     <?php else: ?>
                         <?php
-                        $isRepoConnected = $repoPath && is_dir($repoPath . '/.git');
+                        $isRepoConnected = isGitRepo($repoPath);
                         ?>
                         <?php if ($isRepoConnected): ?>
                             <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
