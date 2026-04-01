@@ -14,6 +14,7 @@ import {
   Settings,
   Star,
   MoreHorizontal,
+  ShieldCheck,
 } from 'lucide-react';
 
 const glowMap: Record<string, string> = {
