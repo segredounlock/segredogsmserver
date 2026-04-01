@@ -100,15 +100,15 @@ export const AdminTransacoes = () => {
         </SelectContent>
       </Select>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4">
         {summaryCards.map((card, i) => (
           <Card key={i} className="border-0 shadow-sm">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <card.icon className={`h-4 w-4 ${card.color}`} />
-                <span className="text-xs text-muted-foreground">{card.label}</span>
+            <CardContent className="p-5">
+              <div className="flex items-center gap-3 mb-2">
+                <card.icon className={`h-5 w-5 ${card.color}`} />
+                <span className="text-sm text-muted-foreground">{card.label}</span>
               </div>
-              <p className={`font-heading text-lg font-bold ${card.color}`}>
+              <p className={`font-heading text-xl md:text-2xl font-bold ${card.color}`}>
                 R$ {card.value.toFixed(2)}
               </p>
             </CardContent>
