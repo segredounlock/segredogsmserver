@@ -180,9 +180,9 @@ export function AdminSidebar() {
         <div className="flex items-center gap-3">
           <motion.div
             whileHover={{ scale: 1.1 }}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-destructive shadow-[0_0_20px_-5px_rgba(239,68,68,0.5)]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary shadow-glow"
           >
-            <Globe className="h-5 w-5 text-destructive-foreground" />
+            <Globe className="h-5 w-5 text-white" />
           </motion.div>
           {!collapsed && (
             <span className="font-heading text-lg font-bold text-sidebar-primary-foreground tracking-tight">
