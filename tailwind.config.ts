@@ -150,6 +150,7 @@ export default {
         "slide-up": "slide-up 0.5s ease-out forwards",
         "pulse-glow": "pulse-glow 2s ease-in-out infinite",
         shimmer: "shimmer 1.8s infinite",
+        marquee: "marquee 30s linear infinite",
         enter: "fade-in 0.3s ease-out, scale-in 0.2s ease-out",
         exit: "fade-out 0.3s ease-out, scale-out 0.2s ease-out",
       },
