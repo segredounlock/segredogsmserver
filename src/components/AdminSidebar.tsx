@@ -126,7 +126,7 @@ export function AdminSidebar() {
     <SidebarMenu>
       {items.map((item, i) => {
         const active = isActive(item.url);
-        const glow = glowMap[item.color] || 'rgba(148,163,184,0.3)';
+        const glow = getGlow(item.color);
         const idx = startIndex + i;
         return (
           <SidebarMenuItem key={item.url}>

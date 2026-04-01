@@ -85,7 +85,7 @@ export const BottomTabBar = () => {
             <div className="flex-1 overflow-y-auto px-3 pb-20">
               {allMoreTabs.map((tab, i) => {
                 const active = isActive(tab.url);
-                const glow = glowMap[tab.color] || 'rgba(148,163,184,0.3)';
+                const glow = getGlow(tab.color);
                 return (
                   <motion.button
                     key={tab.url}
@@ -121,7 +121,7 @@ export const BottomTabBar = () => {
           <div className="relative flex items-center justify-around px-2 py-2">
             {mainTabs.map((tab, i) => {
               const active = isActive(tab.url);
-              const glow = glowMap[tab.color] || 'rgba(148,163,184,0.3)';
+              const glow = getGlow(tab.color);
               return (
                 <button
                   key={tab.url}
