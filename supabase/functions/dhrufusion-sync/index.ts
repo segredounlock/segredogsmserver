@@ -54,6 +54,53 @@ const callDhruApi = async (
 };
 
 /**
+ * Extrai lista flat de serviços da resposta DhruFusion.
+ * Formato pode ser:
+ *   SUCCESS = [ {SERVICEID, ...}, ... ]           — array direto
+ *   SUCCESS = { LIST: { "Group": { SERVICES: [ ... ] } } } — aninhado
+ */
+const extractServices = (data: any): any[] => {
+  const success = data?.SUCCESS;
+  if (!success) return [];
+
+  // Formato 1: array direto
+  if (Array.isArray(success)) return success;
+
+  // Formato 2: aninhado SUCCESS.LIST.{group}.SERVICES
+  if (success?.LIST && typeof success.LIST === 'object') {
+    const all: any[] = [];
+    for (const groupName of Object.keys(success.LIST)) {
+      const group = success.LIST[groupName];
+      const services = group?.SERVICES || group?.services;
+      if (Array.isArray(services)) {
+        for (const svc of services) {
+          all.push({ ...svc, GROUPNAME: svc.GROUPNAME || groupName });
+        }
+      } else if (typeof group === 'object' && !Array.isArray(group)) {
+        // Pode ser que cada entrada no group seja um serviço
+        for (const key of Object.keys(group)) {
+          const item = group[key];
+          if (item && typeof item === 'object' && (item.SERVICEID || item.ID)) {
+            all.push({ ...item, GROUPNAME: item.GROUPNAME || groupName });
+          }
+        }
+      }
+    }
+    if (all.length) return all;
+  }
+
+  // Formato 3: SUCCESS é um objeto com chaves numéricas
+  if (typeof success === 'object') {
+    const values = Object.values(success);
+    if (values.length && values.every((v: any) => v && typeof v === 'object' && (v.SERVICEID || v.ID))) {
+      return values as any[];
+    }
+  }
+
+  return [];
+};
+
+/**
  * Edge function para sincronizar serviços de uma conexão API.
  *
  * POST body:
