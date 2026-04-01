@@ -100,13 +100,26 @@ const extractServices = (data: any): any[] => {
   return [];
 };
 
+/** Registra log no sistema via service_role */
+const logAction = async (client: any, params: {
+  userId: string; actionType: string; entity: string; entityId?: string;
+  status: string; requestPayload?: any; responsePayload?: any;
+  errorMessage?: string; errorCategory?: string; ipAddress?: string; responseTimeMs?: number;
+}) => {
+  try {
+    await client.from('system_logs').insert({
+      user_id: params.userId, action_type: params.actionType, entity: params.entity,
+      entity_id: params.entityId || null, status: params.status,
+      request_payload: params.requestPayload || {}, response_payload: params.responsePayload || {},
+      error_message: params.errorMessage || null, error_category: params.errorCategory || null,
+      ip_address: params.ipAddress || null, response_time_ms: params.responseTimeMs || null,
+    });
+  } catch (e) { console.error('[logAction] Failed:', e); }
+};
+
 /**
  * Edge function para sincronizar serviços de uma conexão API.
- *
- * POST body:
- *   { connectionId: string }            — sincroniza uma conexão específica
- *   { connectionId: string, action: "test" } — testa conexão (accountinfo)
- *   { action: "sync_all" }              — sincroniza todas as conexões ativas
+ * Todas as operações geram logs em system_logs.
  */
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -157,7 +170,15 @@ Deno.serve(async (req) => {
       if (!conn) return json({ error: 'Conexão não encontrada' }, 404);
 
       const apiUrl = normalizeUrl(conn.api_url);
+      const startTime = Date.now();
       const data = await callDhruApi(apiUrl, conn.username, conn.api_key, 'accountinfo');
+      await logAction(adminClient, {
+        userId: user.id, actionType: 'TEST_API_CONNECTION', entity: 'api',
+        entityId: body.connectionId, status: 'SUCCESS',
+        requestPayload: { connectionId: body.connectionId, connName: conn.name },
+        responsePayload: { balance: data?.SUCCESS?.[0]?.BALANCE },
+        responseTimeMs: Date.now() - startTime,
+      });
       return json({ success: true, data });
     }
 
@@ -250,6 +271,15 @@ Deno.serve(async (req) => {
           last_error: results.errors.length ? results.errors.join('; ') : null,
         })
         .eq('id', conn.id);
+
+      await logAction(adminClient, {
+        userId: user.id, actionType: 'SYNC_API_SERVICES', entity: 'api',
+        entityId: conn.id, status: results.errors.length ? 'ERROR' : 'SUCCESS',
+        requestPayload: { connectionId: conn.id },
+        responsePayload: results,
+        errorMessage: results.errors.length ? results.errors.join('; ') : undefined,
+        errorCategory: results.errors.length ? 'API_ERROR' : undefined,
+      });
 
       return json({ success: true, results });
     }
