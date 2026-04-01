@@ -4,13 +4,24 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Settings2, RefreshCw, CreditCard } from 'lucide-react';
+import {
+  AnimatedMercadoPago,
+  AnimatedEfi,
+  AnimatedPagSeguro,
+  AnimatedStripe,
+  AnimatedPixGo,
+  AnimatedBinance,
+  AnimatedNowPayments,
+  AnimatedPushyPay,
+  AnimatedPayPix,
+  AnimatedMisticPay,
+} from '@/components/animated/AnimatedGatewayIcons';
 
 interface Gateway {
   id: string;
   name: string;
   slug: string;
-  icon: string;
-  iconBg: string;
+  IconComponent: React.ComponentType<{ size?: number; className?: string }>;
   active: boolean;
   connected: boolean;
   minDeposit: number;
@@ -18,16 +29,16 @@ interface Gateway {
 }
 
 const defaultGateways: Gateway[] = [
-  { id: '1', name: 'Mercado Pago', slug: 'mercadopago', icon: '💳', iconBg: 'bg-blue-500/20', active: false, connected: false, minDeposit: 5, methods: ['PIX'] },
-  { id: '2', name: 'EFI (Gerencianet)', slug: 'efi', icon: '🔮', iconBg: 'bg-purple-500/20', active: false, connected: false, minDeposit: 2, methods: ['PIX', 'Boleto'] },
-  { id: '3', name: 'PagSeguro', slug: 'pagseguro', icon: '🟢', iconBg: 'bg-green-500/20', active: false, connected: false, minDeposit: 5, methods: ['PIX', 'Boleto', 'Cartão'] },
-  { id: '4', name: 'Stripe', slug: 'stripe', icon: '⚡', iconBg: 'bg-violet-500/20', active: false, connected: false, minDeposit: 5, methods: ['PIX', 'Cartão'] },
-  { id: '5', name: 'PixGo (Depix)', slug: 'pixgo', icon: '🟩', iconBg: 'bg-emerald-500/20', active: true, connected: true, minDeposit: 10, methods: ['PIX'] },
-  { id: '6', name: 'Binance Pay', slug: 'binancepay', icon: '₿', iconBg: 'bg-yellow-500/20', active: false, connected: false, minDeposit: 1, methods: ['USDT', 'BTC', 'ETH', 'BNB'] },
-  { id: '7', name: 'NOWPayments', slug: 'nowpayments', icon: '🪙', iconBg: 'bg-cyan-500/20', active: false, connected: false, minDeposit: 60, methods: ['USDT', 'BTC', 'ETH', 'BNB'] },
-  { id: '8', name: 'PushyPay', slug: 'pushypay', icon: '🚀', iconBg: 'bg-red-500/20', active: false, connected: false, minDeposit: 5, methods: ['PIX'] },
-  { id: '9', name: 'PayPix', slug: 'paypix', icon: '💰', iconBg: 'bg-orange-500/20', active: false, connected: false, minDeposit: 10, methods: ['PIX'] },
-  { id: '10', name: 'MisticPay', slug: 'misticpay', icon: '⚡', iconBg: 'bg-pink-500/20', active: false, connected: false, minDeposit: 5, methods: ['PIX'] },
+  { id: '1', name: 'Mercado Pago', slug: 'mercadopago', IconComponent: AnimatedMercadoPago, active: false, connected: false, minDeposit: 5, methods: ['PIX'] },
+  { id: '2', name: 'EFI (Gerencianet)', slug: 'efi', IconComponent: AnimatedEfi, active: false, connected: false, minDeposit: 2, methods: ['PIX', 'Boleto'] },
+  { id: '3', name: 'PagSeguro', slug: 'pagseguro', IconComponent: AnimatedPagSeguro, active: false, connected: false, minDeposit: 5, methods: ['PIX', 'Boleto', 'Cartão'] },
+  { id: '4', name: 'Stripe', slug: 'stripe', IconComponent: AnimatedStripe, active: false, connected: false, minDeposit: 5, methods: ['PIX', 'Cartão'] },
+  { id: '5', name: 'PixGo (Depix)', slug: 'pixgo', IconComponent: AnimatedPixGo, active: true, connected: true, minDeposit: 10, methods: ['PIX'] },
+  { id: '6', name: 'Binance Pay', slug: 'binancepay', IconComponent: AnimatedBinance, active: false, connected: false, minDeposit: 1, methods: ['USDT', 'BTC', 'ETH', 'BNB'] },
+  { id: '7', name: 'NOWPayments', slug: 'nowpayments', IconComponent: AnimatedNowPayments, active: false, connected: false, minDeposit: 60, methods: ['USDT', 'BTC', 'ETH', 'BNB'] },
+  { id: '8', name: 'PushyPay', slug: 'pushypay', IconComponent: AnimatedPushyPay, active: false, connected: false, minDeposit: 5, methods: ['PIX'] },
+  { id: '9', name: 'PayPix', slug: 'paypix', IconComponent: AnimatedPayPix, active: false, connected: false, minDeposit: 10, methods: ['PIX'] },
+  { id: '10', name: 'MisticPay', slug: 'misticpay', IconComponent: AnimatedMisticPay, active: false, connected: false, minDeposit: 5, methods: ['PIX'] },
 ];
 
 export const AdminGateways = () => {
@@ -58,12 +69,10 @@ export const AdminGateways = () => {
             }`}
           >
             <CardContent className="p-5 space-y-4">
-              {/* Header: icon + name + badge */}
+              {/* Header: animated icon + name + badge */}
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${gw.iconBg} text-xl`}>
-                    {gw.icon}
-                  </div>
+                  <gw.IconComponent size={44} />
                   <div>
                     <p className="font-heading font-semibold text-sm leading-tight">{gw.name}</p>
                     <p className="text-[10px] text-muted-foreground font-mono">{gw.slug}</p>
