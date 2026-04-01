@@ -373,14 +373,14 @@ const getTime = (extra: any): string =>
 
 // Color palette for service avatars
 const avatarColors = [
-  ['#3B82F6', '#2563EB'], // blue
-  ['#10B981', '#059669'], // green
-  ['#F59E0B', '#D97706'], // amber
-  ['#8B5CF6', '#7C3AED'], // violet
+  ['#DC2626', '#B91C1C'], // red (primary)
+  ['#10B981', '#059669'], // green (success)
+  ['#F59E0B', '#D97706'], // amber (warning)
+  ['#EF4444', '#DC2626'], // red variant
   ['#EC4899', '#DB2777'], // pink
   ['#06B6D4', '#0891B2'], // cyan
   ['#F97316', '#EA580C'], // orange
-  ['#6366F1', '#4F46E5'], // indigo
+  ['#E11D48', '#BE123C'], // rose
 ];
 
 const getAvatarColor = (name: string) => {
@@ -475,13 +475,13 @@ const LandingPage = () => {
       title: t('landing.hero.title'),
       subtitle: t('landing.hero.subtitle'),
       desc: t('landing.hero.description'),
-      gradient: 'from-[#1a1a2e] via-[#16213e] to-[#0f3460]',
+      gradient: 'from-[#1a0a0a] via-[#2a0a0a] to-[#0a0a0a]',
     },
     {
       title: t('landing.features.fast.title'),
       subtitle: t('landing.features.fast.desc'),
       desc: t('landing.features.support.desc'),
-      gradient: 'from-[#0f3460] via-[#533483] to-[#e94560]',
+      gradient: 'from-[#0a0a0a] via-[#2a0808] to-[#3a0a0a]',
     },
   ];
 
