@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Search, Smartphone, FileText, Server, Wifi, Wrench, Loader2, AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
+import { InfoCard } from '@/components/ui/info-card';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -179,6 +180,14 @@ const Services = () => {
         <h1 className="font-heading text-2xl font-bold md:text-3xl">{t('services.title')}</h1>
         <p className="text-sm text-muted-foreground mt-1">{t('services.subtitle')}</p>
       </div>
+      <InfoCard
+        title="Serviços Disponíveis"
+        color="emerald"
+        lines={[
+          '📱 <strong>IMEI/Servidor/Remoto:</strong> Navegue pelas categorias para encontrar o serviço desejado.',
+          '🛒 <strong>Comprar:</strong> Clique em "Pedir" para iniciar um novo pedido de desbloqueio.',
+        ]}
+      />
 
       {error && (
         <Alert variant="destructive" className="border-destructive/30 bg-destructive/5">

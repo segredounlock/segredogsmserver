@@ -2,6 +2,7 @@ import { DashboardLayout } from '@/components/DashboardLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { LifeBuoy, MessageCircle, Clock, CheckCircle2 } from 'lucide-react';
+import { InfoCard } from '@/components/ui/info-card';
 import { mockTickets } from '@/lib/mockData';
 
 const statusMap: Record<string, { label: string; color: string; icon: any }> = {
@@ -24,6 +25,14 @@ const Support = () => {
           <h1 className="font-heading text-2xl font-bold md:text-3xl">Suporte</h1>
           <p className="text-sm text-muted-foreground mt-1">Acompanhe seus tickets de suporte</p>
         </div>
+        <InfoCard
+          title="Central de Suporte"
+          color="cyan"
+          lines={[
+            '🎫 <strong>Tickets:</strong> Abra e acompanhe seus chamados de suporte aqui.',
+            '⏱️ <strong>Resposta:</strong> Nosso time responde em até 24h úteis.',
+          ]}
+        />
 
         <div className="grid gap-4 sm:grid-cols-3">
           <Card className="border-0 shadow-sm">

@@ -4,6 +4,7 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Zap } from 'lucide-react';
+import { InfoCard } from '@/components/ui/info-card';
 import { AnimatedPackage, AnimatedShoppingBag, AnimatedWallet } from '@/components/animated/AnimatedIcons';
 import { AnimatedGear, AnimatedUsers } from '@/components/animated/AnimatedAdminIcons';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -58,6 +59,14 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
 
   return (
     <div className="space-y-4 md:space-y-6">
+      <InfoCard
+        title="Painel Administrativo"
+        color="red"
+        lines={[
+          '📊 <strong>Visão geral:</strong> Resumo de APIs ativas, pedidos e serviços sincronizados.',
+          '⚡ <strong>Dica:</strong> Pedidos pendentes aparecem em destaque para ação rápida.',
+        ]}
+      />
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         {stats.map((stat, i) => (
           <Card key={i} className="border-0 shadow-sm">

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { InfoCard } from '@/components/ui/info-card';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -108,6 +109,14 @@ export const AdminAccount = () => {
 
   return (
     <div className="space-y-4">
+      <InfoCard
+        title="Conta DhruFusion"
+        color="cyan"
+        lines={[
+          '🔗 <strong>Consulta:</strong> Selecione uma conexão ativa para ver saldo, email e dados da conta na API.',
+          '💡 <strong>Dica:</strong> Se o IP não estiver liberado, a mensagem de erro mostrará o IP sugerido.',
+        ]}
+      />
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h3 className="font-heading text-lg font-semibold">Conta DhruFusion</h3>

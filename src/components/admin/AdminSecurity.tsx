@@ -1,4 +1,5 @@
 import { Card, CardContent } from '@/components/ui/card';
+import { InfoCard } from '@/components/ui/info-card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Shield, Users, Key, Lock } from 'lucide-react';
@@ -59,6 +60,14 @@ export const AdminSecurity = () => {
         <h1 className="font-heading text-2xl font-bold md:text-3xl">Segurança & RBAC</h1>
         <p className="text-sm text-muted-foreground mt-1">Controle de acesso e permissões de usuários</p>
       </div>
+      <InfoCard
+        title="Controle de Acesso (RBAC)"
+        color="red"
+        lines={[
+          '🔐 <strong>Roles:</strong> Admin, Usuário e Revendedor — cada perfil com permissões distintas.',
+          '🛡️ <strong>Segurança:</strong> Políticas RLS protegem dados por nível de acesso no backend.',
+        ]}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat, i) => (

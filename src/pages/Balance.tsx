@@ -2,6 +2,7 @@ import { formatDateBR } from '@/lib/brazil-time';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Wallet, History, ArrowDownLeft, ArrowUpRight, RefreshCw, DollarSign } from 'lucide-react';
+import { InfoCard } from '@/components/ui/info-card';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -59,6 +60,14 @@ const Balance = () => {
           <h1 className="font-heading text-xl font-bold md:text-3xl">Saldo</h1>
           <p className="text-xs md:text-sm text-muted-foreground mt-1">Seu saldo e movimentações</p>
         </div>
+        <InfoCard
+          title="Seu Saldo"
+          color="emerald"
+          lines={[
+            '💰 <strong>Saldo:</strong> Adicione créditos para fazer pedidos de desbloqueio.',
+            '📜 <strong>Histórico:</strong> Veja todas as entradas e saídas da sua conta abaixo.',
+          ]}
+        />
 
         <div className="grid gap-3 grid-cols-2">
           <Card className="border-0 shadow-sm">

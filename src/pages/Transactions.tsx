@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { mockTransactions } from '@/lib/mockData';
 import { ArrowDownLeft, ArrowUpRight, RefreshCw, DollarSign } from 'lucide-react';
+import { InfoCard } from '@/components/ui/info-card';
 
 const typeConfig: Record<string, { label: string; icon: typeof ArrowDownLeft; color: string; bgColor: string }> = {
   credit: { label: 'Crédito', icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
@@ -44,6 +45,14 @@ const Transactions = () => {
           <h1 className="font-heading text-xl font-bold md:text-3xl">Histórico de Transações</h1>
           <p className="text-xs md:text-sm text-muted-foreground mt-1">Todas as suas movimentações financeiras</p>
         </div>
+        <InfoCard
+          title="Transações"
+          color="blue"
+          lines={[
+            '💸 <strong>Movimentações:</strong> Depósitos, compras e reembolsos aparecem automaticamente aqui.',
+            '📊 <strong>Organização:</strong> Transações ordenadas da mais recente para a mais antiga.',
+          ]}
+        />
 
         <Card className="border-0 shadow-sm">
           <CardContent className="p-4 md:p-5">

@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Package, Eye, LogIn, Loader2, Clock, Zap, Smartphone, Server, Wifi, History } from 'lucide-react';
+import { InfoCard } from '@/components/ui/info-card';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
@@ -111,6 +112,14 @@ const Orders = () => {
           <h1 className="font-heading text-xl font-bold md:text-3xl">{t('orders.title')}</h1>
           <p className="text-xs md:text-sm text-muted-foreground mt-1">{t('orders.subtitle')}</p>
         </div>
+        <InfoCard
+          title="Meus Pedidos"
+          color="blue"
+          lines={[
+            '📦 <strong>Acompanhe:</strong> Veja o status dos seus pedidos IMEI, Servidor e Remoto em tempo real.',
+            '👁️ <strong>Detalhes:</strong> Clique em um pedido para ver resultado e informações completas.',
+          ]}
+        />
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="bg-muted/50 h-9">

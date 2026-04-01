@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { InfoCard } from '@/components/ui/info-card';
 import { formatDateBR } from '@/lib/brazil-time';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -51,6 +52,14 @@ export const AdminCustomers = () => {
 
   return (
     <div className="space-y-4">
+      <InfoCard
+        title="Clientes Cadastrados"
+        color="blue"
+        lines={[
+          '👥 <strong>Base de clientes:</strong> Veja todos os usuários registrados, seus pedidos e roles atribuídas.',
+          '🔍 <strong>Busca:</strong> Filtre por nome ou email para encontrar clientes rapidamente.',
+        ]}
+      />
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

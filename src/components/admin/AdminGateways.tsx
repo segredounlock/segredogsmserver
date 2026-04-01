@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { InfoCard } from '@/components/ui/info-card';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -57,6 +58,14 @@ export const AdminGateways = () => {
           <p className="text-sm text-muted-foreground">Configure os gateways de pagamento disponíveis para seus clientes</p>
         </div>
       </div>
+      <InfoCard
+        title="Gateways de Pagamento"
+        color="purple"
+        lines={[
+          '💳 <strong>Pagamentos:</strong> Ative/desative gateways para recebimento via PIX, boleto, cartão e cripto.',
+          '⚙️ <strong>Configuração:</strong> Clique em "Configurar" para inserir credenciais de cada gateway.',
+        ]}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {gateways.map(gw => (
