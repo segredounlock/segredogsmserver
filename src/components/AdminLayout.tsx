@@ -36,6 +36,9 @@ import {
   Globe,
   ChevronLeft,
   ArrowLeft,
+  Key,
+  PieChart,
+  User,
 } from 'lucide-react';
 
 const SidebarHoverWrapper = () => {
