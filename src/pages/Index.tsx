@@ -61,7 +61,7 @@ const Index = () => {
     });
     return last7.map(date => {
       const dayStr = date.toISOString().slice(0, 10);
-      const label = date.toLocaleDateString('pt-BR', { weekday: 'short' });
+      const label = formatWeekdayShort(date.toISOString());
       const count = orders.filter(o => o.created_at?.slice(0, 10) === dayStr).length;
       return { name: label, pedidos: count };
     });
