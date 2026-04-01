@@ -1,0 +1,8 @@
+# Protege arquivos sensíveis
+<FilesMatch "^(config|auth|api)\.php$">
+    # api.php é acessado via AJAX do painel, então permitido
+</FilesMatch>
+
+<FilesMatch "^github_config\.json$">
+    Require all denied
+</FilesMatch>
