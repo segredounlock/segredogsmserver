@@ -1,4 +1,4 @@
-import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
+import { SidebarProvider, SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/AppSidebar';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageToggle } from '@/components/LanguageToggle';
@@ -11,6 +11,27 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { motion } from 'framer-motion';
+import { useRef, useCallback } from 'react';
+
+const SidebarHoverWrapper = () => {
+  const { setOpen } = useSidebar();
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
+  const handleEnter = useCallback(() => {
+    clearTimeout(timeoutRef.current);
+    setOpen(true);
+  }, [setOpen]);
+
+  const handleLeave = useCallback(() => {
+    timeoutRef.current = setTimeout(() => setOpen(false), 300);
+  }, [setOpen]);
+
+  return (
+    <div onMouseEnter={handleEnter} onMouseLeave={handleLeave}>
+      <AppSidebar />
+    </div>
+  );
+};
 
 export const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
@@ -29,7 +50,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
-        <AppSidebar />
+        <SidebarHoverWrapper />
         <div className="flex-1 flex flex-col min-w-0">
           {/* Desktop header */}
           <header className="sticky top-0 z-40 hidden md:flex h-14 items-center gap-4 border-b bg-background/80 backdrop-blur-md px-4">
