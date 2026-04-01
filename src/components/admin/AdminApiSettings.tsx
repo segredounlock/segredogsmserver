@@ -17,6 +17,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { parseDhruFusionError } from '@/lib/dhrufusionErrors';
 
 interface Connection {
   id: string;
@@ -233,6 +234,11 @@ export const AdminApiSettings = () => {
   };
 
   const maskKey = (key: string) => key.slice(0, 4) + '••••••••' + key.slice(-4);
+
+  const formatDhruErrorMessage = (message?: string, suggestedIp?: string) => {
+    if (suggestedIp) return `IP não autorizado: ${suggestedIp}. Autorize em Profile > API Access.`;
+    return message || 'Erro ao comunicar com a API';
+  };
 
   return (
     <div className="space-y-6">
