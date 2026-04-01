@@ -140,10 +140,10 @@ export function AppSidebar() {
           )}
         </div>
         {!collapsed && (
-          <div className="mt-3 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3 space-y-2">
+          <div className="mt-3 rounded-xl border border-red-500/20 bg-red-500/5 p-3 space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-sm font-bold text-sidebar-primary-foreground">{displayName}</span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30">
                 Cliente
               </span>
             </div>
