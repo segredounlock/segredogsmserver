@@ -63,7 +63,7 @@ const Admin = () => {
     completed: 'bg-success/10 text-success border-success/20',
   };
 
-  const dhruError = accountError as { message?: string; ipIssue?: boolean } | null;
+  const dhruError = accountError as { message?: string; ipIssue?: boolean; suggestedIp?: string } | null;
   const balance = accountInfo?.BALANCE || accountInfo?.balance || '—';
   const pendingCount = allOrders.filter((o: any) => o.status === 'pending').length;
   const completedCount = allOrders.filter((o: any) => o.status === 'completed').length;
@@ -87,8 +87,21 @@ const Admin = () => {
           <Alert variant="destructive" className="border-destructive/30 bg-destructive/5">
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>DhruFusion — IP não autorizado</AlertTitle>
-            <AlertDescription>
-              O backend recebeu <strong>{dhruError.message}</strong>. Acesse o painel DhruFusion → Perfil → API Access e clique em <strong>“Restabelecer/Renovar”</strong>, depois recarregue esta página.
+            <AlertDescription className="space-y-2">
+              {dhruError.suggestedIp ? (
+                <>
+                  <p>
+                    Autorize este IP no DhruFusion: <strong>{dhruError.suggestedIp}</strong>
+                  </p>
+                  <p>
+                    Vá em Perfil → API Access, confirme esse IP e clique em <strong>“Restabelecer/Renovar”</strong>, depois recarregue a página.
+                  </p>
+                </>
+              ) : (
+                <p>
+                  O backend ainda não retornou o IP exato. Vá em Perfil → API Access, clique em <strong>“Restabelecer/Renovar”</strong> para autorizar o IP atual e recarregue a página.
+                </p>
+              )}
             </AlertDescription>
           </Alert>
         )}
