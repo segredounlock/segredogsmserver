@@ -249,7 +249,7 @@ Deno.serve(async (req) => {
             connection_id: conn.id,
             service_type: 'file',
             external_id: String(s.SERVICEID || s.ID || s.id),
-            name: s.SERVICENAME || s.NAME || s.name || 'Unknown',
+            name: advancedOptions.removeEmoji ? stripEmoji(s.SERVICENAME || s.NAME || s.name || 'Unknown') : (s.SERVICENAME || s.NAME || s.name || 'Unknown'),
             credit: s.CREDIT != null ? Number(s.CREDIT) : null,
             group_name: s.GROUPNAME || s.GROUP || null,
             extra_data: s,
