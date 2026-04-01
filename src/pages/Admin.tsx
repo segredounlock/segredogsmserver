@@ -15,6 +15,7 @@ import { AdminPlaceholder } from '@/components/admin/AdminPlaceholder';
 import { AdminFinanceiro } from '@/components/admin/AdminFinanceiro';
 import { AdminLogs } from '@/components/admin/AdminLogs';
 import { AdminSecurity } from '@/components/admin/AdminSecurity';
+import { AdminBanners } from '@/components/admin/AdminBanners';
 
 const Admin = () => {
   const { user, isAdmin, loading: authLoading } = useAuth();
