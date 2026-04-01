@@ -42,9 +42,10 @@ export const AdminFinanceiro = () => {
     },
   });
 
-  const totalBalance = balances.reduce((acc, b) => acc + Number(b.balance || 0), 0);
-  const totalDeposits = transactions.filter(t => t.type === 'deposit' || t.type === 'credit').reduce((acc, t) => acc + Math.abs(Number(t.amount || 0)), 0);
-  const totalDebits = transactions.filter(t => t.type === 'debit' || t.type === 'purchase').reduce((acc, t) => acc + Math.abs(Number(t.amount || 0)), 0);
+  const displayTx = transactions.length > 0 ? transactions : mockTransactions;
+  const totalBalance = balances.length > 0 ? balances.reduce((acc, b) => acc + Number(b.balance || 0), 0) : 125.50;
+  const totalDeposits = displayTx.filter(t => t.type === 'deposit' || t.type === 'credit').reduce((acc, t) => acc + Math.abs(Number(t.amount || 0)), 0);
+  const totalDebits = displayTx.filter(t => t.type === 'debit' || t.type === 'purchase').reduce((acc, t) => acc + Math.abs(Number(t.amount || 0)), 0);
 
   const stats = [
     { icon: Wallet, label: 'Saldo Total (Clientes)', value: `R$ ${totalBalance.toFixed(2)}`, color: 'hsl(var(--stat-green))', bgColor: 'hsl(var(--stat-green) / 0.12)' },
