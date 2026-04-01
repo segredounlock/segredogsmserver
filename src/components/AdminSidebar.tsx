@@ -13,12 +13,15 @@ import {
   ArrowLeft,
   LogOut,
   ChevronUp,
-  Wrench,
-  Globe,
   Key,
   ShoppingCart,
   MessageSquare,
   HelpCircle,
+  Wallet,
+  FileText,
+  Shield,
+  Activity,
+  Globe,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -48,24 +51,33 @@ export function AdminSidebar() {
   const collapsed = state === 'collapsed';
   const location = useLocation();
 
-  const mainItems = [
+  // GG Store-inspired menu structure
+  const gestaoItems = [
     { title: 'Dashboard', url: '/admin', icon: LayoutDashboard },
-    { title: 'Clientes', url: '/admin/customers', icon: Users },
-    { title: 'Serviços', url: '/admin/services', icon: Smartphone },
+    { title: 'Serviços / Loja', url: '/admin/services', icon: Smartphone },
     { title: 'Pedidos', url: '/admin/orders', icon: Package },
     { title: 'Pedidos Varejo', url: '/admin/retail-orders', icon: ShoppingCart },
   ];
 
-  const systemItems = [
-    { title: 'Relatórios', url: '/admin/reports', icon: BarChart3 },
-    { title: 'Utilitários', url: '/admin/utilities', icon: Wrench },
-    { title: 'Suporte', url: '/admin/support', icon: MessageSquare },
+  const crmItems = [
+    { title: 'Clientes / CRM', url: '/admin/customers', icon: Users },
+    { title: 'Financeiro', url: '/admin/financeiro', icon: Wallet },
   ];
 
-  const settingsItems = [
+  const suporteItems = [
+    { title: 'Suporte / Tickets', url: '/admin/support', icon: MessageSquare },
+  ];
+
+  const sistemaItems = [
+    { title: 'Relatórios', url: '/admin/reports', icon: BarChart3 },
+    { title: 'Logs & Auditoria', url: '/admin/logs', icon: Activity },
+  ];
+
+  const configItems = [
     { title: 'Configurações', url: '/admin/settings', icon: Settings },
     { title: 'Config. API', url: '/admin/api-settings', icon: Key },
     { title: 'Conta API', url: '/admin/account', icon: Server },
+    { title: 'Segurança', url: '/admin/security', icon: Shield },
     { title: 'Ajuda', url: '/admin/help', icon: HelpCircle },
   ];
 
@@ -81,7 +93,7 @@ export function AdminSidebar() {
         .slice(0, 2)
     : user?.email?.slice(0, 2).toUpperCase() || 'A';
 
-  const renderMenuGroup = (items: typeof mainItems) => (
+  const renderMenuGroup = (items: typeof gestaoItems) => (
     <SidebarMenu>
       {items.map((item) => (
         <SidebarMenuItem key={item.url}>
@@ -103,6 +115,14 @@ export function AdminSidebar() {
       ))}
     </SidebarMenu>
   );
+
+  const groups = [
+    { label: 'Gestão', items: gestaoItems },
+    { label: 'Usuários & Financeiro', items: crmItems },
+    { label: 'Suporte', items: suporteItems },
+    { label: 'Sistema', items: sistemaItems },
+    { label: 'Configurações', items: configItems },
+  ];
 
   return (
     <Sidebar collapsible="icon" className="border-r-0">
@@ -140,29 +160,18 @@ export function AdminSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Main */}
-        <SidebarGroup>
-          {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Gestão</SidebarGroupLabel>}
-          <SidebarGroupContent>
-            {renderMenuGroup(mainItems)}
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {/* System */}
-        <SidebarGroup>
-          {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Sistema</SidebarGroupLabel>}
-          <SidebarGroupContent>
-            {renderMenuGroup(systemItems)}
-          </SidebarGroupContent>
-        </SidebarGroup>
-
-        {/* Settings */}
-        <SidebarGroup>
-          {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Configurações</SidebarGroupLabel>}
-          <SidebarGroupContent>
-            {renderMenuGroup(settingsItems)}
-          </SidebarGroupContent>
-        </SidebarGroup>
+        {groups.map((group) => (
+          <SidebarGroup key={group.label}>
+            {!collapsed && (
+              <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">
+                {group.label}
+              </SidebarGroupLabel>
+            )}
+            <SidebarGroupContent>
+              {renderMenuGroup(group.items)}
+            </SidebarGroupContent>
+          </SidebarGroup>
+        ))}
       </SidebarContent>
 
       <SidebarFooter className="p-2">

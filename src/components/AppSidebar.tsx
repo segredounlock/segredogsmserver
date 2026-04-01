@@ -10,6 +10,9 @@ import {
   PlusCircle,
   LogOut,
   ChevronUp,
+  Wallet,
+  LifeBuoy,
+  History,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -45,6 +48,15 @@ export function AppSidebar() {
     { title: t('nav.orders'), url: '/orders', icon: Package },
   ];
 
+  const financeItems = [
+    { title: 'Saldo', url: '/balance', icon: Wallet },
+    { title: 'Histórico', url: '/transactions', icon: History },
+  ];
+
+  const supportItems = [
+    { title: 'Suporte', url: '/support', icon: LifeBuoy },
+  ];
+
   const adminItems = isAdmin
     ? [{ title: t('nav.admin'), url: '/admin', icon: ShieldCheck }]
     : [];
@@ -60,6 +72,29 @@ export function AppSidebar() {
         .toUpperCase()
         .slice(0, 2)
     : user?.email?.slice(0, 2).toUpperCase() || 'U';
+
+  const renderMenuGroup = (items: typeof mainItems) => (
+    <SidebarMenu>
+      {items.map((item) => (
+        <SidebarMenuItem key={item.url}>
+          <SidebarMenuButton
+            asChild
+            isActive={isActive(item.url)}
+            tooltip={item.title}
+          >
+            <NavLink
+              to={item.url}
+              className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
+              activeClassName="bg-sidebar-primary text-sidebar-primary-foreground"
+            >
+              <item.icon className="h-4 w-4" />
+              {!collapsed && <span>{item.title}</span>}
+            </NavLink>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  );
 
   return (
     <Sidebar collapsible="icon" className="border-r-0">
@@ -78,28 +113,23 @@ export function AppSidebar() {
 
       <SidebarContent>
         <SidebarGroup>
-          {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Main</SidebarGroupLabel>}
+          {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Principal</SidebarGroupLabel>}
           <SidebarGroupContent>
-            <SidebarMenu>
-              {mainItems.map((item) => (
-                <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={isActive(item.url)}
-                    tooltip={item.title}
-                  >
-                    <NavLink
-                      to={item.url}
-                      className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
-                      activeClassName="bg-sidebar-primary text-sidebar-primary-foreground"
-                    >
-                      <item.icon className="h-4 w-4" />
-                      {!collapsed && <span>{item.title}</span>}
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            {renderMenuGroup(mainItems)}
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Financeiro</SidebarGroupLabel>}
+          <SidebarGroupContent>
+            {renderMenuGroup(financeItems)}
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup>
+          {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Ajuda</SidebarGroupLabel>}
+          <SidebarGroupContent>
+            {renderMenuGroup(supportItems)}
           </SidebarGroupContent>
         </SidebarGroup>
 
@@ -107,32 +137,13 @@ export function AppSidebar() {
           <SidebarGroup>
             {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Admin</SidebarGroupLabel>}
             <SidebarGroupContent>
-              <SidebarMenu>
-                {adminItems.map((item) => (
-                  <SidebarMenuItem key={item.url}>
-                    <SidebarMenuButton
-                      asChild
-                      isActive={isActive(item.url)}
-                      tooltip={item.title}
-                    >
-                      <NavLink
-                        to={item.url}
-                        className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
-                        activeClassName="bg-sidebar-primary text-sidebar-primary-foreground"
-                      >
-                        <item.icon className="h-4 w-4" />
-                        {!collapsed && <span>{item.title}</span>}
-                      </NavLink>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-              </SidebarMenu>
+              {renderMenuGroup(adminItems)}
             </SidebarGroupContent>
           </SidebarGroup>
         )}
 
         <SidebarGroup>
-          {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Quick</SidebarGroupLabel>}
+          {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Ações</SidebarGroupLabel>}
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
