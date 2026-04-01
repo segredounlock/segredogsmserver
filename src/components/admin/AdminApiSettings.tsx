@@ -33,6 +33,22 @@ interface Connection {
 
 type SyncLogEntry = { type: string; name: string; credit: number | null };
 
+const translateApiError = (msg: string): string => {
+  const map: Record<string, string> = {
+    'No File Service Active in your account': 'Nenhum Serviço de Arquivo ativo na sua conta',
+    'No IMEI Service Active in your account': 'Nenhum Serviço IMEI ativo na sua conta',
+    'Invalid API Key': 'Chave de API inválida',
+    'Authentication failed': 'Falha na autenticação',
+    'IP not authorized': 'IP não autorizado',
+    'Account suspended': 'Conta suspensa',
+    'Insufficient credits': 'Créditos insuficientes',
+  };
+  for (const [en, pt] of Object.entries(map)) {
+    if (msg.toLowerCase().includes(en.toLowerCase())) return msg.replace(new RegExp(en, 'i'), pt);
+  }
+  return msg;
+};
+
 const SyncLogTerminal = ({ syncLog, syncLogStatus }: { syncLog: SyncLogEntry[]; syncLogStatus: string }) => {
   const logRef = useRef<HTMLDivElement>(null);
 
