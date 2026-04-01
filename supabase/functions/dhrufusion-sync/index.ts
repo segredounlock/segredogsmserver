@@ -215,8 +215,8 @@ Deno.serve(async (req) => {
       // Sync File services
       try {
         const fileData = await callDhruApi(apiUrl, conn.username, conn.api_key, 'fileservicelist');
-        const fileList = fileData?.SUCCESS || [];
-        if (Array.isArray(fileList)) {
+        const fileList = extractServices(fileData);
+        if (fileList.length) {
           await adminClient
             .from('cached_services')
             .delete()
@@ -233,10 +233,8 @@ Deno.serve(async (req) => {
             extra_data: s,
           }));
 
-          if (rows.length) {
-            await adminClient.from('cached_services').insert(rows);
-            results.file = rows.length;
-          }
+          await adminClient.from('cached_services').insert(rows);
+          results.file = rows.length;
         }
       } catch (e: any) {
         results.errors.push(`File: ${e.message}`);
