@@ -7,10 +7,13 @@ import {
   Package,
   Wallet,
   Smartphone,
-  MoreHorizontal,
+  X,
   History,
   LifeBuoy,
-  X,
+  Heart,
+  Settings,
+  Star,
+  MoreHorizontal,
 } from 'lucide-react';
 
 const glowMap: Record<string, string> = {
@@ -20,6 +23,9 @@ const glowMap: Record<string, string> = {
   'text-amber-500': 'rgba(245,158,11,0.5)',
   'text-purple-500': 'rgba(168,85,247,0.5)',
   'text-cyan-500': 'rgba(6,182,212,0.5)',
+  'text-pink-500': 'rgba(236,72,153,0.5)',
+  'text-yellow-500': 'rgba(234,179,8,0.5)',
+  'text-orange-500': 'rgba(249,115,22,0.5)',
 };
 
 interface Tab {
@@ -40,6 +46,9 @@ const mainTabs: Tab[] = [
 const moreTabs: Tab[] = [
   { label: 'Histórico', icon: History, url: '/transactions', color: 'text-purple-500' },
   { label: 'Suporte', icon: LifeBuoy, url: '/support', color: 'text-cyan-500' },
+  { label: 'Favoritos', icon: Heart, url: '/favorites', color: 'text-pink-500' },
+  { label: 'Pontos', icon: Star, url: '/points', color: 'text-yellow-500' },
+  { label: 'Configurações', icon: Settings, url: '/settings', color: 'text-orange-500' },
 ];
 
 export const BottomTabBar = () => {
@@ -49,7 +58,6 @@ export const BottomTabBar = () => {
   const [moreOpen, setMoreOpen] = useState(false);
 
   if (!user) return null;
-  // Hide on admin
   if (location.pathname.startsWith('/admin')) return null;
 
   const isActive = (url: string) =>
@@ -57,56 +65,57 @@ export const BottomTabBar = () => {
 
   return (
     <>
-      {/* More menu overlay */}
+      {/* Full-screen "Mais" menu */}
       <AnimatePresence>
         {moreOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm md:hidden"
-              onClick={() => setMoreOpen(false)}
-            />
-            <motion.div
-              initial={{ y: 200, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: 200, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 400, damping: 30 }}
-              className="fixed bottom-16 left-0 right-0 z-50 mx-4 rounded-xl border bg-card/95 backdrop-blur-xl p-4 md:hidden safe-area-bottom"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-sm font-heading font-semibold">Mais opções</span>
-                <button onClick={() => setMoreOpen(false)}>
-                  <X className="h-4 w-4 text-muted-foreground" />
-                </button>
-              </div>
-              <div className="grid grid-cols-3 gap-3">
-                {moreTabs.map((tab, i) => {
-                  const glow = glowMap[tab.color] || 'rgba(148,163,184,0.3)';
-                  return (
-                    <motion.button
-                      key={tab.url}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: i * 0.04 }}
-                      onClick={() => { navigate(tab.url); setMoreOpen(false); }}
-                      className="flex flex-col items-center gap-1.5 p-3 rounded-lg hover:bg-muted/50 transition-colors"
+          <motion.div
+            initial={{ opacity: 0, y: '100%' }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: '100%' }}
+            transition={{ type: 'spring', stiffness: 400, damping: 35 }}
+            className="fixed inset-0 z-50 bg-background backdrop-blur-xl md:hidden flex flex-col"
+          >
+            {/* Close button */}
+            <div className="flex items-center justify-between px-5 pt-4 pb-2">
+              <span className="text-base font-heading font-bold">Mais opções</span>
+              <button
+                onClick={() => setMoreOpen(false)}
+                className="h-9 w-9 rounded-full bg-muted/50 flex items-center justify-center"
+              >
+                <X className="h-5 w-5 text-muted-foreground" />
+              </button>
+            </div>
+
+            {/* Menu items list */}
+            <div className="flex-1 overflow-y-auto px-3 pb-20">
+              {moreTabs.map((tab, i) => {
+                const active = isActive(tab.url);
+                const glow = glowMap[tab.color] || 'rgba(148,163,184,0.3)';
+                return (
+                  <motion.button
+                    key={tab.url}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: i * 0.04 }}
+                    onClick={() => { navigate(tab.url); setMoreOpen(false); }}
+                    className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-xl transition-colors ${
+                      active ? 'bg-muted/60' : 'hover:bg-muted/30'
+                    }`}
+                  >
+                    <div
+                      className="shrink-0"
+                      style={{ filter: `drop-shadow(0 0 6px ${glow})` }}
                     >
-                      <motion.div
-                        animate={{ y: [0, -3, 0] }}
-                        transition={{ y: { duration: 1.5, repeat: Infinity, ease: 'easeInOut', delay: i * 0.15 } }}
-                        style={{ filter: `drop-shadow(0 0 4px ${glow})` }}
-                      >
-                        <tab.icon className={`h-5 w-5 ${tab.color}`} />
-                      </motion.div>
-                      <span className="text-[10px] font-medium">{tab.label}</span>
-                    </motion.button>
-                  );
-                })}
-              </div>
-            </motion.div>
-          </>
+                      <tab.icon className={`h-5 w-5 ${tab.color}`} />
+                    </div>
+                    <span className={`text-sm font-medium ${active ? 'text-foreground' : 'text-muted-foreground'}`}>
+                      {tab.label}
+                    </span>
+                  </motion.button>
+                );
+              })}
+            </div>
+          </motion.div>
         )}
       </AnimatePresence>
 
@@ -152,7 +161,11 @@ export const BottomTabBar = () => {
               onClick={() => setMoreOpen(!moreOpen)}
               className="flex flex-col items-center gap-0.5 px-3 py-1 tap-highlight-transparent"
             >
-              <MoreHorizontal className="h-5 w-5 text-muted-foreground" />
+              {moreOpen ? (
+                <X className="h-5 w-5 text-muted-foreground" />
+              ) : (
+                <MoreHorizontal className="h-5 w-5 text-muted-foreground" />
+              )}
               <span className="text-[10px] font-medium text-muted-foreground">Mais</span>
             </button>
           </div>
