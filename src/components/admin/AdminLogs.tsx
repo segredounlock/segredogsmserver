@@ -137,16 +137,16 @@ export const AdminLogs = () => {
               {auditLoading ? (
                 <div className="space-y-3">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
               ) : audit.length === 0 ? (
-                <p className="text-muted-foreground text-center py-8">Nenhum registro de auditoria.</p>
+                <p className="text-muted-foreground text-center py-8">{t('adminLogs.noAudit')}</p>
               ) : (
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Tipo</TableHead>
-                      <TableHead>Entidade</TableHead>
-                      <TableHead>ID Entidade</TableHead>
-                      <TableHead>Descrição</TableHead>
-                      <TableHead>Data</TableHead>
+                      <TableHead>{t('adminLogs.type')}</TableHead>
+                      <TableHead>{t('adminLogs.entity')}</TableHead>
+                      <TableHead>{t('adminLogs.entityId')}</TableHead>
+                      <TableHead>{t('adminLogs.description')}</TableHead>
+                      <TableHead>{t('adminLogs.date')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
