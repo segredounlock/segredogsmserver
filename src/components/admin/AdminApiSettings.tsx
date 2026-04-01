@@ -305,8 +305,9 @@ export const AdminApiSettings = () => {
           }
           if (r.errors?.length) {
             for (const e of r.errors) {
-              allErrors.push(e);
-              setSyncLog(prev => [...prev, { type: 'ERROR', name: e, credit: null }]);
+              const te = translateApiError(e);
+              allErrors.push(te);
+              setSyncLog(prev => [...prev, { type: 'ERROR', name: te, credit: null }]);
             }
           }
         }
