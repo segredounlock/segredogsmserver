@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { formatDateBR } from '@/lib/brazil-time';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';

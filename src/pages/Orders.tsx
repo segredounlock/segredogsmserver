@@ -178,7 +178,7 @@ const Orders = () => {
                         <p className="text-sm font-medium truncate">{order.service_name}</p>
                         <div className="flex items-center gap-2 mt-0.5">
                           <span className="text-[10px] font-mono text-muted-foreground">{order.imei || order.id.slice(0, 8)}</span>
-                          <span className="text-[10px] text-muted-foreground">{new Date(order.created_at).toLocaleDateString('pt-BR')}</span>
+                          <span className="text-[10px] text-muted-foreground">{formatDateBR(order.created_at)}</span>
                         </div>
                       </div>
                       <Badge variant="outline" className={`text-[10px] shrink-0 ${statusColors[order.status] || ''}`}>
