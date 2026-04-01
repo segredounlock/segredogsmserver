@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { InfoCard } from '@/components/ui/info-card';
 import { formatDateBR } from '@/lib/brazil-time';
 import { statusColors } from '@/lib/order-utils';
 import { mockOrders } from '@/lib/mockData';
