@@ -119,7 +119,7 @@ export function AppSidebar() {
                   whileTap={{ scale: 0.9 }}
                   style={!active ? { filter: `drop-shadow(0 0 4px ${glow})` } : {}}
                 >
-                  <item.icon className={`h-4 w-4 ${active ? 'text-white' : item.color}`} />
+                  <item.icon className={`h-5 w-5 ${active ? 'text-white' : item.color}`} />
                 </motion.div>
                 {!collapsed && (
                   <motion.span
@@ -193,7 +193,7 @@ export function AppSidebar() {
                       transition={{ y: { duration: 2, repeat: Infinity, ease: 'easeInOut' } }}
                       style={{ filter: 'drop-shadow(0 0 4px rgba(16,185,129,0.5))' }}
                     >
-                      <PlusCircle className="h-4 w-4 text-emerald-400" />
+                      <PlusCircle className="h-5 w-5 text-emerald-400" />
                     </motion.div>
                     {!collapsed && <span>Novo Pedido</span>}
                   </NavLink>
@@ -217,7 +217,7 @@ export function AppSidebar() {
               transition={{ y: { duration: 1.5, repeat: Infinity, ease: 'easeInOut' } }}
               style={{ filter: 'drop-shadow(0 0 4px rgba(239,68,68,0.5))' }}
             >
-              <ShieldCheck className="h-4 w-4" />
+              <ShieldCheck className="h-5 w-5" />
             </motion.div>
             {!collapsed && <span>Painel Admin</span>}
           </NavLink>
