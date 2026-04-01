@@ -343,14 +343,14 @@ Deno.serve(async (req) => {
             connection_id: conn.id,
             service_type: 'mep',
             external_id: String(m.MEPID || m.ID || m.id),
-            name: m.MEPNAME || m.NAME || m.name || 'Unknown',
+            name: advancedOptions.removeEmoji ? stripEmoji(m.MEPNAME || m.NAME || m.name || 'Unknown') : (m.MEPNAME || m.NAME || m.name || 'Unknown'),
             extra_data: m,
           }));
           await adminClient.from('cached_services').insert(rows);
           results.mep = rows.length;
         }
       } catch (e: any) {
-        results.errors.push(`MEP: ${e.message}`);
+        if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`MEP: ${e.message}`);
       }
 
       // Update last_sync
