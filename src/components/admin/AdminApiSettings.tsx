@@ -194,15 +194,29 @@ export const AdminApiSettings = () => {
       if (error) throw error;
       if (data?.success) {
         const r = data.results;
+        if (r.errors?.length) {
+          toast({
+            title: 'Erro ao sincronizar',
+            description: r.errors.join(' | '),
+            variant: 'destructive',
+          });
+          return;
+        }
+
         toast({
           title: '✅ Sincronizado!',
-          description: `IMEI: ${r.imei} serviços, Arquivo: ${r.file} serviços${r.errors?.length ? ` (${r.errors.length} erros)` : ''}`,
+          description: `IMEI: ${r.imei} serviços, Arquivo: ${r.file} serviços`,
         });
         queryClient.invalidateQueries({ queryKey: ['api_connections'] });
         queryClient.invalidateQueries({ queryKey: ['cached_services_counts'] });
       }
     } catch (err: any) {
-      toast({ title: 'Erro ao sincronizar', description: err.message, variant: 'destructive' });
+      const parsed = await parseDhruFusionError(err);
+      toast({
+        title: 'Erro ao sincronizar',
+        description: formatDhruErrorMessage(parsed.message, parsed.suggestedIp),
+        variant: 'destructive',
+      });
     } finally {
       setSyncingId(null);
     }
