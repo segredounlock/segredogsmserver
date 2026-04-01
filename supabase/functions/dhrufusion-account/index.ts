@@ -31,9 +31,15 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    const apiUrl = Deno.env.get('DHRUFUSION_API_URL')!;
-    const username = Deno.env.get('DHRUFUSION_USERNAME')!;
-    const apiKey = Deno.env.get('DHRUFUSION_API_KEY')!;
+    const apiUrl = Deno.env.get('DHRUFUSION_API_URL');
+    const username = Deno.env.get('DHRUFUSION_USERNAME');
+    const apiKey = Deno.env.get('DHRUFUSION_API_KEY');
+
+    if (!apiUrl || !username || !apiKey) {
+      return new Response(JSON.stringify({ error: 'DhruFusion API not configured' }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     const formData = new FormData();
     formData.append('username', username);
@@ -41,7 +47,17 @@ Deno.serve(async (req) => {
     formData.append('action', 'getaccountinfo');
 
     const response = await fetch(apiUrl, { method: 'POST', body: formData });
-    const data = await response.json();
+    const text = await response.text();
+
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      console.error('DhruFusion returned non-JSON. Status:', response.status, 'Body preview:', text.slice(0, 200));
+      return new Response(JSON.stringify({ error: 'DhruFusion API returned an invalid response. Check the API URL.' }), {
+        status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     return new Response(JSON.stringify(data), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -26,9 +26,16 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
-    const apiUrl = Deno.env.get('DHRUFUSION_API_URL')!;
-    const username = Deno.env.get('DHRUFUSION_USERNAME')!;
-    const apiKey = Deno.env.get('DHRUFUSION_API_KEY')!;
+    const apiUrl = Deno.env.get('DHRUFUSION_API_URL');
+    const username = Deno.env.get('DHRUFUSION_USERNAME');
+    const apiKey = Deno.env.get('DHRUFUSION_API_KEY');
+
+    if (!apiUrl || !username || !apiKey) {
+      console.error('Missing DhruFusion config:', { hasUrl: !!apiUrl, hasUser: !!username, hasKey: !!apiKey });
+      return new Response(JSON.stringify({ error: 'DhruFusion API not configured' }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     if (req.method === 'POST') {
       const body = await req.json();
@@ -46,7 +53,17 @@ Deno.serve(async (req) => {
       }
 
       const response = await fetch(apiUrl, { method: 'POST', body: formData });
-      const data = await response.json();
+      const text = await response.text();
+
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        console.error('DhruFusion returned non-JSON. Status:', response.status, 'Body preview:', text.slice(0, 200));
+        return new Response(JSON.stringify({ error: 'DhruFusion API returned an invalid response.' }), {
+          status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        });
+      }
 
       if (action === 'placeimeiorder' || action === 'placefileorder') {
         const adminClient = createClient(
@@ -86,7 +103,17 @@ Deno.serve(async (req) => {
     formData.append('orderid', orderId);
 
     const response = await fetch(apiUrl, { method: 'POST', body: formData });
-    const data = await response.json();
+    const text = await response.text();
+
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch {
+      console.error('DhruFusion returned non-JSON. Status:', response.status, 'Body preview:', text.slice(0, 200));
+      return new Response(JSON.stringify({ error: 'DhruFusion API returned an invalid response.' }), {
+        status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
 
     return new Response(JSON.stringify(data), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
