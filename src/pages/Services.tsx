@@ -5,13 +5,15 @@ import { useAuth } from '@/hooks/useAuth';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Search, Smartphone, FileText, Loader2 } from 'lucide-react';
+import { Search, Smartphone, FileText, Loader2, AlertTriangle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { parseDhruFusionError } from '@/lib/dhrufusionErrors';
 
 interface DhruService {
   SERVICE_ID: string;
@@ -32,7 +34,6 @@ const normalizeService = (service: Record<string, unknown>): DhruService => ({
 const extractServiceList = (payload: unknown): DhruService[] => {
   const services: DhruService[] = [];
 
-  // Real DhruFusion format: { SUCCESS: [{ LIST: { "GroupName": { SERVICES: { "idx": {...} } } } }] }
   const successArr = (payload as any)?.SUCCESS;
   if (Array.isArray(successArr) && successArr.length > 0) {
     const list = successArr[0]?.LIST;
@@ -54,7 +55,6 @@ const extractServiceList = (payload: unknown): DhruService[] => {
 
   if (services.length > 0) return services;
 
-  // Fallback: flat array or LIST key
   const source =
     (payload as any)?.LIST ??
     (payload as any)?.list ??
@@ -75,28 +75,38 @@ const Services = () => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
 
-  const { data: imeiServices = [], isLoading: loadingImei } = useQuery({
+  const { data: imeiServices = [], isLoading: loadingImei, error: imeiError } = useQuery({
     queryKey: ['services', 'imei'],
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke('dhrufusion-services', {
         body: { action: 'imeiservicelist' },
       });
-      if (error) throw error;
+      if (error) {
+        const parsed = await parseDhruFusionError(error);
+        throw parsed;
+      }
       return extractServiceList(data);
     },
     enabled: !!user,
+    retry: false,
+    refetchOnWindowFocus: false,
   });
 
-  const { data: fileServices = [], isLoading: loadingFile } = useQuery({
+  const { data: fileServices = [], isLoading: loadingFile, error: fileError } = useQuery({
     queryKey: ['services', 'file'],
     queryFn: async () => {
       const { data, error } = await supabase.functions.invoke('dhrufusion-services', {
         body: { action: 'fileservicelist' },
       });
-      if (error) throw error;
+      if (error) {
+        const parsed = await parseDhruFusionError(error);
+        throw parsed;
+      }
       return extractServiceList(data);
     },
     enabled: !!user,
+    retry: false,
+    refetchOnWindowFocus: false,
   });
 
   const filterServices = (services: DhruService[]) =>
@@ -148,6 +158,7 @@ const Services = () => {
     { SERVICE_ID: '102', SERVICE_NAME: 'iPhone iCloud Remove', CREDIT: '50', TIME: '3-7 days', GROUP_NAME: 'Apple' },
   ];
 
+  const servicesError = (imeiError || fileError) as { message?: string; ipIssue?: boolean } | null;
   const displayImei = user ? imeiServices : mockImeiServices;
   const displayFile = user ? fileServices : mockFileServices;
   const isLoading = user ? (loadingImei || loadingFile) : false;
@@ -158,6 +169,18 @@ const Services = () => {
         <h1 className="font-heading text-2xl font-bold md:text-3xl">{t('services.title')}</h1>
         <p className="text-sm text-muted-foreground mt-1">{t('services.subtitle')}</p>
       </div>
+
+      {servicesError && (
+        <Alert variant="destructive" className="border-destructive/30 bg-destructive/5">
+          <AlertTriangle className="h-4 w-4" />
+          <AlertTitle>{servicesError.ipIssue ? 'DhruFusion — IP não autorizado' : 'Falha ao carregar serviços'}</AlertTitle>
+          <AlertDescription>
+            {servicesError.ipIssue
+              ? 'O backend ainda não está autorizado no DhruFusion. Vá em Perfil → API Access, clique em “Restabelecer/Renovar” e recarregue a página.'
+              : servicesError.message}
+          </AlertDescription>
+        </Alert>
+      )}
 
       <div className="max-w-md">
         <div className="relative">
