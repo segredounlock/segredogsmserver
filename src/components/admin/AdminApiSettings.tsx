@@ -437,11 +437,7 @@ export const AdminApiSettings = () => {
                   <Separator className="my-3" />
 
                   <div className="flex items-center justify-between">
-                    <p className="text-[10px] text-muted-foreground">
-                      {conn.last_sync_at
-                        ? `Última sincr.: ${new Date(conn.last_sync_at).toLocaleString('pt-BR')}`
-                        : 'Nunca sincronizado'}
-                    </p>
+                    <div />
                     <div className="flex gap-2">
                       <Button
                         variant="ghost"
