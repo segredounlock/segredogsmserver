@@ -9,8 +9,3 @@ RewriteRule ^(.*)$ index.php/$1 [QSA,L]
 <FilesMatch "^(config|middleware)\.php$">
     Require all denied
 </FilesMatch>
-
-# Bloqueia acesso a diretórios internos
-<DirectoryMatch "^.*(helpers|providers)$">
-    Require all denied
-</DirectoryMatch>
