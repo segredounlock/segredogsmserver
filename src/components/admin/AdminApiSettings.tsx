@@ -178,6 +178,7 @@ export const AdminApiSettings = () => {
       if (error) throw error;
       if (data?.success) {
         const raw = data.data;
+        console.log('[AdminApiSettings] Test response raw data:', JSON.stringify(raw, null, 2));
         const info = Array.isArray(raw?.SUCCESS) ? raw.SUCCESS[0] : (raw?.SUCCESS || raw);
         const balance = info?.BALANCE ?? info?.balance ?? '?';
         const currency = info?.CURRENCY ?? info?.currency ?? '';
