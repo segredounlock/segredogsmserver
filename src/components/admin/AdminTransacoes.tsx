@@ -132,25 +132,25 @@ export const AdminTransacoes = () => {
                 const IconComp = config.icon;
                 const isPositive = tx.type === 'deposit' || tx.type === 'credit' || tx.type === 'refund';
                 return (
-                  <div key={tx.id} className="flex items-start gap-3 p-3 rounded-xl bg-card/50 border border-border/50">
-                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${config.bgColor}`}>
+                  <div key={tx.id} className="flex items-start gap-4 p-4 rounded-xl bg-card/50 border border-border/50">
+                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${config.bgColor}`}>
                       <IconComp className={`h-5 w-5 ${config.color}`} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <p className="font-semibold text-sm">{config.label}</p>
-                        <p className={`font-mono font-bold text-sm ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
+                        <p className="font-semibold text-sm md:text-base">{config.label}</p>
+                        <p className={`font-mono font-bold text-sm md:text-base ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
                           {isPositive ? '+' : ''}R$ {Math.abs(Number(tx.amount)).toFixed(2)}
                         </p>
                       </div>
-                      <p className="text-xs text-muted-foreground truncate">{tx.description || '—'}</p>
-                      <div className="flex items-center gap-2 mt-1">
-                        <span className="text-[10px] font-mono text-muted-foreground/70">#{tx.id?.slice(0, 8)}</span>
-                        <span className="text-[10px] text-muted-foreground">
+                      <p className="text-xs md:text-sm text-muted-foreground truncate">{tx.description || '—'}</p>
+                      <div className="flex items-center gap-3 mt-1">
+                        <span className="text-xs font-mono text-muted-foreground/70">#{tx.id?.slice(0, 8)}</span>
+                        <span className="text-xs text-muted-foreground">
                           Saldo: R$ {Number(tx.balance_after).toFixed(2)}
                         </span>
                       </div>
-                      <p className="text-[10px] text-muted-foreground/50 mt-0.5">
+                      <p className="text-xs text-muted-foreground/50 mt-0.5">
                         {formatDateTimeBR(tx.created_at)}
                       </p>
                     </div>
