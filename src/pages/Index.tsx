@@ -174,6 +174,7 @@ interface ServiceCard {
   group_name: string | null;
   service_type: string;
   extra_data: any;
+  image_url: string | null;
 }
 
 const cleanName = (name: string) =>
