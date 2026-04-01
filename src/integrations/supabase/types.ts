@@ -53,6 +53,78 @@ export type Database = {
         }
         Relationships: []
       }
+      audit_trail: {
+        Row: {
+          after_value: Json | null
+          before_value: Json | null
+          change_type: string
+          changed_by: string | null
+          created_at: string
+          description: string | null
+          entity: string
+          entity_id: string
+          id: string
+        }
+        Insert: {
+          after_value?: Json | null
+          before_value?: Json | null
+          change_type: string
+          changed_by?: string | null
+          created_at?: string
+          description?: string | null
+          entity: string
+          entity_id: string
+          id?: string
+        }
+        Update: {
+          after_value?: Json | null
+          before_value?: Json | null
+          change_type?: string
+          changed_by?: string | null
+          created_at?: string
+          description?: string | null
+          entity?: string
+          entity_id?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      balance_transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          balance_before: number
+          created_at: string
+          description: string | null
+          id: string
+          reference_id: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          balance_after: number
+          balance_before: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          reference_id?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          balance_before?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          reference_id?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       cached_services: {
         Row: {
           connection_id: string
@@ -169,6 +241,84 @@ export type Database = {
         }
         Relationships: []
       }
+      system_logs: {
+        Row: {
+          action_type: string
+          created_at: string
+          entity: string
+          entity_id: string | null
+          error_category: string | null
+          error_message: string | null
+          id: string
+          ip_address: string | null
+          request_payload: Json | null
+          response_payload: Json | null
+          response_time_ms: number | null
+          status: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action_type: string
+          created_at?: string
+          entity: string
+          entity_id?: string | null
+          error_category?: string | null
+          error_message?: string | null
+          id?: string
+          ip_address?: string | null
+          request_payload?: Json | null
+          response_payload?: Json | null
+          response_time_ms?: number | null
+          status?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action_type?: string
+          created_at?: string
+          entity?: string
+          entity_id?: string | null
+          error_category?: string | null
+          error_message?: string | null
+          id?: string
+          ip_address?: string | null
+          request_payload?: Json | null
+          response_payload?: Json | null
+          response_time_ms?: number | null
+          status?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      user_balances: {
+        Row: {
+          balance: number
+          created_at: string
+          currency: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -192,6 +342,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      adjust_balance: {
+        Args: {
+          p_amount: number
+          p_changed_by?: string
+          p_description?: string
+          p_reference_id?: string
+          p_type: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -199,9 +360,25 @@ export type Database = {
         }
         Returns: boolean
       }
+      log_action: {
+        Args: {
+          p_action_type: string
+          p_entity: string
+          p_entity_id?: string
+          p_error_category?: string
+          p_error_message?: string
+          p_ip_address?: string
+          p_request_payload?: Json
+          p_response_payload?: Json
+          p_response_time_ms?: number
+          p_status?: string
+          p_user_id: string
+        }
+        Returns: string
+      }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "user" | "reseller"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -329,7 +506,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "reseller"],
     },
   },
 } as const
