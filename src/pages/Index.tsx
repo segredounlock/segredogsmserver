@@ -279,14 +279,14 @@ const Index = () => {
 
         {/* Chart + Recent Orders */}
         <div className="grid gap-4 lg:grid-cols-2">
-          <Card className="border-0 shadow-card">
-            <CardContent className="p-5">
-              <h3 className="font-heading text-lg font-semibold mb-6">Pedidos nos últimos 7 dias</h3>
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={chartData}>
+          <Card className="border-0 shadow-card overflow-hidden">
+            <CardContent className="p-3 md:p-5">
+              <h3 className="font-heading text-base md:text-lg font-semibold mb-4">Pedidos nos últimos 7 dias</h3>
+              <ResponsiveContainer width="100%" height={220}>
+                <BarChart data={chartData} margin={{ top: 5, right: 5, left: -15, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={12} />
-                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={12} allowDecimals={false} />
+                  <XAxis dataKey="name" stroke="hsl(var(--muted-foreground))" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis stroke="hsl(var(--muted-foreground))" fontSize={11} allowDecimals={false} tickLine={false} axisLine={false} width={30} />
                   <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px', fontSize: '12px' }} />
                   <Bar dataKey="pedidos" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -295,13 +295,13 @@ const Index = () => {
           </Card>
 
           <Card className="border-0 shadow-card">
-            <CardContent className="p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-heading text-lg font-semibold flex items-center gap-2">
-                  <Clock className="h-5 w-5 text-primary" />
+            <CardContent className="p-3 md:p-5">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-heading text-base md:text-lg font-semibold flex items-center gap-2">
+                  <Clock className="h-4 w-4 md:h-5 md:w-5 text-primary" />
                   Pedidos Recentes
                 </h3>
-                <Button variant="ghost" size="sm" asChild className="text-primary">
+                <Button variant="ghost" size="sm" asChild className="text-primary text-xs px-2 h-7">
                   <Link to="/orders" className="gap-1">Ver todos <ArrowRight className="h-3 w-3" /></Link>
                 </Button>
               </div>
@@ -310,7 +310,7 @@ const Index = () => {
               ) : (
                 <div className="space-y-1">
                   {displayOrders.slice(0, 5).map(order => (
-                    <div key={order.id} className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors">
+                    <div key={order.id} className="flex items-center gap-2.5 p-2.5 rounded-lg hover:bg-muted/50 transition-colors">
                       <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
                         order.status === 'completed' ? 'bg-success/10' :
                         order.status === 'processing' ? 'bg-primary/10' :
@@ -323,18 +323,18 @@ const Index = () => {
                         }`} />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium truncate">{order.service_name}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs md:text-sm font-medium truncate">{order.service_name}</p>
+                        <p className="text-[10px] md:text-xs text-muted-foreground">
                           {new Date(order.created_at).toLocaleDateString('pt-BR')} às {new Date(order.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                         </p>
                       </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className={`h-2 w-2 rounded-full ${
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span className={`h-2 w-2 rounded-full shrink-0 ${
                           order.status === 'completed' ? 'bg-success' :
                           order.status === 'processing' ? 'bg-primary animate-pulse' :
                           order.status === 'pending' ? 'bg-warning' : 'bg-destructive'
                         }`} />
-                        <span className={`text-xs font-medium ${
+                        <span className={`text-[11px] md:text-xs font-medium whitespace-nowrap ${
                           order.status === 'completed' ? 'text-success' :
                           order.status === 'processing' ? 'text-primary' :
                           order.status === 'pending' ? 'text-warning' : 'text-destructive'
