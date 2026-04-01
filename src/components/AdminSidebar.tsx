@@ -186,26 +186,6 @@ export function AdminSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        <SidebarGroup>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton asChild tooltip="Voltar ao painel">
-                  <NavLink
-                    to="/"
-                    className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
-                    activeClassName=""
-                  >
-                    <motion.div whileHover={{ x: -3 }} transition={{ type: 'spring', stiffness: 300 }}>
-                      <ArrowLeft className="h-4 w-4" />
-                    </motion.div>
-                    {!collapsed && <span>Voltar ao Cliente</span>}
-                  </NavLink>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
 
         {groups.map((group) => (
           <SidebarGroup key={group.label}>
