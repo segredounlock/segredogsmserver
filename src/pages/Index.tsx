@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { DashboardLayout } from '@/components/DashboardLayout';
+import { WelcomeBanners } from '@/components/WelcomeBanners';
+import { AnimatedCounter } from '@/components/AnimatedCounter';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +13,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { mockOrders, mockChartData } from '@/lib/mockData';
+import { motion } from 'framer-motion';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-warning/10 text-warning border-warning/20',
@@ -88,8 +91,16 @@ const Index = () => {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        {/* Welcome Banners */}
+        <WelcomeBanners />
+
         {/* Greeting + Quick Actions like GG Store */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+        >
           <div>
             <h1 className="font-heading text-2xl font-bold md:text-3xl">
               {greeting.text}, {displayName}! {greeting.emoji}
@@ -108,7 +119,7 @@ const Index = () => {
               </Link>
             </Button>
           </div>
-        </div>
+        </motion.div>
 
         {/* Balance Card - gradient like GG Store */}
         <Card className="border-0 bg-gradient-to-r from-primary via-primary/90 to-accent text-white overflow-hidden relative">
@@ -134,17 +145,31 @@ const Index = () => {
         {/* Stat Cards */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {statCards.map((stat, i) => (
-            <Card key={i} className="border-0 shadow-card hover-scale cursor-default">
-              <CardContent className="flex items-center gap-4 p-5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: stat.bgColor }}>
-                  <stat.icon className="h-6 w-6" style={{ color: stat.color }} />
-                </div>
-                <div>
-                  <p className="font-heading text-2xl font-bold">{stat.value}</p>
-                  <p className="text-xs text-muted-foreground">{stat.label}</p>
-                </div>
-              </CardContent>
-            </Card>
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: i * 0.1 }}
+            >
+              <Card className="border-0 shadow-card hover-scale cursor-default">
+                <CardContent className="flex items-center gap-4 p-5">
+                  <motion.div
+                    whileHover={{ scale: 1.1, rotate: -5 }}
+                    transition={{ type: 'spring', stiffness: 300 }}
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl"
+                    style={{ backgroundColor: stat.bgColor }}
+                  >
+                    <stat.icon className="h-6 w-6" style={{ color: stat.color }} />
+                  </motion.div>
+                  <div>
+                    <p className="font-heading text-2xl font-bold">
+                      <AnimatedCounter value={stat.value} />
+                    </p>
+                    <p className="text-xs text-muted-foreground">{stat.label}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
           ))}
         </div>
 

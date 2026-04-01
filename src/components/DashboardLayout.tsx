@@ -2,8 +2,10 @@ import { SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/AppSidebar';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageToggle } from '@/components/LanguageToggle';
-import { Bell, Search } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { NotificationBell } from '@/components/NotificationBell';
+import { LiveTickerBar } from '@/components/LiveTickerBar';
+import { FloatingSupportButton } from '@/components/FloatingSupportButton';
+import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -33,7 +35,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
               <div className="relative w-full">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Search..."
+                  placeholder="Buscar..."
                   className="pl-9 h-9 bg-muted/50 border-0"
                 />
               </div>
@@ -44,10 +46,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
             <div className="flex items-center gap-1">
               <LanguageToggle />
               <ThemeToggle />
-              <Button variant="ghost" size="icon" className="relative text-muted-foreground hover:text-foreground">
-                <Bell className="h-4 w-4" />
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-destructive" />
-              </Button>
+              <NotificationBell />
               <Avatar className="h-8 w-8 ml-1">
                 <AvatarFallback className="bg-primary text-primary-foreground text-xs">
                   {initials}
@@ -56,12 +55,16 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
             </div>
           </header>
 
+          {/* Live ticker */}
+          <LiveTickerBar />
+
           {/* Page content */}
           <main className="flex-1 p-6">
             {children}
           </main>
         </div>
       </div>
+      <FloatingSupportButton />
     </SidebarProvider>
   );
 };
