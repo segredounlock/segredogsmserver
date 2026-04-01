@@ -1,0 +1,156 @@
+import { useState } from 'react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Skeleton } from '@/components/ui/skeleton';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { mockTransactions } from '@/lib/mockData';
+import { TrendingUp, TrendingDown, RefreshCw, DollarSign, Search, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
+
+const typeConfig: Record<string, { label: string; icon: typeof TrendingUp; color: string; bgColor: string }> = {
+  deposit: { label: 'Depósito', icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
+  credit: { label: 'Crédito', icon: TrendingUp, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
+  debit: { label: 'Débito', icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
+  purchase: { label: 'Compra', icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
+  refund: { label: 'Reembolso', icon: RefreshCw, color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
+};
+
+export const AdminTransacoes = () => {
+  const [search, setSearch] = useState('');
+  const [filterType, setFilterType] = useState('all');
+
+  const { data: transactions = [], isLoading } = useQuery({
+    queryKey: ['admin', 'all-transactions'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('balance_transactions')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(1000);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  const displayTx = transactions.length > 0 ? transactions : mockTransactions;
+
+  const filtered = displayTx.filter(tx => {
+    const matchSearch = !search || 
+      tx.id?.toLowerCase().includes(search.toLowerCase()) ||
+      tx.description?.toLowerCase().includes(search.toLowerCase()) ||
+      (tx as any).user_id?.toLowerCase().includes(search.toLowerCase());
+    const matchType = filterType === 'all' || tx.type === filterType;
+    return matchSearch && matchType;
+  });
+
+  const totals = {
+    deposits: displayTx.filter(t => t.type === 'deposit' || t.type === 'credit').reduce((a, t) => a + Math.abs(Number(t.amount || 0)), 0),
+    purchases: displayTx.filter(t => t.type === 'purchase' || t.type === 'debit').reduce((a, t) => a + Math.abs(Number(t.amount || 0)), 0),
+    refunds: displayTx.filter(t => t.type === 'refund').reduce((a, t) => a + Math.abs(Number(t.amount || 0)), 0),
+    commissions: 102.40,
+  };
+
+  const summaryCards = [
+    { label: 'Depósitos', value: totals.deposits, icon: TrendingUp, color: 'text-emerald-400' },
+    { label: 'Compras', value: totals.purchases, icon: TrendingDown, color: 'text-red-400' },
+    { label: 'Reembolsos', value: totals.refunds, icon: RefreshCw, color: 'text-blue-400' },
+    { label: 'Comissões', value: totals.commissions, icon: DollarSign, color: 'text-yellow-400' },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="font-heading text-2xl font-bold md:text-3xl">💸 Transações</h1>
+        <p className="text-sm text-muted-foreground mt-1">{filtered.length} de {displayTx.length} transações</p>
+      </div>
+
+      <div className="relative">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Input
+          placeholder="Buscar por ID, usuário, descrição..."
+          value={search}
+          onChange={e => setSearch(e.target.value)}
+          className="pl-10"
+        />
+      </div>
+
+      <Select value={filterType} onValueChange={setFilterType}>
+        <SelectTrigger>
+          <SelectValue placeholder="Todas" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Todas</SelectItem>
+          <SelectItem value="deposit">Depósitos</SelectItem>
+          <SelectItem value="credit">Créditos</SelectItem>
+          <SelectItem value="purchase">Compras</SelectItem>
+          <SelectItem value="debit">Débitos</SelectItem>
+          <SelectItem value="refund">Reembolsos</SelectItem>
+        </SelectContent>
+      </Select>
+
+      <div className="grid grid-cols-2 gap-3">
+        {summaryCards.map((card, i) => (
+          <Card key={i} className="border-0 shadow-sm">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2 mb-1">
+                <card.icon className={`h-4 w-4 ${card.color}`} />
+                <span className="text-xs text-muted-foreground">{card.label}</span>
+              </div>
+              <p className={`font-heading text-lg font-bold ${card.color}`}>
+                R$ {card.value.toFixed(2)}
+              </p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="border-0 shadow-sm">
+        <CardContent className="p-4">
+          <h3 className="font-heading text-lg font-semibold mb-4 flex items-center gap-2">
+            📋 Histórico
+          </h3>
+          {isLoading ? (
+            <div className="space-y-3">
+              {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filtered.map(tx => {
+                const config = typeConfig[tx.type] || { label: tx.type, icon: DollarSign, color: 'text-muted-foreground', bgColor: 'bg-muted' };
+                const IconComp = config.icon;
+                const isPositive = tx.type === 'deposit' || tx.type === 'credit' || tx.type === 'refund';
+                return (
+                  <div key={tx.id} className="flex items-start gap-3 p-3 rounded-xl bg-card/50 border border-border/50">
+                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${config.bgColor}`}>
+                      <IconComp className={`h-5 w-5 ${config.color}`} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between">
+                        <p className="font-semibold text-sm">{config.label}</p>
+                        <p className={`font-mono font-bold text-sm ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
+                          {isPositive ? '+' : ''}R$ {Math.abs(Number(tx.amount)).toFixed(2)}
+                        </p>
+                      </div>
+                      <p className="text-xs text-muted-foreground truncate">{tx.description || '—'}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <span className="text-[10px] font-mono text-muted-foreground/70">#{tx.id?.slice(0, 8)}</span>
+                        <span className="text-[10px] text-muted-foreground">
+                          Saldo: R$ {Number(tx.balance_after).toFixed(2)}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-muted-foreground/50 mt-0.5">
+                        {new Date(tx.created_at).toLocaleDateString('pt-BR')}, {new Date(tx.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+};
