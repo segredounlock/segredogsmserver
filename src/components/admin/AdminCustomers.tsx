@@ -107,7 +107,7 @@ export const AdminCustomers = () => {
                           <Badge variant="outline" className="text-xs">{count}</Badge>
                         </TableCell>
                         <TableCell className="text-muted-foreground text-sm whitespace-nowrap">
-                          {new Date(profile.created_at).toLocaleDateString('pt-BR')}
+                          {formatDateBR(profile.created_at)}
                         </TableCell>
                       </TableRow>
                     );
