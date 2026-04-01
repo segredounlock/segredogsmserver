@@ -17,6 +17,7 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { parseDhruFusionError } from '@/lib/dhrufusionErrors';
 
 interface Connection {
   id: string;
@@ -172,8 +173,12 @@ export const AdminApiSettings = () => {
         toast({ title: 'Falhou', description: data?.error, variant: 'destructive' });
       }
     } catch (err: any) {
-      const msg = err?.message || 'Erro ao testar';
-      toast({ title: 'Erro de conexão', description: msg, variant: 'destructive' });
+      const parsed = await parseDhruFusionError(err);
+      toast({
+        title: 'Erro de conexão',
+        description: formatDhruErrorMessage(parsed.message, parsed.suggestedIp),
+        variant: 'destructive',
+      });
     } finally {
       setTestingId(null);
     }
@@ -189,15 +194,29 @@ export const AdminApiSettings = () => {
       if (error) throw error;
       if (data?.success) {
         const r = data.results;
+        if (r.errors?.length) {
+          toast({
+            title: 'Erro ao sincronizar',
+            description: r.errors.join(' | '),
+            variant: 'destructive',
+          });
+          return;
+        }
+
         toast({
           title: '✅ Sincronizado!',
-          description: `IMEI: ${r.imei} serviços, Arquivo: ${r.file} serviços${r.errors?.length ? ` (${r.errors.length} erros)` : ''}`,
+          description: `IMEI: ${r.imei} serviços, Arquivo: ${r.file} serviços`,
         });
         queryClient.invalidateQueries({ queryKey: ['api_connections'] });
         queryClient.invalidateQueries({ queryKey: ['cached_services_counts'] });
       }
     } catch (err: any) {
-      toast({ title: 'Erro ao sincronizar', description: err.message, variant: 'destructive' });
+      const parsed = await parseDhruFusionError(err);
+      toast({
+        title: 'Erro ao sincronizar',
+        description: formatDhruErrorMessage(parsed.message, parsed.suggestedIp),
+        variant: 'destructive',
+      });
     } finally {
       setSyncingId(null);
     }
@@ -233,6 +252,11 @@ export const AdminApiSettings = () => {
   };
 
   const maskKey = (key: string) => key.slice(0, 4) + '••••••••' + key.slice(-4);
+
+  const formatDhruErrorMessage = (message?: string, suggestedIp?: string) => {
+    if (suggestedIp) return `IP não autorizado: ${suggestedIp}. Autorize em Profile > API Access.`;
+    return message || 'Erro ao comunicar com a API';
+  };
 
   return (
     <div className="space-y-6">
