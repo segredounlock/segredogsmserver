@@ -7,6 +7,7 @@ import { Activity, FileText, AlertTriangle, CheckCircle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 const statusBadge = (status: string) => {
   if (status === 'SUCCESS') return 'bg-success/10 text-success border-success/20';
