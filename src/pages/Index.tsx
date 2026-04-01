@@ -450,7 +450,7 @@ const LandingPage = () => {
   ];
 
   const steps = [
-    { icon: Smartphone, title: t('landing.how.step1'), desc: t('landing.how.step1.desc'), num: '1' },
+    { icon: SmartphoneLanding, title: t('landing.how.step1'), desc: t('landing.how.step1.desc'), num: '1' },
     { icon: Hash, title: t('landing.how.step2'), desc: t('landing.how.step2.desc'), num: '2' },
     { icon: Send, title: t('landing.how.step3'), desc: t('landing.how.step3.desc'), num: '3' },
     { icon: Unlock, title: t('landing.how.step4'), desc: t('landing.how.step4.desc'), num: '4' },
