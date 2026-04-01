@@ -277,21 +277,75 @@ export const AdminBanners = () => {
                       {/* Preview */}
                       <div className="space-y-2">
                         <p className="text-xs text-muted-foreground">Pré-visualização</p>
-                        <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card`}>
-                          <div className={`absolute top-0 left-0 right-0 h-0.5 ${colors.accent}`} />
-                          <div className={`absolute top-0 left-0 bottom-0 w-0.5 ${colors.accent}`} />
-                          <div className="p-3 flex gap-3 items-start">
-                            <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${colors.iconBg}`}>
-                              <Icon className={`h-5 w-5 ${colors.iconColor}`} />
+
+                        {/* Banner Topo preview */}
+                        {banner.bannerType === 'top' && (
+                          <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card`}>
+                            <div className={`absolute top-0 left-0 right-0 h-0.5 ${colors.accent}`} />
+                            <div className={`absolute top-0 left-0 bottom-0 w-0.5 ${colors.accent}`} />
+                            <div className="p-3 flex gap-3 items-center">
+                              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${colors.iconBg}`}>
+                                <Icon className={`h-5 w-5 ${colors.iconColor}`} />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-heading font-bold">{banner.title} 🔑</p>
+                                <p className="text-xs text-muted-foreground mt-0.5">{banner.subtitle || banner.message}</p>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <MessageCircle className="h-4 w-4 text-muted-foreground" />
+                                <X className="h-4 w-4 text-destructive" />
+                              </div>
                             </div>
-                            <div className="flex-1 min-w-0 pr-6">
-                              <p className="text-sm font-heading font-bold">{banner.title}</p>
-                              <p className="text-xs text-muted-foreground mt-1">{banner.subtitle || banner.message}</p>
-                            </div>
-                            <X className="h-4 w-4 text-destructive shrink-0" />
-                            {banner.linkUrl && <ExternalLink className="h-4 w-4 text-muted-foreground shrink-0" />}
                           </div>
-                        </div>
+                        )}
+
+                        {/* Pop-up Central preview */}
+                        {banner.bannerType === 'popup' && (
+                          <div className="flex flex-col items-center">
+                            <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card max-w-xs w-full text-center p-5`}>
+                              <div className="flex justify-center mb-3">
+                                <Flag className="h-8 w-8 text-destructive" />
+                              </div>
+                              <p className="text-sm font-heading font-bold">{banner.title}</p>
+                              <p className="text-xs text-muted-foreground mt-1.5">{banner.subtitle || banner.message}</p>
+                              {banner.linkUrl && (
+                                <div className="mt-3">
+                                  <span className="inline-flex items-center gap-1 px-4 py-1.5 rounded-full bg-emerald-500 text-white text-xs font-medium">
+                                    Acessar agora
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                            <p className="text-[10px] text-muted-foreground mt-2">Este banner abrirá como pop-up central</p>
+                          </div>
+                        )}
+
+                        {/* Slide Animado preview */}
+                        {banner.bannerType === 'slide' && (
+                          <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card`}>
+                            <div className={`absolute top-0 left-0 right-0 h-0.5 ${colors.accent}`} />
+                            <div className={`absolute top-0 left-0 bottom-0 w-0.5 ${colors.accent}`} />
+                            <div className="p-3 flex gap-3 items-start">
+                              <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${colors.iconBg}`}>
+                                <Icon className={`h-5 w-5 ${colors.iconColor}`} />
+                              </div>
+                              <div className="flex-1 min-w-0 pr-6">
+                                <p className="text-sm font-heading font-bold">{banner.title}</p>
+                                <p className="text-xs text-muted-foreground mt-1">{banner.subtitle || banner.message}</p>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <ExternalLink className="h-4 w-4 text-muted-foreground" />
+                                <X className="h-4 w-4 text-destructive" />
+                              </div>
+                            </div>
+                            {/* Slide indicator dots */}
+                            <div className="flex justify-center gap-1.5 pb-2">
+                              <div className={`h-1.5 w-4 rounded-full ${colors.accent}`} />
+                              <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30" />
+                              <div className="h-1.5 w-1.5 rounded-full bg-muted-foreground/30" />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </CardContent>
                   )}
