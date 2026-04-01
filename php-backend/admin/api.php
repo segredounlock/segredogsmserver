@@ -2,6 +2,7 @@
 /**
  * API endpoints do painel admin
  * Todas as ações requerem login ativo (exceto github_callback).
+ * Suporta modo duplo: Git (quando disponível) ou ZIP (fallback).
  */
 
 require_once __DIR__ . '/auth.php';
@@ -15,12 +16,14 @@ if ($action !== 'github_callback') {
 
 header('Content-Type: application/json');
 
+$logFile = dirname(__DIR__) . '/deploy/deploy.log';
+
 switch ($action) {
 
     // === GitHub OAuth: redireciona para autorização ===
     case 'github_auth':
         if (empty(GITHUB_CLIENT_ID)) {
-            header('Location: index.php?page=github&connect_error=' . urlencode('GITHUB_CLIENT_ID não configurado. Edite config.php.'));
+            header('Location: index.php?page=github&connect_error=' . urlencode('GITHUB_CLIENT_ID não configurado. Defina a variável de ambiente.'));
             exit;
         }
         $state = bin2hex(random_bytes(16));
@@ -38,11 +41,8 @@ switch ($action) {
 
     // === GitHub OAuth: callback após autorização ===
     case 'github_callback':
-        // Não exigir login imediatamente — o redirect do GitHub perde a sessão Strict
-        // Verificar se tem sessão ativa; se não, redirecionar para login com os params
         startAdminSession();
         if (!isLoggedIn()) {
-            // Salvar code/state na sessão temporária e mandar logar
             $_SESSION['github_pending_code'] = $_GET['code'] ?? '';
             $_SESSION['github_pending_state'] = $_GET['state'] ?? '';
             header('Location: login.php?redirect=github_callback');
@@ -63,7 +63,6 @@ switch ($action) {
             exit;
         }
 
-        // Verificar state para prevenir CSRF
         if (empty($_SESSION['github_oauth_state']) || $state !== $_SESSION['github_oauth_state']) {
             header('Location: index.php?page=github&connect_error=' . urlencode('Estado inválido (CSRF). Tente novamente.'));
             exit;
@@ -87,7 +86,6 @@ switch ($action) {
             CURLOPT_TIMEOUT => 15,
         ]);
         $response = curl_exec($ch);
-        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
         $tokenData = json_decode($response, true);
@@ -113,25 +111,19 @@ switch ($action) {
         $userData = json_decode($userResponse, true);
 
         // Salvar no config
-        $ghConfig = [];
-        if (file_exists(GITHUB_CONFIG_FILE)) {
-            $ghConfig = json_decode(file_get_contents(GITHUB_CONFIG_FILE), true) ?: [];
-        }
+        $ghConfig = loadGhConfig();
         $ghConfig['github_token'] = $tokenData['access_token'];
         $ghConfig['github_user'] = $userData['login'] ?? '';
         $ghConfig['github_avatar'] = $userData['avatar_url'] ?? '';
         $ghConfig['github_connected_at'] = date('Y-m-d H:i:s');
-        file_put_contents(GITHUB_CONFIG_FILE, json_encode($ghConfig, JSON_PRETTY_PRINT), LOCK_EX);
+        saveGhConfig($ghConfig);
 
         header('Location: index.php?page=github&oauth_ok=1');
         exit;
 
-    // === Listar repositórios do usuário via GitHub API ===
+    // === Listar repositórios ===
     case 'github_repos':
-        $ghConfig = [];
-        if (file_exists(GITHUB_CONFIG_FILE)) {
-            $ghConfig = json_decode(file_get_contents(GITHUB_CONFIG_FILE), true) ?: [];
-        }
+        $ghConfig = loadGhConfig();
         $token = $ghConfig['github_token'] ?? '';
         if (empty($token)) {
             echo json_encode(['error' => 'GitHub não conectado']);
@@ -175,16 +167,13 @@ switch ($action) {
 
     // === Desconectar GitHub OAuth ===
     case 'github_disconnect':
-        $ghConfig = [];
-        if (file_exists(GITHUB_CONFIG_FILE)) {
-            $ghConfig = json_decode(file_get_contents(GITHUB_CONFIG_FILE), true) ?: [];
-        }
+        $ghConfig = loadGhConfig();
         unset($ghConfig['github_token'], $ghConfig['github_user'], $ghConfig['github_avatar'], $ghConfig['github_connected_at']);
-        file_put_contents(GITHUB_CONFIG_FILE, json_encode($ghConfig, JSON_PRETTY_PRINT), LOCK_EX);
+        saveGhConfig($ghConfig);
         header('Location: index.php?page=github&disconnected=1');
         exit;
 
-    // === Conectar repositório (usa token OAuth salvo) ===
+    // === Conectar repositório (modo duplo: git ou zip) ===
     case 'connect_repo':
         $repoUrl = trim($_POST['repo_url'] ?? '');
         $branch = trim($_POST['branch'] ?? 'main');
@@ -194,67 +183,93 @@ switch ($action) {
             exit;
         }
 
-        // Carregar token OAuth salvo
-        $ghConfig = [];
-        if (file_exists(GITHUB_CONFIG_FILE)) {
-            $ghConfig = json_decode(file_get_contents(GITHUB_CONFIG_FILE), true) ?: [];
-        }
+        $ghConfig = loadGhConfig();
         $token = $ghConfig['github_token'] ?? '';
+        $repoPath = realpath(REPO_PATH) ?: REPO_PATH;
+        $deployMode = getDeployMode();
+        
+        safeLog($logFile, "CONNECT: repo_path={$repoPath} mode={$deployMode}");
 
-        $repoPath = realpath(REPO_PATH);
-        if (!$repoPath) $repoPath = REPO_PATH;
-        
-        // Injetar token no URL HTTPS
-        $cloneUrl = $repoUrl;
-        if (!empty($token) && strpos($repoUrl, 'https://') === 0) {
-            $cloneUrl = str_replace('https://', 'https://' . $token . '@', $repoUrl);
-        }
-        
-        $logFile = dirname(__DIR__) . '/deploy/deploy.log';
-        $logLine = function($msg) use ($logFile) {
-            $line = '[' . date('Y-m-d H:i:s') . '] ' . $msg . PHP_EOL;
-            file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
-        };
-        
-        $logLine('CONNECT: repo_path=' . $repoPath);
-        
-        if (isGitRepo($repoPath)) {
-            // Repo já existe — atualizar remote e sincronizar
-            $logLine('CONNECT: Repo existente detectado, atualizando...');
-            $commands = [
-                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote set-url origin ' . escapeshellarg($cloneUrl),
-                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' fetch origin ' . escapeshellarg($branch),
-                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout init --cone',
-                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout set php-backend',
-                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
-            ];
-        } else {
-            // Bootstrap direto no diretório final (sem clone temporário)
-            $logLine('CONNECT: Nenhum repo detectado, inicializando com git init...');
-            $commands = [
-                GIT_BIN . ' init ' . escapeshellarg($repoPath),
-                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote add origin ' . escapeshellarg($cloneUrl) . ' 2>&1 || ' . GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote set-url origin ' . escapeshellarg($cloneUrl),
-                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' fetch --filter=blob:none origin ' . escapeshellarg($branch),
-                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout init --cone',
-                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout set php-backend',
-                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
-            ];
-        }
-        
-        $success = true;
-        $output = [];
-        foreach ($commands as $cmd) {
-            $result = [];
-            $exitCode = 0;
-            exec($cmd . ' 2>&1', $result, $exitCode);
-            $cmdOutput = implode("\n", $result);
-            $output[] = $cmdOutput;
-            $logLine("CMD: {$cmd} → exit={$exitCode}");
-            if ($exitCode !== 0) {
-                $success = false;
-                $logLine("ERROR: " . $cmdOutput);
-                break;
+        if ($deployMode === 'git') {
+            // --- Modo Git ---
+            $cloneUrl = $repoUrl;
+            if (!empty($token) && strpos($repoUrl, 'https://') === 0) {
+                $cloneUrl = str_replace('https://', 'https://' . $token . '@', $repoUrl);
             }
+
+            if (isGitRepo($repoPath)) {
+                safeLog($logFile, 'CONNECT: Repo existente detectado, atualizando...');
+                $commands = [
+                    GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote set-url origin ' . escapeshellarg($cloneUrl),
+                    GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' fetch origin ' . escapeshellarg($branch),
+                    GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout init --cone',
+                    GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout set php-backend',
+                    GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
+                ];
+            } else {
+                safeLog($logFile, 'CONNECT: Inicializando com git init...');
+                $commands = [
+                    GIT_BIN . ' init ' . escapeshellarg($repoPath),
+                    GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote add origin ' . escapeshellarg($cloneUrl) . ' 2>&1 || ' . GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote set-url origin ' . escapeshellarg($cloneUrl),
+                    GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' fetch --filter=blob:none origin ' . escapeshellarg($branch),
+                    GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout init --cone',
+                    GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout set php-backend',
+                    GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
+                ];
+            }
+            
+            $success = true;
+            $output = [];
+            foreach ($commands as $cmd) {
+                $r = runCommand($cmd);
+                $output[] = $r['output'];
+                safeLog($logFile, "CMD: " . maskTokenInUrl($cmd) . " → exit={$r['exit_code']}");
+                if (!$r['success']) {
+                    $success = false;
+                    safeLog($logFile, "ERROR: " . $r['output']);
+                    break;
+                }
+            }
+            
+            // Validação pós-execução: o repo realmente ficou válido?
+            if ($success && !isGitRepo($repoPath)) {
+                $success = false;
+                safeLog($logFile, 'ERROR: Comandos rodaram mas o repositório NÃO ficou válido (rev-parse falhou). exec() pode estar bloqueado.');
+                $output[] = 'Pós-validação falhou: repositório não detectado após comandos. Tentando fallback ZIP...';
+                
+                // Fallback automático para ZIP
+                $repoFullName = extractRepoFullName($repoUrl);
+                if (!empty($token) && !empty($repoFullName)) {
+                    $zipResult = deployViaZip($repoFullName, $branch, $token, $repoPath, $logFile);
+                    if ($zipResult['success']) {
+                        $ghConfig['deploy_mode'] = 'zip';
+                        $success = true;
+                    } else {
+                        $output[] = 'Fallback ZIP também falhou: ' . $zipResult['message'];
+                    }
+                }
+            } else if ($success) {
+                $ghConfig['deploy_mode'] = 'git';
+            }
+        } elseif ($deployMode === 'zip') {
+            // --- Modo ZIP direto ---
+            safeLog($logFile, 'CONNECT: Git indisponível, usando modo ZIP...');
+            $repoFullName = extractRepoFullName($repoUrl);
+            if (empty($repoFullName)) {
+                header('Location: index.php?page=github&connect_error=' . urlencode('URL do repositório inválida'));
+                exit;
+            }
+            if (empty($token)) {
+                header('Location: index.php?page=github&connect_error=' . urlencode('Token GitHub necessário. Conecte o GitHub primeiro.'));
+                exit;
+            }
+            $zipResult = deployViaZip($repoFullName, $branch, $token, $repoPath, $logFile);
+            $success = $zipResult['success'];
+            $output = [$zipResult['message']];
+            $ghConfig['deploy_mode'] = 'zip';
+        } else {
+            header('Location: index.php?page=github&connect_error=' . urlencode('Servidor não suporta Git nem curl. Deploy impossível.'));
+            exit;
         }
         
         if ($success) {
@@ -262,53 +277,62 @@ switch ($action) {
             $ghConfig['branch'] = $branch;
             $ghConfig['connected_at'] = date('Y-m-d H:i:s');
             $ghConfig['updated_at'] = date('Y-m-d H:i:s');
-            file_put_contents(GITHUB_CONFIG_FILE, json_encode($ghConfig, JSON_PRETTY_PRINT), LOCK_EX);
+            saveGhConfig($ghConfig);
             
-            $logLine('SUCCESS: Repositório conectado com sucesso');
+            safeLog($logFile, 'SUCCESS: Repositório conectado com sucesso (modo: ' . ($ghConfig['deploy_mode'] ?? 'unknown') . ')');
             header('Location: index.php?page=github&connected=1');
         } else {
-            $logLine('FAILED: Falha ao conectar repositório');
+            safeLog($logFile, 'FAILED: Falha ao conectar repositório');
             header('Location: index.php?page=github&connect_error=' . urlencode('Falha: ' . implode(' | ', $output)));
         }
         exit;
 
     // === Salvar config webhook ===
     case 'save_github':
-        $ghConfig = [];
-        if (file_exists(GITHUB_CONFIG_FILE)) {
-            $ghConfig = json_decode(file_get_contents(GITHUB_CONFIG_FILE), true) ?: [];
-        }
+        $ghConfig = loadGhConfig();
         $ghConfig['webhook_secret'] = trim($_POST['webhook_secret'] ?? '');
         $ghConfig['updated_at'] = date('Y-m-d H:i:s');
-        
-        file_put_contents(GITHUB_CONFIG_FILE, json_encode($ghConfig, JSON_PRETTY_PRINT), LOCK_EX);
+        saveGhConfig($ghConfig);
         updateWebhookConfig($ghConfig);
         
         header('Location: index.php?page=github&saved=1');
         exit;
 
-    // === Deploy manual ===
+    // === Deploy manual (modo duplo) ===
     case 'deploy':
         $type = $_GET['type'] ?? 'pull';
-        $repoPath = realpath(REPO_PATH);
-        if (!$repoPath) $repoPath = REPO_PATH;
+        $repoPath = realpath(REPO_PATH) ?: REPO_PATH;
+        $ghConfig = loadGhConfig();
+        $branch = $ghConfig['branch'] ?? 'main';
+        $savedMode = $ghConfig['deploy_mode'] ?? getDeployMode();
         
-        if (!isGitRepo($repoPath)) {
-            echo json_encode(['success' => false, 'message' => 'Repositório git não encontrado.']);
+        safeLog($logFile, "DEPLOY: Iniciando ({$type}) modo={$savedMode}");
+
+        if ($savedMode === 'zip' || (!isGitAvailable())) {
+            // --- Deploy via ZIP ---
+            $token = $ghConfig['github_token'] ?? '';
+            $repoUrl = $ghConfig['repo_url'] ?? '';
+            $repoFullName = extractRepoFullName($repoUrl);
+            
+            if (empty($token) || empty($repoFullName)) {
+                echo json_encode(['success' => false, 'message' => 'Token ou repositório não configurado. Reconecte na aba GitHub.']);
+                exit;
+            }
+            
+            $zipResult = deployViaZip($repoFullName, $branch, $token, $repoPath, $logFile);
+            echo json_encode([
+                'success' => $zipResult['success'],
+                'message' => $zipResult['message'],
+                'mode' => 'zip',
+            ]);
             exit;
         }
-
-        $ghConfig = [];
-        if (file_exists(GITHUB_CONFIG_FILE)) {
-            $ghConfig = json_decode(file_get_contents(GITHUB_CONFIG_FILE), true) ?: [];
+        
+        // --- Deploy via Git ---
+        if (!isGitRepo($repoPath)) {
+            echo json_encode(['success' => false, 'message' => 'Repositório git não encontrado. Reconecte na aba GitHub.']);
+            exit;
         }
-        $branch = $ghConfig['branch'] ?? 'main';
-
-        $logFile = dirname(__DIR__) . '/deploy/deploy.log';
-        $logLine = function($msg) use ($logFile) {
-            $line = '[' . date('Y-m-d H:i:s') . '] ' . $msg . PHP_EOL;
-            file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
-        };
 
         if ($type === 'force') {
             $commands = [
@@ -317,44 +341,40 @@ switch ($action) {
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout set php-backend',
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
             ];
-            $logLine('DEPLOY: Force pull (sparse) iniciado pelo admin');
+            safeLog($logFile, 'DEPLOY: Force pull (sparse) iniciado pelo admin');
         } else {
             $commands = [
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout init --cone',
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout set php-backend',
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' pull origin ' . escapeshellarg($branch),
             ];
-            $logLine('DEPLOY: Pull manual (sparse) iniciado pelo admin');
+            safeLog($logFile, 'DEPLOY: Pull manual (sparse) iniciado pelo admin');
         }
 
         $output = [];
         $success = true;
         foreach ($commands as $cmd) {
-            $result = [];
-            $exitCode = 0;
-            exec($cmd . ' 2>&1', $result, $exitCode);
-            $cmdOutput = implode("\n", $result);
-            $output[] = $cmdOutput;
-            $logLine("CMD: {$cmd} → exit={$exitCode}");
-            if ($exitCode !== 0) {
+            $r = runCommand($cmd);
+            $output[] = $r['output'];
+            safeLog($logFile, "CMD: " . maskTokenInUrl($cmd) . " → exit={$r['exit_code']}");
+            if (!$r['success']) {
                 $success = false;
-                $logLine("ERROR: " . $cmdOutput);
+                safeLog($logFile, "ERROR: " . $r['output']);
                 break;
             }
         }
 
         if ($success) {
-            $logLine('SUCCESS: Deploy manual concluído pelo admin');
-            echo json_encode(['success' => true, 'message' => 'Deploy realizado com sucesso!', 'output' => implode("\n", $output)]);
+            safeLog($logFile, 'SUCCESS: Deploy manual concluído pelo admin');
+            echo json_encode(['success' => true, 'message' => 'Deploy realizado com sucesso!', 'mode' => 'git', 'output' => implode("\n", $output)]);
         } else {
-            $logLine('FAILED: Deploy manual falhou');
+            safeLog($logFile, 'FAILED: Deploy manual falhou');
             echo json_encode(['success' => false, 'message' => 'Falha no deploy: ' . implode("\n", $output)]);
         }
         exit;
 
     // === Logs ===
     case 'logs':
-        $logFile = dirname(__DIR__) . '/deploy/deploy.log';
         $html = '';
         if (file_exists($logFile)) {
             $lines = file($logFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
@@ -372,43 +392,22 @@ switch ($action) {
 
     // === Limpar logs ===
     case 'clear_logs':
-        $logFile = dirname(__DIR__) . '/deploy/deploy.log';
         file_put_contents($logFile, '[' . date('Y-m-d H:i:s') . '] Logs limpos pelo admin.' . PHP_EOL, LOCK_EX);
         echo json_encode(['success' => true]);
         exit;
 
-    // === Diagnóstico do repositório ===
+    // === Diagnóstico completo do ambiente ===
     case 'git_diag':
-        $repoPath = realpath(REPO_PATH);
-        if (!$repoPath) $repoPath = REPO_PATH;
+        $diag = getGitEnvironmentDiagnostics();
         
-        $diag = [
-            'repo_path' => $repoPath,
-            'repo_path_exists' => is_dir($repoPath),
-            'git_dir_exists' => is_dir($repoPath . '/.git'),
-            'git_file_exists' => is_file($repoPath . '/.git'),
-        ];
+        // Info adicional
+        $repoPath = realpath(REPO_PATH) ?: REPO_PATH;
+        $diag['root_contents'] = is_dir($repoPath) ? scandir($repoPath) : [];
         
-        // Tentar rev-parse
-        $revResult = [];
-        $revExit = 1;
-        exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' rev-parse --is-inside-work-tree 2>&1', $revResult, $revExit);
-        $diag['rev_parse_exit'] = $revExit;
-        $diag['rev_parse_output'] = trim(implode(' ', $revResult));
-        
-        // Git dir
-        $gdResult = [];
-        exec(GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' rev-parse --git-dir 2>&1', $gdResult);
-        $diag['git_dir'] = trim(implode(' ', $gdResult));
-        
-        // Listar conteúdo raiz
-        $diag['root_contents'] = scandir($repoPath) ?: [];
-        
-        // isGitRepo result
-        $diag['isGitRepo'] = isGitRepo($repoPath);
-        
-        // Git version
-        $diag['git_version'] = trim(shell_exec(GIT_BIN . ' --version 2>&1') ?: '');
+        // Config salvo
+        $ghConfig = loadGhConfig();
+        $diag['saved_deploy_mode'] = $ghConfig['deploy_mode'] ?? 'not set';
+        $diag['repo_configured'] = !empty($ghConfig['repo_url']);
         
         echo json_encode($diag, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         exit;
@@ -418,9 +417,21 @@ switch ($action) {
         exit;
 }
 
-/**
- * Atualiza o deploy/webhook.php com a config salva
- */
+// ============================================================
+// Funções auxiliares
+// ============================================================
+
+function loadGhConfig(): array {
+    if (file_exists(GITHUB_CONFIG_FILE)) {
+        return json_decode(file_get_contents(GITHUB_CONFIG_FILE), true) ?: [];
+    }
+    return [];
+}
+
+function saveGhConfig(array $config): void {
+    file_put_contents(GITHUB_CONFIG_FILE, json_encode($config, JSON_PRETTY_PRINT), LOCK_EX);
+}
+
 function updateWebhookConfig($config) {
     $webhookFile = dirname(__DIR__) . '/deploy/webhook.php';
     if (!file_exists($webhookFile)) return;
