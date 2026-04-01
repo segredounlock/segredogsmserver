@@ -16,6 +16,7 @@ import Admin from "./pages/Admin";
 import Balance from "./pages/Balance";
 import Transactions from "./pages/Transactions";
 import Support from "./pages/Support";
+import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,6 +39,7 @@ const App = () => (
               <Route path="/balance" element={<Balance />} />
               <Route path="/transactions" element={<Transactions />} />
               <Route path="/support" element={<Support />} />
+              <Route path="/profile" element={<Profile />} />
               <Route path="/admin/*" element={<Admin />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
