@@ -5,6 +5,19 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
+const jsonHeaders = {
+  ...corsHeaders,
+  'Content-Type': 'application/json',
+};
+
+const jsonResponse = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: jsonHeaders });
+
+const normalizeApiUrl = (url: string) => {
+  const sanitized = url.trim().replace(/\/+$/, '');
+  return sanitized.endsWith('/api/index.php') ? sanitized : `${sanitized}/api/index.php`;
+};
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -13,7 +26,7 @@ Deno.serve(async (req) => {
   try {
     const authHeader = req.headers.get('Authorization');
     if (!authHeader) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      return jsonResponse({ error: 'Unauthorized' }, 401);
     }
 
     const supabase = createClient(
@@ -21,50 +34,48 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_ANON_KEY')!,
       { global: { headers: { Authorization: authHeader } } }
     );
+
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      return jsonResponse({ error: 'Unauthorized' }, 401);
     }
 
     const { data: roleData } = await supabase.from('user_roles').select('role').eq('user_id', user.id).eq('role', 'admin').maybeSingle();
     if (!roleData) {
-      return new Response(JSON.stringify({ error: 'Forbidden' }), { status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      return jsonResponse({ error: 'Forbidden' }, 403);
     }
 
-    const apiUrl = Deno.env.get('DHRUFUSION_API_URL');
+    const rawApiUrl = Deno.env.get('DHRUFUSION_API_URL');
     const username = Deno.env.get('DHRUFUSION_USERNAME');
     const apiKey = Deno.env.get('DHRUFUSION_API_KEY');
 
-    if (!apiUrl || !username || !apiKey) {
-      return new Response(JSON.stringify({ error: 'DhruFusion API not configured' }), {
-        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+    if (!rawApiUrl || !username || !apiKey) {
+      return jsonResponse({ error: 'DhruFusion API not configured' }, 500);
     }
 
-    const formData = new FormData();
-    formData.append('username', username);
-    formData.append('apiaccesskey', apiKey);
-    formData.append('action', 'getaccountinfo');
+    const apiUrl = normalizeApiUrl(rawApiUrl);
+    const payload = new URLSearchParams();
+    payload.set('username', username);
+    payload.set('apiaccesskey', apiKey);
+    payload.set('action', 'accountinfo');
+    payload.set('requestformat', 'JSON');
 
-    const response = await fetch(apiUrl, { method: 'POST', body: formData });
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: payload.toString(),
+    });
+
     const text = await response.text();
 
-    let data;
     try {
-      data = JSON.parse(text);
+      const data = JSON.parse(text);
+      return jsonResponse(data);
     } catch {
-      console.error('DhruFusion returned non-JSON. Status:', response.status, 'Body preview:', text.slice(0, 200));
-      return new Response(JSON.stringify({ error: 'DhruFusion API returned an invalid response. Check the API URL.' }), {
-        status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      console.error('DhruFusion returned non-JSON. Status:', response.status, 'Endpoint:', apiUrl, 'Body preview:', text.slice(0, 200));
+      return jsonResponse({ error: 'DhruFusion API returned an invalid response. Check the API URL.' }, 502);
     }
-
-    return new Response(JSON.stringify(data), {
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
   } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return jsonResponse({ error: error instanceof Error ? error.message : 'Unknown error' }, 500);
   }
 });
