@@ -13,8 +13,12 @@ import {
   ArrowLeft,
   LogOut,
   ChevronUp,
+  Wrench,
+  Globe,
+  Key,
   ShoppingCart,
-  FileText,
+  MessageSquare,
+  HelpCircle,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -46,14 +50,23 @@ export function AdminSidebar() {
 
   const mainItems = [
     { title: 'Dashboard', url: '/admin', icon: LayoutDashboard },
-    { title: 'Pedidos', url: '/admin/orders', icon: Package },
-    { title: 'Serviços', url: '/admin/services', icon: Smartphone },
     { title: 'Clientes', url: '/admin/customers', icon: Users },
+    { title: 'Serviços', url: '/admin/services', icon: Smartphone },
+    { title: 'Pedidos', url: '/admin/orders', icon: Package },
+    { title: 'Pedidos Varejo', url: '/admin/retail-orders', icon: ShoppingCart },
   ];
 
   const systemItems = [
-    { title: 'Conta API', url: '/admin/account', icon: Server },
     { title: 'Relatórios', url: '/admin/reports', icon: BarChart3 },
+    { title: 'Utilitários', url: '/admin/utilities', icon: Wrench },
+    { title: 'Suporte', url: '/admin/support', icon: MessageSquare },
+  ];
+
+  const settingsItems = [
+    { title: 'Configurações', url: '/admin/settings', icon: Settings },
+    { title: 'Config. API', url: '/admin/api-settings', icon: Key },
+    { title: 'Conta API', url: '/admin/account', icon: Server },
+    { title: 'Ajuda', url: '/admin/help', icon: HelpCircle },
   ];
 
   const isActive = (path: string) =>
@@ -68,12 +81,35 @@ export function AdminSidebar() {
         .slice(0, 2)
     : user?.email?.slice(0, 2).toUpperCase() || 'A';
 
+  const renderMenuGroup = (items: typeof mainItems) => (
+    <SidebarMenu>
+      {items.map((item) => (
+        <SidebarMenuItem key={item.url}>
+          <SidebarMenuButton
+            asChild
+            isActive={isActive(item.url)}
+            tooltip={item.title}
+          >
+            <NavLink
+              to={item.url}
+              className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
+              activeClassName="bg-sidebar-primary text-sidebar-primary-foreground"
+            >
+              <item.icon className="h-4 w-4" />
+              {!collapsed && <span>{item.title}</span>}
+            </NavLink>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  );
+
   return (
     <Sidebar collapsible="icon" className="border-r-0">
       <SidebarHeader className="p-4">
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-destructive">
-            <Settings className="h-5 w-5 text-destructive-foreground" />
+            <Globe className="h-5 w-5 text-destructive-foreground" />
           </div>
           {!collapsed && (
             <span className="font-heading text-lg font-bold text-sidebar-primary-foreground tracking-tight">
@@ -84,7 +120,7 @@ export function AdminSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        {/* Back to client */}
+        {/* Back */}
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -108,26 +144,7 @@ export function AdminSidebar() {
         <SidebarGroup>
           {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Gestão</SidebarGroupLabel>}
           <SidebarGroupContent>
-            <SidebarMenu>
-              {mainItems.map((item) => (
-                <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={isActive(item.url)}
-                    tooltip={item.title}
-                  >
-                    <NavLink
-                      to={item.url}
-                      className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
-                      activeClassName="bg-sidebar-primary text-sidebar-primary-foreground"
-                    >
-                      <item.icon className="h-4 w-4" />
-                      {!collapsed && <span>{item.title}</span>}
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            {renderMenuGroup(mainItems)}
           </SidebarGroupContent>
         </SidebarGroup>
 
@@ -135,26 +152,15 @@ export function AdminSidebar() {
         <SidebarGroup>
           {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Sistema</SidebarGroupLabel>}
           <SidebarGroupContent>
-            <SidebarMenu>
-              {systemItems.map((item) => (
-                <SidebarMenuItem key={item.url}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={isActive(item.url)}
-                    tooltip={item.title}
-                  >
-                    <NavLink
-                      to={item.url}
-                      className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent"
-                      activeClassName="bg-sidebar-primary text-sidebar-primary-foreground"
-                    >
-                      <item.icon className="h-4 w-4" />
-                      {!collapsed && <span>{item.title}</span>}
-                    </NavLink>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
+            {renderMenuGroup(systemItems)}
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        {/* Settings */}
+        <SidebarGroup>
+          {!collapsed && <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">Configurações</SidebarGroupLabel>}
+          <SidebarGroupContent>
+            {renderMenuGroup(settingsItems)}
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>

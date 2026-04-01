@@ -11,6 +11,8 @@ import { AdminServices } from '@/components/admin/AdminServices';
 import { AdminCustomers } from '@/components/admin/AdminCustomers';
 import { AdminAccount } from '@/components/admin/AdminAccount';
 import { AdminReports } from '@/components/admin/AdminReports';
+import { AdminApiSettings } from '@/components/admin/AdminApiSettings';
+import { AdminPlaceholder } from '@/components/admin/AdminPlaceholder';
 
 const Admin = () => {
   const { user, isAdmin, loading: authLoading } = useAuth();
@@ -71,23 +73,22 @@ const Admin = () => {
           />
         } />
         <Route path="orders" element={
-          <AdminOrders
-            orders={allOrders}
-            ordersLoading={ordersLoading}
-            onRefresh={() => refetchOrders()}
-          />
+          <AdminOrders orders={allOrders} ordersLoading={ordersLoading} onRefresh={() => refetchOrders()} />
         } />
         <Route path="services" element={<AdminServices />} />
         <Route path="customers" element={<AdminCustomers />} />
         <Route path="account" element={
-          <AdminAccount
-            accountInfo={accountInfo}
-            accountError={dhruError}
-            accountLoading={accountLoading}
-            onRefresh={() => refetchAccount()}
-          />
+          <AdminAccount accountInfo={accountInfo} accountError={dhruError} accountLoading={accountLoading} onRefresh={() => refetchAccount()} />
         } />
         <Route path="reports" element={<AdminReports />} />
+        <Route path="api-settings" element={
+          <AdminApiSettings accountInfo={accountInfo} accountError={dhruError} accountLoading={accountLoading} onRefresh={() => refetchAccount()} />
+        } />
+        <Route path="retail-orders" element={<AdminPlaceholder title="Pedidos Varejo" description="Carrinho de compras e pedidos de varejo" />} />
+        <Route path="utilities" element={<AdminPlaceholder title="Utilitários" description="Ferramentas e utilitários do sistema" />} />
+        <Route path="support" element={<AdminPlaceholder title="Suporte" description="Chat e tickets de suporte" />} />
+        <Route path="settings" element={<AdminPlaceholder title="Configurações" description="Configurações gerais do sistema" />} />
+        <Route path="help" element={<AdminPlaceholder title="Ajuda" description="Documentação e tutoriais" />} />
       </Routes>
     </AdminLayout>
   );
