@@ -58,7 +58,22 @@ const Services = () => {
   const filterServices = (services: DhruService[]) =>
     services.filter((s) => s.SERVICE_NAME?.toLowerCase().includes(search.toLowerCase()));
 
-  const ServiceCard = ({ service }: { service: DhruService }) => (
+  const handleOrder = (service: DhruService, type: 'imei' | 'file') => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+    const params = new URLSearchParams({
+      serviceId: service.SERVICE_ID,
+      serviceName: service.SERVICE_NAME,
+      credit: service.CREDIT,
+      time: service.TIME || '',
+      type,
+    });
+    navigate(`/place-order?${params.toString()}`);
+  };
+
+  const ServiceCard = ({ service, type }: { service: DhruService; type: 'imei' | 'file' }) => (
     <Card className="hover:shadow-md transition-shadow">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
@@ -71,7 +86,9 @@ const Services = () => {
         <CardDescription className="text-xs">{t('services.time')}: {service.TIME || 'N/A'}</CardDescription>
       </CardHeader>
       <CardContent className="pt-0">
-        <Button size="sm" className="w-full">{t('services.order')}</Button>
+        <Button size="sm" className="w-full" onClick={() => handleOrder(service, type)}>
+          {t('services.order')}
+        </Button>
       </CardContent>
     </Card>
   );
