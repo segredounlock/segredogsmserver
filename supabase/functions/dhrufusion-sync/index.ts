@@ -358,6 +358,52 @@ Deno.serve(async (req) => {
         if (!advancedOptions.skipFraudCheck || !e.dhrufusion) results.errors.push(`MEP: ${e.message}`);
       }
 
+      // Setup services (copiar cached → services)
+      const setupServices = body.setupServices || { imei: false, server: false, remote: false };
+      const setupResults: Record<string, number> = { imei: 0, server: 0, remote: 0 };
+
+      const copyToServices = async (serviceType: string, setupKey: string) => {
+        if (!setupServices[setupKey]) return;
+        try {
+          // Buscar cached desse tipo
+          const { data: cached } = await adminClient
+            .from('cached_services')
+            .select('*')
+            .eq('connection_id', conn.id)
+            .eq('service_type', serviceType);
+          if (!cached?.length) return;
+
+          // Deletar serviços existentes desse tipo/conexão
+          await adminClient
+            .from('services')
+            .delete()
+            .eq('connection_id', conn.id)
+            .eq('service_type', serviceType);
+
+          // Inserir novos
+          const rows = cached.map((s: any) => ({
+            connection_id: conn.id,
+            service_type: serviceType,
+            external_id: s.external_id,
+            name: s.name,
+            credit: s.credit,
+            group_name: s.group_name,
+            is_active: true,
+            extra_data: s.extra_data,
+          }));
+          await adminClient.from('services').insert(rows);
+          setupResults[setupKey] = rows.length;
+          for (const r of rows) results.services.push({ type: `Setup ${setupKey}`, name: r.name, credit: r.credit });
+        } catch (e: any) {
+          results.errors.push(`Setup ${setupKey}: ${e.message}`);
+        }
+      };
+
+      await copyToServices('imei', 'imei');
+      await copyToServices('file', 'server');
+      // "remote" não tem equivalente direto no DhruFusion padrão, mas mapeia para file também
+      await copyToServices('file', 'remote');
+
       // Update last_sync
       await adminClient
         .from('api_connections')
