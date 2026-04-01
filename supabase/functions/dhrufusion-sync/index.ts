@@ -187,6 +187,8 @@ Deno.serve(async (req) => {
       // Sync IMEI services
       try {
         const imeiData = await callDhruApi(apiUrl, conn.username, conn.api_key, 'imeiservicelist');
+        console.log('[dhrufusion-sync] IMEI response keys:', JSON.stringify(Object.keys(imeiData || {})));
+        if (imeiData?.SUCCESS) console.log('[dhrufusion-sync] SUCCESS type:', Array.isArray(imeiData.SUCCESS) ? 'array' : typeof imeiData.SUCCESS, 'keys:', typeof imeiData.SUCCESS === 'object' && !Array.isArray(imeiData.SUCCESS) ? JSON.stringify(Object.keys(imeiData.SUCCESS)) : '');
         const imeiList = extractServices(imeiData);
         if (imeiList.length) {
           await adminClient
