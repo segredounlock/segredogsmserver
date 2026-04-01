@@ -51,7 +51,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
     <SidebarProvider defaultOpen={false}>
       <div className="min-h-screen flex w-full">
         <SidebarHoverWrapper />
-        <div className="flex-1 flex flex-col min-w-0">
+        <div className="flex-1 flex flex-col min-w-0 max-w-full overflow-hidden">
           {/* Desktop header — ticker + controls unified */}
           <header className="sticky top-0 z-40 hidden md:flex h-11 items-center border-b bg-background/80 backdrop-blur-md">
             {/* LiveTicker takes up left/center space */}
