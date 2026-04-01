@@ -160,15 +160,17 @@ try {
     $msg = $parts[0];
     $category = $parts[1] ?? 'PROVIDER_ERROR';
     
-    $status = match($category) {
-        'VALIDATION_ERROR' => 400,
-        'AUTH_ERROR' => 401,
-        'TIMEOUT_ERROR' => 504,
-        'PROVIDER_IP_ERROR' => 502,
-        'PROVIDER_ERROR' => 502,
-        'PROVIDER_PARSE_ERROR' => 502,
-        default => 500,
-    };
+    if ($category === 'VALIDATION_ERROR') {
+        $status = 400;
+    } elseif ($category === 'AUTH_ERROR') {
+        $status = 401;
+    } elseif ($category === 'TIMEOUT_ERROR') {
+        $status = 504;
+    } elseif ($category === 'PROVIDER_IP_ERROR' || $category === 'PROVIDER_ERROR' || $category === 'PROVIDER_PARSE_ERROR') {
+        $status = 502;
+    } else {
+        $status = 500;
+    }
 
     Logger::error($requestId, $uri, $msg, $category);
     Response::error($msg, $category, $status, $requestId, [
