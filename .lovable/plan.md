@@ -1,133 +1,152 @@
 
-# Plano: corrigir a detecção do repositório Git no deploy PHP
+Plano: corrigir o deploy do painel PHP com detecção real de ambiente e fallback sem Git
 
 ## Diagnóstico
 
-O problema principal já não parece ser o `REPO_PATH`.
+O problema agora está bem mais claro:
 
-Pelos logs:
-- a conexão inicial do repositório deu `exit=0` em clone, sparse-checkout, checkout e `reset --hard`
-- depois disso, o webhook ainda falhou com:
-  `Repositório não encontrado em: /home/unlo6983/api.segredounlock.com`
+- o painel registra `git init`, `fetch` e `reset` como `exit=0`
+- mas depois `status.php` mostra:
+  - `repo_found: false`
+  - `git_dir: null`
+  - `git_version: ""`
+  - não existe `.git` em `/home/unlo6983/api.segredounlock.com`
 
-Isso indica um falso negativo na checagem atual do repo:
-- hoje o sistema usa `is_dir($repoPath . '/.git')`
-- isso é frágil para sparse checkout / alguns setups de Git em hospedagem
-- se o Git estiver funcional mas `.git` não for detectado exatamente como diretório esperado, o painel/status/webhook tratam como “repo inexistente”
+Isso indica forte chance de **`exec`/`shell_exec` estarem bloqueados no PHP da hospedagem**, ou o PHP não conseguir usar o binário `git`.  
+Além disso, o código atual pode dar **falso sucesso**, porque em vários pontos o `$exitCode` começa em `0`; se `exec()` falhar por bloqueio, o log pode continuar mostrando sucesso.
 
-## O que implementar
+## O que vou implementar
 
-### 1. Trocar a validação do repo para uma checagem via Git
-Atualizar estes arquivos:
-- `php-backend/deploy/status.php`
-- `php-backend/deploy/webhook.php`
+### 1. Criar um runner único de comandos Git
+Em `php-backend/admin/helpers.php`:
+
+- detectar capacidade real do servidor:
+  - `function_exists('exec')`
+  - `function_exists('shell_exec')`
+  - `ini_get('disable_functions')`
+  - existência/leitura do binário Git
+- criar helpers como:
+  - `canRunShellCommands()`
+  - `runCommand($cmd)`
+  - `getGitEnvironmentDiagnostics()`
+- nunca assumir sucesso sem validar saída e pós-condição
+
+### 2. Parar os falsos “SUCCESS”
+Atualizar:
 - `php-backend/admin/api.php`
-- `php-backend/admin/index.php`
+- `php-backend/deploy/webhook.php`
+- `php-backend/deploy/status.php`
 
-Em vez de depender de:
-```php
-is_dir($repoPath . '/.git')
-```
+Para que:
 
-usar uma verificação real do Git, por exemplo:
-```text
-git -C <repoPath> rev-parse --is-inside-work-tree
-git -C <repoPath> rev-parse --git-dir
-```
+- `connect_repo` só marque sucesso se:
+  - o comando rodou de verdade
+  - e o repo ficou válido depois (`rev-parse` OK)
+- `deploy` e `webhook` falhem com mensagem clara, por exemplo:
+  - “exec está desabilitado no servidor”
+  - “git não está disponível para o PHP”
+- `status.php` mostre diagnóstico real do ambiente
 
-Assim o sistema passa a reconhecer corretamente o repositório mesmo em cenários onde `.git` não seja detectado do jeito atual.
+### 3. Melhorar o diagnóstico no painel/admin
+Expandir `git_diag` e a tela admin para mostrar:
 
-### 2. Tornar o `connect_repo` mais robusto
-No `php-backend/admin/api.php`, ajustar a conexão inicial do repo.
-
-Hoje o fluxo:
-- clona em `/tmp`
-- copia só o `.git`
-- depois faz `reset --hard` no diretório final
-
-Esse fluxo funciona em alguns casos, mas é frágil.
-
-Vou trocar para um bootstrap direto no diretório final:
-```text
-git init
-git remote add/set-url origin
-git fetch origin <branch>
-git sparse-checkout init --cone
-git sparse-checkout set php-backend
-git checkout / reset --hard origin/<branch>
-```
-
-Isso evita depender de copiar `.git` manualmente e reduz chance de inconsistência no servidor.
-
-### 3. Melhorar logs e status para debug real
-Atualizar `php-backend/deploy/status.php` e `php-backend/deploy/webhook.php` para expor/logar:
+- `exec_available`
+- `shell_exec_available`
+- `disabled_functions`
+- `git_bin`
+- `git_version`
 - `repo_path`
-- resultado da checagem Git
-- `git_dir`
-- branch atual
-- mensagem de erro do comando Git quando falhar
+- `repo_mode` (`git` ou `zip`)
+- erro exato da última tentativa
 
-Assim, se ainda houver problema, o próximo diagnóstico fica imediato.
+Assim você deixa de ficar preso em erro silencioso.
 
-### 4. Corrigir a UI do admin para refletir o estado real
-No `php-backend/admin/index.php`, o painel hoje também usa a mesma checagem frágil para mostrar se o repo está sincronizado.
+### 4. Implementar fallback sem Git
+Como sua hospedagem pode não permitir Git via PHP, vou adicionar um modo alternativo de deploy:
 
-Vou alinhar essa lógica com a nova validação Git, para:
-- “Sincronizado” aparecer corretamente
-- últimos commits e branch funcionarem
-- o botão de deploy não depender de um falso “repo não encontrado”
+```text
+GitHub webhook/admin
+→ baixa ZIP autenticado do repositório
+→ extrai apenas php-backend/
+→ substitui os arquivos no servidor
+→ registra commit e logs
+```
 
-### 5. Ajustar instruções e scripts auxiliares
-Atualizar `php-backend/deploy/setup.sh` e comentários/documentação onde ainda houver URL antiga sem `/php-backend`, para evitar configuração errada no futuro.
+Esse modo:
+
+- não depende de `git`, `exec` ou sparse checkout
+- mantém no servidor apenas `php-backend/`
+- continua funcionando com webhook e botão de deploy manual
+
+### 5. Manter suporte a Git quando o servidor permitir
+Se o ambiente suportar Git de verdade, o fluxo atual continua como modo preferencial:
+
+```text
+git fetch
+git sparse-checkout set php-backend
+git reset --hard origin/main
+```
+
+Ou seja, vou deixar o sistema em **modo duplo**:
+
+- `git` quando disponível
+- `zip deploy` quando Git estiver bloqueado
+
+## Ajustes de segurança necessários
+
+Também há dois problemas de segurança que precisam entrar junto:
+
+- `php-backend/admin/config.php` está com `GITHUB_CLIENT_SECRET` hardcoded
+- os logs podem expor token no `repo_url`
+
+Vou incluir no plano:
+
+- remover fallback hardcoded do client secret
+- mascarar tokens nos logs
+- recomendar rotação imediata do:
+  - OAuth Client Secret
+  - token GitHub já exposto nas mensagens/logs
 
 ## Arquivos envolvidos
 
+- `php-backend/admin/helpers.php`
 - `php-backend/admin/api.php`
 - `php-backend/admin/index.php`
+- `php-backend/admin/config.php`
 - `php-backend/deploy/webhook.php`
 - `php-backend/deploy/status.php`
-- `php-backend/deploy/setup.sh`
 
 ## Resultado esperado
 
-Depois dessa correção:
-- `status.php` deve retornar `repo_found: true`
-- o painel admin deve mostrar o repo como sincronizado
-- o deploy manual deve funcionar sem “Repositório git não encontrado”
-- o webhook deve conseguir rodar o pull/reset automático normalmente
-- o sparse checkout continua puxando só `php-backend/`
+Depois disso:
 
-## Validação após implementar
-
-1. Abrir:
-```text
-https://api.segredounlock.com/php-backend/deploy/status.php
-```
-Esperado:
-- `repo_found: true`
-- branch preenchida
-- commit atual preenchido
-
-2. Testar no painel:
-- botão de deploy manual
-
-3. Fazer um push no GitHub:
-- confirmar novo `SUCCESS` no log
-- confirmar atualização automática no servidor
+- o painel não vai mais dizer “sucesso” quando nada foi criado
+- o diagnóstico vai mostrar exatamente se o problema é bloqueio de `exec`/`git`
+- o deploy automático volta a funcionar mesmo em hospedagem restrita
+- no servidor continuará ficando só a pasta `php-backend/`
 
 ## Seção técnica
 
-A entrada `SKIP: Push em branch diferente` no log não é o problema principal; isso costuma vir de payload sem `ref` esperado ou teste do webhook.
+O ponto-chave é este:
 
-O problema que precisa ser resolvido é este:
 ```text
-Conectar repo = aparentemente OK
-Webhook/status/admin = ainda acham que não existe repo
+Logs atuais:
+git init → exit=0
+fetch → exit=0
+reset → exit=0
+
+Estado real:
+.git não existe
+git_version vazio
+rev-parse falha
 ```
 
-Então a correção certa é:
+Isso é típico de execução bloqueada ou não confiável.
+
+Então a correção não é insistir mais no mesmo fluxo Git, e sim:
+
 ```text
-parar de confiar em ".git é diretório"
-e
-passar a confiar em "git consegue operar nesse path"
+1. validar capacidade real do ambiente
+2. impedir falso positivo
+3. usar fallback por ZIP quando Git não puder rodar
 ```
