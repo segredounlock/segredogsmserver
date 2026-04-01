@@ -81,9 +81,7 @@ const Admin = () => {
           <AdminAccount accountInfo={accountInfo} accountError={dhruError} accountLoading={accountLoading} onRefresh={() => refetchAccount()} />
         } />
         <Route path="reports" element={<AdminReports />} />
-        <Route path="api-settings" element={
-          <AdminApiSettings accountInfo={accountInfo} accountError={dhruError} accountLoading={accountLoading} onRefresh={() => refetchAccount()} />
-        } />
+        <Route path="api-settings" element={<AdminApiSettings />} />
         <Route path="retail-orders" element={<AdminPlaceholder title="Pedidos Varejo" description="Carrinho de compras e pedidos de varejo" />} />
         <Route path="utilities" element={<AdminPlaceholder title="Utilitários" description="Ferramentas e utilitários do sistema" />} />
         <Route path="support" element={<AdminPlaceholder title="Suporte" description="Chat e tickets de suporte" />} />
