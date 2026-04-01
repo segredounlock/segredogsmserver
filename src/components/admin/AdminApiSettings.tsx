@@ -50,6 +50,9 @@ export const AdminApiSettings = () => {
   const [deleteBeforeSync, setDeleteBeforeSync] = useState({
     model: false, provider: false, mep: false,
   });
+  const [setupServices, setSetupServices] = useState({
+    imei: false, server: false, remote: false,
+  });
   const [advancedOptions, setAdvancedOptions] = useState({
     skipFraudCheck: false, removeEmoji: false, slowSync: false,
   });
