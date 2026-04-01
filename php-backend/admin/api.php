@@ -309,14 +309,18 @@ switch ($action) {
         if ($type === 'force') {
             $commands = [
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' fetch origin ' . escapeshellarg($branch),
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout init --cone',
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout set php-backend',
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
             ];
-            $logLine('DEPLOY: Force pull iniciado pelo admin');
+            $logLine('DEPLOY: Force pull (sparse) iniciado pelo admin');
         } else {
             $commands = [
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout init --cone',
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout set php-backend',
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' pull origin ' . escapeshellarg($branch),
             ];
-            $logLine('DEPLOY: Pull manual iniciado pelo admin');
+            $logLine('DEPLOY: Pull manual (sparse) iniciado pelo admin');
         }
 
         $output = [];

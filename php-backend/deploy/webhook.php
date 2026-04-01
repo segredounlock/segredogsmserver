@@ -93,6 +93,8 @@ if (!$repoPath || !is_dir($repoPath . '/.git')) {
 
 $commands = [
     GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' fetch origin ' . escapeshellarg(BRANCH),
+    GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout init --cone',
+    GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout set php-backend',
     GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg(BRANCH),
 ];
 
