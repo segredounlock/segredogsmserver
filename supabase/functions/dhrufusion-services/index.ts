@@ -12,7 +12,8 @@ const json = (body: unknown, status = 200) =>
   });
 
 const normalizeUrl = (raw: string) => {
-  const base = raw.trim().replace(/\/+$/, '');
+  let base = raw.trim().replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(base)) base = `https://${base}`;
   return base.endsWith('/api/index.php') ? base : `${base}/api/index.php`;
 };
 
