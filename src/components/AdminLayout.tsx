@@ -304,7 +304,7 @@ const AdminContent = ({ children }: { children: React.ReactNode }) => {
           <div className="md:hidden space-y-4 mb-4">
             <div>
               <h1 className="font-heading text-xl font-bold">
-                {getGreeting()}, <span className="text-red-500">{displayName}</span>
+                {greeting.text}, <span className="text-red-500">{displayName}</span> {greeting.emoji}
               </h1>
               <p className="text-[11px] text-muted-foreground flex items-center gap-2 mt-0.5">
                 📅 {dateStr} • {timeStr}
