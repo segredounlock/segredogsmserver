@@ -185,12 +185,30 @@ if ($page === 'logout') {
                     </div>
                     <div class="card">
                         <h3>Repositório</h3>
-                        <div class="value <?= $currentBranch ? 'green' : 'red' ?>">
-                            <?= $currentBranch ? '● Sincronizado' : '● Não vinculado' ?>
+                        <div class="value <?= $isRepoReady ? 'green' : 'red' ?>">
+                            <?= $isRepoReady ? '● Sincronizado' : '● Não vinculado' ?>
                         </div>
                         <?php if ($currentBranch): ?>
                             <small style="color:#64748b;margin-top:8px;display:block">Branch: <?= htmlspecialchars($currentBranch) ?></small>
                         <?php endif; ?>
+                        <small style="color:#64748b;margin-top:4px;display:block">Modo: <?= htmlspecialchars($deployMode) ?></small>
+                    </div>
+                    <div class="card">
+                        <h3>Ambiente</h3>
+                        <div class="value <?= $envDiag['git_available'] ? 'green' : ($envDiag['curl_available'] ? 'yellow' : 'red') ?>">
+                            <?php if ($envDiag['git_available']): ?>
+                                ● Git OK
+                            <?php elseif ($envDiag['curl_available']): ?>
+                                ● ZIP (sem Git)
+                            <?php else: ?>
+                                ● Indisponível
+                            <?php endif; ?>
+                        </div>
+                        <small style="color:#64748b;margin-top:8px;display:block">
+                            exec: <?= $envDiag['exec_available'] ? '✅' : '❌' ?>
+                            | curl: <?= $envDiag['curl_available'] ? '✅' : '❌' ?>
+                            | zip: <?= $envDiag['zip_available'] ? '✅' : '❌' ?>
+                        </small>
                     </div>
                     <div class="card">
                         <h3>Webhook</h3>
