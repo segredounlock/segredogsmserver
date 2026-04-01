@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { useRef, useCallback, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { getGreeting, formatFullDateBR, formatTimeBR } from '@/lib/brazil-time';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard,
