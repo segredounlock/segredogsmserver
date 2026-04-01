@@ -23,10 +23,6 @@ const Index = () => {
   const { t } = useLanguage();
   const { user, loading } = useAuth();
 
-  if (!loading && !user) {
-    return <LandingPage />;
-  }
-
   const { data: orders = [], isLoading: ordersLoading } = useQuery({
     queryKey: ['dashboard-orders', user?.id],
     queryFn: async () => {
@@ -39,6 +35,8 @@ const Index = () => {
     },
     enabled: !!user,
   });
+
+  const stats = useMemo(() => {
 
   const stats = useMemo(() => {
     const total = orders.length;
