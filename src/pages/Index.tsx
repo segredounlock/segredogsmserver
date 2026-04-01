@@ -323,27 +323,29 @@ const Index = () => {
                         }`} />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs md:text-sm font-medium truncate">{order.service_name}</p>
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-xs md:text-sm font-medium truncate">{order.service_name}</p>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <span className={`h-2 w-2 rounded-full shrink-0 ${
+                              order.status === 'completed' ? 'bg-success' :
+                              order.status === 'processing' ? 'bg-primary animate-pulse' :
+                              order.status === 'pending' ? 'bg-warning' : 'bg-destructive'
+                            }`} />
+                            <span className={`text-[11px] font-medium whitespace-nowrap ${
+                              order.status === 'completed' ? 'text-success' :
+                              order.status === 'processing' ? 'text-primary' :
+                              order.status === 'pending' ? 'text-warning' : 'text-destructive'
+                            }`}>
+                              {order.status === 'completed' ? 'Concluído' :
+                               order.status === 'processing' ? 'Processando' :
+                               order.status === 'pending' ? 'Pendente' :
+                               order.status === 'cancelled' ? 'Cancelado' : 'Rejeitado'}
+                            </span>
+                          </div>
+                        </div>
                         <p className="text-[10px] md:text-xs text-muted-foreground">
                           {new Date(order.created_at).toLocaleDateString('pt-BR')} às {new Date(order.created_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                         </p>
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span className={`h-2 w-2 rounded-full shrink-0 ${
-                          order.status === 'completed' ? 'bg-success' :
-                          order.status === 'processing' ? 'bg-primary animate-pulse' :
-                          order.status === 'pending' ? 'bg-warning' : 'bg-destructive'
-                        }`} />
-                        <span className={`text-[11px] md:text-xs font-medium whitespace-nowrap ${
-                          order.status === 'completed' ? 'text-success' :
-                          order.status === 'processing' ? 'text-primary' :
-                          order.status === 'pending' ? 'text-warning' : 'text-destructive'
-                        }`}>
-                          {order.status === 'completed' ? 'Concluído' :
-                           order.status === 'processing' ? 'Processando' :
-                           order.status === 'pending' ? 'Pendente' :
-                           order.status === 'cancelled' ? 'Cancelado' : 'Rejeitado'}
-                        </span>
                       </div>
                     </div>
                   ))}
