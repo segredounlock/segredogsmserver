@@ -1,0 +1,28 @@
+<?php
+/**
+ * Configuração do Backend Intermediário
+ * 
+ * Este arquivo contém todas as constantes e configurações.
+ * Copie config.example.php para config.php e preencha os valores.
+ * 
+ * SEGURANÇA: Este arquivo NUNCA deve ser exposto publicamente.
+ */
+
+// Token compartilhado entre Edge Functions e este backend
+// Deve ser o mesmo valor configurado no secret PROVIDER_BACKEND_TOKEN
+define('PROVIDER_TOKEN', getenv('PROVIDER_TOKEN') ?: 'CHANGE_ME_TO_A_SECURE_TOKEN');
+
+// Timeout padrão para chamadas ao fornecedor (segundos)
+define('PROVIDER_TIMEOUT', (int)(getenv('PROVIDER_TIMEOUT') ?: 30));
+
+// Caminho para logs (deve ter permissão de escrita)
+define('LOG_PATH', getenv('LOG_PATH') ?: __DIR__ . '/../logs');
+
+// Modo debug (nunca true em produção)
+define('DEBUG_MODE', filter_var(getenv('DEBUG_MODE') ?: 'false', FILTER_VALIDATE_BOOLEAN));
+
+// Rate limiting: máximo de requests por IP por minuto
+define('RATE_LIMIT_PER_MINUTE', (int)(getenv('RATE_LIMIT_PER_MINUTE') ?: 60));
+
+// Origens permitidas (CORS) — '*' para qualquer, ou lista de domínios
+define('ALLOWED_ORIGINS', getenv('ALLOWED_ORIGINS') ?: '*');

@@ -1,0 +1,16 @@
+RewriteEngine On
+
+# Redireciona tudo para index.php mantendo o path
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php/$1 [QSA,L]
+
+# Bloqueia acesso direto a arquivos PHP internos
+<FilesMatch "^(config|middleware)\.php$">
+    Require all denied
+</FilesMatch>
+
+# Bloqueia acesso a diretórios internos
+<DirectoryMatch "^.*(helpers|providers)$">
+    Require all denied
+</DirectoryMatch>
