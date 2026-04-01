@@ -209,23 +209,50 @@ export function AdminSidebar() {
       </SidebarContent>
 
       <SidebarFooter className="p-2">
+        {!collapsed && (
+          <div className="mb-2 rounded-xl border border-red-500/20 bg-red-500/5 p-3 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-bold text-sidebar-primary-foreground">
+                {user?.user_metadata?.full_name || 'Admin'}
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30">
+                Admin
+              </span>
+            </div>
+            <div className="flex items-center gap-2 rounded-lg bg-sidebar-accent/50 p-2">
+              <Avatar className="h-8 w-8 shrink-0 ring-2 ring-red-500/30">
+                <AvatarFallback className="bg-gradient-to-br from-destructive to-destructive/70 text-white text-xs font-bold">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-medium text-sidebar-primary-foreground flex items-center gap-1">
+                  SEGREDO <span className="text-amber-400">★</span>
+                </span>
+                <span className="text-[10px] text-muted-foreground truncate">
+                  {user?.email || 'admin@email.com'}
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton className="text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent h-auto py-2">
-                  <Avatar className="h-7 w-7 ring-1 ring-destructive/30">
-                    <AvatarFallback className="bg-gradient-to-br from-destructive to-destructive/70 text-white text-xs font-bold">
-                      {initials}
-                    </AvatarFallback>
-                  </Avatar>
+                  {collapsed && (
+                    <Avatar className="h-7 w-7 ring-1 ring-destructive/30">
+                      <AvatarFallback className="bg-gradient-to-br from-destructive to-destructive/70 text-white text-xs font-bold">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                  )}
                   {!collapsed && (
-                    <div className="flex flex-1 items-center justify-between">
-                      <span className="text-sm truncate max-w-[120px]">
-                        {user?.user_metadata?.full_name || user?.email || 'Admin'}
-                      </span>
-                      <ChevronUp className="h-4 w-4 opacity-50" />
-                    </div>
+                    <>
+                      <LogOut className="h-4 w-4 text-destructive" />
+                      <span className="text-sm text-destructive">{t('nav.logout')}</span>
+                    </>
                   )}
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
