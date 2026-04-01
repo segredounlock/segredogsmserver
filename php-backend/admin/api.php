@@ -289,8 +289,9 @@ switch ($action) {
     case 'deploy':
         $type = $_GET['type'] ?? 'pull';
         $repoPath = realpath(REPO_PATH);
+        if (!$repoPath) $repoPath = REPO_PATH;
         
-        if (!$repoPath || !is_dir($repoPath . '/.git')) {
+        if (!isGitRepo($repoPath)) {
             echo json_encode(['success' => false, 'message' => 'Repositório git não encontrado.']);
             exit;
         }
