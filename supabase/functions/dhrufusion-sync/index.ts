@@ -152,7 +152,9 @@ Deno.serve(async (req) => {
       // Sync IMEI
       if (syncOptions.imei) try {
         const imeiData = await callProviderBackend('/get-services', { ...credentials, action: 'imeiservicelist' });
+        console.log('[dhrufusion-sync] RAW imeiData:', JSON.stringify(imeiData).substring(0, 2000));
         const imeiList = extractServices(imeiData);
+        console.log('[dhrufusion-sync] Extracted IMEI services:', imeiList.length, 'first:', JSON.stringify(imeiList[0]).substring(0, 500));
         if (imeiList.length) {
           await adminClient.from('cached_services').delete().eq('connection_id', conn.id).eq('service_type', 'imei');
           const rows = imeiList.map((s: any) => ({
@@ -197,7 +199,9 @@ Deno.serve(async (req) => {
         for (const svc of (imeiSvcs || []).slice(0, 50)) {
           try {
             const modelData = await callProviderBackend('/get-models', { ...credentials, service_id: svc.external_id });
+            console.log('[dhrufusion-sync] RAW modelData:', JSON.stringify(modelData).substring(0, 2000));
             const models = extractServices(modelData);
+            console.log('[dhrufusion-sync] Extracted models:', models.length, 'first:', JSON.stringify(models[0]).substring(0, 500));
             if (models.length) {
               const rows = models.map((m: any) => ({
                 connection_id: conn.id, service_type: 'model',
