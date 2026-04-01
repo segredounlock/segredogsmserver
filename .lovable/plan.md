@@ -1,48 +1,43 @@
 
 
-# Plano: Sparse Checkout — Puxar apenas `php-backend/`
+# Plano: Corrigir REPO_PATH — "Repositório git não encontrado"
 
-## O que muda
+## Problema
 
-Configurar o Git no servidor para usar **sparse checkout**, baixando apenas a pasta `php-backend/` em vez do repositório inteiro. Isso economiza espaço e tempo de deploy.
-
-## Arquivos alterados
-
-### 1. `php-backend/deploy/webhook.php`
-Após o `fetch`, adicionar comandos de sparse checkout antes do `reset --hard`:
-- `git sparse-checkout init --cone`
-- `git sparse-checkout set php-backend`
-- Depois o `reset --hard` normal
-
-### 2. `php-backend/admin/api.php`
-Atualizar **3 lugares**:
-
-- **`connect_repo`** (clone inicial): Usar `git clone --filter=blob:none --no-checkout`, depois `sparse-checkout init --cone`, `sparse-checkout set php-backend`, e `checkout branch`
-- **`deploy` manual**: Adicionar `sparse-checkout set php-backend` após o fetch (caso não esteja configurado)
-- **`deploy` force**: Mesmo ajuste
-
-### 3. `php-backend/deploy/setup.sh`
-Atualizar o script de setup inicial para usar sparse checkout no clone.
-
-## Comandos Git usados
+O erro acontece porque `REPO_PATH` aponta para `php-backend/`, mas o `.git` fica **um nível acima** (na raiz do clone). A estrutura no servidor é:
 
 ```text
-git clone --filter=blob:none --no-checkout <url> <dir>
-git -C <dir> sparse-checkout init --cone
-git -C <dir> sparse-checkout set php-backend
-git -C <dir> checkout <branch>
+/var/www/api.segredounlock.com/   ← .git está aqui
+  .git/
+  php-backend/
+    admin/
+    deploy/
+    api/
 ```
 
-No deploy (webhook e manual):
-```text
-git fetch origin <branch>
-git sparse-checkout set php-backend   # garante que está ativo
-git reset --hard origin/<branch>
+`dirname(__DIR__)` em `deploy/webhook.php` e `admin/config.php` retorna `php-backend/`, não a raiz do repo.
+
+## Correção
+
+Alterar `REPO_PATH` em **2 arquivos** para subir 2 níveis:
+
+### 1. `php-backend/deploy/webhook.php` (linha 21)
+```php
+// De:
+define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__));
+// Para:
+define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
+```
+
+### 2. `php-backend/admin/config.php` (linha 21)
+```php
+// De:
+define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__));
+// Para:
+define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
 ```
 
 ## Resultado
 
-- Apenas `php-backend/` existe no disco do servidor
-- Deploy mais rápido (baixa menos dados)
-- Webhook e deploy manual funcionam igual, só puxam `php-backend/`
+O deploy (manual e webhook) vai encontrar o `.git` na raiz correta e funcionar.
 
