@@ -1,20 +1,21 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { useAuth } from '@/hooks/useAuth';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
-import { Menu, Smartphone, X } from 'lucide-react';
+import { Menu, Smartphone } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const Header = () => {
   const { t } = useLanguage();
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, isAdmin, signOut } = useAuth();
   const [open, setOpen] = useState(false);
 
-  // TODO: Replace with actual auth state
-  const isLoggedIn = false;
-  const isAdmin = false;
+  const isLoggedIn = !!user;
 
   const navItems = [
     { href: '/', label: t('nav.home') },
@@ -22,6 +23,11 @@ export const Header = () => {
     ...(isLoggedIn ? [{ href: '/orders', label: t('nav.orders') }] : []),
     ...(isAdmin ? [{ href: '/admin', label: t('nav.admin') }] : []),
   ];
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate('/');
+  };
 
   const NavLinks = ({ mobile = false }: { mobile?: boolean }) => (
     <>
@@ -52,7 +58,6 @@ export const Header = () => {
           <span className="font-heading text-xl font-bold tracking-tight">UnlockPro</span>
         </Link>
 
-        {/* Desktop Nav */}
         <nav className="hidden items-center gap-6 md:flex">
           <NavLinks />
         </nav>
@@ -70,12 +75,11 @@ export const Header = () => {
               </Button>
             </div>
           ) : (
-            <Button variant="ghost" size="sm" className="hidden md:inline-flex">
+            <Button variant="ghost" size="sm" className="hidden md:inline-flex" onClick={handleSignOut}>
               {t('nav.logout')}
             </Button>
           )}
 
-          {/* Mobile Menu */}
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden">
@@ -97,7 +101,9 @@ export const Header = () => {
                       </Button>
                     </>
                   ) : (
-                    <Button variant="ghost">{t('nav.logout')}</Button>
+                    <Button variant="ghost" onClick={() => { handleSignOut(); setOpen(false); }}>
+                      {t('nav.logout')}
+                    </Button>
                   )}
                 </div>
               </div>
