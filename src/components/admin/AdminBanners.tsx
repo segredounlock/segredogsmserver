@@ -33,12 +33,12 @@ const iconMap = {
   rocket: Rocket,
 };
 
-const colorMap: Record<string, { border: string; iconBg: string; iconColor: string; accent: string }> = {
-  yellow: { border: 'border-yellow-500/30', iconBg: 'bg-yellow-500/15', iconColor: 'text-yellow-500', accent: 'bg-gradient-to-r from-yellow-500 to-yellow-500/50' },
-  cyan: { border: 'border-cyan-400/30', iconBg: 'bg-cyan-400/15', iconColor: 'text-cyan-400', accent: 'bg-gradient-to-r from-cyan-400 to-cyan-400/50' },
-  green: { border: 'border-emerald-400/30', iconBg: 'bg-emerald-400/15', iconColor: 'text-emerald-400', accent: 'bg-gradient-to-r from-emerald-400 to-emerald-400/50' },
-  red: { border: 'border-red-400/30', iconBg: 'bg-red-400/15', iconColor: 'text-red-400', accent: 'bg-gradient-to-r from-red-400 to-red-400/50' },
-  purple: { border: 'border-purple-400/30', iconBg: 'bg-purple-400/15', iconColor: 'text-purple-400', accent: 'bg-gradient-to-r from-purple-400 to-purple-400/50' },
+const colorMap: Record<string, { border: string; iconBg: string; iconColor: string; accent: string; glow: string }> = {
+  yellow: { border: 'border-yellow-500/30', iconBg: 'bg-yellow-500/15', iconColor: 'text-yellow-500', accent: 'bg-gradient-to-r from-yellow-500 to-yellow-500/50', glow: 'shadow-[0_0_15px_rgba(234,179,8,0.15)]' },
+  cyan: { border: 'border-cyan-400/30', iconBg: 'bg-cyan-400/15', iconColor: 'text-cyan-400', accent: 'bg-gradient-to-r from-cyan-400 to-cyan-400/50', glow: 'shadow-[0_0_15px_rgba(34,211,238,0.15)]' },
+  green: { border: 'border-emerald-400/30', iconBg: 'bg-emerald-400/15', iconColor: 'text-emerald-400', accent: 'bg-gradient-to-r from-emerald-400 to-emerald-400/50', glow: 'shadow-[0_0_15px_rgba(16,185,129,0.15)]' },
+  red: { border: 'border-red-400/30', iconBg: 'bg-red-400/15', iconColor: 'text-red-400', accent: 'bg-gradient-to-r from-red-400 to-red-400/50', glow: 'shadow-[0_0_15px_rgba(248,113,113,0.15)]' },
+  purple: { border: 'border-purple-400/30', iconBg: 'bg-purple-400/15', iconColor: 'text-purple-400', accent: 'bg-gradient-to-r from-purple-400 to-purple-400/50', glow: 'shadow-[0_0_15px_rgba(167,139,250,0.15)]' },
 };
 
 export const AdminBanners = () => {
@@ -129,7 +129,7 @@ export const AdminBanners = () => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, height: 0 }}
               >
-                <Card className="border-0 shadow-card overflow-hidden">
+                <Card className={`border-0 shadow-card overflow-hidden ${colors.glow}`}>
                   {/* Collapsed header */}
                   <button
                     onClick={() => toggleOpen(banner.id)}
@@ -280,7 +280,7 @@ export const AdminBanners = () => {
 
                         {/* Banner Topo preview */}
                         {banner.bannerType === 'top' && (
-                          <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card`}>
+                          <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card ${colors.glow}`}>
                             <div className={`absolute top-0 left-0 right-0 h-0.5 ${colors.accent}`} />
                             <div className={`absolute top-0 left-0 bottom-0 w-0.5 ${colors.accent}`} />
                             <div className="p-3 flex gap-3 items-center">
@@ -302,7 +302,7 @@ export const AdminBanners = () => {
                         {/* Pop-up Central preview */}
                         {banner.bannerType === 'popup' && (
                           <div className="flex flex-col items-center">
-                            <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card max-w-xs w-full text-center p-5`}>
+                            <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card ${colors.glow} max-w-xs w-full text-center p-5`}>
                               <div className="flex justify-center mb-3">
                                 <Flag className="h-8 w-8 text-destructive" />
                               </div>
@@ -322,7 +322,7 @@ export const AdminBanners = () => {
 
                         {/* Slide Animado preview */}
                         {banner.bannerType === 'slide' && (
-                          <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card`}>
+                          <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card ${colors.glow}`}>
                             <div className={`absolute top-0 left-0 right-0 h-0.5 ${colors.accent}`} />
                             <div className={`absolute top-0 left-0 bottom-0 w-0.5 ${colors.accent}`} />
                             <div className="p-3 flex gap-3 items-start">
