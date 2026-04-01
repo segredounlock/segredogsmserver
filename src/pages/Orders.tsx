@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { DashboardLayout } from '@/components/DashboardLayout';
@@ -5,10 +6,13 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Package, Eye, LogIn } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Package, Eye, LogIn, Loader2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
+import { useToast } from '@/hooks/use-toast';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-warning/10 text-warning border-warning/20',
@@ -21,6 +25,10 @@ const statusColors: Record<string, string> = {
 const Orders = () => {
   const { t } = useLanguage();
   const { user, loading: authLoading } = useAuth();
+  const { toast } = useToast();
+  const [selectedOrder, setSelectedOrder] = useState<any>(null);
+  const [dhruDetails, setDhruDetails] = useState<any>(null);
+  const [loadingDetails, setLoadingDetails] = useState(false);
 
   const { data: orders = [], isLoading } = useQuery({
     queryKey: ['orders', user?.id],
@@ -38,6 +46,47 @@ const Orders = () => {
   const getStatusLabel = (status: string) => {
     const key = `orders.status.${status}` as any;
     return t(key);
+  };
+
+  const handleViewDetails = async (order: any) => {
+    setSelectedOrder(order);
+    setDhruDetails(null);
+
+    if (order.dhrufusion_order_id) {
+      setLoadingDetails(true);
+      try {
+        const action = order.order_type === 'file' ? 'getfileorder' : 'getimeiorder';
+        const { data, error } = await supabase.functions.invoke('dhrufusion-orders', {
+          body: { action, orderId: order.dhrufusion_order_id },
+        });
+        if (error) throw error;
+        setDhruDetails(data);
+      } catch (err: any) {
+        toast({ title: 'Erro', description: err.message || 'Falha ao consultar DhruFusion', variant: 'destructive' });
+      } finally {
+        setLoadingDetails(false);
+      }
+    }
+  };
+
+  const renderDhruDetails = (data: any) => {
+    if (!data) return null;
+    const success = data?.SUCCESS?.[0] || data?.SUCCESS || data;
+    if (!success || typeof success !== 'object') return <p className="text-muted-foreground text-sm">Sem dados disponíveis.</p>;
+
+    return (
+      <div className="space-y-2 text-sm">
+        {Object.entries(success).map(([key, value]) => {
+          if (typeof value === 'object' && value !== null) return null;
+          return (
+            <div key={key} className="flex justify-between border-b border-border/50 pb-1">
+              <span className="text-muted-foreground font-mono text-xs">{key}</span>
+              <span className="font-medium text-right max-w-[60%] break-all">{String(value)}</span>
+            </div>
+          );
+        })}
+      </div>
+    );
   };
 
   if (!authLoading && !user) {
@@ -79,7 +128,7 @@ const Orders = () => {
                 <TableBody>
                   {orders.map((order) => (
                     <TableRow key={order.id}>
-                      <TableCell className="font-mono text-sm">{order.id.slice(0, 8)}</TableCell>
+                      <TableCell className="font-mono text-sm">{order.dhrufusion_order_id || order.id.slice(0, 8)}</TableCell>
                       <TableCell className="font-medium">{order.service_name}</TableCell>
                       <TableCell className="font-mono text-sm">{order.imei || '-'}</TableCell>
                       <TableCell>
@@ -88,10 +137,10 @@ const Orders = () => {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-muted-foreground">
-                        {new Date(order.created_at).toLocaleDateString()}
+                        {new Date(order.created_at).toLocaleDateString('pt-BR')}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="sm">
+                        <Button variant="ghost" size="sm" onClick={() => handleViewDetails(order)}>
                           <Eye className="h-4 w-4 mr-1" />
                           {t('orders.details')}
                         </Button>
@@ -111,6 +160,70 @@ const Orders = () => {
           </Card>
         )}
       </div>
+
+      {/* Order Details Dialog */}
+      <Dialog open={!!selectedOrder} onOpenChange={(open) => !open && setSelectedOrder(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Detalhes do Pedido</DialogTitle>
+          </DialogHeader>
+          {selectedOrder && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-3 text-sm">
+                <div>
+                  <p className="text-muted-foreground text-xs">Serviço</p>
+                  <p className="font-medium">{selectedOrder.service_name}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground text-xs">Tipo</p>
+                  <p className="font-medium">{selectedOrder.order_type === 'file' ? 'Arquivo' : 'IMEI'}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground text-xs">IMEI</p>
+                  <p className="font-mono">{selectedOrder.imei || '—'}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground text-xs">Status</p>
+                  <Badge variant="outline" className={statusColors[selectedOrder.status] || ''}>{selectedOrder.status}</Badge>
+                </div>
+                <div>
+                  <p className="text-muted-foreground text-xs">Ref DhruFusion</p>
+                  <p className="font-mono text-xs">{selectedOrder.dhrufusion_order_id || '—'}</p>
+                </div>
+                <div>
+                  <p className="text-muted-foreground text-xs">Data</p>
+                  <p>{new Date(selectedOrder.created_at).toLocaleString('pt-BR')}</p>
+                </div>
+              </div>
+
+              {selectedOrder.result && (
+                <div>
+                  <p className="text-muted-foreground text-xs mb-1">Resultado</p>
+                  <pre className="bg-muted p-3 rounded-lg text-xs font-mono whitespace-pre-wrap break-all">{selectedOrder.result}</pre>
+                </div>
+              )}
+
+              {selectedOrder.dhrufusion_order_id && (
+                <div>
+                  <p className="text-muted-foreground text-xs mb-2 flex items-center gap-2">
+                    Dados DhruFusion
+                    {loadingDetails && <Loader2 className="h-3 w-3 animate-spin" />}
+                  </p>
+                  {loadingDetails ? (
+                    <div className="space-y-2">
+                      {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-6 w-full" />)}
+                    </div>
+                  ) : dhruDetails ? (
+                    renderDhruDetails(dhruDetails)
+                  ) : (
+                    <p className="text-xs text-muted-foreground">Nenhum dado retornado.</p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 };
