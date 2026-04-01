@@ -29,13 +29,19 @@ if [ -d "$DEPLOY_DIR/.git" ]; then
     cd "$DEPLOY_DIR"
     git remote set-url origin "$REPO_URL"
     git fetch origin main
+    git sparse-checkout init --cone
+    git sparse-checkout set php-backend
     git reset --hard origin/main
 else
-    echo "→ Clonando repositório..."
+    echo "→ Clonando repositório (sparse checkout — apenas php-backend/)..."
     cd /tmp
-    git clone "$REPO_URL" repo-temp
-    cp -r repo-temp/.git "$DEPLOY_DIR/.git"
-    rm -rf repo-temp
+    git clone --filter=blob:none --no-checkout "$REPO_URL" repo-temp
+    cd repo-temp
+    git sparse-checkout init --cone
+    git sparse-checkout set php-backend
+    git checkout main
+    cp -r /tmp/repo-temp/.git "$DEPLOY_DIR/.git"
+    rm -rf /tmp/repo-temp
     cd "$DEPLOY_DIR"
     git reset --hard origin/main
 fi
