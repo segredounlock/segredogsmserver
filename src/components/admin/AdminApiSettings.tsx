@@ -173,8 +173,12 @@ export const AdminApiSettings = () => {
         toast({ title: 'Falhou', description: data?.error, variant: 'destructive' });
       }
     } catch (err: any) {
-      const msg = err?.message || 'Erro ao testar';
-      toast({ title: 'Erro de conexão', description: msg, variant: 'destructive' });
+      const parsed = await parseDhruFusionError(err);
+      toast({
+        title: 'Erro de conexão',
+        description: formatDhruErrorMessage(parsed.message, parsed.suggestedIp),
+        variant: 'destructive',
+      });
     } finally {
       setTestingId(null);
     }
