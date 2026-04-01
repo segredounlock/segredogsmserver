@@ -32,7 +32,7 @@ const Signup = () => {
     setLoading(true);
     const { error } = await signUp(email, password, name);
     if (error) {
-      toast({ title: t('common.error'), description: error.message, variant: 'destructive' });
+      toast({ title: t('common.error'), description: translateAuthError(error.message, language), variant: 'destructive' });
     } else {
       toast({ title: 'Success', description: 'Account created successfully!' });
       navigate('/services');
