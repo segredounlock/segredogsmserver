@@ -187,9 +187,8 @@ Deno.serve(async (req) => {
       // Sync IMEI services
       try {
         const imeiData = await callDhruApi(apiUrl, conn.username, conn.api_key, 'imeiservicelist');
-        const imeiList = imeiData?.SUCCESS || [];
-        if (Array.isArray(imeiList)) {
-          // Delete old IMEI services for this connection
+        const imeiList = extractServices(imeiData);
+        if (imeiList.length) {
           await adminClient
             .from('cached_services')
             .delete()
@@ -206,10 +205,8 @@ Deno.serve(async (req) => {
             extra_data: s,
           }));
 
-          if (rows.length) {
-            await adminClient.from('cached_services').insert(rows);
-            results.imei = rows.length;
-          }
+          await adminClient.from('cached_services').insert(rows);
+          results.imei = rows.length;
         }
       } catch (e: any) {
         results.errors.push(`IMEI: ${e.message}`);
