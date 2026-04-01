@@ -221,12 +221,17 @@ switch ($action) {
             $commands = [
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' remote set-url origin ' . escapeshellarg($cloneUrl),
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' fetch origin ' . escapeshellarg($branch),
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout init --cone',
+                GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' sparse-checkout set php-backend',
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
             ];
         } else {
             $tempDir = '/tmp/repo-clone-' . time();
             $commands = [
-                GIT_BIN . ' clone --branch ' . escapeshellarg($branch) . ' ' . escapeshellarg($cloneUrl) . ' ' . escapeshellarg($tempDir),
+                GIT_BIN . ' clone --filter=blob:none --no-checkout ' . escapeshellarg($cloneUrl) . ' ' . escapeshellarg($tempDir),
+                GIT_BIN . ' -C ' . escapeshellarg($tempDir) . ' sparse-checkout init --cone',
+                GIT_BIN . ' -C ' . escapeshellarg($tempDir) . ' sparse-checkout set php-backend',
+                GIT_BIN . ' -C ' . escapeshellarg($tempDir) . ' checkout ' . escapeshellarg($branch),
                 'cp -r ' . escapeshellarg($tempDir . '/.git') . ' ' . escapeshellarg($repoPath . '/.git'),
                 'rm -rf ' . escapeshellarg($tempDir),
                 GIT_BIN . ' -C ' . escapeshellarg($repoPath) . ' reset --hard origin/' . escapeshellarg($branch),
