@@ -81,14 +81,12 @@ export const AdminFinanceiro = () => {
         <CardContent className="p-5">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-heading text-lg font-semibold">Transações Recentes</h3>
-            <Badge variant="secondary">{transactions.length} registros</Badge>
+            <Badge variant="secondary">{displayTx.length} registros</Badge>
           </div>
           {isLoading ? (
             <div className="space-y-3">
               {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
             </div>
-          ) : transactions.length === 0 ? (
-            <p className="text-muted-foreground text-center py-8">Nenhuma transação registrada.</p>
           ) : (
             <Table>
               <TableHeader>
