@@ -1,66 +1,48 @@
 
 
-# Plano: Botão "Conectar GitHub" com OAuth no Painel Admin PHP
+# Plano: Sparse Checkout — Puxar apenas `php-backend/`
 
-## Como funciona
+## O que muda
 
-Sim, é possível! O GitHub oferece **OAuth Apps** — você clica num botão, o GitHub abre uma tela pedindo autorização, e ao aprovar, o seu servidor recebe um **access token** automático. Sem precisar copiar/colar tokens manualmente.
+Configurar o Git no servidor para usar **sparse checkout**, baixando apenas a pasta `php-backend/` em vez do repositório inteiro. Isso economiza espaço e tempo de deploy.
 
-## Fluxo
+## Arquivos alterados
 
-```text
-[Admin Panel]  →  clica "Conectar GitHub"
-       ↓
-[GitHub.com]   →  tela de autorização ("Permitir acesso?")
-       ↓
-[Callback URL] →  GitHub retorna um código para seu servidor
-       ↓
-[Seu servidor] →  troca o código por um access token
-       ↓
-[Salva token]  →  usa para git clone/pull automático
-```
-
-## Pré-requisito (você faz uma vez)
-
-1. Ir em **github.com → Settings → Developer settings → OAuth Apps → New OAuth App**
-2. Preencher:
-   - **Application name**: `Segredo Unlock Admin`
-   - **Homepage URL**: `https://api.segredounlock.com`
-   - **Callback URL**: `https://api.segredounlock.com/php-backend/admin/api.php?action=github_callback`
-3. Copiar o **Client ID** e **Client Secret** gerados
-
-## O que será criado/alterado
-
-### 1. `php-backend/admin/config.php`
-- Adicionar constantes `GITHUB_CLIENT_ID` e `GITHUB_CLIENT_SECRET` (via `getenv` ou direto)
+### 1. `php-backend/deploy/webhook.php`
+Após o `fetch`, adicionar comandos de sparse checkout antes do `reset --hard`:
+- `git sparse-checkout init --cone`
+- `git sparse-checkout set php-backend`
+- Depois o `reset --hard` normal
 
 ### 2. `php-backend/admin/api.php`
-- Nova ação `github_auth` — redireciona para a tela de autorização do GitHub
-- Nova ação `github_callback` — recebe o código, troca pelo token, salva em `github_config.json`
-- Atualizar `connect_repo` para usar o token OAuth salvo automaticamente
+Atualizar **3 lugares**:
 
-### 3. `php-backend/admin/index.php` (página GitHub)
-- Substituir o campo manual de token por um **botão "🔗 Conectar com GitHub"**
-- Mostrar status: **Conectado como @usuario** ou **Desconectado**
-- Listar repositórios do usuário para selecionar (via API do GitHub)
-- Botão "Desconectar" para revogar
+- **`connect_repo`** (clone inicial): Usar `git clone --filter=blob:none --no-checkout`, depois `sparse-checkout init --cone`, `sparse-checkout set php-backend`, e `checkout branch`
+- **`deploy` manual**: Adicionar `sparse-checkout set php-backend` após o fetch (caso não esteja configurado)
+- **`deploy` force**: Mesmo ajuste
 
-### 4. Nova ação `github_repos` em `api.php`
-- Usa o token OAuth para listar os repositórios do usuário (`GET /user/repos`)
-- Retorna lista para o admin selecionar qual repo sincronizar
+### 3. `php-backend/deploy/setup.sh`
+Atualizar o script de setup inicial para usar sparse checkout no clone.
 
-## Resultado final
+## Comandos Git usados
 
-- Botão **"Conectar com GitHub"** no painel
-- GitHub pede autorização na tela oficial
-- Token salvo automaticamente no servidor
-- Lista de repos aparece para escolher
-- Clone/sync usa o token OAuth (sem copiar nada manualmente)
+```text
+git clone --filter=blob:none --no-checkout <url> <dir>
+git -C <dir> sparse-checkout init --cone
+git -C <dir> sparse-checkout set php-backend
+git -C <dir> checkout <branch>
+```
 
-## Seção técnica
+No deploy (webhook e manual):
+```text
+git fetch origin <branch>
+git sparse-checkout set php-backend   # garante que está ativo
+git reset --hard origin/<branch>
+```
 
-- GitHub OAuth: `https://github.com/login/oauth/authorize?client_id=XXX&scope=repo&redirect_uri=YYY`
-- Troca de código por token: `POST https://github.com/login/oauth/access_token`
-- Listar repos: `GET https://api.github.com/user/repos` com header `Authorization: Bearer TOKEN`
-- Escopo necessário: `repo` (acesso completo a repos privados)
+## Resultado
+
+- Apenas `php-backend/` existe no disco do servidor
+- Deploy mais rápido (baixa menos dados)
+- Webhook e deploy manual funcionam igual, só puxam `php-backend/`
 
