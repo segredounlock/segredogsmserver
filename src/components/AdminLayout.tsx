@@ -33,6 +33,7 @@ import {
   Crown,
   Shield,
   Globe,
+  ChevronLeft,
 } from 'lucide-react';
 
 const SidebarHoverWrapper = () => {
@@ -258,7 +259,10 @@ const AdminContent = ({ children }: { children: React.ReactNode }) => {
       {/* Desktop header */}
       <header className="sticky top-0 z-40 hidden md:flex h-14 items-center gap-4 border-b bg-background/80 backdrop-blur-md px-4">
         <SidebarTrigger className="-ml-1" />
-        <Badge variant="destructive" className="text-[10px] font-mono">ADMIN</Badge>
+        <button onClick={() => navigate('/')} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors">
+          <ChevronLeft className="h-4 w-4" />
+          <Badge variant="destructive" className="text-[10px] font-mono">ADMIN</Badge>
+        </button>
         <div className="flex-1" />
         <div className="flex items-center gap-1">
           <LanguageToggle />
