@@ -199,7 +199,7 @@ export function AdminSidebar() {
                     <motion.div whileHover={{ x: -3 }} transition={{ type: 'spring', stiffness: 300 }}>
                       <ArrowLeft className="h-4 w-4" />
                     </motion.div>
-                    {!collapsed && <span>Voltar ao Painel</span>}
+                    {!collapsed && <span>Voltar ao Cliente</span>}
                   </NavLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
