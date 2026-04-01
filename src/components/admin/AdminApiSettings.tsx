@@ -203,58 +203,72 @@ export const AdminApiSettings = () => {
     }
   };
 
-  // Sync services
+  // Sync services — step by step with live log updates
   const syncConnection = async (id: string, options?: typeof syncOptions, deleteBefore?: typeof deleteBeforeSync, advanced?: typeof advancedOptions) => {
     setSyncingId(id);
     setSyncDialogConnId(null);
     setSyncLog([]);
     setSyncLogStatus('syncing');
     setSyncLogOpen(true);
-    try {
-      const { data, error } = await supabase.functions.invoke('dhrufusion-sync', {
-        body: {
-          action: 'sync',
-          connectionId: id,
-          options: options || syncOptions,
-          deleteBeforeSync: deleteBefore || deleteBeforeSync,
-          advancedOptions: advanced || advancedOptions,
-          setupServices,
-        },
-      });
-      if (error) throw error;
-      if (data?.success) {
-        const r = data.results;
 
-        // Animate log entries
-        const services = r.services || [];
-        for (let i = 0; i < services.length; i++) {
-          await new Promise(resolve => setTimeout(resolve, 30));
-          setSyncLog(prev => [...prev, services[i]]);
+    const opts = options || syncOptions;
+    const adv = advanced || advancedOptions;
+    const allErrors: string[] = [];
+
+    const syncStep = async (stepOpts: Record<string, boolean>, label: string) => {
+      setSyncLog(prev => [...prev, { type: 'STEP', name: `⏳ Sincronizando ${label}...`, credit: null }]);
+      try {
+        const { data, error } = await supabase.functions.invoke('dhrufusion-sync', {
+          body: {
+            action: 'sync',
+            connectionId: id,
+            options: stepOpts,
+            deleteBeforeSync: deleteBefore || deleteBeforeSync,
+            advancedOptions: adv,
+            setupServices,
+          },
+        });
+        if (error) throw error;
+        if (data?.success) {
+          const r = data.results;
+          const services = r.services || [];
+          for (let i = 0; i < services.length; i++) {
+            await new Promise(resolve => setTimeout(resolve, 40));
+            setSyncLog(prev => [...prev, services[i]]);
+          }
+          if (services.length === 0) {
+            setSyncLog(prev => [...prev, { type: 'INFO', name: `Nenhum ${label} encontrado`, credit: null }]);
+          }
+          if (r.errors?.length) {
+            for (const e of r.errors) {
+              allErrors.push(e);
+              setSyncLog(prev => [...prev, { type: 'ERROR', name: e, credit: null }]);
+            }
+          }
         }
-
-        if (r.errors?.length) {
-          setSyncLogStatus('error');
-          toast({
-            title: 'Erro ao sincronizar',
-            description: r.errors.join(' | '),
-            variant: 'destructive',
-          });
-          return;
-        }
-
-        setSyncLogStatus('done');
-        queryClient.invalidateQueries({ queryKey: ['api_connections'] });
-        queryClient.invalidateQueries({ queryKey: ['cached_services_counts'] });
+      } catch (err: any) {
+        const parsed = await parseDhruFusionError(err);
+        const msg = formatDhruErrorMessage(parsed.message, parsed.suggestedIp);
+        allErrors.push(msg);
+        setSyncLog(prev => [...prev, { type: 'ERROR', name: msg, credit: null }]);
       }
-    } catch (err: any) {
-      setSyncLogStatus('error');
-      const parsed = await parseDhruFusionError(err);
-      setSyncLog(prev => [...prev, { type: 'ERROR', name: formatDhruErrorMessage(parsed.message, parsed.suggestedIp), credit: null }]);
-      toast({
-        title: 'Erro ao sincronizar',
-        description: formatDhruErrorMessage(parsed.message, parsed.suggestedIp),
-        variant: 'destructive',
-      });
+    };
+
+    try {
+      if (opts.imei) await syncStep({ imei: true, file: false, model: false, provider: false, mep: false }, 'IMEI');
+      if (opts.file) await syncStep({ imei: false, file: true, model: false, provider: false, mep: false }, 'File');
+      if (opts.model) await syncStep({ imei: false, file: false, model: true, provider: false, mep: false }, 'Model');
+      if (opts.provider) await syncStep({ imei: false, file: false, model: false, provider: true, mep: false }, 'Provider');
+      if (opts.mep) await syncStep({ imei: false, file: false, model: false, provider: false, mep: true }, 'MEP');
+
+      if (allErrors.length) {
+        setSyncLogStatus('error');
+        toast({ title: 'Sincronização com erros', description: allErrors.join(' | '), variant: 'destructive' });
+      } else {
+        setSyncLogStatus('done');
+      }
+      queryClient.invalidateQueries({ queryKey: ['api_connections'] });
+      queryClient.invalidateQueries({ queryKey: ['cached_services_counts'] });
     } finally {
       setSyncingId(null);
     }
