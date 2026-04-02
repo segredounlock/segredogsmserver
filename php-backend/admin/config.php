@@ -8,13 +8,19 @@
  */
 
 // Credenciais do admin (obrigatório via variável de ambiente)
-$adminUser = getenv('ADMIN_USER');
-$adminPassHash = getenv('ADMIN_PASS_HASH');
+$adminUser = getenv('ADMIN_USER')
+    ?: getenv('REDIRECT_ADMIN_USER')
+    ?: ($_SERVER['ADMIN_USER'] ?? '')
+    ?: ($_SERVER['REDIRECT_ADMIN_USER'] ?? '');
+$adminPassHash = getenv('ADMIN_PASS_HASH')
+    ?: getenv('REDIRECT_ADMIN_PASS_HASH')
+    ?: ($_SERVER['ADMIN_PASS_HASH'] ?? '')
+    ?: ($_SERVER['REDIRECT_ADMIN_PASS_HASH'] ?? '');
 if (!$adminUser || !$adminPassHash) {
     error_log('[SEGREDO] ADMIN_USER e ADMIN_PASS_HASH devem ser definidos como variáveis de ambiente.');
 }
-define('ADMIN_USER', $adminUser ?: '');
-define('ADMIN_PASS_HASH', $adminPassHash ?: '');
+define('ADMIN_USER', $adminUser);
+define('ADMIN_PASS_HASH', $adminPassHash);
 
 // Session
 define('SESSION_NAME', 'segredo_admin');
