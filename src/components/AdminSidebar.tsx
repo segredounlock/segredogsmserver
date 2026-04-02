@@ -1,16 +1,16 @@
-import { useLocation } from 'react-router-dom';
+import { useState, useRef, useCallback } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
-import { NavLink } from '@/components/NavLink';
 import { motion } from 'framer-motion';
 import {
-  LayoutDashboard, Package, Smartphone, Users, BarChart3, Settings, LogOut, Key, ShoppingCart, MessageSquare, HelpCircle, Wallet, Shield, Activity, Globe, Megaphone, CreditCard, Bell, Bot, AppWindow, Store, Ticket, FileText, Crown, User, PieChart, Moon,
+  LayoutDashboard, Package, Smartphone, Users, BarChart3, Settings, LogOut, Key,
+  ShoppingCart, MessageSquare, HelpCircle, Wallet, Shield, Activity, Globe, Megaphone,
+  CreditCard, Bell, Bot, AppWindow, Store, Ticket, FileText, Crown, User, PieChart,
+  Moon, ChevronLeft, ChevronRight,
 } from 'lucide-react';
-import {
-  Sidebar, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarGroupContent, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarFooter, SidebarHeader, useSidebar,
-} from '@/components/ui/sidebar';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { getGlow } from '@/lib/glow-utils';
+import { FloatingMenuIcon } from '@/components/FloatingMenuIcon';
 import { getUserInitials } from '@/lib/user-utils';
 
 interface MenuItem {
@@ -23,9 +23,19 @@ interface MenuItem {
 export function AdminSidebar() {
   const { t } = useLanguage();
   const { user, signOut } = useAuth();
-  const { state } = useSidebar();
-  const collapsed = state === 'collapsed';
   const location = useLocation();
+  const navigate = useNavigate();
+  const [collapsed, setCollapsed] = useState(true);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout>>();
+
+  const handleEnter = useCallback(() => {
+    clearTimeout(timeoutRef.current);
+    setCollapsed(false);
+  }, []);
+
+  const handleLeave = useCallback(() => {
+    timeoutRef.current = setTimeout(() => setCollapsed(true), 300);
+  }, []);
 
   const principalItems: MenuItem[] = [
     { titleKey: 'sidebar.dashboard', url: '/admin', icon: LayoutDashboard, color: 'text-red-500' },
@@ -71,9 +81,6 @@ export function AdminSidebar() {
     { titleKey: 'adminSidebar.settings', url: '/admin/settings', icon: Settings, color: 'text-violet-400' },
   ];
 
-  const isActive = (path: string) => path === '/admin' ? location.pathname === '/admin' : location.pathname.startsWith(path);
-  const initials = getUserInitials(user, 'A');
-
   const groups = [
     { labelKey: 'sidebar.main', items: principalItems, startIdx: 0 },
     { labelKey: 'adminSidebar.users', items: usuariosItems, startIdx: 3 },
@@ -84,114 +91,135 @@ export function AdminSidebar() {
     { labelKey: 'adminSidebar.config', items: configItems, startIdx: 18 },
   ];
 
-  const renderMenuGroup = (items: MenuItem[], startIndex: number) => (
-    <SidebarMenu>
+  const isActive = (path: string) => path === '/admin' ? location.pathname === '/admin' : location.pathname.startsWith(path);
+  const initials = getUserInitials(user, 'A');
+
+  const renderSection = (label: string, items: MenuItem[], startIndex: number) => (
+    <div className="space-y-1">
+      {!collapsed && (
+        <p className="text-[10px] uppercase tracking-widest text-muted-foreground/50 px-3 mb-1">{label}</p>
+      )}
       {items.map((item, i) => {
         const active = isActive(item.url);
-        const glow = getGlow(item.color);
         const idx = startIndex + i;
         const title = t(item.titleKey as any);
         return (
-          <SidebarMenuItem key={item.url}>
-            <SidebarMenuButton asChild isActive={active} tooltip={title}>
-              <NavLink
-                to={item.url}
-                className={`transition-all duration-200 ${active ? 'bg-gradient-to-r from-primary to-primary/80 text-white shadow-glow' : 'text-sidebar-foreground hover:text-sidebar-primary-foreground hover:bg-sidebar-accent'}`}
-                activeClassName=""
+          <button
+            key={item.url}
+            onClick={() => navigate(item.url)}
+            title={collapsed ? title : ''}
+            className={`w-full flex items-center ${collapsed ? 'justify-center' : ''} gap-3
+              ${collapsed ? 'px-2 py-2.5' : 'px-3 py-2.5'}
+              rounded-lg text-left text-sm font-medium transition-all
+              ${active ? 'nav-item-active' : 'text-muted-foreground hover:text-foreground hover:bg-muted/40'}`}
+          >
+            <FloatingMenuIcon icon={item.icon} color={item.color} isActive={active} index={idx} />
+            {!collapsed && (
+              <motion.span
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.2 }}
               >
-                <motion.div
-                  animate={{ y: [0, -3, 0] }}
-                  transition={{ y: { duration: 1.5, repeat: Infinity, ease: 'easeInOut', delay: idx * 0.12 } }}
-                  whileHover={{ scale: 1.2, rotate: [0, -10, 10, 0] }}
-                  whileTap={{ scale: 0.9 }}
-                  style={!active ? { filter: `drop-shadow(0 0 4px ${glow})` } : {}}
-                >
-                  <item.icon className={`h-5 w-5 ${active ? 'text-white' : item.color}`} />
-                </motion.div>
-                {!collapsed && (
-                  <motion.span whileHover={{ x: 4 }} transition={{ type: 'spring', stiffness: 300, damping: 20 }}>
-                    {title}
-                  </motion.span>
-                )}
-              </NavLink>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+                {title}
+              </motion.span>
+            )}
+          </button>
         );
       })}
-    </SidebarMenu>
+    </div>
   );
 
   return (
-    <Sidebar collapsible="icon" className="border-r-0">
-      <SidebarHeader className={collapsed ? 'flex items-center justify-center py-4 px-0' : 'p-4'}>
-        <div className={`flex items-center ${collapsed ? 'justify-center' : 'gap-3'}`}>
-          <motion.div whileHover={{ scale: 1.1 }} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary shadow-glow">
-            <Globe className="h-5 w-5 text-white" />
-          </motion.div>
+    <div
+      onMouseEnter={handleEnter}
+      onMouseLeave={handleLeave}
+      className={`hidden md:flex md:flex-col md:sticky top-0 left-0 h-screen z-30
+        border-r border-border bg-card/95 backdrop-blur-xl overflow-y-auto overflow-x-hidden
+        transition-all duration-300 shrink-0
+        ${collapsed ? 'w-[72px]' : 'w-[280px]'}`}
+    >
+      <div className="flex flex-col flex-1 py-4 px-2 space-y-4">
+        {/* Gradient glow */}
+        <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-red-500/5 to-transparent pointer-events-none" />
+
+        {/* Header */}
+        <div className={`relative flex items-center ${collapsed ? 'justify-center' : 'justify-between px-2'}`}>
           {!collapsed && (
-            <span className="font-heading text-lg font-bold text-sidebar-primary-foreground tracking-tight">
-              SEGREDO <span className="text-xs font-normal opacity-60">ADMIN</span>
-            </span>
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col">
+              <span className="font-heading text-lg font-bold tracking-tight shimmer-letters">SEGREDO</span>
+              <span className="text-[10px] uppercase tracking-widest text-muted-foreground">ADMIN</span>
+            </motion.div>
           )}
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            className={`flex items-center justify-center rounded-full border border-border/50
+              hover:bg-muted/50 transition-all ${collapsed ? 'h-9 w-9' : 'h-7 w-7'}`}
+          >
+            {collapsed ? <ChevronRight className="h-4 w-4 text-muted-foreground" /> : <ChevronLeft className="h-4 w-4 text-muted-foreground" />}
+          </button>
         </div>
-        {!collapsed && (
-          <div className="mt-3 rounded-xl border border-red-500/20 bg-red-500/5 p-3 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-bold text-sidebar-primary-foreground">{user?.user_metadata?.full_name || 'Admin'}</span>
-              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30">Admin</span>
-            </div>
-            <div className="flex items-center gap-2 rounded-lg bg-sidebar-accent/50 p-2">
-              <Avatar className="h-8 w-8 shrink-0 ring-2 ring-red-500/30">
-                <AvatarFallback className="bg-gradient-to-br from-destructive to-destructive/70 text-white text-xs font-bold">{initials}</AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col min-w-0">
-                <span className="text-xs font-medium text-sidebar-primary-foreground flex items-center gap-1">SEGREDO <span className="text-amber-400">★</span></span>
-                <span className="text-[10px] text-muted-foreground truncate">{user?.email || 'admin@email.com'}</span>
-              </div>
-            </div>
-          </div>
-        )}
-      </SidebarHeader>
 
-      <SidebarContent>
-        {groups.map((group) => (
-          <SidebarGroup key={group.labelKey}>
-            {!collapsed && (
-              <SidebarGroupLabel className="text-sidebar-foreground/50 text-[10px] uppercase tracking-widest">
-                {t(group.labelKey as any)}
-              </SidebarGroupLabel>
-            )}
-            <SidebarGroupContent>{renderMenuGroup(group.items, group.startIdx)}</SidebarGroupContent>
-          </SidebarGroup>
-        ))}
-      </SidebarContent>
-
-      <SidebarFooter className="p-3 space-y-2">
+        {/* User card — expanded */}
         {!collapsed && (
-          <>
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="glass-card rounded-xl p-3 space-y-2 rgb-border"
+          >
             <div className="flex items-center justify-between">
-              <span className="text-sm text-sidebar-foreground">{t('sidebar.theme')}</span>
               <div className="flex items-center gap-2">
-                <div className="w-10 h-5 rounded-full bg-emerald-500/30 flex items-center justify-end px-0.5">
-                  <div className="h-4 w-4 rounded-full bg-sidebar-accent flex items-center justify-center">
-                    <Moon className="h-2.5 w-2.5 text-emerald-400" />
-                  </div>
+                <Avatar className="h-9 w-9 shrink-0 ring-2 ring-red-500/30">
+                  <AvatarFallback className="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs font-bold">
+                    {initials}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-sm font-bold truncate">{user?.user_metadata?.full_name || 'Admin'}</span>
+                  <span className="text-[10px] text-muted-foreground truncate">{user?.email || 'admin@email.com'}</span>
                 </div>
               </div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 shrink-0">
+                Admin
+              </span>
             </div>
-            <button onClick={signOut} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors text-sm font-medium">
-              <LogOut className="h-4 w-4" />
-              {t('sidebar.signOut')}
-            </button>
-          </>
+          </motion.div>
         )}
+
+        {/* User card — collapsed */}
         {collapsed && (
-          <div className="flex flex-col items-center gap-2">
-            <button className="p-1.5 rounded-lg hover:bg-sidebar-accent transition-colors"><Moon className="h-4 w-4 text-emerald-400" /></button>
-            <button onClick={signOut} className="p-1.5 rounded-lg hover:bg-destructive/10 transition-colors"><LogOut className="h-4 w-4 text-destructive" /></button>
+          <div className="flex flex-col items-center">
+            <Avatar className="h-9 w-9 ring-2 ring-red-500/30">
+              <AvatarFallback className="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs font-bold">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
           </div>
         )}
-      </SidebarFooter>
-    </Sidebar>
+
+        {/* Nav sections */}
+        <nav className="flex-1 space-y-4 overflow-y-auto">
+          {groups.map((group) => renderSection(t(group.labelKey as any), group.items, group.startIdx))}
+        </nav>
+
+        {/* Footer */}
+        <div className="space-y-2 pt-2 border-t border-border/50">
+          <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between px-1'}`}>
+            {!collapsed && <span className="text-sm text-muted-foreground">{t('sidebar.theme')}</span>}
+            <button className="p-1.5 rounded-lg hover:bg-muted/50 transition-colors">
+              <Moon className="h-4 w-4 text-emerald-400" />
+            </button>
+          </div>
+          <button
+            onClick={signOut}
+            className={`w-full flex items-center ${collapsed ? 'justify-center' : ''} gap-2 py-2.5 rounded-xl
+              border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors text-sm font-medium
+              ${collapsed ? 'px-2' : 'justify-center'}`}
+          >
+            <LogOut className="h-4 w-4" />
+            {!collapsed && t('sidebar.signOut')}
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
