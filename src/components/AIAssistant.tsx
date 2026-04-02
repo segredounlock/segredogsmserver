@@ -157,11 +157,25 @@ export function AIAssistant() {
     setListening(false);
   }, []);
 
+  const prewarmAudio = useCallback(() => {
+    if (audioUnlockedRef.current) return;
+    const silentDataUri = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAABhgC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAAAAAAAAAAABYYoTf9/AAAAAAAAAAAAAAAAAAAAAP/7UMQAA8AAADSAAAAAAAANIAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tQxBEAAADSAAAAAAAAANIAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+    const audio = new Audio(silentDataUri);
+    audio.volume = 0.01;
+    audio.play().then(() => {
+      audioUnlockedRef.current = true;
+      audioRef.current = audio;
+      audio.pause();
+      console.log('[Luna] Audio element unlocked for autoplay');
+    }).catch((e) => {
+      console.warn('[Luna] Audio prewarm failed:', e);
+    });
+  }, []);
+
   const stopAudio = useCallback(() => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
-      audioRef.current = null;
     }
     window.speechSynthesis?.cancel();
     setVoiceStatus('idle');
