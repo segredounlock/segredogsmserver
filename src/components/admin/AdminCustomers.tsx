@@ -172,6 +172,29 @@ export const AdminCustomers = () => {
     onError: (err: any) => toast.error('Erro: ' + err.message),
   });
 
+  const uploadAvatarMutation = useMutation({
+    mutationFn: async ({ userId, file }: { userId: string; file: File }) => {
+      const ext = file.name.split('.').pop();
+      const path = `${userId}/avatar.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(path, file, { upsert: true });
+      if (uploadError) throw uploadError;
+      const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path);
+      const avatarUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+      const { error: updateError } = await supabase.from('profiles')
+        .update({ avatar_url: avatarUrl } as any)
+        .eq('user_id', userId);
+      if (updateError) throw updateError;
+      return avatarUrl;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] });
+      toast.success('Foto de perfil atualizada');
+    },
+    onError: (err: any) => toast.error('Erro ao enviar foto: ' + err.message),
+  });
+
   // ── Helpers ──
   const getRoles = (userId: string) => roles.filter((r) => r.user_id === userId).map((r) => r.role);
   const getBalance = (userId: string) => balances.find((b) => b.user_id === userId)?.balance || 0;
