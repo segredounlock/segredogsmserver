@@ -40,7 +40,22 @@ export const AdminAccount = () => {
   });
 
   const dhruError = accountError as { message?: string; ipIssue?: boolean; suggestedIp?: string } | null;
-  const success = accountInfo?.SUCCESS?.[0] || accountInfo?.SUCCESS || accountInfo;
+  // Normalize: API returns SUCCESS[0].AccountInfo with lowercase keys
+  const rawSuccess = accountInfo?.SUCCESS?.[0] || accountInfo?.SUCCESS || accountInfo;
+  const accountData = rawSuccess?.AccountInfo || rawSuccess;
+  // Map common DhruFusion keys to uppercase for display
+  const success = accountData ? {
+    BALANCE: accountData.creditraw || accountData.credit || accountData.BALANCE,
+    CURRENCY: accountData.currency || accountData.CURRENCY || 'USD',
+    EMAIL: accountData.mail || accountData.email || accountData.EMAIL,
+    USERNAME: accountData.username || accountData.USERNAME,
+    APIIP: accountData.apiip || accountData.APIIP,
+    ...Object.fromEntries(
+      Object.entries(accountData).filter(([k]) => 
+        !['creditraw', 'credit', 'currency', 'mail', 'email', 'username', 'apiip'].includes(k.toLowerCase())
+      )
+    ),
+  } : null;
 
   const renderAccountData = () => {
     if (!success || typeof success !== 'object') return null;
