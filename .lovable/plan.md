@@ -1,50 +1,78 @@
 
 
-# Corrigir reprodução de áudio da Luna — sempre responder em voz
+# Melhorias para a Luna funcionar perfeitamente
 
-## Problema raiz
+## Análise da situação atual
 
-No mobile (especialmente iOS/Safari), o navegador **bloqueia autoplay de áudio** a menos que o `Audio` element seja criado e iniciado dentro do mesmo "user gesture" (clique/toque). O fluxo atual:
+A Luna usa **três sistemas separados** que não estão integrados de forma ideal:
+1. **Web Speech API** (navegador) para ouvir o usuário — instável no iOS Safari, falha em background tabs, depende de servidores Google
+2. **Backend AI** (edge function `ai-assistant`) para processar texto e gerar resposta
+3. **ElevenLabs TTS** (edge function `elevenlabs-tts`) para gerar áudio da resposta
 
-1. Usuário clica no mic → fala → `handleSend()` é chamado
-2. `handleSend()` faz fetch para `ai-assistant` (assíncrono, sai do user gesture)
-3. Depois da resposta, chama `speak()` que cria um `new Audio()` e tenta `.play()`
-4. **Bloqueado pelo navegador** porque não está mais no contexto do gesto do usuário
-5. Fallback para `speechSynthesis` que também pode falhar no mobile
+Existe também o `VoiceAssistant.tsx` que usa o **ElevenLabs Conversational AI SDK** via WebRTC mas **não está sendo usado** no app.
 
-## Solução: Pré-aquecer o Audio element no gesto do usuário
+## Problemas identificados pela pesquisa
 
-### Técnica
-Criar e "tocar" um Audio element silencioso **no momento do clique** (dentro do user gesture). Depois, reutilizar esse mesmo elemento para tocar o áudio real via `audio.src = blobUrl`. Navegadores permitem reutilizar um Audio que já foi "desbloqueado" por um gesto.
+1. **Web Speech API é instável no mobile**: Safari iOS tem bugs conhecidos com `continuous: true` e `interimResults: true` — o reconhecimento às vezes muda para cloud e fica lento, ou para de funcionar em background
+2. **Latência tripla**: Usuário fala → Web Speech API transcreve → fetch para AI backend → fetch para TTS → reproduz áudio. São 3 roundtrips sequenciais
+3. **ElevenLabs SDK v1.0.0 tem novos hooks granulares** (`useConversationControls`, `useConversationStatus`, etc.) que melhoram performance
+4. **Interrupção parcial**: A interrupção atual para o áudio mas não cancela o TTS fetch em andamento
+5. **Retry infinito em background**: O sistema de retry pode consumir bateria e dados sem necessidade
 
-## Alterações
+## Plano de melhorias
 
-### 1. `src/components/AIAssistant.tsx` — Pré-aquecimento de áudio
+### Melhoria 1: Migrar para ElevenLabs Conversational AI (WebRTC)
 
-- Quando o usuário clica no balão roxo (ou no mic), criar imediatamente um `Audio` element e tocar um arquivo silencioso (data URI vazio) para "desbloquear" o autoplay
-- Armazenar esse Audio em `audioRef.current` para reutilização
-- Na função `speak()`, em vez de criar `new Audio()`, reutilizar o elemento pré-aquecido setando `.src = blobUrl`
-- Garantir que o `speak()` é **sempre chamado** após resposta da IA (remover condição `if (!ttsEnabled)` quando veio de voz — se o usuário falou, ele quer ouvir)
+**O que muda para você**: Luna responde muito mais rápido, sem atrasos. A voz é mais natural e a conversa flui como uma ligação telefônica.
 
-### 2. `src/components/AIAssistant.tsx` — Fluxo de permissões unificado
+**Detalhes técnicos**:
+- Substituir o sistema atual (Web Speech API + AI backend + TTS separado) pelo **ElevenLabs Conversational AI Agent** via WebRTC
+- O VoiceAssistant.tsx já tem a base — integrar essa abordagem no AIAssistant.tsx
+- WebRTC cuida de: STT, processamento AI, e TTS em uma única conexão — eliminando os 3 roundtrips
+- Echo cancellation e noise removal nativos do WebRTC
+- Funciona melhor no mobile (iOS/Safari)
 
-- Ao clicar no balão roxo: solicitar mic + pré-aquecer áudio em uma única ação
-- Mover o `ttsEnabled = true` para dentro do clique do balão (já está, mas reforçar)
-- Adicionar log de console para debug quando áudio falha
+**Porém**: O Agent do ElevenLabs precisaria ser configurado com as mesmas instruções/tools que o `ai-assistant` edge function tem (saldo, pedidos, navegação, scroll). Isso requer configurar o Agent no painel ElevenLabs com as ferramentas certas.
 
-### 3. `supabase/functions/elevenlabs-tts/index.ts` — Sem alterações
+### Melhoria 2: Modo híbrido — WebRTC para voz + chat texto mantido
 
-A edge function já funciona corretamente (confirmado via curl — retorna audio/mpeg 200).
+**O que muda**: Quando você fala, usa WebRTC (rápido). Quando digita, usa o backend atual.
 
-## Detalhes técnicos
+**Detalhes técnicos**:
+- Manter o chat de texto com o `ai-assistant` edge function
+- Para modo voz, usar `@elevenlabs/react` ConversationProvider com WebRTC
+- Quando ativa modo voz (clica mic), inicia sessão WebRTC com o Agent
+- Quando digita texto, usa o fluxo atual (fetch AI + TTS)
+- Melhora significativa na latência de voz sem perder funcionalidade de texto
 
-```text
-ANTES:
-  Clique → mic ativa → fala → fetch AI → fetch TTS → new Audio() → play() ❌ BLOCKED
+### Melhoria 3: Otimizações no sistema atual (sem migração)
 
-DEPOIS:
-  Clique → Audio.play(silêncio) ✅ DESBLOQUEADO → mic ativa → fala → fetch AI → fetch TTS → audio.src = blob → play() ✅ OK
-```
+Mesmo mantendo a arquitetura atual, aplicar:
 
-Arquivos: `src/components/AIAssistant.tsx` (único arquivo alterado)
+1. **AbortController no TTS**: Cancelar o fetch de TTS quando o usuário interrompe, economizando recursos
+2. **Streaming TTS**: Já está usando `/stream` na edge function, mas o client faz `.blob()` — espera o áudio inteiro. Usar `MediaSource` API para reproduzir enquanto baixa
+3. **Timeout de silêncio reduzido**: De 1500ms para 1000ms — resposta mais rápida após o usuário parar de falar
+4. **Debounce no retry**: Backoff exponencial em vez de retry fixo a cada 2-3s
+5. **Limpar recognition ao desmontar**: Garantir `recognition.abort()` no cleanup
+6. **Cache de sessão TTS**: Reutilizar a mesma conexão auth em vez de chamar `getSession()` a cada speak
+
+### Melhoria 4: Feedback visual melhorado
+
+1. **Indicador de volume real**: Usar `AudioContext.analyser` para mostrar waveform real do que a Luna está falando
+2. **Indicador de que o usuário está sendo ouvido**: Mostrar nível do mic em tempo real
+3. **Toast menos intrusivo**: Usar um micro-indicator em vez de toast para status changes
+
+## Recomendação
+
+**Melhoria 2 (modo híbrido)** é a melhor relação custo-benefício:
+- Voz via WebRTC = latência drasticamente menor, melhor qualidade no mobile
+- Chat texto mantém todas as funcionalidades atuais (tools, navegação, scroll)
+- Usa o SDK que já está instalado (`@elevenlabs/react@1.0.1`)
+
+Combinado com as **otimizações da Melhoria 3** (AbortController, streaming, timeout) no fluxo de texto.
+
+### Arquivos alterados
+- `src/components/AIAssistant.tsx` — Adicionar modo WebRTC para voz, AbortController, streaming TTS, melhor cleanup
+- `src/components/voice/VoiceWaveform.tsx` — Waveform com AudioContext analyser
+- `supabase/functions/elevenlabs-tts/index.ts` — Sem alterações (já otimizado)
 
