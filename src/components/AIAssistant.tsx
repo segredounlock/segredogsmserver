@@ -32,6 +32,7 @@ export function AIAssistant() {
   const recognitionRef = useRef<any>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const handleSendRef = useRef<(text?: string) => void>();
   const currentAudioUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -61,7 +62,8 @@ export function AIAssistant() {
       const transcript = event.results[0][0].transcript;
       setInput(transcript);
       setListening(false);
-      handleSend(transcript);
+      // Use ref to always call the latest handleSend
+      handleSendRef.current?.(transcript);
     };
 
     recognition.onerror = () => setListening(false);
@@ -185,6 +187,9 @@ export function AIAssistant() {
   const handleSend = async (overrideText?: string) => {
     const text = overrideText || input.trim();
     if (!text || loading) return;
+    // Stop any current audio when user sends new message
+    stopAudio();
+    if (!text || loading) return;
 
     const userMsg: Message = { role: 'user', content: text };
     setMessages((prev) => [...prev, userMsg]);
@@ -227,11 +232,13 @@ export function AIAssistant() {
     }
   };
 
+  // Keep ref updated so voice recognition always calls latest handleSend
+  handleSendRef.current = handleSend;
+
   const clearChat = () => {
     setMessages([]);
     stopAudio();
   };
-
   if (!user) return null;
 
   return (
