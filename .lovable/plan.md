@@ -1,90 +1,80 @@
 
-## Diagnóstico
+# Plano: Voice AI Premium — Luna Conversacional
 
-Verifiquei a implementação atual da Luna e o problema principal não está no clique nem no componente em si: a função de voz premium está falhando no backend.
+## Passo 1: Criar Agent na ElevenLabs (você precisa fazer)
 
-### O que encontrei
-- O `AIAssistant.tsx` já chama a função `elevenlabs-tts` automaticamente quando a Luna responde.
-- O status visual já tenta mostrar quando ela está “Preparando áudio...” e “Falando...”.
-- Porém, os logs da função `elevenlabs-tts` mostram erro real da ElevenLabs:
-  - `401 detected_unusual_activity`
-  - Isso indica que a conta/chave atual da ElevenLabs não está autorizando a geração de áudio nesse momento.
-- Por isso, a voz premium não sai.
+Acesse [elevenlabs.io/app/conversational-ai](https://elevenlabs.io/app/conversational-ai) e:
 
-## Impacto atual
+1. Clique em **"Create an Agent"**
+2. Configure:
+   - **Nome**: Luna
+   - **Voz**: Escolha uma voz feminina em português (ex: "Laura" — ID: FGY2WhTYpPnrIDTdsKH5)
+   - **Idioma**: Portuguese (Brazilian)
+   - **First message**: "Olá! Eu sou a Luna, sua assistente virtual. Como posso te ajudar?"
+   - **System prompt**: Cole instruções sobre o que a Luna deve saber (serviços, pedidos, saldo, etc.)
+3. Copie o **Agent ID** (aparece na URL ou nas configurações)
+4. Me envie o Agent ID
 
-Hoje o fluxo fica assim:
+## Passo 2: Implementação (eu faço)
 
-```text
-Luna responde texto
-   ↓
-frontend chama elevenlabs-tts
-   ↓
-ElevenLabs retorna 401
-   ↓
-sistema tenta fallback do navegador
+### Arquitetura
+```
+Usuário fala → WebRTC → ElevenLabs Agent (STT + IA + TTS) → Áudio volta em tempo real
+                         ↑ tudo via uma conexão WebRTC de baixa latência
 ```
 
-Só que esse fallback ainda precisa ser reforçado para garantir que:
-- fale sempre que a ElevenLabs falhar
-- atualize corretamente o estado “Falando...”
-- mostre feedback claro quando o navegador bloquear autoplay/áudio
+### O que o ElevenLabs Conversational AI faz nativamente:
+- ✅ STT em tempo real (transcrição instantânea)
+- ✅ IA responde via streaming
+- ✅ TTS premium com voz natural
+- ✅ Barge-in (interrupção imediata)
+- ✅ VAD (detecção de voz)
+- ✅ WebRTC (latência mínima)
+- ✅ Funciona em iPhone Safari + Chrome Android
 
-## Plano de correção
+### Componentes que vou criar:
 
-### 1. Fortalecer o fallback de voz no frontend
-Ajustar `src/components/AIAssistant.tsx` para:
-- tentar ElevenLabs primeiro
-- se falhar, usar imediatamente a voz nativa do navegador
-- tratar melhor falhas de `audio.play()`
-- resetar estados de áudio com segurança
-- garantir que, quando estiver falando, o indicador visual fique ativo de forma confiável
-
-### 2. Melhorar feedback visual de áudio
-Refinar o cabeçalho da Luna para diferenciar:
-- pensando
-- gerando áudio premium
-- falando
-- fallback ativo
-- erro de voz / reprodução bloqueada
-
-Assim o usuário entende por que não ouviu áudio.
-
-### 3. Tratar bloqueio de autoplay do navegador
-Adicionar tratamento explícito para quando o navegador exigir interação do usuário antes de tocar áudio:
-- detectar falha de reprodução
-- mostrar aviso claro no toast
-- permitir reativação fácil do áudio
-
-### 4. Validar a função de TTS premium
-Revisar `supabase/functions/elevenlabs-tts/index.ts` para:
-- manter respostas padronizadas de erro
-- devolver motivo claro quando a ElevenLabs recusar
-- facilitar debug futuro sem quebrar o fallback do frontend
-
-### 5. Preservar a experiência mesmo sem ElevenLabs
-Garantir que a Luna continue funcional com voz do navegador enquanto a conta da ElevenLabs não estiver liberada novamente.
-
-## Arquivos envolvidos
-
-| Arquivo | Ajuste |
+| Componente | Responsabilidade |
 |---|---|
-| `src/components/AIAssistant.tsx` | Reforçar fallback, estados de áudio, autoplay e indicador de fala |
-| `supabase/functions/elevenlabs-tts/index.ts` | Melhorar tratamento de erro e resposta do backend |
+| `supabase/functions/voice-session-token/` | Gera token seguro para sessão WebRTC |
+| `src/hooks/useVoiceSession.ts` | Hook principal — gerencia conexão, estados, métricas |
+| `src/hooks/useMobileAudio.ts` | Compatibilidade iOS/Android — AudioContext, permissões, recovery |
+| `src/components/VoiceAssistant.tsx` | UI premium — botão, ondas, estados visuais |
+| `src/components/voice/VoiceWaveform.tsx` | Animação de ondas de áudio |
+| `src/components/voice/VoiceTranscript.tsx` | Transcrição em tempo real |
+| `src/components/voice/VoiceControls.tsx` | Controles (mute, volume, encerrar) |
+| `src/lib/voice-metrics.ts` | Métricas de latência e performance |
 
-## Causa raiz identificada
+### Estados visuais da UI:
+1. 🔵 **Idle** — Botão pulsando, pronto
+2. 🟢 **Listening** — Ondas animadas, "Estou ouvindo..."
+3. 🟡 **User Speaking** — Ondas intensas + transcrição parcial
+4. 🟠 **Thinking** — Animação de processamento
+5. 🔴 **Speaking** — Luna respondendo, ondas da IA
+6. ⚪ **Interrupted** — Usuário interrompeu, volta para escuta
 
-A causa mais provável da ausência de voz premium é esta:
+### Compatibilidade iPhone:
+- AudioContext.resume() após gesto
+- Recuperação de background/foreground
+- Tratamento de suspensão de contexto
+- Desbloqueio de autoplay
 
-```text
-ElevenLabs API → 401 detected_unusual_activity
-```
+### Segurança:
+- Token gerado server-side (API key nunca exposta)
+- Token single-use com expiração
+- Rate limiting na edge function
+- Logs de sessão
 
-Ou seja: a integração existe, mas o provedor externo está recusando a geração de áudio com a chave/conta atual.
+### Fallback:
+- Se WebRTC falhar → modo texto com TTS ElevenLabs
+- Se TTS falhar → voz do navegador
+- Se microfone negado → modo somente texto
+- Mensagens claras ao usuário
 
-## Resultado esperado após a correção
-
-- Se a ElevenLabs funcionar: Luna fala com voz premium
-- Se a ElevenLabs falhar: Luna fala com voz nativa automaticamente
-- Se o navegador bloquear áudio: o sistema avisa claramente
-- Quando estiver falando: o indicador visual mostra isso corretamente
+## Resultado
+- Experiência de conversa por voz ultra-fluida
+- Latência mínima via WebRTC
+- Interrupção instantânea (barge-in)
+- Voz premium natural
+- Funciona perfeitamente em iPhone e Android
+- Substitui a Luna atual completamente
