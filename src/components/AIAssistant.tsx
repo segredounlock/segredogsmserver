@@ -69,11 +69,7 @@ export function AIAssistant() {
         speakRef.current?.(greeting);
       }, 500);
     }
-    if (open && !listening && !loading && backgroundRef.current) {
-      setTimeout(() => {
-        startListeningRef.current?.();
-      }, 800);
-    }
+    // Don't start listening here — the auto-restart useEffect handles it after voice is idle
   }, [open]);
 
   useEffect(() => {
