@@ -141,25 +141,6 @@ export const BottomTabBar = () => {
                       </span>
                     </button>
                   );
-                {allGridItems.map((item, index) => {
-                  const active = isActive(item.url);
-                  return (
-                    <button
-                      key={item.url}
-                      onClick={() => handleNav(item.url)}
-                      className={`flex flex-col items-center justify-center gap-2 py-4 px-2 rounded-xl
-                        active:scale-95 transition-all
-                        ${active
-                          ? 'bg-primary/15 text-primary border border-primary/25 shadow-[0_0_12px_hsl(var(--primary)/0.1)]'
-                          : 'bg-muted/30 text-foreground hover:bg-muted/50'
-                        }`}
-                    >
-                      <FloatingGridIcon icon={item.icon} color={item.color} isActive={active} index={index} />
-                      <span className={`text-xs font-medium ${active ? 'text-primary' : 'text-muted-foreground'}`}>
-                        {t(item.labelKey as any)}
-                      </span>
-                    </button>
-                  );
                 })}
 
                 {/* Logout button */}
