@@ -338,7 +338,7 @@ export function AIAssistant() {
           <motion.button
             initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
             whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
-            onClick={() => setOpen(true)}
+            onClick={() => { prewarmAudio(); setOpen(true); }}
             className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 h-14 w-14 rounded-full
               bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-lg shadow-violet-500/30
               flex items-center justify-center hover:shadow-violet-500/50 transition-shadow"
