@@ -151,7 +151,7 @@ const Profile = () => {
   const handleAvatarClick = () => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = 'image/*';
+    input.accept = 'image/*,video/mp4,image/gif';
     input.onchange = (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (file) uploadAvatarMutation.mutate(file);
