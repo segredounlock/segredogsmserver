@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Search, Smartphone, FileText, Server, Wifi, Wrench, Loader2, AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
 import { InfoCard } from '@/components/ui/info-card';
+import { CategoryCarousel } from '@/components/CategoryCarousel';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -55,11 +56,19 @@ const Services = () => {
   const rentalServices = cachedServices.filter(s => s.service_type === 'rental');
 
   // Extract unique group names for the filter
-  const allGroupNames = useMemo(() => {
-    const names = new Set<string>();
-    cachedServices.forEach(s => { if (s.group_name) names.add(s.group_name); });
-    return Array.from(names).sort();
+  const groupsWithCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    cachedServices.forEach(s => {
+      if (s.group_name) map.set(s.group_name, (map.get(s.group_name) || 0) + 1);
+    });
+    return Array.from(map.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, count]) => ({ name, count }));
   }, [cachedServices]);
+
+  const allGroupNames = useMemo(() => {
+    return groupsWithCounts.map(g => g.name);
+  }, [groupsWithCounts]);
 
   const filterServices = (services: CachedService[]) =>
     services.filter(s => {
@@ -206,21 +215,20 @@ const Services = () => {
         </Alert>
       )}
 
+      {/* Category Carousel */}
+      {!showLoading && groupsWithCounts.length > 0 && (
+        <CategoryCarousel
+          categories={groupsWithCounts}
+          selected={selectedGroup}
+          onSelect={setSelectedGroup}
+        />
+      )}
+
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input placeholder={t('services.search')} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 bg-muted/50 border-0 w-full" />
         </div>
-        <select
-          value={selectedGroup}
-          onChange={(e) => setSelectedGroup(e.target.value)}
-          className="h-10 rounded-md bg-muted/50 border-0 px-3 text-sm text-foreground min-w-[140px] focus:outline-none focus:ring-2 focus:ring-ring"
-        >
-          <option value="">Tudo Grupo</option>
-          {allGroupNames.map(g => (
-            <option key={g} value={g}>{g}</option>
-          ))}
-        </select>
       </div>
 
       {showLoading ? (
