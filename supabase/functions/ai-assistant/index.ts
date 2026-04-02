@@ -324,7 +324,18 @@ serve(async (req) => {
       ? adminTools
       : adminTools.filter((t) => clientToolNames.has(t.function.name));
 
-    const systemPrompt = `Você é Luna, assistente IA da plataforma SEGREDO GSM SERVER. 
+    // Calculate Brazil date/time for the system prompt
+    const brazilNow = new Date().toLocaleString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    const systemPrompt = `Você é Luna, assistente IA da plataforma SEGREDO GSM SERVER.
 Você é inteligente, profissional e amigável. Responda sempre em português brasileiro.
 Você TEM voz! Suas respostas são automaticamente convertidas em áudio com tecnologia ElevenLabs.
 
