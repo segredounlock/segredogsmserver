@@ -22,6 +22,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { VerificationBadge, BADGE_CONFIG, BadgeType } from '@/components/VerificationBadge';
+import { Star } from 'lucide-react';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -120,6 +122,18 @@ export const AdminCustomers = () => {
       toast.success('Função alterada com sucesso');
     },
     onError: (err: any) => toast.error('Erro ao alterar função: ' + err.message),
+  });
+
+  const changeBadgeMutation = useMutation({
+    mutationFn: async ({ userId, badge }: { userId: string; badge: string | null }) => {
+      const { error } = await supabase.from('profiles').update({ badge } as any).eq('user_id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] });
+      toast.success('Selo alterado com sucesso');
+    },
+    onError: (err: any) => toast.error('Erro ao alterar selo: ' + err.message),
   });
 
   const adjustBalanceMutation = useMutation({
@@ -341,7 +355,10 @@ export const AdminCustomers = () => {
                               </AvatarFallback>
                             </Avatar>
                             <div className="min-w-0">
-                              <p className="font-medium text-sm truncate">{profile.display_name || '—'}</p>
+                              <p className="font-medium text-sm truncate flex items-center gap-1">
+                                {profile.display_name || '—'}
+                                <VerificationBadge badge={(profile as any).badge as BadgeType} size="sm" />
+                              </p>
                               <p className="text-xs text-muted-foreground truncate md:hidden">{profile.email || '—'}</p>
                             </div>
                           </div>
@@ -402,7 +419,7 @@ export const AdminCustomers = () => {
                 </AvatarFallback>
               </Avatar>
               <div>
-                <p className="text-lg">{selectedProfile?.display_name || 'Usuário'}</p>
+                <p className="text-lg flex items-center gap-1.5">{selectedProfile?.display_name || 'Usuário'} <VerificationBadge badge={(selectedProfile as any)?.badge as BadgeType} size="md" /></p>
                 <p className="text-sm text-muted-foreground font-normal">{selectedProfile?.email}</p>
               </div>
             </DialogTitle>
@@ -410,8 +427,9 @@ export const AdminCustomers = () => {
 
           {selectedProfile && (
             <Tabs defaultValue="info" className="mt-2">
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="info" className="text-xs">Perfil</TabsTrigger>
+                <TabsTrigger value="badge" className="text-xs">Selo</TabsTrigger>
                 <TabsTrigger value="balance" className="text-xs">Saldo</TabsTrigger>
                 <TabsTrigger value="orders" className="text-xs">Pedidos</TabsTrigger>
                 <TabsTrigger value="role" className="text-xs">Função</TabsTrigger>
@@ -450,6 +468,62 @@ export const AdminCustomers = () => {
                     </div>
                   </div>
                 </div>
+              </TabsContent>
+
+              {/* ── Badge Tab ── */}
+              <TabsContent value="badge" className="space-y-4 mt-4">
+                <Card className="border border-border/50">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <Star className="h-4 w-4 text-primary" />
+                      Selo de Verificação
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                      <Label className="text-xs">Selo atual</Label>
+                      <div className="flex items-center gap-2 bg-muted/50 rounded-lg px-3 py-2">
+                        {(selectedProfile as any)?.badge ? (
+                          <>
+                            <VerificationBadge badge={(selectedProfile as any).badge as BadgeType} size="md" />
+                            <span className="text-sm font-medium">{BADGE_CONFIG[(selectedProfile as any).badge as keyof typeof BADGE_CONFIG]?.label || 'Nenhum'}</span>
+                          </>
+                        ) : (
+                          <span className="text-sm text-muted-foreground">Nenhum selo atribuído</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-xs">Escolher selo</Label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button
+                          variant={(selectedProfile as any)?.badge === null || !(selectedProfile as any)?.badge ? 'default' : 'outline'}
+                          className="text-sm justify-start gap-2"
+                          disabled={changeBadgeMutation.isPending}
+                          onClick={() => changeBadgeMutation.mutate({ userId: selectedUser!, badge: null })}
+                        >
+                          ❌ Nenhum
+                        </Button>
+                        {(Object.entries(BADGE_CONFIG) as [string, typeof BADGE_CONFIG[keyof typeof BADGE_CONFIG]][]).map(([key, config]) => {
+                          const isActive = (selectedProfile as any)?.badge === key;
+                          return (
+                            <Button
+                              key={key}
+                              variant={isActive ? 'default' : 'outline'}
+                              className={`text-sm justify-start gap-2 ${isActive ? '' : 'opacity-70'}`}
+                              disabled={changeBadgeMutation.isPending}
+                              onClick={() => changeBadgeMutation.mutate({ userId: selectedUser!, badge: key })}
+                            >
+                              <VerificationBadge badge={key as BadgeType} size="sm" animate={false} />
+                              {config.label}
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
               </TabsContent>
 
               {/* ── Balance Tab ── */}
