@@ -308,13 +308,14 @@ serve(async (req) => {
     const supabaseAdmin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
     // Check admin
-    const { data: roleData } = await supabaseAdmin
+    const { data: roleData, error: roleError } = await supabaseAdmin
       .from("user_roles")
       .select("role")
       .eq("user_id", user.id)
       .eq("role", "admin")
       .maybeSingle();
     const isAdmin = !!roleData;
+    console.log(`User ${user.id} (${user.email}) - isAdmin: ${isAdmin}, roleData:`, roleData, roleError);
 
     const { message, history = [] } = await req.json();
 
