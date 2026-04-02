@@ -21,7 +21,16 @@ interface BannerRow {
   link: string;
   icon_url: string | null;
   enabled: boolean;
+  accent_color: string;
 }
+
+const colorOptions = [
+  { value: 'yellow', bg: 'bg-yellow-500' },
+  { value: 'cyan', bg: 'bg-cyan-400' },
+  { value: 'green', bg: 'bg-emerald-400' },
+  { value: 'red', bg: 'bg-red-400' },
+  { value: 'purple', bg: 'bg-purple-400' },
+];
 
 const MAX_BANNERS = 3;
 
