@@ -333,7 +333,7 @@ const Profile = () => {
                     />
                   </div>
                   <Button
-                    onClick={() => changePasswordMutation.mutate()}
+                    onClick={handlePasswordChange}
                     disabled={changePasswordMutation.isPending || !newPassword || !confirmPassword}
                     variant="outline"
                     className="w-full h-11 text-base gap-2"
