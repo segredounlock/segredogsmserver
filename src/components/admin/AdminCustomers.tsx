@@ -420,14 +420,12 @@ export const AdminCustomers = () => {
                       <TableRow key={profile.id} className="hover:bg-muted/20 border-b border-border/20">
                         <TableCell>
                           <div className="flex items-center gap-3">
-                            <Avatar className="h-9 w-9 shrink-0">
-                              {(profile as any).avatar_url && (
-                                <AvatarImage src={(profile as any).avatar_url} alt={profile.display_name || ''} />
-                              )}
-                              <AvatarFallback className="bg-muted text-muted-foreground text-xs font-bold">
-                                {(profile.display_name || 'U').slice(0, 1).toUpperCase()}
-                              </AvatarFallback>
-                            </Avatar>
+                            <ProfileAvatar
+                              src={(profile as any).avatar_url}
+                              fallback={(profile.display_name || 'U').slice(0, 1).toUpperCase()}
+                              className="h-9 w-9 shrink-0"
+                              fallbackClassName="bg-muted text-muted-foreground text-xs font-bold"
+                            />
                             <div className="min-w-0">
                               <p className="font-semibold text-sm truncate flex items-center gap-1.5">
                                 {profile.display_name || '—'}
