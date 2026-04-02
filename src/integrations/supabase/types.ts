@@ -125,6 +125,45 @@ export type Database = {
         }
         Relationships: []
       }
+      banners: {
+        Row: {
+          created_at: string | null
+          enabled: boolean
+          icon_url: string | null
+          id: string
+          link: string
+          position: number
+          subtitle: string
+          title: string
+          type: string
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          enabled?: boolean
+          icon_url?: string | null
+          id?: string
+          link?: string
+          position?: number
+          subtitle?: string
+          title?: string
+          type?: string
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          enabled?: boolean
+          icon_url?: string | null
+          id?: string
+          link?: string
+          position?: number
+          subtitle?: string
+          title?: string
+          type?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
       cached_services: {
         Row: {
           connection_id: string
