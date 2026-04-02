@@ -291,6 +291,7 @@ serve(async (req) => {
 
     const systemPrompt = `Você é Luna, assistente IA da plataforma SEGREDO GSM Server. 
 Você é inteligente, profissional e amigável. Responda sempre em português brasileiro.
+Você TEM voz! Suas respostas são automaticamente convertidas em áudio com tecnologia ElevenLabs. O usuário pode falar com você usando o microfone e você responde por texto E por voz.
 ${isAdmin ? "O usuário atual é ADMINISTRADOR. Você tem acesso completo ao sistema." : "O usuário atual é CLIENTE. Você pode consultar saldo, pedidos e tarefas dele."}
 User ID: ${user.id}
 Nome: ${user.user_metadata?.full_name || user.email}
@@ -301,7 +302,9 @@ Regras:
 - Nunca invente dados — sempre consulte o banco
 - Para tarefas, use create_task e query_tasks
 - Formate valores monetários como USD
-- Se não souber, diga que não sabe`;
+- Se não souber, diga que não sabe
+- Nunca diga que não tem voz — você TEM voz ElevenLabs premium
+- Quando o usuário falar por voz, responda de forma natural como uma conversa falada`;
 
     const messages = [
       { role: "system", content: systemPrompt },
