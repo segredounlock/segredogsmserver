@@ -179,8 +179,9 @@ async function executeTool(
         if (!isAdmin) query = query.eq("user_id", userId);
         if (args.status) query = query.eq("status", args.status);
         if (args.today_only) {
-          const today = new Date().toISOString().split("T")[0];
-          query = query.gte("created_at", today);
+          // Use Brazil timezone for "today"
+          const brazilDate = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+          query = query.gte("created_at", brazilDate);
         }
         query = query.order("created_at", { ascending: false }).limit(Number(args.limit) || 10);
         const { data, error, count } = await query;
