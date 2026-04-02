@@ -1,3 +1,6 @@
+# Token de autenticação para o backend intermediário
+SetEnv PROVIDER_TOKEN "fd5339ace9967aaa6c88bca2adb21d1dd7e1e104c364c8cfaaa7930f5efea2a4"
+
 RewriteEngine On
 
 # Redireciona tudo para index.php mantendo o path
