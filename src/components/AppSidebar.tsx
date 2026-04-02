@@ -142,7 +142,7 @@ export function AppSidebar() {
             <div className="flex items-center gap-2">
               <ProfileAvatar src={avatarUrl} fallback={initials} className="h-9 w-9 shrink-0 ring-2 ring-primary/30" fallbackClassName="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold" />
               <div className="flex flex-col min-w-0">
-                <span className="text-sm font-bold truncate">{displayName}</span>
+                <span className={`text-sm font-bold truncate ${isAdmin ? 'shimmer-letters' : ''}`}>{displayName}</span>
                 <span className="text-[10px] text-muted-foreground truncate">{user?.email || 'user@email.com'}</span>
               </div>
             </div>
