@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef } from 'react';
 import { formatDateBR } from '@/lib/brazil-time';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -6,7 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -18,7 +18,7 @@ import {
 import {
   Search, Users, Eye, Shield, Wallet, Package, UserCog, DollarSign, TrendingUp, TrendingDown,
   Crown, ChevronLeft, ChevronRight, ArrowUpDown, Mail, Calendar, Hash, Phone,
-  MoreVertical, Pencil, Trash2, UserPlus, RotateCcw, Clock, UserCheck,
+  MoreVertical, Pencil, Trash2, UserPlus, RotateCcw, Clock, UserCheck, Camera,
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -170,6 +170,29 @@ export const AdminCustomers = () => {
       toast.success('Perfil atualizado');
     },
     onError: (err: any) => toast.error('Erro: ' + err.message),
+  });
+
+  const uploadAvatarMutation = useMutation({
+    mutationFn: async ({ userId, file }: { userId: string; file: File }) => {
+      const ext = file.name.split('.').pop();
+      const path = `${userId}/avatar.${ext}`;
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(path, file, { upsert: true });
+      if (uploadError) throw uploadError;
+      const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(path);
+      const avatarUrl = `${urlData.publicUrl}?t=${Date.now()}`;
+      const { error: updateError } = await supabase.from('profiles')
+        .update({ avatar_url: avatarUrl } as any)
+        .eq('user_id', userId);
+      if (updateError) throw updateError;
+      return avatarUrl;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] });
+      toast.success('Foto de perfil atualizada');
+    },
+    onError: (err: any) => toast.error('Erro ao enviar foto: ' + err.message),
   });
 
   // ── Helpers ──
@@ -397,6 +420,9 @@ export const AdminCustomers = () => {
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <Avatar className="h-9 w-9 shrink-0">
+                              {(profile as any).avatar_url && (
+                                <AvatarImage src={(profile as any).avatar_url} alt={profile.display_name || ''} />
+                              )}
                               <AvatarFallback className="bg-muted text-muted-foreground text-xs font-bold">
                                 {(profile.display_name || 'U').slice(0, 1).toUpperCase()}
                               </AvatarFallback>
@@ -494,11 +520,33 @@ export const AdminCustomers = () => {
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3">
-              <Avatar className="h-12 w-12">
-                <AvatarFallback className="bg-muted text-muted-foreground text-lg font-bold">
-                  {(selectedProfile?.display_name || 'U').slice(0, 1).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <div className="relative group">
+                <Avatar className="h-14 w-14">
+                  {(selectedProfile as any)?.avatar_url && (
+                    <AvatarImage src={(selectedProfile as any).avatar_url} alt={selectedProfile?.display_name || ''} />
+                  )}
+                  <AvatarFallback className="bg-muted text-muted-foreground text-xl font-bold">
+                    {(selectedProfile?.display_name || 'U').slice(0, 1).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <button
+                  className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                  onClick={() => {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'image/*';
+                    input.onchange = (e) => {
+                      const file = (e.target as HTMLInputElement).files?.[0];
+                      if (file && selectedUser) {
+                        uploadAvatarMutation.mutate({ userId: selectedUser, file });
+                      }
+                    };
+                    input.click();
+                  }}
+                >
+                  <Camera className="h-5 w-5 text-white" />
+                </button>
+              </div>
               <div>
                 <p className="text-lg flex items-center gap-1.5">
                   {selectedProfile?.display_name || 'Usuário'}
