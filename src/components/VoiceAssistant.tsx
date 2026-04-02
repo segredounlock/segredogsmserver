@@ -200,6 +200,7 @@ function VoiceAssistantContent() {
                 isConnected={isConnected}
                 isSpeaking={speaking}
                 isListening={isConnected && !speaking}
+                isConnecting={isConnecting}
                 conversation={conversation}
               />
 
