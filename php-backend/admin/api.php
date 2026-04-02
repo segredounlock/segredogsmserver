@@ -379,13 +379,8 @@ switch ($action) {
         if (file_exists($logFile)) {
             $lines = file($logFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
             $lines = array_slice($lines, -50);
-            foreach ($lines as $line) {
-                $class = '';
-                if (strpos($line, 'SUCCESS') !== false) $class = 'success';
-                elseif (strpos($line, 'ERROR') !== false || strpos($line, 'FAILED') !== false) $class = 'error';
-                elseif (strpos($line, 'SKIP') !== false) $class = 'warning';
-                $html .= '<span class="' . $class . '">' . htmlspecialchars($line) . '</span>' . "\n";
-            }
+            $raw = implode("\n", $lines);
+            $html = renderLogEntries($raw);
         }
         echo json_encode(['html' => $html]);
         exit;
