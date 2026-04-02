@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { translateAuthError } from '@/lib/authErrors';
 import { lovable } from '@/integrations/lovable/index';
-import { Smartphone } from 'lucide-react';
+import { Smartphone, Eye, EyeOff, Shield } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageToggle } from '@/components/LanguageToggle';
 
@@ -19,18 +19,41 @@ const Login = () => {
   const { toast } = useToast();
   const { signIn } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [attempts, setAttempts] = useState(0);
+
+  const from = (location.state as any)?.from?.pathname || '/';
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email.trim() || !password) return;
+
+    // Client-side rate limiting
+    if (attempts >= 5) {
+      toast({
+        title: t('common.error'),
+        description: language === 'pt-BR' ? 'Muitas tentativas. Aguarde antes de tentar novamente.' : 'Too many attempts. Please wait.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
     setLoading(true);
     const { error } = await signIn(email, password);
     if (error) {
+      setAttempts((prev) => prev + 1);
       toast({ title: t('common.error'), description: translateAuthError(error.message, language), variant: 'destructive' });
+      // Reset attempts after 60s
+      if (attempts === 0) {
+        setTimeout(() => setAttempts(0), 60000);
+      }
     } else {
-      navigate('/');
+      setAttempts(0);
+      navigate(from, { replace: true });
     }
     setLoading(false);
   };
@@ -44,7 +67,6 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-muted/30">
-      {/* Mini header */}
       <div className="flex items-center justify-between p-4">
         <Link to="/" className="flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
@@ -58,10 +80,14 @@ const Login = () => {
         </div>
       </div>
 
-      {/* Centered card */}
       <div className="flex-1 flex items-center justify-center p-4">
         <Card className="w-full max-w-md border-0 shadow-lg">
           <CardHeader className="text-center pb-2">
+            <div className="flex justify-center mb-2">
+              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
+                <Shield className="h-6 w-6 text-primary" />
+              </div>
+            </div>
             <CardTitle className="font-heading text-2xl">{t('auth.login.title')}</CardTitle>
             <CardDescription>{t('auth.login.subtitle')}</CardDescription>
           </CardHeader>
@@ -85,16 +111,52 @@ const Login = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">{t('auth.email')}</Label>
-                <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                <Input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="seu@email.com"
+                  required
+                  autoComplete="email"
+                />
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">{t('auth.password')}</Label>
-                  <Link to="/forgot-password" className="text-xs text-primary hover:underline">{t('auth.forgot')}</Link>
+                  <Link to="/forgot-password" className="text-xs text-primary hover:underline">
+                    {language === 'pt-BR' ? 'Esqueceu a senha?' : 'Forgot password?'}
+                  </Link>
                 </div>
-                <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    autoComplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    tabIndex={-1}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
-              <Button type="submit" className="w-full" disabled={loading}>
+
+              {attempts >= 3 && (
+                <p className="text-xs text-amber-500">
+                  {language === 'pt-BR'
+                    ? `⚠️ ${5 - attempts} tentativa(s) restante(s) antes do bloqueio temporário.`
+                    : `⚠️ ${5 - attempts} attempt(s) remaining before temporary lock.`}
+                </p>
+              )}
+
+              <Button type="submit" className="w-full" disabled={loading || attempts >= 5}>
                 {loading ? t('common.loading') : t('auth.login.button')}
               </Button>
               <p className="text-center text-sm text-muted-foreground">
