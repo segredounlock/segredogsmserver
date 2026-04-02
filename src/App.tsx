@@ -56,7 +56,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
             <BottomTabBar />
-            <AIAssistant />
+            <VoiceAssistant />
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
