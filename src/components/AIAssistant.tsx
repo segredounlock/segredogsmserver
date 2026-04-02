@@ -220,6 +220,15 @@ export function AIAssistant() {
       const assistantMsg: Message = { role: 'assistant', content: data.reply };
       setMessages((prev) => [...prev, assistantMsg]);
       speak(data.reply);
+
+      // Handle navigation actions
+      if (data.actions?.length) {
+        for (const action of data.actions) {
+          if (action.type === 'navigate' && action.path) {
+            setTimeout(() => navigate(action.path), 1500);
+          }
+        }
+      }
     } catch (e: any) {
       toast({ title: e.message || 'Erro ao conectar com a assistente', variant: 'destructive' });
     } finally {
