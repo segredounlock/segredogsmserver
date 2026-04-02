@@ -92,6 +92,59 @@ export const TermsAcceptance = ({ onAccepted }: { onAccepted: () => void }) => {
                 </p>
               </div>
 
+              {/* Responsabilidade do Usuário */}
+              <div className="rounded-xl border border-border p-4 space-y-2">
+                <h3 className="text-sm font-bold text-primary flex items-center gap-2">
+                  🚀 Responsabilidade do Usuário
+                </h3>
+                <p>Ao realizar qualquer compra ou uso dos serviços:</p>
+                <p className="font-bold text-foreground text-xs">
+                  QUALQUER PROBLEMA POSTERIOR NÃO É DE NOSSA RESPONSABILIDADE.
+                </p>
+                <ul className="space-y-1">
+                  <li className="flex items-center gap-2">❌ Erros ou falhas da ferramenta.</li>
+                  <li className="flex items-center gap-2">❌ Uso incorreto ou operação inadequada.</li>
+                  <li className="flex items-center gap-2">❌ Problemas no PC, sistema ou configurações.</li>
+                </ul>
+              </div>
+
+              {/* Sem reembolso */}
+              <div className="rounded-xl border-l-4 border-destructive bg-destructive/5 p-4 space-y-2">
+                <h3 className="text-xs font-bold text-destructive flex items-center gap-2 uppercase">
+                  ⚠️ ATENÇÃO: NÃO EXISTE REEMBOLSO
+                </h3>
+                <p>
+                  Mesmo que você não consiga usar ou o procedimento não funcione,{' '}
+                  <strong className="text-foreground">NÃO TEM VOLTA.</strong>
+                </p>
+                <p className="font-bold text-destructive text-xs">🔒 USE POR SUA CONTA E RISCO</p>
+              </div>
+
+              {/* Obrigações Imediatas */}
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-2">
+                <h3 className="text-xs font-bold text-amber-400 flex items-center gap-2 uppercase">
+                  📋 Obrigações Imediatas
+                </h3>
+                <p>Ao clicar em <strong className="text-foreground">'Entendi e Concordo'</strong>, você confirma que:</p>
+                <ol className="space-y-1.5 list-decimal list-inside">
+                  <li><strong className="text-foreground">Exigiu a Nota Fiscal nominal</strong> do consumidor final que comprove a aquisição legítima</li>
+                  <li><strong className="text-foreground">Verificou o IMEI</strong> em bancos de dados públicos de dispositivos roubados/furtados</li>
+                  <li><strong className="text-foreground">Manteve arquivada</strong> toda a documentação comprobatória por <strong className="text-foreground">no mínimo 5 anos</strong></li>
+                </ol>
+              </div>
+
+              {/* Consequências */}
+              <div className="rounded-xl border border-border p-4 space-y-2">
+                <h3 className="text-xs font-bold text-destructive flex items-center gap-2 uppercase">
+                  ⚖️ Consequências Legais
+                </h3>
+                <ul className="space-y-1">
+                  <li>• <strong className="text-foreground">Penal:</strong> 3-10 anos + multa</li>
+                  <li>• <strong className="text-foreground">Civil:</strong> Indenização + custos</li>
+                  <li>• <strong className="text-foreground">Admin:</strong> Fechamento + perda de licenças</li>
+                </ul>
+              </div>
+
               {/* Aviso Legal */}
               <div>
                 <h2 className="text-foreground font-bold mb-1">📝 Aviso Legal</h2>
