@@ -22,7 +22,7 @@ import Support from "./pages/Support";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 import Terms from "./pages/Terms";
-import { VoiceAssistant } from "@/components/VoiceAssistant";
+import { AIAssistant } from "@/components/AIAssistant";
 
 const queryClient = new QueryClient();
 
@@ -58,7 +58,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
             <BottomTabBar />
-            <VoiceAssistant />
+            <AIAssistant />
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
