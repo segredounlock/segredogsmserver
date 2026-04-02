@@ -44,6 +44,8 @@ export function AIAssistant() {
   const sentRef = useRef(false);
   const backgroundRef = useRef(false);
   const loadingRef = useRef(false);
+  const retryCountRef = useRef(0);
+  const maxRetries = 5;
 
   const isSpeaking = voiceStatus === 'speaking' || voiceStatus === 'fallback';
 
@@ -67,7 +69,7 @@ export function AIAssistant() {
         speakRef.current?.(greeting);
       }, 500);
     }
-    if (open && !listening && !loading) {
+    if (open && !listening && !loading && backgroundRef.current) {
       setTimeout(() => {
         startListeningRef.current?.();
       }, 800);
@@ -81,11 +83,16 @@ export function AIAssistant() {
   // Auto-restart listening after Luna finishes speaking in background mode
   useEffect(() => {
     if (backgroundRef.current && voiceStatus === 'idle' && !listening && !loadingRef.current) {
+      if (retryCountRef.current >= maxRetries) {
+        console.warn('[Luna] Max retries reached, stopping background listen');
+        return;
+      }
       const timer = setTimeout(() => {
         if (backgroundRef.current && !loadingRef.current) {
+          retryCountRef.current++;
           startListeningRef.current?.();
         }
-      }, 800);
+      }, 1500);
       return () => clearTimeout(timer);
     }
   }, [voiceStatus, listening, loading]);
@@ -134,6 +141,7 @@ export function AIAssistant() {
 
       if (silenceTimer) clearTimeout(silenceTimer);
       if (finalTranscript.trim()) {
+        retryCountRef.current = 0; // Reset retries on successful speech
         silenceTimer = setTimeout(() => {
           sentRef.current = true;
           recognition.stop();
@@ -148,8 +156,9 @@ export function AIAssistant() {
       if (e.error !== 'no-speech') {
         setListening(false);
         // In background mode, retry after errors
-        if (backgroundRef.current && e.error !== 'not-allowed') {
-          setTimeout(() => startListeningRef.current?.(), 2000);
+        if (backgroundRef.current && e.error !== 'not-allowed' && retryCountRef.current < maxRetries) {
+          retryCountRef.current++;
+          setTimeout(() => startListeningRef.current?.(), 3000);
         }
       }
     };
@@ -163,8 +172,9 @@ export function AIAssistant() {
       } else if (!finalTranscript.trim()) {
         setListening(false);
         // In background mode, auto-restart if ended without result
-        if (backgroundRef.current && !loadingRef.current) {
-          setTimeout(() => startListeningRef.current?.(), 1000);
+        if (backgroundRef.current && !loadingRef.current && retryCountRef.current < maxRetries) {
+          retryCountRef.current++;
+          setTimeout(() => startListeningRef.current?.(), 2000);
         }
       }
     };
@@ -342,8 +352,8 @@ export function AIAssistant() {
   const activateBackground = useCallback(() => {
     setBackgroundActive(true);
     setTtsEnabled(true);
+    retryCountRef.current = 0;
     prewarmAudio();
-    // Start listening immediately
     setTimeout(() => startListeningRef.current?.(), 300);
     toast({ title: '🟣 Luna ativa em segundo plano', description: 'Fale a qualquer momento — ela está ouvindo!' });
   }, [prewarmAudio]);
