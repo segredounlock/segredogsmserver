@@ -942,7 +942,7 @@ if (file_exists(DEPLOY_LOG)) {
                                 <?php if ($lastCommit): ?>
                                 <div style="margin-bottom:14px">
                                     <small style="color:var(--text-muted);font-size:11px">Último commit:</small>
-                                    <div class="log-viewer" style="max-height:50px;margin-top:4px"><?= htmlspecialchars(explode("\n", $lastCommit)[0]) ?></div>
+                                    <div class="log-viewer log-plain" style="max-height:50px;margin-top:4px"><?= htmlspecialchars(explode("\n", $lastCommit)[0]) ?></div>
                                 </div>
                                 <?php endif; ?>
                             <?php endif; ?>
