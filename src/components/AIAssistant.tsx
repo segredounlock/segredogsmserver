@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { ConversationProvider, useConversation } from '@elevenlabs/react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -14,51 +15,102 @@ interface Message {
   content: string;
 }
 
-interface SpeechRecognitionEvent extends Event {
-  results: SpeechRecognitionResultList;
-}
-
 type VoiceStatus = 'idle' | 'thinking' | 'generating' | 'speaking';
+type VoiceMode = 'off' | 'webrtc';
 
-export function AIAssistant() {
+function AIAssistantContent() {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+
+  // UI state
   const [open, setOpen] = useState(false);
   const [backgroundActive, setBackgroundActive] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [listening, setListening] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [voiceStatus, setVoiceStatus] = useState<VoiceStatus>('idle');
+  const [voiceMode, setVoiceMode] = useState<VoiceMode>('off');
+
+  // Refs
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const recognitionRef = useRef<any>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUnlockedRef = useRef(false);
-  const handleSendRef = useRef<(text?: string) => void>();
-  const speakRef = useRef<(text: string) => void>();
-  const startListeningRef = useRef<() => void>();
   const hasGreetedRef = useRef(false);
-  const sentRef = useRef(false);
+  const ttsAbortRef = useRef<AbortController | null>(null);
   const backgroundRef = useRef(false);
-  const loadingRef = useRef(false);
-  const retryCountRef = useRef(0);
-  const maxRetries = 20;
 
   const isSpeaking = voiceStatus === 'speaking';
 
+  // ElevenLabs WebRTC conversation
+  const conversation = useConversation({
+    onConnect: () => {
+      console.log('[Luna WebRTC] Connected');
+      setVoiceMode('webrtc');
+    },
+    onDisconnect: () => {
+      console.log('[Luna WebRTC] Disconnected');
+      setVoiceMode('off');
+    },
+    onMessage: (message: any) => {
+      if (message.type === 'user_transcript') {
+        const text = message.user_transcription_event?.user_transcript;
+        if (text?.trim()) {
+          setMessages(prev => {
+            // Update last user message if exists, else add new
+            const last = prev[prev.length - 1];
+            if (last?.role === 'user') {
+              return [...prev.slice(0, -1), { role: 'user', content: text }];
+            }
+            return [...prev, { role: 'user', content: text }];
+          });
+        }
+      }
+      if (message.type === 'agent_response') {
+        const text = message.agent_response_event?.agent_response;
+        if (text?.trim()) {
+          setMessages(prev => [...prev, { role: 'assistant', content: text }]);
+        }
+      }
+      if (message.type === 'agent_response_correction') {
+        const text = message.agent_response_correction_event?.corrected_agent_response;
+        if (text?.trim()) {
+          setMessages(prev => {
+            // Replace last assistant message
+            const idx = [...prev].reverse().findIndex(m => m.role === 'assistant');
+            if (idx >= 0) {
+              const realIdx = prev.length - 1 - idx;
+              const updated = [...prev];
+              updated[realIdx] = { role: 'assistant', content: text };
+              return updated;
+            }
+            return prev;
+          });
+        }
+      }
+    },
+    onError: (error: any) => {
+      console.error('[Luna WebRTC] Error:', error);
+      toast({ title: 'Erro na conexão de voz', description: 'Tente novamente.', variant: 'destructive' });
+    },
+  });
+
+  const webrtcConnected = voiceMode === 'webrtc';
+  const webrtcSpeaking = conversation.isSpeaking;
+
   // Keep refs in sync
   useEffect(() => { backgroundRef.current = backgroundActive; }, [backgroundActive]);
-  useEffect(() => { loadingRef.current = loading; }, [loading]);
 
+  // Auto-scroll
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // Greeting on open
   useEffect(() => {
-    if (open && messages.length === 0 && !hasGreetedRef.current && ttsEnabled && user) {
+    if (open && messages.length === 0 && !hasGreetedRef.current && user) {
       hasGreetedRef.current = true;
       const userName = user.user_metadata?.full_name?.split(' ')[0] || '';
       const greeting = userName
@@ -66,133 +118,20 @@ export function AIAssistant() {
         : `Olá! Eu sou a Luna, sua assistente virtual. Como posso te ajudar hoje?`;
       setTimeout(() => {
         setMessages([{ role: 'assistant', content: greeting }]);
-        speakRef.current?.(greeting);
+        if (ttsEnabled && !webrtcConnected) speakTTS(greeting);
       }, 500);
     }
-    // Don't start listening here — the auto-restart useEffect handles it after voice is idle
   }, [open]);
 
+  // Cleanup on unmount
   useEffect(() => {
-    return () => { stopAudio(); };
+    return () => {
+      stopAudio();
+      try { conversation.endSession(); } catch { /* ignore */ }
+    };
   }, []);
 
-  // Auto-restart listening after Luna finishes speaking in background mode
-  useEffect(() => {
-    if (backgroundRef.current && voiceStatus === 'idle' && !listening && !loadingRef.current && !isSpeaking) {
-      if (retryCountRef.current >= maxRetries) {
-        console.warn('[Luna] Max retries reached, stopping background listen');
-        return;
-      }
-      const timer = setTimeout(() => {
-        if (backgroundRef.current && !loadingRef.current) {
-          retryCountRef.current++;
-          console.log('[Luna] Auto-restart listening, retry:', retryCountRef.current);
-          startListeningRef.current?.();
-        }
-      }, 1500);
-      return () => clearTimeout(timer);
-    }
-  }, [voiceStatus, listening, loading, isSpeaking]);
-
-  const startListening = useCallback(async () => {
-    const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      toast({ title: 'Reconhecimento de voz não suportado neste navegador', variant: 'destructive' });
-      return;
-    }
-
-    try {
-      await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      toast({ title: 'Permissão de microfone necessária para usar voz', variant: 'destructive' });
-      return;
-    }
-
-    if (!ttsEnabled) setTtsEnabled(true);
-    prewarmAudio();
-
-    const recognition = new SpeechRecognition();
-    recognition.lang = 'pt-BR';
-    recognition.continuous = true;
-    recognition.interimResults = true;
-    recognition.maxAlternatives = 1;
-
-    let finalTranscript = '';
-    let silenceTimer: ReturnType<typeof setTimeout> | null = null;
-    sentRef.current = false;
-
-    recognition.onresult = (event: SpeechRecognitionEvent) => {
-      let interim = '';
-      finalTranscript = '';
-
-      // Stop Luna's audio as soon as user starts speaking
-      if (audioRef.current && !audioRef.current.paused) {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-        setVoiceStatus('idle');
-      }
-
-      for (let i = 0; i < event.results.length; i++) {
-        const result = event.results[i];
-        if (result.isFinal) {
-          finalTranscript += result[0].transcript;
-        } else {
-          interim += result[0].transcript;
-        }
-      }
-
-      setInput(finalTranscript || interim);
-
-      if (silenceTimer) clearTimeout(silenceTimer);
-      if (finalTranscript.trim()) {
-        retryCountRef.current = 0;
-        silenceTimer = setTimeout(() => {
-          sentRef.current = true;
-          recognition.stop();
-          setListening(false);
-          handleSendRef.current?.(finalTranscript.trim());
-        }, 1500);
-      }
-    };
-
-    recognition.onerror = (e: any) => {
-      console.warn('Speech recognition error:', e.error);
-      if (e.error !== 'no-speech') {
-        setListening(false);
-        // In background mode, retry after errors
-        if (backgroundRef.current && e.error !== 'not-allowed' && retryCountRef.current < maxRetries) {
-          retryCountRef.current++;
-          setTimeout(() => startListeningRef.current?.(), 3000);
-        }
-      }
-    };
-
-    recognition.onend = () => {
-      if (!sentRef.current && finalTranscript.trim()) {
-        if (silenceTimer) clearTimeout(silenceTimer);
-        sentRef.current = true;
-        setListening(false);
-        handleSendRef.current?.(finalTranscript.trim());
-      } else if (!finalTranscript.trim()) {
-        setListening(false);
-        // In background mode, auto-restart if ended without result
-        if (backgroundRef.current && !loadingRef.current && retryCountRef.current < maxRetries) {
-          retryCountRef.current++;
-          setTimeout(() => startListeningRef.current?.(), 2000);
-        }
-      }
-    };
-
-    recognitionRef.current = recognition;
-    recognition.start();
-    setListening(true);
-  }, [ttsEnabled]);
-
-  const stopListening = useCallback(() => {
-    recognitionRef.current?.stop();
-    setListening(false);
-  }, []);
-
+  // --- Audio prewarm (for text-mode TTS) ---
   const prewarmAudio = useCallback(() => {
     if (audioUnlockedRef.current) return;
     const silentDataUri = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAABhgC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAAAAAAAAAAABYYoTf9/AAAAAAAAAAAAAAAAAAAAAP/7UMQAA8AAADSAAAAAAAANIAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tQxBEAAADSAAAAAAAAANIAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
@@ -202,13 +141,13 @@ export function AIAssistant() {
       audioUnlockedRef.current = true;
       audioRef.current = audio;
       audio.pause();
-      console.log('[Luna] Audio element unlocked for autoplay');
-    }).catch((e) => {
-      console.warn('[Luna] Audio prewarm failed:', e);
-    });
+      console.log('[Luna] Audio element unlocked');
+    }).catch(e => console.warn('[Luna] Audio prewarm failed:', e));
   }, []);
 
   const stopAudio = useCallback(() => {
+    ttsAbortRef.current?.abort();
+    ttsAbortRef.current = null;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -216,18 +155,17 @@ export function AIAssistant() {
     setVoiceStatus('idle');
   }, []);
 
-  const speak = useCallback(async (text: string) => {
+  // --- Text-mode TTS (ElevenLabs via edge function) ---
+  const speakTTS = useCallback(async (text: string) => {
     if (!ttsEnabled) return;
     stopAudio();
 
-    const cleanText = text
-      .replace(/[#*_`\[\]()]/g, '')
-      .replace(/\n{2,}/g, '. ')
-      .replace(/\n/g, ', ')
-      .trim();
+    const cleanText = text.replace(/[#*_`\[\]()]/g, '').replace(/\n{2,}/g, '. ').replace(/\n/g, ', ').trim();
     if (!cleanText) return;
 
     setVoiceStatus('generating');
+    const controller = new AbortController();
+    ttsAbortRef.current = controller;
 
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -241,50 +179,102 @@ export function AIAssistant() {
             apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
           },
           body: JSON.stringify({ text: cleanText }),
+          signal: controller.signal,
         }
       );
 
       if (!response.ok) {
-        console.warn('[Luna] ElevenLabs TTS failed:', response.status);
+        console.warn('[Luna] TTS failed:', response.status);
         setVoiceStatus('idle');
         return;
       }
 
       const audioBlob = await response.blob();
       const audioUrl = URL.createObjectURL(audioBlob);
-      
       const audio = audioRef.current || new Audio();
       audioRef.current = audio;
 
       audio.onplay = () => setVoiceStatus('speaking');
       audio.onended = () => { setVoiceStatus('idle'); URL.revokeObjectURL(audioUrl); };
-      audio.onerror = () => {
-        console.warn('[Luna] Audio playback error');
-        setVoiceStatus('idle');
-        URL.revokeObjectURL(audioUrl);
-      };
-
+      audio.onerror = () => { setVoiceStatus('idle'); URL.revokeObjectURL(audioUrl); };
       audio.src = audioUrl;
-      try {
-        await audio.play();
-      } catch (playErr) {
-        console.warn('[Luna] Autoplay blocked:', playErr);
+
+      try { await audio.play(); } catch {
         URL.revokeObjectURL(audioUrl);
         setVoiceStatus('idle');
       }
-    } catch (e) {
-      console.warn('[Luna] TTS error:', e);
+    } catch (e: any) {
+      if (e.name !== 'AbortError') console.warn('[Luna] TTS error:', e);
       setVoiceStatus('idle');
     }
   }, [ttsEnabled, stopAudio]);
 
+  // --- WebRTC voice session ---
+  const startWebRTC = useCallback(async () => {
+    if (webrtcConnected) return;
+
+    try {
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      toast({ title: 'Permissão de microfone necessária', variant: 'destructive' });
+      return;
+    }
+
+    prewarmAudio();
+
+    try {
+      // Try to get a signed token from our edge function
+      let sessionOpts: any;
+      try {
+        const { data: { session: authSession } } = await supabase.auth.getSession();
+        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/voice-session-token`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${authSession?.access_token || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          },
+        });
+        if (response.ok) {
+          const { token } = await response.json();
+          if (token) sessionOpts = { conversationToken: token, connectionType: 'webrtc' };
+        }
+      } catch { /* fallback */ }
+
+      if (!sessionOpts) {
+        sessionOpts = { agentId: 'agent_2401kn6n8rw4fvzr0xph0scaxskv', connectionType: 'webrtc' };
+      }
+
+      console.log('[Luna] Starting WebRTC session');
+      await conversation.startSession(sessionOpts);
+    } catch (err: any) {
+      console.error('[Luna] WebRTC start error:', err);
+      toast({
+        title: err?.name === 'NotAllowedError'
+          ? 'Permissão de microfone negada'
+          : 'Erro ao iniciar conversa por voz',
+        variant: 'destructive',
+      });
+    }
+  }, [conversation, webrtcConnected, prewarmAudio, toast]);
+
+  const stopWebRTC = useCallback(() => {
+    try { conversation.endSession(); } catch { /* ignore */ }
+    setVoiceMode('off');
+  }, [conversation]);
+
+  const toggleMute = useCallback(() => {
+    conversation.setMuted(!conversation.isMuted);
+  }, [conversation]);
+
+  // --- Text chat (send to ai-assistant backend) ---
   const handleSend = async (overrideText?: string) => {
     const text = overrideText || input.trim();
     if (!text || loading) return;
     stopAudio();
 
     const userMsg: Message = { role: 'user', content: text };
-    setMessages((prev) => [...prev, userMsg]);
+    setMessages(prev => [...prev, userMsg]);
     setInput('');
     setLoading(true);
 
@@ -309,10 +299,12 @@ export function AIAssistant() {
       }
 
       const data = await response.json();
-      const assistantMsg: Message = { role: 'assistant', content: data.reply };
-      setMessages((prev) => [...prev, assistantMsg]);
-      speak(data.reply);
+      setMessages(prev => [...prev, { role: 'assistant', content: data.reply }]);
 
+      // Only speak TTS if WebRTC is NOT active (WebRTC has its own voice)
+      if (ttsEnabled && !webrtcConnected) speakTTS(data.reply);
+
+      // Handle actions (navigate, scroll)
       if (data.actions?.length) {
         for (const action of data.actions) {
           if (action.type === 'navigate' && action.path) {
@@ -321,12 +313,9 @@ export function AIAssistant() {
           if (action.type === 'scroll') {
             const doScroll = () => {
               if (action.section) {
-                const el = document.getElementById(action.section) 
+                const el = document.getElementById(action.section)
                   || document.querySelector(`[data-section="${action.section}"]`);
-                if (el) {
-                  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  return;
-                }
+                if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
               }
               if (action.direction) {
                 switch (action.direction) {
@@ -353,44 +342,43 @@ export function AIAssistant() {
     }
   };
 
-  handleSendRef.current = handleSend;
-  speakRef.current = speak;
-  startListeningRef.current = startListening;
-
   const clearChat = () => { setMessages([]); stopAudio(); };
 
-  // Activate background mode
+  // --- Background mode ---
   const activateBackground = useCallback(() => {
     setBackgroundActive(true);
     setTtsEnabled(true);
-    retryCountRef.current = 0;
-    prewarmAudio();
-    // Don't start listening here — the useEffect will start it after greeting finishes
+    startWebRTC();
     toast({ title: '🟣 Luna ativa em segundo plano', description: 'Fale a qualquer momento — ela está ouvindo!' });
-  }, [prewarmAudio]);
+  }, [startWebRTC]);
 
-  // Deactivate background mode
   const deactivateBackground = useCallback(() => {
     setBackgroundActive(false);
-    stopListening();
+    stopWebRTC();
     stopAudio();
     toast({ title: 'Luna desativada do segundo plano' });
-  }, [stopListening, stopAudio]);
+  }, [stopWebRTC, stopAudio]);
 
+  // --- Status label ---
   const statusLabel = (() => {
+    if (webrtcSpeaking) return '🔊 Falando...';
     if (voiceStatus === 'speaking') return '🔊 Falando...';
     if (voiceStatus === 'generating') return '🎙️ Gerando áudio...';
     if (loading) return '⏳ Pensando...';
-    if (listening) return '🎤 Ouvindo...';
+    if (webrtcConnected && !conversation.isMuted) return '🎤 Ouvindo...';
+    if (webrtcConnected && conversation.isMuted) return '🔇 Mic mutado';
     if (backgroundActive) return '🟣 Segundo plano';
     return '🟢 Online';
   })();
 
   if (!user) return null;
 
+  const isActivelySpeaking = isSpeaking || webrtcSpeaking;
+  const isListening = webrtcConnected && !conversation.isMuted && !webrtcSpeaking;
+
   return (
     <>
-      {/* Background mode indicator — small floating pill when chat is closed */}
+      {/* Background mode indicator */}
       <AnimatePresence>
         {backgroundActive && !open && (
           <motion.div
@@ -399,65 +387,50 @@ export function AIAssistant() {
             exit={{ opacity: 0, y: 10 }}
             className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 flex items-center gap-2"
           >
-            {/* Mini status pill */}
             <motion.div
               className="flex items-center gap-2 px-3 py-2 rounded-full bg-card/90 backdrop-blur-xl border border-violet-500/30 shadow-lg shadow-violet-500/20 cursor-pointer"
               onClick={() => setOpen(true)}
               whileTap={{ scale: 0.95 }}
             >
-              {listening && (
+              {isListening && (
                 <div className="flex items-center gap-0.5">
                   {[...Array(4)].map((_, i) => (
-                    <motion.div
-                      key={i}
-                      className="w-1 bg-violet-400 rounded-full"
+                    <motion.div key={i} className="w-1 bg-violet-400 rounded-full"
                       animate={{ height: [4, 12, 4] }}
-                      transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.15 }}
-                    />
+                      transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.15 }} />
                   ))}
                 </div>
               )}
-              {isSpeaking && (
+              {isActivelySpeaking && (
                 <div className="flex items-center gap-0.5">
                   {[...Array(4)].map((_, i) => (
-                    <motion.div
-                      key={i}
-                      className="w-1 bg-green-400 rounded-full"
+                    <motion.div key={i} className="w-1 bg-green-400 rounded-full"
                       animate={{ height: [3, 14, 3] }}
-                      transition={{ duration: 0.5, repeat: Infinity, delay: i * 0.1 }}
-                    />
+                      transition={{ duration: 0.5, repeat: Infinity, delay: i * 0.1 }} />
                   ))}
                 </div>
               )}
-              {!listening && !isSpeaking && !loading && (
+              {!isListening && !isActivelySpeaking && !loading && (
                 <div className="h-2.5 w-2.5 rounded-full bg-violet-400 animate-pulse" />
               )}
               {loading && <Loader2 className="h-3.5 w-3.5 text-violet-400 animate-spin" />}
               <span className="text-xs font-medium text-foreground/80">Luna</span>
             </motion.div>
 
-            {/* Open chat button */}
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={() => setOpen(true)}
-              className="h-10 w-10 rounded-full bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-lg flex items-center justify-center"
-            >
+            <motion.button whileTap={{ scale: 0.9 }} onClick={() => setOpen(true)}
+              className="h-10 w-10 rounded-full bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-lg flex items-center justify-center">
               <MessageSquare className="h-4 w-4" />
             </motion.button>
 
-            {/* Deactivate button */}
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              onClick={deactivateBackground}
-              className="h-8 w-8 rounded-full bg-red-500/20 border border-red-500/30 text-red-400 flex items-center justify-center hover:bg-red-500/30 transition-colors"
-            >
+            <motion.button whileTap={{ scale: 0.9 }} onClick={deactivateBackground}
+              className="h-8 w-8 rounded-full bg-red-500/20 border border-red-500/30 text-red-400 flex items-center justify-center hover:bg-red-500/30 transition-colors">
               <X className="h-3.5 w-3.5" />
             </motion.button>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Floating bubble — only when NOT in background mode and chat closed */}
+      {/* Floating bubble */}
       <AnimatePresence>
         {!open && !backgroundActive && (
           <motion.button
@@ -495,14 +468,14 @@ export function AIAssistant() {
                   <div className="h-8 w-8 rounded-full bg-gradient-to-br from-violet-600 to-blue-600 flex items-center justify-center">
                     <Bot className="h-4 w-4 text-white" />
                   </div>
-                  {(isSpeaking || listening) && (
+                  {(isActivelySpeaking || isListening) && (
                     <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-green-500 border-2 border-card animate-pulse" />
                   )}
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h3 className="text-sm font-bold">Luna</h3>
-                    {backgroundActive && (
+                    {webrtcConnected && (
                       <span className="flex items-center gap-0.5 text-[9px] px-1.5 py-0.5 rounded-full bg-violet-500/20 text-violet-400 border border-violet-500/30">
                         <Radio className="h-2.5 w-2.5" /> LIVE
                       </span>
@@ -512,9 +485,17 @@ export function AIAssistant() {
                 </div>
               </div>
               <div className="flex items-center gap-1">
-                {isSpeaking && (
+                {isActivelySpeaking && !webrtcConnected && (
                   <Button variant="ghost" size="icon" className="h-7 w-7 text-red-400 hover:text-red-300" onClick={stopAudio}>
                     <Square className="h-3 w-3 fill-current" />
+                  </Button>
+                )}
+                {webrtcConnected && (
+                  <Button variant="ghost" size="icon" className="h-7 w-7" onClick={toggleMute}
+                    title={conversation.isMuted ? 'Ativar mic' : 'Mutar mic'}>
+                    {conversation.isMuted
+                      ? <MicOff className="h-3.5 w-3.5 text-red-400" />
+                      : <Mic className="h-3.5 w-3.5 text-violet-400" />}
                   </Button>
                 )}
                 {!backgroundActive ? (
@@ -532,7 +513,7 @@ export function AIAssistant() {
                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={clearChat}>
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
-                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setOpen(false); }}>
+                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setOpen(false)}>
                   <X className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -552,7 +533,7 @@ export function AIAssistant() {
                     </p>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
-                    {['Qual meu saldo?', 'Pedidos de hoje', 'Serviços ativos', 'Minhas tarefas'].map((q) => (
+                    {['Qual meu saldo?', 'Pedidos de hoje', 'Serviços ativos', 'Minhas tarefas'].map(q => (
                       <button key={q} onClick={() => handleSend(q)}
                         className="text-[11px] px-2 py-1.5 rounded-lg border border-border/50 hover:bg-muted/50 transition-colors text-muted-foreground hover:text-foreground">
                         {q}
@@ -593,14 +574,14 @@ export function AIAssistant() {
 
             {/* Input */}
             <div className="p-3 border-t border-border/50 bg-card/80">
-              <form onSubmit={(e) => { e.preventDefault(); handleSend(); }} className="flex items-center gap-2">
-                <Button type="button" variant={listening ? 'destructive' : 'ghost'} size="icon" className="h-9 w-9 shrink-0"
-                  onClick={listening ? stopListening : startListening}>
-                  {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+              <form onSubmit={e => { e.preventDefault(); handleSend(); }} className="flex items-center gap-2">
+                <Button type="button" variant={webrtcConnected ? 'destructive' : 'ghost'} size="icon" className="h-9 w-9 shrink-0"
+                  onClick={webrtcConnected ? stopWebRTC : startWebRTC}>
+                  {webrtcConnected ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
                 </Button>
-                <Input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)}
-                  placeholder={listening ? 'Ouvindo...' : 'Pergunte à Luna...'}
-                  className="h-9 text-sm bg-muted/30 border-border/30" disabled={loading || listening} />
+                <Input ref={inputRef} value={input} onChange={e => setInput(e.target.value)}
+                  placeholder={webrtcConnected ? 'Ouvindo via voz...' : 'Pergunte à Luna...'}
+                  className="h-9 text-sm bg-muted/30 border-border/30" disabled={loading} />
                 <Button type="submit" size="icon" className="h-9 w-9 shrink-0" disabled={loading || !input.trim()}>
                   {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 </Button>
@@ -610,5 +591,13 @@ export function AIAssistant() {
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+export function AIAssistant() {
+  return (
+    <ConversationProvider>
+      <AIAssistantContent />
+    </ConversationProvider>
   );
 }
