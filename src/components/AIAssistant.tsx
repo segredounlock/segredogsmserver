@@ -297,6 +297,7 @@ export function AIAssistant() {
 
   handleSendRef.current = handleSend;
   speakRef.current = speak;
+  startListeningRef.current = startListening;
 
   const clearChat = () => { setMessages([]); stopAudio(); };
 
