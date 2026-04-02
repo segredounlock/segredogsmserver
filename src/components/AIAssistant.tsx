@@ -35,6 +35,7 @@ export function AIAssistant() {
   const recognitionRef = useRef<any>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUnlockedRef = useRef(false);
   const handleSendRef = useRef<(text?: string) => void>();
   const speakRef = useRef<(text: string) => void>();
   const startListeningRef = useRef<() => void>();
