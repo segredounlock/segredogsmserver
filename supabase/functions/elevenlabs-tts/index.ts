@@ -7,7 +7,6 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-// Laura - feminine Portuguese voice, natural and warm
 const DEFAULT_VOICE_ID = "FGY2WhTYpPnrIDTdsKH5";
 
 serve(async (req) => {
@@ -19,7 +18,7 @@ serve(async (req) => {
     const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
     if (!ELEVENLABS_API_KEY) {
       return new Response(
-        JSON.stringify({ error: "ELEVENLABS_API_KEY not configured" }),
+        JSON.stringify({ error: "ELEVENLABS_API_KEY not configured", reason: "no_key" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -28,12 +27,11 @@ serve(async (req) => {
 
     if (!text || typeof text !== "string" || text.trim().length === 0) {
       return new Response(
-        JSON.stringify({ error: "Text is required" }),
+        JSON.stringify({ error: "Text is required", reason: "invalid_input" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Truncate very long texts to avoid API limits
     const cleanText = text.slice(0, 4000);
     const selectedVoice = voiceId || DEFAULT_VOICE_ID;
 
@@ -62,8 +60,13 @@ serve(async (req) => {
     if (!response.ok) {
       const errorText = await response.text();
       console.error("ElevenLabs API error:", response.status, errorText);
+
+      let reason = "api_error";
+      if (response.status === 401) reason = "unauthorized";
+      if (response.status === 429) reason = "rate_limited";
+
       return new Response(
-        JSON.stringify({ error: `ElevenLabs error: ${response.status}` }),
+        JSON.stringify({ error: `ElevenLabs error: ${response.status}`, reason, detail: errorText }),
         { status: response.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -78,7 +81,7 @@ serve(async (req) => {
   } catch (e) {
     console.error("elevenlabs-tts error:", e);
     return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Internal error" }),
+      JSON.stringify({ error: e instanceof Error ? e.message : "Internal error", reason: "internal" }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
