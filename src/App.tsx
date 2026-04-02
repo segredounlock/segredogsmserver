@@ -21,6 +21,7 @@ import Transactions from "./pages/Transactions";
 import Support from "./pages/Support";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
+import { AIAssistant } from "@/components/AIAssistant";
 
 const queryClient = new QueryClient();
 
@@ -55,6 +56,7 @@ const App = () => (
               <Route path="*" element={<NotFound />} />
             </Routes>
             <BottomTabBar />
+            <AIAssistant />
           </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>

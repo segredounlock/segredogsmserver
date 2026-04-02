@@ -68,6 +68,7 @@ export function AdminSidebar() {
     { titleKey: 'adminSidebar.security', url: '/admin/security', icon: Shield, color: 'text-red-400' },
     { titleKey: 'adminSidebar.botMenu', url: '/admin/bot-menu', icon: Bot, color: 'text-teal-400' },
     { titleKey: 'adminSidebar.miniApp', url: '/admin/mini-app', icon: AppWindow, color: 'text-indigo-400' },
+    { titleKey: 'adminSidebar.aiAssistant', url: '/admin/ai-assistant', icon: Bot, color: 'text-violet-400' },
   ];
 
   const integracoesItems: MenuItem[] = [
