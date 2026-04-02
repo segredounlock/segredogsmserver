@@ -125,11 +125,16 @@ const Services = () => {
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium truncate">{service.name}</p>
           <div className="flex items-center gap-2 mt-0.5">
-            <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
               {service.extra_data?.TIME || service.extra_data?.DELIVERYTIME || 'N/A'}
             </p>
             {brand && filterMode === 'group' && (
               <Badge variant="outline" className="text-[10px] px-1.5 py-0">{brand}</Badge>
+            )}
+            {service.service_type === 'file' && (
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0 gap-0.5 text-orange-500 border-orange-500/30">
+                <Upload className="h-2.5 w-2.5" />Upload
+              </Badge>
             )}
           </div>
         </div>
