@@ -10,6 +10,8 @@ interface AuthContext {
   session: Session | null;
   loading: boolean;
   isAdmin: boolean;
+  termsAccepted: boolean | null;
+  acceptTerms: () => Promise<void>;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string, rememberMe?: boolean) => Promise<{ error: Error | null }>;
   signOut: (allDevices?: boolean) => Promise<void>;
