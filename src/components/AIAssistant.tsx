@@ -77,18 +77,41 @@ export function AIAssistant() {
     setListening(false);
   }, []);
 
-  // TTS
+  // TTS - warm up voices on first open
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+
+  useEffect(() => {
+    if (!open || !window.speechSynthesis) return;
+    const loadVoices = () => {
+      const v = window.speechSynthesis.getVoices();
+      if (v.length) setVoices(v);
+    };
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+    // Warm up with empty utterance (unlocks audio on some browsers)
+    const warmup = new SpeechSynthesisUtterance('');
+    warmup.volume = 0;
+    window.speechSynthesis.speak(warmup);
+    return () => { window.speechSynthesis.onvoiceschanged = null; };
+  }, [open]);
+
   const speak = useCallback((text: string) => {
     if (!ttsEnabled || !window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'pt-BR';
     utterance.rate = 1.05;
+    // Try to find a PT-BR voice
+    const ptVoice = voices.find(v => v.lang.startsWith('pt')) || null;
+    if (ptVoice) utterance.voice = ptVoice;
     utterance.onstart = () => setSpeaking(true);
     utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
+    utterance.onerror = (e) => {
+      console.warn('TTS error:', e);
+      setSpeaking(false);
+    };
     window.speechSynthesis.speak(utterance);
-  }, [ttsEnabled]);
+  }, [ttsEnabled, voices]);
 
   const handleSend = async (overrideText?: string) => {
     const text = overrideText || input.trim();
