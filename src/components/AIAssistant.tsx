@@ -251,8 +251,9 @@ export function AIAssistant() {
     }
   };
 
-  // Keep ref updated so voice recognition always calls latest handleSend
+  // Keep refs updated so callbacks always use latest versions
   handleSendRef.current = handleSend;
+  speakRef.current = speak;
 
   const clearChat = () => {
     setMessages([]);
