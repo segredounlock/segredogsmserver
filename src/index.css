@@ -354,24 +354,58 @@
   100% { transform: translate(0); }
 }
 
-/* ───── Shimmer Text Effect ───── */
-.shimmer-letters {
-  background: linear-gradient(
-    90deg,
-    hsl(var(--primary)) 0%,
-    hsl(var(--accent)) 50%,
-    hsl(var(--primary)) 100%
-  );
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: shimmer 3s ease-in-out infinite;
+/* ───── Shimmer Text Effect (Progressive Enhancement) ───── */
+@keyframes shimmer-letters-move {
+  0%, 100% { background-position: 200% center; }
+  40%      { background-position: -200% center; }
 }
 
-@keyframes shimmer {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
+@keyframes text-glow-pulse {
+  0%, 100% {
+    text-shadow: 0 0 4px hsl(var(--primary) / 0.3),
+                 0 0 8px hsl(var(--primary) / 0.1);
+  }
+  50% {
+    text-shadow: 0 0 8px hsl(var(--primary) / 0.6),
+                 0 0 20px hsl(var(--primary) / 0.3),
+                 0 0 32px hsl(var(--primary) / 0.1);
+  }
+}
+
+/* Fallback: glow pulse */
+.shimmer-letters {
+  display: inline-block;
+  color: hsl(var(--primary));
+  animation: text-glow-pulse 3s ease-in-out infinite;
+}
+
+/* Enhancement: gradient shimmer */
+@supports (-webkit-background-clip: text) or (background-clip: text) {
+  .shimmer-letters {
+    background: linear-gradient(
+      110deg,
+      hsl(var(--foreground)) 0%,
+      hsl(var(--foreground)) 38%,
+      hsl(var(--primary)) 50%,
+      hsl(var(--foreground)) 62%,
+      hsl(var(--foreground)) 100%
+    );
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    animation: shimmer-letters-move 4s ease-in-out infinite;
+  }
+}
+
+/* ───── Spin Wobble (Verification Badge) ───── */
+@keyframes spin-wobble {
+  0%   { transform: rotate(0deg) scale(1); }
+  25%  { transform: rotate(180deg) scale(1.2); }
+  50%  { transform: rotate(0deg) scale(1); }
+  75%  { transform: rotate(-180deg) scale(1.2); }
+  100% { transform: rotate(0deg) scale(1); }
 }
 
 /* ───── Accessibility ───── */
