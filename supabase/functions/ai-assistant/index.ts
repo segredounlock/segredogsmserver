@@ -474,11 +474,14 @@ Regras:
         console.log(`Tool call: ${tc.function.name}`, toolArgs);
         const toolResult = await executeTool(tc.function.name, toolArgs, user.id, isAdmin, supabaseAdmin);
 
-        // Collect navigation actions
+        // Collect navigation/scroll actions
         try {
           const parsed = JSON.parse(toolResult);
           if (parsed.action === "navigate") {
             actions.push({ type: "navigate", path: parsed.path, message: parsed.message });
+          }
+          if (parsed.action === "scroll") {
+            actions.push({ type: "scroll", ...parsed });
           }
         } catch {}
 
