@@ -363,3 +363,66 @@ function deleteDirectory(string $dir): void {
     }
     @rmdir($dir);
 }
+
+/**
+ * Renderiza linhas de log em HTML estruturado com tags, timestamp e cores
+ */
+function renderLogEntries(string $rawLog): string {
+    $lines = explode("\n", $rawLog);
+    $html = '';
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '') continue;
+
+        $timestamp = '';
+        $msg = $line;
+        if (preg_match('/^\[([\d\-\s:]+)\]\s*/', $line, $m)) {
+            $timestamp = $m[1];
+            $msg = substr($line, strlen($m[0]));
+        }
+
+        $entryClass = 'log-neutral';
+        $tagClass = 'log-tag-info';
+        $tagLabel = 'LOG';
+
+        if (preg_match('/^([\w\-]+):\s*/', $msg, $tm)) {
+            $prefix = strtoupper($tm[1]);
+            $msg = substr($msg, strlen($tm[0]));
+
+            if (in_array($prefix, ['SUCCESS'])) {
+                $entryClass = 'log-success'; $tagClass = 'log-tag-success'; $tagLabel = 'SUCCESS';
+            } elseif (in_array($prefix, ['ERROR', 'FAILED'])) {
+                $entryClass = 'log-error'; $tagClass = 'log-tag-error'; $tagLabel = 'ERROR';
+            } elseif (in_array($prefix, ['SKIP', 'WARNING'])) {
+                $entryClass = 'log-warning'; $tagClass = 'log-tag-warning'; $tagLabel = 'WARNING';
+            } elseif (in_array($prefix, ['DEPLOY', 'ZIP-DEPLOY', 'WEBHOOK'])) {
+                $entryClass = 'log-deploy'; $tagClass = 'log-tag-deploy'; $tagLabel = $prefix;
+            } elseif (in_array($prefix, ['CMD', 'CONNECT'])) {
+                $entryClass = 'log-info'; $tagClass = 'log-tag-cmd'; $tagLabel = $prefix;
+            } else {
+                $tagLabel = $prefix;
+            }
+        } else {
+            if (stripos($msg, 'SUCCESS') !== false || stripos($msg, 'concluído') !== false) {
+                $entryClass = 'log-success'; $tagClass = 'log-tag-success'; $tagLabel = 'OK';
+            } elseif (stripos($msg, 'ERROR') !== false || stripos($msg, 'FAILED') !== false) {
+                $entryClass = 'log-error'; $tagClass = 'log-tag-error'; $tagLabel = 'ERROR';
+            } elseif (stripos($msg, 'deploy') !== false || stripos($msg, 'ZIP-DEPLOY') !== false) {
+                $entryClass = 'log-deploy'; $tagClass = 'log-tag-deploy'; $tagLabel = 'DEPLOY';
+            }
+        }
+
+        $escapedMsg = htmlspecialchars($msg);
+        $escapedMsg = preg_replace('/\b([a-f0-9]{7,40})\b/', '<strong>$1</strong>', $escapedMsg);
+        $escapedMsg = preg_replace('/\b(SUCCESS|Deploy concluído|concluído)\b/i', '<strong>$1</strong>', $escapedMsg);
+
+        $html .= '<div class="log-entry ' . $entryClass . '">';
+        if ($timestamp) {
+            $html .= '<span class="log-timestamp">' . htmlspecialchars($timestamp) . '</span>';
+        }
+        $html .= '<span class="log-tag ' . $tagClass . '">' . $tagLabel . '</span>';
+        $html .= '<span class="log-msg">' . $escapedMsg . '</span>';
+        $html .= '</div>';
+    }
+    return $html ?: '<div class="log-entry log-neutral"><span class="log-msg">Nenhum log disponível.</span></div>';
+}
