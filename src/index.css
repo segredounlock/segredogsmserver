@@ -306,6 +306,26 @@
   100% { transform: translate(0); }
 }
 
+/* ───── Shimmer Text Effect ───── */
+.shimmer-letters {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--primary)) 0%,
+    hsl(var(--accent)) 50%,
+    hsl(var(--primary)) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer 3s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
 /* ───── Accessibility ───── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
