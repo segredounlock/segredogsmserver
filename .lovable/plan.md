@@ -1,76 +1,128 @@
 
 
-# Plano: Replicar estrutura exata da KF Software na Landing Page
+# Plano: Assistente IA com Voz — "Luna" (ou nome configurável)
 
-## O que está diferente
+## Visão Geral
 
-A KF Software tem uma estrutura muito específica que nosso layout atual **não replica**:
+Criar uma assistente IA integrada ao site com reconhecimento de voz, que consulta dados reais do banco, executa comandos, guarda memória e responde por voz. Fase 1 usa Web Speech API (grátis), com upgrade futuro para ElevenLabs.
 
-1. **Banner de categoria → Cards de serviço agrupados abaixo** — Na KF, cada banner largo tem 3 cards de serviço logo abaixo dele. Nosso layout separa banners e serviços em seções independentes.
-2. **Cards com fundo claro/branco** — Os cards da KF têm fundo branco, logo da marca à esquerda, nome + preço + tempo à direita. Layout horizontal simples.
-3. **Fundo cinza claro** — A KF usa `#f0f2f5` como fundo geral, não dark mode.
-4. **Seção "Bem-vindo"** abaixo dos serviços com ilustração de personagem segurando celular.
-5. **Navbar simples** no topo com logo, links e botão Login/Register.
+## Arquitetura
 
-## Problema fundamental
-
-Não é possível replicar "exatamente igual" porque:
-- A KF usa **imagens de produto/marca reais** (logos da Xiaomi, Samsung, Phoenix Tool, etc.) — nós usamos dados dinâmicos do banco
-- A KF tem **ilustrações personalizadas** feitas sob medida (personagem com celular, banners com composição gráfica)
-- O nosso sistema é **dark theme** — a KF é light theme
-
-## Proposta: Replicar a ESTRUTURA exata
-
-Vou manter nosso dark theme e identidade, mas replicar fielmente a **organização visual** da KF:
-
-### 1. Reestruturar layout: Banner → Cards agrupados
-
-Em vez de separar banners e serviços, cada seção de categoria terá:
 ```text
-┌─────────────────────────────────────────────────┐
-│  BANNER DA CATEGORIA (imagem larga)             │
-└─────────────────────────────────────────────────┘
-┌──────────┐ ┌──────────┐ ┌──────────┐
-│ [logo]   │ │ [logo]   │ │ [logo]   │
-│ Nome     │ │ Nome     │ │ Nome     │
-│ $2.5 Inst│ │ $24 48h  │ │ $18 5min │
-└──────────┘ └──────────┘ └──────────┘
-
-┌─────────────────────────────────────────────────┐
-│  BANNER DA CATEGORIA 2                          │
-└─────────────────────────────────────────────────┘
-┌──────────┐ ┌──────────┐ ┌──────────┐
-│ ...      │ │ ...      │ │ ...      │
-└──────────┘ └──────────┘ └──────────┘
+┌─────────────────────────────────────┐
+│         FRONTEND (React)            │
+│  🎤 Web Speech API (STT)           │
+│  🔊 Web Speech API (TTS)           │
+│  💬 Chat UI flutuante              │
+│  🎙️ Botão de voz push-to-talk     │
+└──────────────┬──────────────────────┘
+               │ fetch
+┌──────────────▼──────────────────────┐
+│    EDGE FUNCTION: ai-assistant      │
+│  • Recebe texto do usuário          │
+│  • Identifica intenção (tool call)  │
+│  • Consulta banco (service_role)    │
+│  • Chama Lovable AI (Gemini)        │
+│  • Retorna resposta + dados         │
+└──────────────┬──────────────────────┘
+               │ SQL queries
+┌──────────────▼──────────────────────┐
+│         SUPABASE (Banco)            │
+│  orders, services, user_balances,   │
+│  profiles, system_logs,             │
+│  ai_conversations (nova tabela),    │
+│  ai_tasks (nova tabela)             │
+└─────────────────────────────────────┘
 ```
 
-### 2. Cards estilo KF (horizontal, logo + info)
-- Logo/avatar à esquerda (quadrado com bordas suaves)
-- Nome do serviço (truncado)
-- Preço em destaque (badge colorido)
-- Tempo de entrega (badge separado)
-- Fundo card levemente mais claro que o background
+## Banco de Dados (2 novas tabelas)
 
-### 3. Agrupar serviços por `group_name` sob os banners
-- Cada banner representa um grupo real de serviços do banco
-- Os 3 primeiros serviços de cada grupo aparecem como cards abaixo
-- Máximo 3 grupos/seções na landing
+### `ai_conversations` — Histórico de conversas
+| Coluna | Tipo | Descrição |
+|--------|------|-----------|
+| id | uuid | PK |
+| user_id | uuid | Quem conversou |
+| role | text | 'user' ou 'assistant' |
+| content | text | Mensagem |
+| metadata | jsonb | Dados extras (comando executado, resultado) |
+| created_at | timestamptz | Quando |
 
-### 4. Seção "Bem-vindo" abaixo
-- Headline + subtítulo + CTA
-- Manter o estilo do hero atual mas reposicionar para baixo (como na KF)
+### `ai_tasks` — Tarefas/memória persistente
+| Coluna | Tipo | Descrição |
+|--------|------|-----------|
+| id | uuid | PK |
+| user_id | uuid | Dono da tarefa |
+| title | text | Título |
+| description | text | Detalhes |
+| status | text | pending/done/cancelled |
+| priority | text | low/medium/high |
+| due_date | timestamptz | Prazo |
+| created_at / updated_at | timestamptz | Timestamps |
 
-### 5. Hero simplificado no topo
-- Manter mais limpo, sem tanto conteúdo
-- Foco no banner principal de destaque
+RLS: usuários veem só suas conversas/tarefas. Admins veem tudo.
 
-## Arquivos modificados
+## Edge Function: `ai-assistant`
 
-| Arquivo | Alteração |
-|---------|-----------|
-| `src/components/landing/ServiceGrid.tsx` | Reestruturar para agrupar serviços por categoria com banner + cards |
-| `src/components/landing/CategoryBanners.tsx` | Integrar dentro do ServiceGrid (banner + cards juntos) |
-| `src/components/landing/HeroSection.tsx` | Simplificar para ser mais limpo |
-| `src/components/landing/BenefitsSection.tsx` | Transformar em seção "Bem-vindo" estilo KF |
-| `src/pages/Index.tsx` | Ajustar ordem dos componentes |
+A função recebe o texto do usuário e usa **tool calling** do Lovable AI para:
+
+| Comando do usuário | Tool chamada | Ação |
+|---|---|---|
+| "Quantos pedidos hoje?" | `query_orders` | SELECT count(*) FROM orders WHERE created_at > today |
+| "Qual meu saldo?" | `query_balance` | SELECT balance FROM user_balances WHERE user_id = X |
+| "Lista serviços ativos" | `query_services` | SELECT name, sell_price FROM services WHERE is_active |
+| "Cria tarefa: ligar fornecedor" | `create_task` | INSERT INTO ai_tasks |
+| "Minhas tarefas pendentes" | `query_tasks` | SELECT * FROM ai_tasks WHERE status = 'pending' |
+| "Ativa serviço Samsung FRP" | `toggle_service` | UPDATE services SET is_active = true |
+| Pergunta geral | (sem tool) | Resposta direta da IA |
+
+**Admin** tem acesso a todas as tools. **Cliente** só tem acesso a: saldo próprio, pedidos próprios, tarefas próprias, perguntas gerais.
+
+## Frontend
+
+### 1. Componente `AIAssistant.tsx`
+- Botão flutuante (estilo FAB) no canto inferior
+- Abre painel de chat com histórico
+- Botão de microfone (push-to-talk)
+- Indicador visual quando ouvindo / processando / falando
+- Resposta por voz automática (Web Speech API TTS)
+
+### 2. Painel Admin de Configuração (`AdminAISettings.tsx`)
+- Nome da assistente (configurável)
+- Ativar/desativar para admin
+- Ativar/desativar para clientes
+- Voz preferida (lista de vozes do browser)
+- Histórico de conversas (visualizar)
+
+### 3. Web Speech API
+- `SpeechRecognition` para captar voz → texto
+- `SpeechSynthesis` para texto → voz
+- Funciona em Chrome, Edge, Safari (sem custo)
+
+## Arquivos Criados/Modificados
+
+| Arquivo | Ação |
+|---------|------|
+| `supabase/functions/ai-assistant/index.ts` | **Criar** — Edge function com Lovable AI + tool calling |
+| `src/components/AIAssistant.tsx` | **Criar** — Componente flutuante de chat + voz |
+| `src/components/admin/AdminAISettings.tsx` | **Criar** — Painel de config da IA no admin |
+| `src/pages/Admin.tsx` | **Editar** — Adicionar rota `/admin/ai-assistant` |
+| `src/components/AdminSidebar.tsx` | **Editar** — Adicionar item no menu |
+| `src/App.tsx` | **Editar** — Incluir `<AIAssistant />` global |
+| Migration SQL | **Criar** — Tabelas `ai_conversations` e `ai_tasks` |
+
+## Fase 1 vs Fase 2
+
+| | Fase 1 (agora) | Fase 2 (futuro) |
+|--|--|--|
+| **STT** | Web Speech API (grátis) | ElevenLabs Scribe (premium) |
+| **TTS** | Web Speech API (grátis) | ElevenLabs TTS (vozes naturais) |
+| **Custo** | Zero (só Lovable AI) | + custo ElevenLabs |
+| **Qualidade voz** | Robótica mas funcional | Ultra-realista |
+
+## Limitações conhecidas
+
+- Web Speech API não funciona em Firefox
+- Reconhecimento de voz precisa de HTTPS (já temos)
+- No mobile, funciona melhor no Chrome
+- A IA usa Lovable AI que tem rate limits (incluídos no plano)
 
