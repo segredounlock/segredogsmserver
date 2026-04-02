@@ -272,7 +272,7 @@ export const TermsAcceptance = ({ onAccepted }: { onAccepted: () => void }) => {
             </Button>
 
             <p className="text-center text-[10px] text-muted-foreground">
-              Termos de Uso v1.0 — SegredoGSM
+              Termos de Uso v1.0 — Segredo GSM Server
             </p>
           </div>
         </motion.div>
