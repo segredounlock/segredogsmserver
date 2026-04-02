@@ -87,8 +87,9 @@ export function AIAssistant() {
       return;
     }
 
-    // Enable TTS automatically when user starts voice mode
+    // Enable TTS and prewarm audio when user starts voice mode
     if (!ttsEnabled) setTtsEnabled(true);
+    prewarmAudio();
 
     const recognition = new SpeechRecognition();
     recognition.lang = 'pt-BR';
