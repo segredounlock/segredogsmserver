@@ -100,7 +100,7 @@ export const AdminOrders = ({ orders, ordersLoading, onRefresh }: AdminOrdersPro
   const statCards = [
     { label: 'Total', value: stats.total, icon: Package, color: 'text-primary', bg: 'bg-primary/10', filter: 'all' },
     { label: 'Pendentes', value: stats.pending, icon: Clock, color: 'text-warning', bg: 'bg-warning/10', filter: 'pending' },
-    { label: 'Processando', value: stats.processing, icon: Loader2, color: 'text-blue-400', bg: 'bg-blue-400/10', filter: 'processing' },
+    { label: 'Processando', value: stats.processing, icon: Loader2, color: 'text-blue-400', bg: 'bg-blue-500/10', filter: 'processing' },
     { label: 'Concluídos', value: stats.completed, icon: CheckCircle2, color: 'text-success', bg: 'bg-success/10', filter: 'completed' },
     { label: 'Cancelados', value: stats.cancelled, icon: XCircle, color: 'text-destructive', bg: 'bg-destructive/10', filter: 'cancelled' },
   ];

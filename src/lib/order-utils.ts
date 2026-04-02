@@ -2,8 +2,8 @@
  * Status colors for order badges (Tailwind classes)
  */
 export const statusColors: Record<string, string> = {
-  pending: 'bg-warning/10 text-warning border-warning/20',
-  processing: 'bg-primary/10 text-primary border-primary/20',
+  pending: 'bg-warning/10 text-warning border-warning/20 animate-pulse',
+  processing: 'bg-blue-500/10 text-blue-400 border-blue-500/20 animate-pulse',
   completed: 'bg-success/10 text-success border-success/20',
   cancelled: 'bg-destructive/10 text-destructive border-destructive/20',
   rejected: 'bg-destructive/10 text-destructive border-destructive/20',
