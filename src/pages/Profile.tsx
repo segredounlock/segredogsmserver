@@ -430,6 +430,12 @@ const Profile = () => {
           </motion.div>
         </div>
       </div>
+      {/* Reauth dialog for password change */}
+      <ReauthDialog
+        open={showReauth}
+        onOpenChange={setShowReauth}
+        onSuccess={() => changePasswordMutation.mutate()}
+      />
     </Layout>
   );
 };
