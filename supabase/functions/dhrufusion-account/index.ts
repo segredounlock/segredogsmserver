@@ -43,6 +43,15 @@ const callProviderBackend = async (endpoint: string, payload: Record<string, any
   const timeout = setTimeout(() => controller.abort(), 35000);
 
   try {
+    console.info('[dhrufusion-account] Backend request', {
+      requestId,
+      url,
+      endpoint,
+      hasBackendUrl: Boolean(backendUrl),
+      hasBackendToken: Boolean(backendToken),
+      payloadKeys: Object.keys(payload),
+    });
+
     const res = await fetch(url, {
       method: 'POST',
       headers: {
@@ -55,9 +64,41 @@ const callProviderBackend = async (endpoint: string, payload: Record<string, any
     });
     clearTimeout(timeout);
 
-    const data = await res.json();
+    const rawText = await res.text();
+    let data: any = null;
+
+    try {
+      data = rawText ? JSON.parse(rawText) : {};
+    } catch {
+      console.error('[dhrufusion-account] Backend returned invalid JSON', {
+        requestId,
+        status: res.status,
+        statusText: res.statusText,
+        bodyPreview: rawText.slice(0, 500),
+      });
+      throw Object.assign(new Error('Backend retornou JSON inválido'), {
+        errorCode: 'PROVIDER_PARSE_ERROR',
+        requestId,
+      });
+    }
+
+    if (!res.ok) {
+      console.error('[dhrufusion-account] Backend HTTP error', {
+        requestId,
+        status: res.status,
+        statusText: res.statusText,
+        backendResponse: data,
+      });
+    }
     
     if (!data.success) {
+      console.error('[dhrufusion-account] Backend business error', {
+        requestId,
+        status: res.status,
+        errorCode: data.error_code,
+        message: data.message,
+        details: data.details,
+      });
       throw Object.assign(new Error(data.message || 'Erro do backend'), {
         errorCode: data.error_code || 'PROVIDER_ERROR',
         requestId: data.request_id,
@@ -112,7 +153,12 @@ Deno.serve(async (req) => {
     if (!conn) return json({ error: 'Nenhuma conexão API configurada' }, 500);
 
     // Chama backend PHP — envia credenciais no body (protegido pelo token)
-    console.log('[dhrufusion-account] Calling provider backend for connection:', conn.name);
+    console.log('[dhrufusion-account] Calling provider backend for connection:', conn.name, {
+      connectionId: conn.id,
+      hasApiUrl: Boolean(conn.api_url),
+      hasUsername: Boolean(conn.username),
+      hasApiKey: Boolean(conn.api_key),
+    });
     const data = await callProviderBackend('/account-info', {
       api_url: conn.api_url,
       username: conn.username,
