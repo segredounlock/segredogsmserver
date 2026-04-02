@@ -13,6 +13,7 @@ export interface BannerRow {
   link: string;
   icon_url: string | null;
   enabled: boolean;
+  accent_color: string;
 }
 
 export const WelcomeBanners = () => {
@@ -54,7 +55,6 @@ export const WelcomeBanners = () => {
   return (
     <>
       <div className="space-y-3">
-        {/* Slide carousel */}
         {slideBanners.length > 0 && (
           <SlideBanner
             items={slideBanners.map(b => ({
@@ -63,12 +63,12 @@ export const WelcomeBanners = () => {
               subtitle: b.subtitle,
               link: b.link || undefined,
               icon_url: b.icon_url || undefined,
+              accentColor: b.accent_color,
             }))}
             onDismiss={dismiss}
           />
         )}
 
-        {/* Top banners (static) */}
         {topBanners.map(b => (
           <PromoBanner
             key={b.id}
@@ -76,19 +76,20 @@ export const WelcomeBanners = () => {
             subtitle={b.subtitle}
             link={b.link || undefined}
             icon_url={b.icon_url || undefined}
+            accentColor={b.accent_color}
             visible
             onClose={() => dismiss(b.id)}
           />
         ))}
       </div>
 
-      {/* Popup */}
       {popupBanners.length > 0 && (
         <PopupBanner
           title={popupBanners[0].title}
           subtitle={popupBanners[0].subtitle}
           link={popupBanners[0].link || undefined}
           icon_url={popupBanners[0].icon_url || undefined}
+          accentColor={popupBanners[0].accent_color}
           visible
           onClose={() => dismiss(popupBanners[0].id)}
         />

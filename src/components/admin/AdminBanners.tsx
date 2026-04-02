@@ -21,7 +21,16 @@ interface BannerRow {
   link: string;
   icon_url: string | null;
   enabled: boolean;
+  accent_color: string;
 }
+
+const colorOptions = [
+  { value: 'yellow', bg: 'bg-yellow-500' },
+  { value: 'cyan', bg: 'bg-cyan-400' },
+  { value: 'green', bg: 'bg-emerald-400' },
+  { value: 'red', bg: 'bg-red-400' },
+  { value: 'purple', bg: 'bg-purple-400' },
+];
 
 const MAX_BANNERS = 3;
 
@@ -63,6 +72,7 @@ export const AdminBanners = () => {
         link: banner.link,
         icon_url: banner.icon_url,
         enabled: banner.enabled,
+        accent_color: banner.accent_color,
       })
       .eq('id', banner.id);
 
@@ -250,6 +260,22 @@ export const AdminBanners = () => {
                           placeholder="https://... (imagem do ícone)"
                           className="bg-muted/50 border-0"
                         />
+                      </div>
+
+                      {/* Accent Color */}
+                      <div className="space-y-2">
+                        <Label className="text-xs font-semibold">🎨 Cor do Banner</Label>
+                        <div className="flex gap-2">
+                          {colorOptions.map(c => (
+                            <button
+                              key={c.value}
+                              onClick={() => update(banner.id, 'accent_color', c.value)}
+                              className={`h-8 w-8 rounded-full transition-all ${c.bg} ${
+                                banner.accent_color === c.value ? 'ring-2 ring-white/50 scale-110' : 'opacity-60 hover:opacity-80'
+                              }`}
+                            />
+                          ))}
+                        </div>
                       </div>
 
                       {/* On/Off + Delete */}

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight, ExternalLink, Send } from 'lucide-react';
+import { getColorClasses } from '@/lib/banner-colors';
 
 interface SlideItem {
   id: string;
@@ -8,6 +9,7 @@ interface SlideItem {
   subtitle: string;
   link?: string;
   icon_url?: string;
+  accentColor?: string;
 }
 
 interface SlideBannerProps {
@@ -35,10 +37,12 @@ export const SlideBanner = ({ items, onDismiss, interval = 5000 }: SlideBannerPr
   const item = items[current];
   if (!item) return null;
 
+  const colors = getColorClasses(item.accentColor || 'green');
+
   return (
-    <div className="relative overflow-hidden rounded-xl border border-primary/20 bg-card shadow-card shadow-[0_0_20px_rgba(var(--primary),0.08)]">
-      <div className="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary via-accent to-primary" />
-      <div className="absolute top-0 left-0 bottom-0 w-0.5 bg-gradient-to-b from-primary to-primary/30" />
+    <div className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card shadow-card ${colors.glow}`}>
+      <div className={`absolute top-0 left-0 right-0 h-0.5 ${colors.accent}`} />
+      <div className={`absolute top-0 left-0 bottom-0 w-0.5 ${colors.accent}`} />
 
       <div className="relative p-4">
         <button
@@ -57,11 +61,11 @@ export const SlideBanner = ({ items, onDismiss, interval = 5000 }: SlideBannerPr
             transition={{ duration: 0.3 }}
             className="flex gap-3"
           >
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/15">
+            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${colors.iconBg}`}>
               {item.icon_url ? (
                 <img src={item.icon_url} alt="" className="h-7 w-7 rounded-lg object-cover" />
               ) : (
-                <Send className="h-6 w-6 text-primary" />
+                <Send className={`h-6 w-6 ${colors.iconColor}`} />
               )}
             </div>
             <div className="flex-1 min-w-0 pr-6">
@@ -82,7 +86,6 @@ export const SlideBanner = ({ items, onDismiss, interval = 5000 }: SlideBannerPr
           </motion.div>
         </AnimatePresence>
 
-        {/* Navigation */}
         {items.length > 1 && (
           <div className="flex items-center justify-center gap-3 mt-3">
             <button
@@ -97,7 +100,7 @@ export const SlideBanner = ({ items, onDismiss, interval = 5000 }: SlideBannerPr
                   key={i}
                   onClick={() => setCurrent(i)}
                   className={`h-1.5 rounded-full transition-all ${
-                    i === current ? 'w-4 bg-primary' : 'w-1.5 bg-muted-foreground/30'
+                    i === current ? `w-4 ${colors.accent}` : 'w-1.5 bg-muted-foreground/30'
                   }`}
                 />
               ))}
