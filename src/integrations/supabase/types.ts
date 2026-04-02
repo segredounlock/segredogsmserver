@@ -169,6 +169,7 @@ export type Database = {
       }
       cached_services: {
         Row: {
+          category: string | null
           connection_id: string
           credit: number | null
           external_id: string
@@ -180,6 +181,7 @@ export type Database = {
           synced_at: string
         }
         Insert: {
+          category?: string | null
           connection_id: string
           credit?: number | null
           external_id: string
@@ -191,6 +193,7 @@ export type Database = {
           synced_at?: string
         }
         Update: {
+          category?: string | null
           connection_id?: string
           credit?: number | null
           external_id?: string
@@ -294,6 +297,7 @@ export type Database = {
       }
       services: {
         Row: {
+          category: string | null
           connection_id: string
           created_at: string
           credit: number | null
@@ -309,6 +313,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          category?: string | null
           connection_id: string
           created_at?: string
           credit?: number | null
@@ -324,6 +329,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          category?: string | null
           connection_id?: string
           created_at?: string
           credit?: number | null
