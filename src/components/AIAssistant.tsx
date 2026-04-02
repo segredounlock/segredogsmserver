@@ -45,7 +45,7 @@ export function AIAssistant() {
   const backgroundRef = useRef(false);
   const loadingRef = useRef(false);
   const retryCountRef = useRef(0);
-  const maxRetries = 5;
+  const maxRetries = 20;
 
   const isSpeaking = voiceStatus === 'speaking' || voiceStatus === 'fallback';
 
