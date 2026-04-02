@@ -35,6 +35,7 @@ export function AIAssistant() {
   const recognitionRef = useRef<any>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUnlockedRef = useRef(false);
   const handleSendRef = useRef<(text?: string) => void>();
   const speakRef = useRef<(text: string) => void>();
   const startListeningRef = useRef<() => void>();
@@ -86,8 +87,9 @@ export function AIAssistant() {
       return;
     }
 
-    // Enable TTS automatically when user starts voice mode
+    // Enable TTS and prewarm audio when user starts voice mode
     if (!ttsEnabled) setTtsEnabled(true);
+    prewarmAudio();
 
     const recognition = new SpeechRecognition();
     recognition.lang = 'pt-BR';
@@ -156,11 +158,25 @@ export function AIAssistant() {
     setListening(false);
   }, []);
 
+  const prewarmAudio = useCallback(() => {
+    if (audioUnlockedRef.current) return;
+    const silentDataUri = 'data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA//tQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWGluZwAAAA8AAAACAAABhgC7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7//////////////////////////////////////////////////////////////////8AAAAATGF2YzU4LjEzAAAAAAAAAAAAAAAAJAAAAAAAAAAABYYoTf9/AAAAAAAAAAAAAAAAAAAAAP/7UMQAA8AAADSAAAAAAAANIAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tQxBEAAADSAAAAAAAAANIAAAABVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+    const audio = new Audio(silentDataUri);
+    audio.volume = 0.01;
+    audio.play().then(() => {
+      audioUnlockedRef.current = true;
+      audioRef.current = audio;
+      audio.pause();
+      console.log('[Luna] Audio element unlocked for autoplay');
+    }).catch((e) => {
+      console.warn('[Luna] Audio prewarm failed:', e);
+    });
+  }, []);
+
   const stopAudio = useCallback(() => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
-      audioRef.current = null;
     }
     window.speechSynthesis?.cancel();
     setVoiceStatus('idle');
@@ -219,27 +235,28 @@ export function AIAssistant() {
         return;
       }
 
-      // Stream response — get blob and play
+      // Stream response — get blob and play using pre-warmed element
       const audioBlob = await response.blob();
       const audioUrl = URL.createObjectURL(audioBlob);
-      const audio = new Audio(audioUrl);
+      
+      // Reuse unlocked audio element if available, otherwise create new
+      const audio = audioRef.current || new Audio();
       audioRef.current = audio;
 
       audio.onplay = () => setVoiceStatus('speaking');
-      audio.onended = () => { setVoiceStatus('idle'); audioRef.current = null; URL.revokeObjectURL(audioUrl); };
+      audio.onended = () => { setVoiceStatus('idle'); URL.revokeObjectURL(audioUrl); };
       audio.onerror = () => {
-        console.warn('Audio playback error, using browser voice');
+        console.warn('[Luna] Audio playback error, using browser voice');
         setVoiceStatus('idle');
-        audioRef.current = null;
         URL.revokeObjectURL(audioUrl);
         fallbackSpeak(cleanText);
       };
 
+      audio.src = audioUrl;
       try {
         await audio.play();
       } catch (playErr) {
-        console.warn('Autoplay blocked, using browser voice');
-        audioRef.current = null;
+        console.warn('[Luna] Autoplay blocked, using browser voice:', playErr);
         URL.revokeObjectURL(audioUrl);
         fallbackSpeak(cleanText);
       }
@@ -322,7 +339,7 @@ export function AIAssistant() {
           <motion.button
             initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
             whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
-            onClick={() => setOpen(true)}
+            onClick={() => { prewarmAudio(); setOpen(true); }}
             className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 h-14 w-14 rounded-full
               bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-lg shadow-violet-500/30
               flex items-center justify-center hover:shadow-violet-500/50 transition-shadow"
