@@ -73,9 +73,12 @@ if (empty($payload)) {
 
 // Verificar assinatura do GitHub
 $signature = $_SERVER['HTTP_X_HUB_SIGNATURE_256'] ?? '';
-if (WEBHOOK_SECRET !== 'CHANGE_ME_TO_A_SECURE_SECRET' && !verifySignature($payload, $signature)) {
+if (!empty(WEBHOOK_SECRET) && !verifySignature($payload, $signature)) {
     logMsg('ERROR: Assinatura inválida');
     jsonResponse(['error' => 'Assinatura inválida'], 403);
+}
+if (empty(WEBHOOK_SECRET)) {
+    logMsg('WARNING: GITHUB_WEBHOOK_SECRET não configurado — assinatura não verificada');
 }
 
 // Decodificar
