@@ -232,7 +232,10 @@ export function AIAssistant() {
     }
   };
 
-  const clearChat = () => {
+  // Keep ref updated so voice recognition always calls latest handleSend
+  handleSendRef.current = handleSend;
+
+
     setMessages([]);
     stopAudio();
   };
