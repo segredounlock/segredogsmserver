@@ -127,6 +127,7 @@ export type Database = {
       }
       banners: {
         Row: {
+          accent_color: string
           created_at: string | null
           enabled: boolean
           icon_url: string | null
@@ -139,6 +140,7 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
+          accent_color?: string
           created_at?: string | null
           enabled?: boolean
           icon_url?: string | null
@@ -151,6 +153,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          accent_color?: string
           created_at?: string | null
           enabled?: boolean
           icon_url?: string | null

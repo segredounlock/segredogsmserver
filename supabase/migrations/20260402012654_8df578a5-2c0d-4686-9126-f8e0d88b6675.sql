@@ -1,0 +1,1 @@
+ALTER TABLE public.banners ADD COLUMN accent_color TEXT NOT NULL DEFAULT 'green';
