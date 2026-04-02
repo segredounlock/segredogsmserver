@@ -82,7 +82,7 @@ export function AIAssistant() {
 
   // Auto-restart listening after Luna finishes speaking in background mode
   useEffect(() => {
-    if (backgroundRef.current && voiceStatus === 'idle' && !listening && !loadingRef.current) {
+    if (backgroundRef.current && voiceStatus === 'idle' && !listening && !loadingRef.current && !isSpeaking) {
       if (retryCountRef.current >= maxRetries) {
         console.warn('[Luna] Max retries reached, stopping background listen');
         return;
@@ -90,12 +90,13 @@ export function AIAssistant() {
       const timer = setTimeout(() => {
         if (backgroundRef.current && !loadingRef.current) {
           retryCountRef.current++;
+          console.log('[Luna] Auto-restart listening, retry:', retryCountRef.current);
           startListeningRef.current?.();
         }
       }, 1500);
       return () => clearTimeout(timer);
     }
-  }, [voiceStatus, listening, loading]);
+  }, [voiceStatus, listening, loading, isSpeaking]);
 
   const startListening = useCallback(async () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
