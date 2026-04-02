@@ -1,26 +1,50 @@
 
 
-# Corrigir Luna: mensagem duplicada + data/hora errada
+# Corrigir reprodução de áudio da Luna — sempre responder em voz
 
-## Problemas identificados
+## Problema raiz
 
-1. **Mensagem enviada duas vezes**: O `SpeechRecognition` com `continuous: true` dispara `handleSend` tanto no timer de silêncio (linha 119-123) quanto no `onend` (linha 136-139). Quando `recognition.stop()` é chamado pelo timer, o `onend` dispara logo depois e envia novamente o mesmo texto.
+No mobile (especialmente iOS/Safari), o navegador **bloqueia autoplay de áudio** a menos que o `Audio` element seja criado e iniciado dentro do mesmo "user gesture" (clique/toque). O fluxo atual:
 
-2. **Data/hora errada**: O system prompt da edge function `ai-assistant` não informa a data/hora atual ao modelo. O AI "chuta" a data. Além disso, o filtro `today_only` usa `new Date().toISOString()` que é UTC, não horário do Brasil.
+1. Usuário clica no mic → fala → `handleSend()` é chamado
+2. `handleSend()` faz fetch para `ai-assistant` (assíncrono, sai do user gesture)
+3. Depois da resposta, chama `speak()` que cria um `new Audio()` e tenta `.play()`
+4. **Bloqueado pelo navegador** porque não está mais no contexto do gesto do usuário
+5. Fallback para `speechSynthesis` que também pode falhar no mobile
 
-## Plano de correção
+## Solução: Pré-aquecer o Audio element no gesto do usuário
 
-### 1. Corrigir duplicação de mensagem no `AIAssistant.tsx`
-- Adicionar uma flag `sentRef` (boolean) que é setada `true` quando `handleSend` é chamado pelo timer de silêncio
-- No `onend`, verificar se já foi enviado antes de chamar `handleSend` novamente
-- Resetar a flag quando uma nova sessão de escuta começa
+### Técnica
+Criar e "tocar" um Audio element silencioso **no momento do clique** (dentro do user gesture). Depois, reutilizar esse mesmo elemento para tocar o áudio real via `audio.src = blobUrl`. Navegadores permitem reutilizar um Audio que já foi "desbloqueado" por um gesto.
 
-### 2. Adicionar data/hora do Brasil no system prompt da edge function `ai-assistant/index.ts`
-- Calcular a data e hora atual usando `Intl.DateTimeFormat` com timezone `America/Sao_Paulo` dentro da edge function
-- Injetar no system prompt: `"Data e hora atual (Brasil): quarta-feira, 2 de abril de 2026, 14:30"`
-- Corrigir o filtro `today_only` para usar data no fuso do Brasil
+## Alterações
 
-### Arquivos alterados
-- `src/components/AIAssistant.tsx` — flag anti-duplicação no speech recognition
-- `supabase/functions/ai-assistant/index.ts` — data/hora do Brasil no prompt + filtro today corrigido
+### 1. `src/components/AIAssistant.tsx` — Pré-aquecimento de áudio
+
+- Quando o usuário clica no balão roxo (ou no mic), criar imediatamente um `Audio` element e tocar um arquivo silencioso (data URI vazio) para "desbloquear" o autoplay
+- Armazenar esse Audio em `audioRef.current` para reutilização
+- Na função `speak()`, em vez de criar `new Audio()`, reutilizar o elemento pré-aquecido setando `.src = blobUrl`
+- Garantir que o `speak()` é **sempre chamado** após resposta da IA (remover condição `if (!ttsEnabled)` quando veio de voz — se o usuário falou, ele quer ouvir)
+
+### 2. `src/components/AIAssistant.tsx` — Fluxo de permissões unificado
+
+- Ao clicar no balão roxo: solicitar mic + pré-aquecer áudio em uma única ação
+- Mover o `ttsEnabled = true` para dentro do clique do balão (já está, mas reforçar)
+- Adicionar log de console para debug quando áudio falha
+
+### 3. `supabase/functions/elevenlabs-tts/index.ts` — Sem alterações
+
+A edge function já funciona corretamente (confirmado via curl — retorna audio/mpeg 200).
+
+## Detalhes técnicos
+
+```text
+ANTES:
+  Clique → mic ativa → fala → fetch AI → fetch TTS → new Audio() → play() ❌ BLOCKED
+
+DEPOIS:
+  Clique → Audio.play(silêncio) ✅ DESBLOQUEADO → mic ativa → fala → fetch AI → fetch TTS → audio.src = blob → play() ✅ OK
+```
+
+Arquivos: `src/components/AIAssistant.tsx` (único arquivo alterado)
 
