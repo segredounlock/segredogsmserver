@@ -206,25 +206,7 @@ export function AIAssistant() {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
     }
-    window.speechSynthesis?.cancel();
     setVoiceStatus('idle');
-  }, []);
-
-  const fallbackSpeak = useCallback((text: string) => {
-    if (!window.speechSynthesis) {
-      setVoiceStatus('idle');
-      return;
-    }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'pt-BR';
-    utterance.rate = 1.05;
-    const ptVoice = window.speechSynthesis.getVoices().find(v => v.lang.startsWith('pt'));
-    if (ptVoice) utterance.voice = ptVoice;
-    utterance.onstart = () => setVoiceStatus('fallback');
-    utterance.onend = () => setVoiceStatus('idle');
-    utterance.onerror = () => setVoiceStatus('idle');
-    window.speechSynthesis.speak(utterance);
   }, []);
 
   const speak = useCallback(async (text: string) => {
