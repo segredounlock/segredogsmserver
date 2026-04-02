@@ -259,6 +259,21 @@ async function executeTool(
         return JSON.stringify(data);
       }
 
+      case "navigate_to_page": {
+        const pageMap: Record<string, string> = {
+          services: "/services",
+          orders: "/orders",
+          balance: "/balance",
+          transactions: "/transactions",
+          support: "/support",
+          profile: "/profile",
+          "place-order": "/place-order",
+          admin: "/admin",
+        };
+        const path = pageMap[String(args.page)] || "/";
+        return JSON.stringify({ action: "navigate", path, message: args.message || null });
+      }
+
       default:
         return JSON.stringify({ error: `Tool desconhecida: ${toolName}` });
     }
