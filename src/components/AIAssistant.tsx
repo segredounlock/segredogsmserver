@@ -2,7 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot, X, Mic, MicOff, Send, Volume2, VolumeX, Loader2, Trash2, Square } from 'lucide-react';
+import { Bot, X, Mic, MicOff, Send, Volume2, VolumeX, Loader2, Trash2, Square, MessageSquare, Radio } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -25,6 +25,7 @@ export function AIAssistant() {
   const { toast } = useToast();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [backgroundActive, setBackgroundActive] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -41,8 +42,14 @@ export function AIAssistant() {
   const startListeningRef = useRef<() => void>();
   const hasGreetedRef = useRef(false);
   const sentRef = useRef(false);
+  const backgroundRef = useRef(false);
+  const loadingRef = useRef(false);
 
   const isSpeaking = voiceStatus === 'speaking' || voiceStatus === 'fallback';
+
+  // Keep refs in sync
+  useEffect(() => { backgroundRef.current = backgroundActive; }, [backgroundActive]);
+  useEffect(() => { loadingRef.current = loading; }, [loading]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -60,7 +67,6 @@ export function AIAssistant() {
         speakRef.current?.(greeting);
       }, 500);
     }
-    // Auto-start listening when opened via the floating button
     if (open && !listening && !loading) {
       setTimeout(() => {
         startListeningRef.current?.();
@@ -72,6 +78,18 @@ export function AIAssistant() {
     return () => { stopAudio(); };
   }, []);
 
+  // Auto-restart listening after Luna finishes speaking in background mode
+  useEffect(() => {
+    if (backgroundRef.current && voiceStatus === 'idle' && !listening && !loadingRef.current) {
+      const timer = setTimeout(() => {
+        if (backgroundRef.current && !loadingRef.current) {
+          startListeningRef.current?.();
+        }
+      }, 800);
+      return () => clearTimeout(timer);
+    }
+  }, [voiceStatus, listening, loading]);
+
   const startListening = useCallback(async () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -79,7 +97,6 @@ export function AIAssistant() {
       return;
     }
 
-    // Auto-request microphone permission on click
     try {
       await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
@@ -87,7 +104,6 @@ export function AIAssistant() {
       return;
     }
 
-    // Enable TTS and prewarm audio when user starts voice mode
     if (!ttsEnabled) setTtsEnabled(true);
     prewarmAudio();
 
@@ -114,10 +130,8 @@ export function AIAssistant() {
         }
       }
 
-      // Show interim results in input field for visual feedback
       setInput(finalTranscript || interim);
 
-      // Reset silence timer - send after 1.5s of silence after final result
       if (silenceTimer) clearTimeout(silenceTimer);
       if (finalTranscript.trim()) {
         silenceTimer = setTimeout(() => {
@@ -133,11 +147,14 @@ export function AIAssistant() {
       console.warn('Speech recognition error:', e.error);
       if (e.error !== 'no-speech') {
         setListening(false);
+        // In background mode, retry after errors
+        if (backgroundRef.current && e.error !== 'not-allowed') {
+          setTimeout(() => startListeningRef.current?.(), 2000);
+        }
       }
     };
 
     recognition.onend = () => {
-      // Only send if NOT already sent by the silence timer
       if (!sentRef.current && finalTranscript.trim()) {
         if (silenceTimer) clearTimeout(silenceTimer);
         sentRef.current = true;
@@ -145,6 +162,10 @@ export function AIAssistant() {
         handleSendRef.current?.(finalTranscript.trim());
       } else if (!finalTranscript.trim()) {
         setListening(false);
+        // In background mode, auto-restart if ended without result
+        if (backgroundRef.current && !loadingRef.current) {
+          setTimeout(() => startListeningRef.current?.(), 1000);
+        }
       }
     };
 
@@ -182,7 +203,6 @@ export function AIAssistant() {
     setVoiceStatus('idle');
   }, []);
 
-  // Browser fallback TTS — always works
   const fallbackSpeak = useCallback((text: string) => {
     if (!window.speechSynthesis) {
       setVoiceStatus('idle');
@@ -200,7 +220,6 @@ export function AIAssistant() {
     window.speechSynthesis.speak(utterance);
   }, []);
 
-  // ElevenLabs Streaming TTS — audio starts playing almost instantly
   const speak = useCallback(async (text: string) => {
     if (!ttsEnabled) return;
     stopAudio();
@@ -235,11 +254,9 @@ export function AIAssistant() {
         return;
       }
 
-      // Stream response — get blob and play using pre-warmed element
       const audioBlob = await response.blob();
       const audioUrl = URL.createObjectURL(audioBlob);
       
-      // Reuse unlocked audio element if available, otherwise create new
       const audio = audioRef.current || new Audio();
       audioRef.current = audio;
 
@@ -301,7 +318,6 @@ export function AIAssistant() {
       setMessages((prev) => [...prev, assistantMsg]);
       speak(data.reply);
 
-      // Handle navigation actions
       if (data.actions?.length) {
         for (const action of data.actions) {
           if (action.type === 'navigate' && action.path) {
@@ -322,11 +338,31 @@ export function AIAssistant() {
 
   const clearChat = () => { setMessages([]); stopAudio(); };
 
+  // Activate background mode
+  const activateBackground = useCallback(() => {
+    setBackgroundActive(true);
+    setTtsEnabled(true);
+    prewarmAudio();
+    // Start listening immediately
+    setTimeout(() => startListeningRef.current?.(), 300);
+    toast({ title: '🟣 Luna ativa em segundo plano', description: 'Fale a qualquer momento — ela está ouvindo!' });
+  }, [prewarmAudio]);
+
+  // Deactivate background mode
+  const deactivateBackground = useCallback(() => {
+    setBackgroundActive(false);
+    stopListening();
+    stopAudio();
+    toast({ title: 'Luna desativada do segundo plano' });
+  }, [stopListening, stopAudio]);
+
   const statusLabel = (() => {
     if (voiceStatus === 'speaking') return '🔊 Falando...';
     if (voiceStatus === 'fallback') return '🔊 Falando (navegador)';
     if (voiceStatus === 'generating') return '🎙️ Gerando áudio...';
     if (loading) return '⏳ Pensando...';
+    if (listening) return '🎤 Ouvindo...';
+    if (backgroundActive) return '🟣 Segundo plano';
     return '🟢 Online';
   })();
 
@@ -334,12 +370,80 @@ export function AIAssistant() {
 
   return (
     <>
+      {/* Background mode indicator — small floating pill when chat is closed */}
       <AnimatePresence>
-        {!open && (
+        {backgroundActive && !open && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 flex items-center gap-2"
+          >
+            {/* Mini status pill */}
+            <motion.div
+              className="flex items-center gap-2 px-3 py-2 rounded-full bg-card/90 backdrop-blur-xl border border-violet-500/30 shadow-lg shadow-violet-500/20 cursor-pointer"
+              onClick={() => setOpen(true)}
+              whileTap={{ scale: 0.95 }}
+            >
+              {listening && (
+                <div className="flex items-center gap-0.5">
+                  {[...Array(4)].map((_, i) => (
+                    <motion.div
+                      key={i}
+                      className="w-1 bg-violet-400 rounded-full"
+                      animate={{ height: [4, 12, 4] }}
+                      transition={{ duration: 0.6, repeat: Infinity, delay: i * 0.15 }}
+                    />
+                  ))}
+                </div>
+              )}
+              {isSpeaking && (
+                <div className="flex items-center gap-0.5">
+                  {[...Array(4)].map((_, i) => (
+                    <motion.div
+                      key={i}
+                      className="w-1 bg-green-400 rounded-full"
+                      animate={{ height: [3, 14, 3] }}
+                      transition={{ duration: 0.5, repeat: Infinity, delay: i * 0.1 }}
+                    />
+                  ))}
+                </div>
+              )}
+              {!listening && !isSpeaking && !loading && (
+                <div className="h-2.5 w-2.5 rounded-full bg-violet-400 animate-pulse" />
+              )}
+              {loading && <Loader2 className="h-3.5 w-3.5 text-violet-400 animate-spin" />}
+              <span className="text-xs font-medium text-foreground/80">Luna</span>
+            </motion.div>
+
+            {/* Open chat button */}
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              onClick={() => setOpen(true)}
+              className="h-10 w-10 rounded-full bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-lg flex items-center justify-center"
+            >
+              <MessageSquare className="h-4 w-4" />
+            </motion.button>
+
+            {/* Deactivate button */}
+            <motion.button
+              whileTap={{ scale: 0.9 }}
+              onClick={deactivateBackground}
+              className="h-8 w-8 rounded-full bg-red-500/20 border border-red-500/30 text-red-400 flex items-center justify-center hover:bg-red-500/30 transition-colors"
+            >
+              <X className="h-3.5 w-3.5" />
+            </motion.button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Floating bubble — only when NOT in background mode and chat closed */}
+      <AnimatePresence>
+        {!open && !backgroundActive && (
           <motion.button
             initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
             whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
-            onClick={() => { prewarmAudio(); setOpen(true); }}
+            onClick={() => { prewarmAudio(); activateBackground(); setOpen(true); }}
             className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 h-14 w-14 rounded-full
               bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-lg shadow-violet-500/30
               flex items-center justify-center hover:shadow-violet-500/50 transition-shadow"
@@ -350,6 +454,7 @@ export function AIAssistant() {
         )}
       </AnimatePresence>
 
+      {/* Chat panel */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -370,12 +475,19 @@ export function AIAssistant() {
                   <div className="h-8 w-8 rounded-full bg-gradient-to-br from-violet-600 to-blue-600 flex items-center justify-center">
                     <Bot className="h-4 w-4 text-white" />
                   </div>
-                  {isSpeaking && (
+                  {(isSpeaking || listening) && (
                     <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-green-500 border-2 border-card animate-pulse" />
                   )}
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold">Luna</h3>
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="text-sm font-bold">Luna</h3>
+                    {backgroundActive && (
+                      <span className="flex items-center gap-0.5 text-[9px] px-1.5 py-0.5 rounded-full bg-violet-500/20 text-violet-400 border border-violet-500/30">
+                        <Radio className="h-2.5 w-2.5" /> LIVE
+                      </span>
+                    )}
+                  </div>
                   <p className="text-[10px] text-muted-foreground">{statusLabel}</p>
                 </div>
               </div>
@@ -385,13 +497,22 @@ export function AIAssistant() {
                     <Square className="h-3 w-3 fill-current" />
                   </Button>
                 )}
+                {!backgroundActive ? (
+                  <Button variant="ghost" size="icon" className="h-7 w-7 text-violet-400 hover:text-violet-300" onClick={activateBackground} title="Ativar segundo plano">
+                    <Radio className="h-3.5 w-3.5" />
+                  </Button>
+                ) : (
+                  <Button variant="ghost" size="icon" className="h-7 w-7 text-red-400 hover:text-red-300" onClick={deactivateBackground} title="Desativar segundo plano">
+                    <Radio className="h-3.5 w-3.5" />
+                  </Button>
+                )}
                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setTtsEnabled(!ttsEnabled)}>
                   {ttsEnabled ? <Volume2 className="h-3.5 w-3.5 text-violet-400" /> : <VolumeX className="h-3.5 w-3.5" />}
                 </Button>
                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={clearChat}>
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
-                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setOpen(false); stopAudio(); }}>
+                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setOpen(false); }}>
                   <X className="h-3.5 w-3.5" />
                 </Button>
               </div>
