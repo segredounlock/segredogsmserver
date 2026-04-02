@@ -279,6 +279,7 @@ export const translations = {
     'adminSidebar.system': 'System',
     'adminSidebar.integrations': 'Integrations',
     'adminSidebar.config': 'Settings',
+    'adminSidebar.cronJobs': 'Cron Jobs',
 
     // WelcomeBanners
     'banners.understood': 'Got it',
@@ -722,6 +723,7 @@ export const translations = {
     'adminSidebar.system': 'Sistema',
     'adminSidebar.integrations': 'Integrações',
     'adminSidebar.config': 'Configurações',
+    'adminSidebar.cronJobs': 'Cron Jobs',
 
     // WelcomeBanners
     'banners.understood': 'Entendi',
