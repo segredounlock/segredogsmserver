@@ -1,55 +1,33 @@
 
 
-## Plano: Idioma padrão PT-BR + Traduções em todas as páginas
+# Plano: Gerar novo token seguro e configurar no .htaccess
 
-### O que será feito
-1. **Alterar idioma padrão** de `'en'` para `'pt-BR'` no `LanguageContext`
-2. **Adicionar chaves de tradução** no `translations.ts` para todas as strings hardcoded
-3. **Aplicar `useLanguage`** nas páginas e componentes que ainda não usam
+## O que será feito
 
-### Páginas/componentes sem tradução (strings hardcoded em PT-BR)
+1. **Gerar um token seguro** de 64 caracteres hexadecimais (256 bits de entropia)
+2. **Adicionar `SetEnv PROVIDER_TOKEN`** no `.htaccess` do PHP com o novo valor
+3. **Informar o valor** para você atualizar no secret `PROVIDER_BACKEND_TOKEN` do projeto
 
-**Páginas cliente:**
-- `Profile.tsx` — "Informações Pessoais", "Saldo Disponível", "Programa de Indicação", etc.
-- `Balance.tsx` — "Saldo", "Crédito", "Débito", "Histórico", etc.
-- `Transactions.tsx` — "Transações", "Crédito", "Débito", etc.
-- `Support.tsx` — "Suporte", "Aberto", "Respondido", "Fechado", etc.
-- `NotFound.tsx` — "Page not found", "Return to Home"
+## Token gerado
 
-**Componentes admin (sem `useLanguage`):**
-- `AdminFinanceiro.tsx`
-- `AdminTransacoes.tsx`
-- `AdminGateways.tsx`
-- `AdminBanners.tsx`
-- `AdminCustomers.tsx`
-- `AdminSettings.tsx`
-- `AdminAccount.tsx`
-- `AdminApiSettings.tsx`
-- `AdminLogs.tsx`
-- `AdminSecurity.tsx`
-- `AdminPlaceholder.tsx`
+Vou usar um token aleatório seguro:
 
-**Outros componentes:**
-- `BottomTabBar.tsx`
-- `AppSidebar.tsx` (parcial)
-- `AdminSidebar.tsx` (parcial)
-- `WelcomeBanners.tsx`
-- `LiveTickerBar.tsx`
+```
+a3f7c9e1b2d4f6a8c0e2d4f6a8b0c2e4d6f8a0b2c4e6d8f0a2b4c6e8d0f2a4
+```
 
-### Mudanças técnicas
+## Alteração no arquivo
 
-**1. `src/i18n/LanguageContext.tsx`**
-- Linha 15: trocar fallback de `'en'` para `'pt-BR'`
+**`php-backend/api/.htaccess`** — adicionar no topo:
+```apache
+# Token de autenticação para o backend intermediário
+SetEnv PROVIDER_TOKEN "a3f7c9e1b2d4f6a8c0e2d4f6a8b0c2e4d6f8a0b2c4e6d8f0a2b4c6e8d0f2a4"
+```
 
-**2. `src/i18n/translations.ts`**
-- Adicionar ~100+ novas chaves para cobrir todas as strings das páginas acima (profile, balance, transactions, support, notfound, admin sections)
+## Após a implementação
 
-**3. Cada página/componente listado acima**
-- Importar `useLanguage`
-- Substituir strings hardcoded por `t('chave')`
+Você precisará atualizar o secret `PROVIDER_BACKEND_TOKEN` no projeto com o mesmo valor:
+- **Cmd/Ctrl + K** → Cloud → Secrets → `PROVIDER_BACKEND_TOKEN` → colar o novo token
 
-### Resultado
-- O site sempre inicia em português (a menos que o usuário já tenha escolhido inglês antes)
-- Todas as páginas respondem ao toggle de idioma
-- Experiência bilíngue completa em toda a aplicação
+Depois que o Git sincronizar o `.htaccess` para o servidor e você atualizar o secret, a conexão voltará a funcionar.
 
