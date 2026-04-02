@@ -404,6 +404,7 @@ Regras:
 
     // Handle tool calls (up to 3 rounds)
     let rounds = 0;
+    const actions: Array<{ type: string; path?: string; message?: string }> = [];
     while (assistantMessage?.tool_calls && rounds < 3) {
       rounds++;
       const toolResults = [];
@@ -415,6 +416,14 @@ Regras:
 
         console.log(`Tool call: ${tc.function.name}`, toolArgs);
         const toolResult = await executeTool(tc.function.name, toolArgs, user.id, isAdmin, supabaseAdmin);
+
+        // Collect navigation actions
+        try {
+          const parsed = JSON.parse(toolResult);
+          if (parsed.action === "navigate") {
+            actions.push({ type: "navigate", path: parsed.path, message: parsed.message });
+          }
+        } catch {}
 
         toolResults.push({
           role: "tool",
@@ -450,7 +459,7 @@ Regras:
     // Save conversation (fire and forget)
     supabaseAdmin.from("ai_conversations").insert([
       { user_id: user.id, role: "user", content: message },
-      { user_id: user.id, role: "assistant", content: reply, metadata: { tools_used: assistantMessage?.tool_calls?.map((tc: any) => tc.function.name) || [] } },
+      { user_id: user.id, role: "assistant", content: reply, metadata: { tools_used: assistantMessage?.tool_calls?.map((tc: any) => tc.function.name) || [], actions } },
     ]).then(() => {});
 
     return new Response(JSON.stringify({ reply }), {
