@@ -311,6 +311,32 @@ export function AIAssistant() {
           if (action.type === 'navigate' && action.path) {
             setTimeout(() => navigate(action.path), 1500);
           }
+          if (action.type === 'scroll') {
+            const doScroll = () => {
+              if (action.section) {
+                const el = document.getElementById(action.section) 
+                  || document.querySelector(`[data-section="${action.section}"]`);
+                if (el) {
+                  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  return;
+                }
+              }
+              if (action.direction) {
+                switch (action.direction) {
+                  case 'top': window.scrollTo({ top: 0, behavior: 'smooth' }); break;
+                  case 'bottom': window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' }); break;
+                  case 'up': window.scrollBy({ top: -400, behavior: 'smooth' }); break;
+                  case 'down': window.scrollBy({ top: 400, behavior: 'smooth' }); break;
+                }
+              }
+            };
+            if (action.navigateFirst) {
+              navigate(action.navigateFirst);
+              setTimeout(doScroll, 1500);
+            } else {
+              setTimeout(doScroll, 500);
+            }
+          }
         }
       }
     } catch (e: any) {
