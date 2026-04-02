@@ -279,6 +279,7 @@ export const translations = {
     'adminSidebar.system': 'System',
     'adminSidebar.integrations': 'Integrations',
     'adminSidebar.config': 'Settings',
+    'adminSidebar.cronJobs': 'Cron Jobs',
 
     // WelcomeBanners
     'banners.understood': 'Got it',
