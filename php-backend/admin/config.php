@@ -7,10 +7,14 @@
  * Gere com: php -r "echo password_hash('suasenha', PASSWORD_BCRYPT);"
  */
 
-// Credenciais do admin
-define('ADMIN_USER', getenv('ADMIN_USER') ?: 'admin');
-// Senha padrão: admin123 (TROQUE IMEDIATAMENTE!)
-define('ADMIN_PASS_HASH', getenv('ADMIN_PASS_HASH') ?: password_hash('admin123', PASSWORD_BCRYPT));
+// Credenciais do admin (obrigatório via variável de ambiente)
+$adminUser = getenv('ADMIN_USER');
+$adminPassHash = getenv('ADMIN_PASS_HASH');
+if (!$adminUser || !$adminPassHash) {
+    error_log('[SEGREDO] ADMIN_USER e ADMIN_PASS_HASH devem ser definidos como variáveis de ambiente.');
+}
+define('ADMIN_USER', $adminUser ?: '');
+define('ADMIN_PASS_HASH', $adminPassHash ?: '');
 
 // Session
 define('SESSION_NAME', 'segredo_admin');
@@ -24,6 +28,11 @@ if (!defined('GIT_BIN'))   define('GIT_BIN', '/usr/bin/git');
 // GitHub config storage
 define('GITHUB_CONFIG_FILE', __DIR__ . '/github_config.json');
 
-// GitHub OAuth App
-define('GITHUB_CLIENT_ID', 'Ov23li1y2mZ3qbjVB4mC');
-define('GITHUB_CLIENT_SECRET', '5f702f5efcbaa2fa7037ba8d6fe03166537afefb');
+// GitHub OAuth App (obrigatório via variável de ambiente)
+$ghClientId = getenv('GITHUB_CLIENT_ID');
+$ghClientSecret = getenv('GITHUB_CLIENT_SECRET');
+if (!$ghClientId || !$ghClientSecret) {
+    error_log('[SEGREDO] GITHUB_CLIENT_ID e GITHUB_CLIENT_SECRET devem ser definidos como variáveis de ambiente.');
+}
+define('GITHUB_CLIENT_ID', $ghClientId ?: '');
+define('GITHUB_CLIENT_SECRET', $ghClientSecret ?: '');
