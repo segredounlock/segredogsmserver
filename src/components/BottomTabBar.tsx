@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
 import {
   LayoutDashboard, Package, Wallet, Smartphone, X, History, LifeBuoy, Heart, Settings,
-  Star, MoreHorizontal, ShieldCheck, User,
+  Star, MoreHorizontal, ShieldCheck, User, LogOut,
 } from 'lucide-react';
 import { FloatingMenuIcon, FloatingGridIcon } from '@/components/FloatingMenuIcon';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -23,7 +23,7 @@ interface Tab {
 export const BottomTabBar = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, isAdmin } = useAuth();
+  const { user, isAdmin, signOut } = useAuth();
   const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -142,6 +142,16 @@ export const BottomTabBar = () => {
                     </button>
                   );
                 })}
+
+                {/* Logout button */}
+                <button
+                  onClick={() => { setMenuOpen(false); signOut(); }}
+                  className="flex flex-col items-center justify-center gap-2 py-4 px-2 rounded-xl
+                    active:scale-95 transition-all bg-destructive/10 text-destructive hover:bg-destructive/20 border border-destructive/20"
+                >
+                  <LogOut className="h-6 w-6" />
+                  <span className="text-xs font-medium">{t('nav.logout')}</span>
+                </button>
               </div>
             </motion.div>
           </>
