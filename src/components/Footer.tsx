@@ -16,7 +16,7 @@ export const Footer = () => {
             <span className="font-heading text-lg font-bold">SEGREDO <span className="text-xs font-normal opacity-60">GSM</span></span>
           </div>
           <div className="flex items-center gap-6 text-sm text-muted-foreground">
-            <Link to="/terms" className="hover:text-foreground transition-colors">{t('footer.terms')}</Link>
+            <Link to="/termos" className="hover:text-foreground transition-colors">{t('footer.terms')}</Link>
             <Link to="/privacy" className="hover:text-foreground transition-colors">{t('footer.privacy')}</Link>
           </div>
           <p className="text-sm text-muted-foreground">

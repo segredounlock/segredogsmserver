@@ -22,6 +22,7 @@ export const Header = () => {
     { href: '/', label: t('nav.home') },
     { href: '/services', label: t('nav.services') },
     ...(isLoggedIn ? [{ href: '/orders', label: t('nav.orders') }] : []),
+    { href: '/termos', label: 'Termos' },
     ...(isAdmin ? [{ href: '/admin', label: t('nav.admin') }] : []),
   ];
 

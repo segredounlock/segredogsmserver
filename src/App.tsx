@@ -21,6 +21,7 @@ import Transactions from "./pages/Transactions";
 import Support from "./pages/Support";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
+import Terms from "./pages/Terms";
 import { VoiceAssistant } from "@/components/VoiceAssistant";
 
 const queryClient = new QueryClient();
@@ -39,6 +40,7 @@ const App = () => (
               <Route path="/signup" element={<Signup />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/termos" element={<Terms />} />
 
               {/* Protected routes — require login */}
               <Route path="/" element={<Index />} />
