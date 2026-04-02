@@ -53,7 +53,7 @@ export function AIAssistant() {
       // Small delay to let the panel animate in
       setTimeout(() => {
         setMessages([{ role: 'assistant', content: greeting }]);
-        speak(greeting);
+        speakRef.current?.(greeting);
       }, 500);
     }
   }, [open]);
