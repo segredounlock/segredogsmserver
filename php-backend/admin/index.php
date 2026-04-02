@@ -1058,14 +1058,7 @@ if (file_exists(DEPLOY_LOG)) {
                 <div class="card-simple">
                     <h3>📄 Últimas 50 Entradas</h3>
                     <div class="log-viewer" id="log-content"><?php
-                        $lines = explode("\n", $deployLog);
-                        foreach ($lines as $line) {
-                            $class = '';
-                            if (strpos($line, 'SUCCESS') !== false) $class = 'success';
-                            elseif (strpos($line, 'ERROR') !== false || strpos($line, 'FAILED') !== false) $class = 'error';
-                            elseif (strpos($line, 'SKIP') !== false) $class = 'warning';
-                            echo '<span class="' . $class . '">' . htmlspecialchars($line) . '</span>' . "\n";
-                        }
+                        echo renderLogEntries($deployLog);
                     ?></div>
                 </div>
 
