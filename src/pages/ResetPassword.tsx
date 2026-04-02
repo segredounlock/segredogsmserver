@@ -72,7 +72,7 @@ const ResetPassword = () => {
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
               <Smartphone className="h-5 w-5 text-primary-foreground" />
             </div>
-            <span className="font-heading text-lg font-bold">SEGREDO <span className="text-xs font-normal opacity-60">GSM</span></span>
+            <span className="font-heading text-lg font-bold">SEGREDO <span className="text-xs font-normal opacity-60">GSM SERVER</span></span>
           </Link>
         </div>
         <div className="flex-1 flex items-center justify-center p-4">
