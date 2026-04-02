@@ -171,12 +171,12 @@ const Profile = () => {
             <CardContent className="p-8">
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
                 <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
-                  <Avatar className="h-20 w-20 ring-2 ring-red-500/30 shrink-0">
-                    {(profile as any)?.avatar_url && (
-                      <AvatarImage src={(profile as any).avatar_url} alt={displayName} />
-                    )}
-                    <AvatarFallback className="bg-gradient-to-br from-destructive to-destructive/70 text-white text-2xl font-bold">{initials}</AvatarFallback>
-                  </Avatar>
+                  <ProfileAvatar
+                    src={(profile as any)?.avatar_url}
+                    fallback={initials}
+                    className="h-20 w-20 ring-2 ring-red-500/30 shrink-0"
+                    fallbackClassName="bg-gradient-to-br from-destructive to-destructive/70 text-white text-2xl font-bold"
+                  />
                   <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
                     <Camera className="h-6 w-6 text-white" />
                   </div>
