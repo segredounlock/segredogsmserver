@@ -10,7 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Search, Smartphone, FileText, Server, Wifi, Wrench, Loader2, AlertTriangle, ChevronDown, ChevronRight, Tag } from 'lucide-react';
+import { Search, Smartphone, Server, Upload, Loader2, AlertTriangle, ChevronDown, ChevronRight, Tag } from 'lucide-react';
 import { InfoCard } from '@/components/ui/info-card';
 import { CategoryCarousel } from '@/components/CategoryCarousel';
 import { useQuery } from '@tanstack/react-query';
@@ -57,8 +57,6 @@ const Services = () => {
 
   const imeiServices = cachedServices.filter(s => s.service_type === 'imei');
   const fileServices = cachedServices.filter(s => s.service_type === 'file');
-  const remoteServices = cachedServices.filter(s => s.service_type === 'remote');
-  const rentalServices = cachedServices.filter(s => s.service_type === 'rental');
 
   // Group names for carousel
   const groupsWithCounts = useMemo(() => {
@@ -127,11 +125,16 @@ const Services = () => {
         <div className="min-w-0 flex-1">
           <p className="text-sm font-medium truncate">{service.name}</p>
           <div className="flex items-center gap-2 mt-0.5">
-            <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
               {service.extra_data?.TIME || service.extra_data?.DELIVERYTIME || 'N/A'}
             </p>
             {brand && filterMode === 'group' && (
               <Badge variant="outline" className="text-[10px] px-1.5 py-0">{brand}</Badge>
+            )}
+            {service.service_type === 'file' && (
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0 gap-0.5 text-orange-500 border-orange-500/30">
+                <Upload className="h-2.5 w-2.5" />Upload
+              </Badge>
             )}
           </div>
         </div>
@@ -194,13 +197,8 @@ const Services = () => {
   const mockFile = [
     { id: '101', service_type: 'file', external_id: '101', name: 'Samsung FRP Remove', credit: 20, group_name: 'Samsung', category: null, extra_data: { TIME: '1-24 hours' } },
   ];
-  const mockRemote: CachedService[] = [];
-  const mockRental: CachedService[] = [];
-
   const displayImei = user ? imeiServices : mockImei;
   const displayFile = user ? fileServices : mockFile;
-  const displayRemote = user ? remoteServices : mockRemote;
-  const displayRental = user ? rentalServices : mockRental;
   const showLoading = user && isLoading;
 
   const handleFilterModeChange = (mode: FilterMode) => {
@@ -294,18 +292,12 @@ const Services = () => {
         <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
       ) : (
         <Tabs defaultValue="imei">
-          <TabsList className="w-full grid grid-cols-4">
+          <TabsList className="w-full grid grid-cols-2">
             <TabsTrigger value="imei" className="gap-1.5 text-xs md:text-sm">
               <Smartphone className="h-4 w-4" />IMEI ({filterServices(displayImei).length})
             </TabsTrigger>
             <TabsTrigger value="file" className="gap-1.5 text-xs md:text-sm">
               <Server className="h-4 w-4" />Servidor ({filterServices(displayFile).length})
-            </TabsTrigger>
-            <TabsTrigger value="remote" className="gap-1.5 text-xs md:text-sm">
-              <Wifi className="h-4 w-4" />Remoto ({filterServices(displayRemote).length})
-            </TabsTrigger>
-            <TabsTrigger value="rental" className="gap-1.5 text-xs md:text-sm">
-              <Wrench className="h-4 w-4" />Aluguel ({filterServices(displayRental).length})
             </TabsTrigger>
           </TabsList>
           <TabsContent value="imei" className="mt-4">
@@ -313,12 +305,6 @@ const Services = () => {
           </TabsContent>
           <TabsContent value="file" className="mt-4">
             <GroupedServiceList services={displayFile} />
-          </TabsContent>
-          <TabsContent value="remote" className="mt-4">
-            <GroupedServiceList services={displayRemote} />
-          </TabsContent>
-          <TabsContent value="rental" className="mt-4">
-            <GroupedServiceList services={displayRental} />
           </TabsContent>
         </Tabs>
       )}

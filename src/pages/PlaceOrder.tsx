@@ -229,7 +229,7 @@ const PlaceOrder = () => {
               <div className="rounded-lg border p-4 space-y-3">
                 <div className="flex justify-between"><span className="text-sm text-muted-foreground">{t('orders.service')}</span><span className="text-sm font-medium">{serviceName}</span></div>
                 <Separator />
-                <div className="flex justify-between"><span className="text-sm text-muted-foreground">{t('order.type')}</span><Badge variant="secondary">{isImei ? 'IMEI' : 'File'}</Badge></div>
+                <div className="flex justify-between"><span className="text-sm text-muted-foreground">{t('order.type')}</span><Badge variant="secondary">{isImei ? 'IMEI' : 'Servidor'}</Badge></div>
                 {isImei && <><Separator /><div className="flex justify-between"><span className="text-sm text-muted-foreground">IMEI</span><span className="text-sm font-mono">{imei}</span></div></>}
                 {!isImei && selectedFile && <><Separator /><div className="flex justify-between"><span className="text-sm text-muted-foreground">Arquivo</span><span className="text-sm">{selectedFile.name}</span></div></>}
                 {model && <><Separator /><div className="flex justify-between"><span className="text-sm text-muted-foreground">{t('order.model')}</span><span className="text-sm">{model}</span></div></>}
