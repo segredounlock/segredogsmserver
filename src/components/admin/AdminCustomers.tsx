@@ -424,8 +424,9 @@ export const AdminCustomers = () => {
 
           {selectedProfile && (
             <Tabs defaultValue="info" className="mt-2">
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="grid w-full grid-cols-5">
                 <TabsTrigger value="info" className="text-xs">Perfil</TabsTrigger>
+                <TabsTrigger value="badge" className="text-xs">Selo</TabsTrigger>
                 <TabsTrigger value="balance" className="text-xs">Saldo</TabsTrigger>
                 <TabsTrigger value="orders" className="text-xs">Pedidos</TabsTrigger>
                 <TabsTrigger value="role" className="text-xs">Função</TabsTrigger>
