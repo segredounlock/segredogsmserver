@@ -352,8 +352,8 @@ export function AIAssistant() {
   const activateBackground = useCallback(() => {
     setBackgroundActive(true);
     setTtsEnabled(true);
+    retryCountRef.current = 0;
     prewarmAudio();
-    // Start listening immediately
     setTimeout(() => startListeningRef.current?.(), 300);
     toast({ title: '🟣 Luna ativa em segundo plano', description: 'Fale a qualquer momento — ela está ouvindo!' });
   }, [prewarmAudio]);
