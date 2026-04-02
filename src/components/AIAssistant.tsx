@@ -18,7 +18,7 @@ interface SpeechRecognitionEvent extends Event {
   results: SpeechRecognitionResultList;
 }
 
-type VoiceStatus = 'idle' | 'thinking' | 'generating' | 'speaking' | 'fallback';
+type VoiceStatus = 'idle' | 'thinking' | 'generating' | 'speaking';
 
 export function AIAssistant() {
   const { user } = useAuth();
@@ -47,7 +47,7 @@ export function AIAssistant() {
   const retryCountRef = useRef(0);
   const maxRetries = 20;
 
-  const isSpeaking = voiceStatus === 'speaking' || voiceStatus === 'fallback';
+  const isSpeaking = voiceStatus === 'speaking';
 
   // Keep refs in sync
   useEffect(() => { backgroundRef.current = backgroundActive; }, [backgroundActive]);
@@ -206,25 +206,7 @@ export function AIAssistant() {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
     }
-    window.speechSynthesis?.cancel();
     setVoiceStatus('idle');
-  }, []);
-
-  const fallbackSpeak = useCallback((text: string) => {
-    if (!window.speechSynthesis) {
-      setVoiceStatus('idle');
-      return;
-    }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'pt-BR';
-    utterance.rate = 1.05;
-    const ptVoice = window.speechSynthesis.getVoices().find(v => v.lang.startsWith('pt'));
-    if (ptVoice) utterance.voice = ptVoice;
-    utterance.onstart = () => setVoiceStatus('fallback');
-    utterance.onend = () => setVoiceStatus('idle');
-    utterance.onerror = () => setVoiceStatus('idle');
-    window.speechSynthesis.speak(utterance);
   }, []);
 
   const speak = useCallback(async (text: string) => {
@@ -256,8 +238,8 @@ export function AIAssistant() {
       );
 
       if (!response.ok) {
-        console.warn('ElevenLabs TTS failed, using browser voice');
-        fallbackSpeak(cleanText);
+        console.warn('[Luna] ElevenLabs TTS failed:', response.status);
+        setVoiceStatus('idle');
         return;
       }
 
@@ -270,25 +252,24 @@ export function AIAssistant() {
       audio.onplay = () => setVoiceStatus('speaking');
       audio.onended = () => { setVoiceStatus('idle'); URL.revokeObjectURL(audioUrl); };
       audio.onerror = () => {
-        console.warn('[Luna] Audio playback error, using browser voice');
+        console.warn('[Luna] Audio playback error');
         setVoiceStatus('idle');
         URL.revokeObjectURL(audioUrl);
-        fallbackSpeak(cleanText);
       };
 
       audio.src = audioUrl;
       try {
         await audio.play();
       } catch (playErr) {
-        console.warn('[Luna] Autoplay blocked, using browser voice:', playErr);
+        console.warn('[Luna] Autoplay blocked:', playErr);
         URL.revokeObjectURL(audioUrl);
-        fallbackSpeak(cleanText);
+        setVoiceStatus('idle');
       }
     } catch (e) {
-      console.warn('TTS error:', e);
-      fallbackSpeak(cleanText);
+      console.warn('[Luna] TTS error:', e);
+      setVoiceStatus('idle');
     }
-  }, [ttsEnabled, stopAudio, fallbackSpeak]);
+  }, [ttsEnabled, stopAudio]);
 
   const handleSend = async (overrideText?: string) => {
     const text = overrideText || input.trim();
@@ -365,7 +346,6 @@ export function AIAssistant() {
 
   const statusLabel = (() => {
     if (voiceStatus === 'speaking') return '🔊 Falando...';
-    if (voiceStatus === 'fallback') return '🔊 Falando (navegador)';
     if (voiceStatus === 'generating') return '🎙️ Gerando áudio...';
     if (loading) return '⏳ Pensando...';
     if (listening) return '🎤 Ouvindo...';
