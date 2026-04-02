@@ -847,7 +847,7 @@ if (file_exists(DEPLOY_LOG)) {
                 <?php if ($lastCommit): ?>
                 <div class="card-simple">
                     <h3>📝 Últimos Commits</h3>
-                    <div class="log-viewer"><?= htmlspecialchars($lastCommit) ?></div>
+                    <div class="log-viewer log-plain"><?= htmlspecialchars($lastCommit) ?></div>
                 </div>
                 <?php endif; ?>
 
