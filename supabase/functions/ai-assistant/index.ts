@@ -130,10 +130,29 @@ const adminTools = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "navigate_to_page",
+      description: "Navigate the user to a specific page in the app. Use this when the user asks to go somewhere, check something, or you want to guide them to a page.",
+      parameters: {
+        type: "object",
+        properties: {
+          page: {
+            type: "string",
+            enum: ["services", "orders", "balance", "transactions", "support", "profile", "place-order", "admin"],
+            description: "The page to navigate to",
+          },
+          message: { type: "string", description: "Optional message to show the user about why you're navigating" },
+        },
+        required: ["page"],
+      },
+    },
+  },
 ];
 
 // Client tools (subset)
-const clientToolNames = new Set(["query_balance", "query_orders", "query_tasks", "create_task", "update_task"]);
+const clientToolNames = new Set(["query_balance", "query_orders", "query_tasks", "create_task", "update_task", "query_services", "navigate_to_page"]);
 
 async function executeTool(
   toolName: string,
