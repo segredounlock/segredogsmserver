@@ -362,6 +362,7 @@ Informações úteis para orientar o cliente:
 
 User ID: ${user.id}
 Nome: ${user.user_metadata?.full_name || user.email}
+Data e hora atual (Brasil): ${brazilNow}
 
 Regras:
 - Seja concisa, útil e simpática
