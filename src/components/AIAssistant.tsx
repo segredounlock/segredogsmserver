@@ -125,6 +125,13 @@ export function AIAssistant() {
       let interim = '';
       finalTranscript = '';
 
+      // Stop Luna's audio as soon as user starts speaking
+      if (audioRef.current && !audioRef.current.paused) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+        setVoiceStatus('idle');
+      }
+
       for (let i = 0; i < event.results.length; i++) {
         const result = event.results[i];
         if (result.isFinal) {
@@ -138,7 +145,7 @@ export function AIAssistant() {
 
       if (silenceTimer) clearTimeout(silenceTimer);
       if (finalTranscript.trim()) {
-        retryCountRef.current = 0; // Reset retries on successful speech
+        retryCountRef.current = 0;
         silenceTimer = setTimeout(() => {
           sentRef.current = true;
           recognition.stop();
