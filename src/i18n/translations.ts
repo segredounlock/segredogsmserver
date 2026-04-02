@@ -714,6 +714,7 @@ export const translations = {
     'adminSidebar.security': 'Segurança',
     'adminSidebar.botMenu': 'Menu do Bot',
     'adminSidebar.miniApp': 'Mini App',
+    'adminSidebar.aiAssistant': 'Assistente IA',
     'adminSidebar.gateways': 'Gateways',
     'adminSidebar.vipMarket': 'Mercado VIP',
     'adminSidebar.coupons': 'Cupons',
