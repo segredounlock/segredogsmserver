@@ -1,6 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { Loader2 } from 'lucide-react';
+import { TermsAcceptance } from '@/components/TermsAcceptance';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -8,7 +9,7 @@ interface ProtectedRouteProps {
 }
 
 export const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRouteProps) => {
-  const { user, loading, isAdmin } = useAuth();
+  const { user, loading, isAdmin, termsAccepted, acceptTerms } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -25,6 +26,11 @@ export const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRout
 
   if (requireAdmin && !isAdmin) {
     return <Navigate to="/" replace />;
+  }
+
+  // Show terms acceptance if user hasn't accepted yet
+  if (termsAccepted === false) {
+    return <TermsAcceptance onAccepted={acceptTerms} />;
   }
 
   return <>{children}</>;

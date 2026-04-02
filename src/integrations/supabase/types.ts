@@ -331,6 +331,7 @@ export type Database = {
           email: string | null
           id: string
           phone: string | null
+          terms_accepted_at: string | null
           updated_at: string
           user_id: string
         }
@@ -342,6 +343,7 @@ export type Database = {
           email?: string | null
           id?: string
           phone?: string | null
+          terms_accepted_at?: string | null
           updated_at?: string
           user_id: string
         }
@@ -353,6 +355,7 @@ export type Database = {
           email?: string | null
           id?: string
           phone?: string | null
+          terms_accepted_at?: string | null
           updated_at?: string
           user_id?: string
         }

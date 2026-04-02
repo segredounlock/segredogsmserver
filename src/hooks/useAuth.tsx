@@ -10,6 +10,8 @@ interface AuthContext {
   session: Session | null;
   loading: boolean;
   isAdmin: boolean;
+  termsAccepted: boolean | null;
+  acceptTerms: () => Promise<void>;
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string, rememberMe?: boolean) => Promise<{ error: Error | null }>;
   signOut: (allDevices?: boolean) => Promise<void>;
@@ -45,6 +47,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState<boolean | null>(null);
+
+  const checkTerms = useCallback(async (userId: string) => {
+    try {
+      const { data } = await supabase
+        .from('profiles')
+        .select('terms_accepted_at')
+        .eq('user_id', userId)
+        .maybeSingle();
+      setTermsAccepted(!!(data as any)?.terms_accepted_at);
+    } catch {
+      setTermsAccepted(false);
+    }
+  }, []);
+
+  const acceptTerms = useCallback(async () => {
+    if (!user) return;
+    await supabase
+      .from('profiles')
+      .update({ terms_accepted_at: new Date().toISOString() } as any)
+      .eq('user_id', user.id);
+    setTermsAccepted(true);
+  }, [user]);
 
   const checkAdmin = useCallback(async (userId: string) => {
     try {
@@ -88,10 +113,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(session?.user ?? null);
       
       if (session?.user) {
-        // Defer to avoid potential deadlocks with Supabase
-        setTimeout(() => checkAdmin(session.user.id), 0);
+        setTimeout(() => {
+          checkAdmin(session.user.id);
+          checkTerms(session.user.id);
+        }, 0);
       } else {
         setIsAdmin(false);
+        setTermsAccepted(null);
       }
       setLoading(false);
 
@@ -259,7 +287,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AuthContext.Provider value={{
-      user, session, loading, isAdmin,
+      user, session, loading, isAdmin, termsAccepted, acceptTerms,
       signUp, signIn, signOut, resetPassword, updatePassword, reauthenticate,
     }}>
       {children}
