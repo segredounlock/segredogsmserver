@@ -235,11 +235,10 @@ export function AIAssistant() {
   // Keep ref updated so voice recognition always calls latest handleSend
   handleSendRef.current = handleSend;
 
-
+  const clearChat = () => {
     setMessages([]);
     stopAudio();
   };
-
   if (!user) return null;
 
   return (
