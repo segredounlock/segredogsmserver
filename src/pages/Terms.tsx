@@ -140,7 +140,7 @@ const Terms = () => {
 
           <Section title="6. Limites de Responsabilidade">
             <ul className="space-y-1 list-disc list-inside">
-              <li>O SegredoGSM atua como intermediário entre clientes e soluções especializadas.</li>
+              <li>O Segredo GSM Server atua como intermediário entre clientes e soluções especializadas.</li>
               <li>Não nos responsabilizamos por mau uso, informações falsas ou danos em aparelhos.</li>
             </ul>
           </Section>
