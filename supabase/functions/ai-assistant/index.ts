@@ -461,7 +461,7 @@ Regras:
 
     // Handle tool calls (up to 3 rounds)
     let rounds = 0;
-    const actions: Array<{ type: string; path?: string; message?: string }> = [];
+    const actions: Array<Record<string, unknown>> = [];
     while (assistantMessage?.tool_calls && rounds < 3) {
       rounds++;
       const toolResults = [];
