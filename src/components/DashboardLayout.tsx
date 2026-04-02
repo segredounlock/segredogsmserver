@@ -18,7 +18,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
   const initials = getUserInitials(user);
 
   return (
-    <div className="min-h-screen flex w-full">
+    <div className="h-screen flex w-full overflow-hidden">
       <AppSidebar />
       <div className="flex-1 flex flex-col min-w-0 max-w-full overflow-hidden">
         {/* Desktop header */}
