@@ -853,7 +853,7 @@ if (file_exists(DEPLOY_LOG)) {
 
                 <div class="card-simple">
                     <h3>📂 Status do Repositório</h3>
-                    <div class="log-viewer"><?= htmlspecialchars($gitStatus ?: 'Nenhuma informação disponível') ?></div>
+                    <div class="log-viewer log-plain"><?= htmlspecialchars($gitStatus ?: 'Nenhuma informação disponível') ?></div>
                 </div>
 
             <!-- ======== GITHUB ======== -->
