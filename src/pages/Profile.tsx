@@ -80,7 +80,7 @@ const Profile = () => {
   }, [profile, displayName]);
 
   const referralCode = `SEG${(user?.id || 'XXXXX').slice(0, 5).toUpperCase()}`;
-  const referralLink = `https://segredogsm.com/?ref=${referralCode}`;
+  const referralLink = `https://segredogsmserver.lovable.app/?ref=${referralCode}`;
 
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
