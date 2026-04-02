@@ -10,11 +10,14 @@
 
 // Token compartilhado entre Edge Functions e este backend
 // Deve ser o mesmo valor configurado no secret PROVIDER_BACKEND_TOKEN
-$providerToken = getenv('PROVIDER_TOKEN');
+$providerToken = getenv('PROVIDER_TOKEN')
+    ?: getenv('REDIRECT_PROVIDER_TOKEN')
+    ?: ($_SERVER['PROVIDER_TOKEN'] ?? '')
+    ?: ($_SERVER['REDIRECT_PROVIDER_TOKEN'] ?? '');
 if (!$providerToken) {
     error_log('[SEGREDO] PROVIDER_TOKEN deve ser definido como variável de ambiente.');
 }
-define('PROVIDER_TOKEN', $providerToken ?: '');
+define('PROVIDER_TOKEN', $providerToken);
 
 // Timeout padrão para chamadas ao fornecedor (segundos)
 define('PROVIDER_TIMEOUT', (int)(getenv('PROVIDER_TIMEOUT') ?: 30));

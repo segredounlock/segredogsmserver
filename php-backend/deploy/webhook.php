@@ -9,11 +9,14 @@
 // ============================================================
 // CONFIGURAÇÃO
 // ============================================================
-$webhookSecret = getenv('GITHUB_WEBHOOK_SECRET');
+$webhookSecret = getenv('GITHUB_WEBHOOK_SECRET')
+    ?: getenv('REDIRECT_GITHUB_WEBHOOK_SECRET')
+    ?: ($_SERVER['GITHUB_WEBHOOK_SECRET'] ?? '')
+    ?: ($_SERVER['REDIRECT_GITHUB_WEBHOOK_SECRET'] ?? '');
 if (!$webhookSecret) {
     error_log('[SEGREDO] GITHUB_WEBHOOK_SECRET deve ser definido como variável de ambiente.');
 }
-define('WEBHOOK_SECRET', $webhookSecret ?: '');
+define('WEBHOOK_SECRET', $webhookSecret);
 if (!defined('REPO_PATH')) define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
 define('BRANCH', getenv('DEPLOY_BRANCH') ?: 'main');
 define('LOG_FILE', __DIR__ . '/deploy.log');
