@@ -39,6 +39,7 @@ export function AIAssistant() {
   const speakRef = useRef<(text: string) => void>();
   const startListeningRef = useRef<() => void>();
   const hasGreetedRef = useRef(false);
+  const sentRef = useRef(false);
 
   const isSpeaking = voiceStatus === 'speaking' || voiceStatus === 'fallback';
 
@@ -96,6 +97,7 @@ export function AIAssistant() {
 
     let finalTranscript = '';
     let silenceTimer: ReturnType<typeof setTimeout> | null = null;
+    sentRef.current = false;
 
     recognition.onresult = (event: SpeechRecognitionEvent) => {
       let interim = '';
@@ -117,6 +119,7 @@ export function AIAssistant() {
       if (silenceTimer) clearTimeout(silenceTimer);
       if (finalTranscript.trim()) {
         silenceTimer = setTimeout(() => {
+          sentRef.current = true;
           recognition.stop();
           setListening(false);
           handleSendRef.current?.(finalTranscript.trim());
@@ -132,9 +135,10 @@ export function AIAssistant() {
     };
 
     recognition.onend = () => {
-      // If we have a pending final transcript that wasn't sent yet
-      if (finalTranscript.trim() && silenceTimer) {
-        clearTimeout(silenceTimer);
+      // Only send if NOT already sent by the silence timer
+      if (!sentRef.current && finalTranscript.trim()) {
+        if (silenceTimer) clearTimeout(silenceTimer);
+        sentRef.current = true;
         setListening(false);
         handleSendRef.current?.(finalTranscript.trim());
       } else if (!finalTranscript.trim()) {

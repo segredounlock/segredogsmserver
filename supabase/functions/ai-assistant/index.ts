@@ -179,8 +179,9 @@ async function executeTool(
         if (!isAdmin) query = query.eq("user_id", userId);
         if (args.status) query = query.eq("status", args.status);
         if (args.today_only) {
-          const today = new Date().toISOString().split("T")[0];
-          query = query.gte("created_at", today);
+          // Use Brazil timezone for "today"
+          const brazilDate = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+          query = query.gte("created_at", brazilDate);
         }
         query = query.order("created_at", { ascending: false }).limit(Number(args.limit) || 10);
         const { data, error, count } = await query;
@@ -324,7 +325,18 @@ serve(async (req) => {
       ? adminTools
       : adminTools.filter((t) => clientToolNames.has(t.function.name));
 
-    const systemPrompt = `Você é Luna, assistente IA da plataforma SEGREDO GSM SERVER. 
+    // Calculate Brazil date/time for the system prompt
+    const brazilNow = new Date().toLocaleString('pt-BR', {
+      timeZone: 'America/Sao_Paulo',
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    const systemPrompt = `Você é Luna, assistente IA da plataforma SEGREDO GSM SERVER.
 Você é inteligente, profissional e amigável. Responda sempre em português brasileiro.
 Você TEM voz! Suas respostas são automaticamente convertidas em áudio com tecnologia ElevenLabs.
 
@@ -351,6 +363,7 @@ Informações úteis para orientar o cliente:
 
 User ID: ${user.id}
 Nome: ${user.user_metadata?.full_name || user.email}
+Data e hora atual (Brasil): ${brazilNow}
 
 Regras:
 - Seja concisa, útil e simpática
