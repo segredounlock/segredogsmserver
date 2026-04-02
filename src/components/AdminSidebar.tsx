@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
@@ -9,9 +9,10 @@ import {
   CreditCard, Bell, Bot, AppWindow, Store, Ticket, FileText, Crown, User, PieChart,
   Moon, ChevronLeft, ChevronRight,
 } from 'lucide-react';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { FloatingMenuIcon } from '@/components/FloatingMenuIcon';
 import { getUserInitials } from '@/lib/user-utils';
+import { supabase } from '@/integrations/supabase/client';
 
 interface MenuItem {
   titleKey: string;
