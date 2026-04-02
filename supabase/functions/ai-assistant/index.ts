@@ -462,7 +462,7 @@ Regras:
       { user_id: user.id, role: "assistant", content: reply, metadata: { tools_used: assistantMessage?.tool_calls?.map((tc: any) => tc.function.name) || [], actions } },
     ]).then(() => {});
 
-    return new Response(JSON.stringify({ reply }), {
+    return new Response(JSON.stringify({ reply, actions }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
