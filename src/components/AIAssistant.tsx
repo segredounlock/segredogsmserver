@@ -33,6 +33,7 @@ export function AIAssistant() {
   const inputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const handleSendRef = useRef<(text?: string) => void>();
+  const speakRef = useRef<(text: string) => void>();
   const currentAudioUrlRef = useRef<string | null>(null);
   const hasGreetedRef = useRef(false);
 
