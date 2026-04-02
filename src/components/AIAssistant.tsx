@@ -18,7 +18,7 @@ interface SpeechRecognitionEvent extends Event {
   results: SpeechRecognitionResultList;
 }
 
-type VoiceStatus = 'idle' | 'thinking' | 'generating' | 'speaking' | 'fallback';
+type VoiceStatus = 'idle' | 'thinking' | 'generating' | 'speaking';
 
 export function AIAssistant() {
   const { user } = useAuth();
