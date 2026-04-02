@@ -60,31 +60,35 @@ export function VoiceAssistant() {
       await navigator.mediaDevices.getUserMedia({ audio: true });
       hasRequestedMic.current = true;
 
-      // Get secure token from edge function
-      const { data: { session: authSession } } = await supabase.auth.getSession();
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/voice-session-token`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${authSession?.access_token || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-          },
+      // Try secure token first, fallback to public agent ID
+      let sessionOpts: any;
+      try {
+        const { data: { session: authSession } } = await supabase.auth.getSession();
+        const response = await fetch(
+          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/voice-session-token`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: `Bearer ${authSession?.access_token || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+              apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+            },
+          }
+        );
+        if (response.ok) {
+          const { token } = await response.json();
+          if (token) {
+            sessionOpts = { conversationToken: token, connectionType: 'webrtc' as const };
+          }
         }
-      );
+      } catch { /* fallback below */ }
 
-      if (!response.ok) {
-        throw new Error('Falha ao gerar token de sessão');
+      // Fallback: use public agent ID directly
+      if (!sessionOpts) {
+        sessionOpts = { agentId: 'agent_2401kn6n8rw4fvzr0xph0scaxskv', connectionType: 'webrtc' as const };
       }
 
-      const { token } = await response.json();
-      if (!token) throw new Error('Token não recebido');
-
-      await conversation.startSession({
-        conversationToken: token,
-        connectionType: 'webrtc',
-      });
+      await conversation.startSession(sessionOpts);
     } catch (err: any) {
       console.error('Start session error:', err);
       setSessionStatus('error');
