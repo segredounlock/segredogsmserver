@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
@@ -7,9 +7,10 @@ import {
   LayoutDashboard, Smartphone, Package, ShieldCheck, PlusCircle, LogOut, Wallet,
   LifeBuoy, History, User, Moon, ChevronLeft, ChevronRight,
 } from 'lucide-react';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { FloatingMenuIcon } from '@/components/FloatingMenuIcon';
 import { getUserInitials, getDisplayName } from '@/lib/user-utils';
+import { supabase } from '@/integrations/supabase/client';
 
 interface MenuItem {
   titleKey: string;
@@ -54,6 +55,13 @@ export function AppSidebar() {
   const isActive = (path: string) => path === '/' ? location.pathname === '/' : location.pathname.startsWith(path);
   const initials = getUserInitials(user);
   const displayName = getDisplayName(user);
+
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase.from('profiles').select('avatar_url').eq('user_id', user.id).maybeSingle()
+      .then(({ data }) => { if (data?.avatar_url) setAvatarUrl(data.avatar_url); });
+  }, [user?.id]);
 
   const renderSection = (label: string, items: MenuItem[], startIndex: number) => (
     <div className="space-y-1">
@@ -132,11 +140,7 @@ export function AppSidebar() {
             className="glass-card rounded-xl p-3 space-y-2 rgb-border"
           >
             <div className="flex items-center gap-2">
-              <Avatar className="h-9 w-9 shrink-0 ring-2 ring-primary/30">
-                <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
+              <ProfileAvatar src={avatarUrl} fallback={initials} className="h-9 w-9 shrink-0 ring-2 ring-primary/30" fallbackClassName="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold" />
               <div className="flex flex-col min-w-0">
                 <span className="text-sm font-bold truncate">{displayName}</span>
                 <span className="text-[10px] text-muted-foreground truncate">{user?.email || 'user@email.com'}</span>
@@ -152,11 +156,7 @@ export function AppSidebar() {
         {/* User card — collapsed */}
         {collapsed && (
           <div className="flex flex-col items-center gap-2">
-            <Avatar className="h-9 w-9 ring-2 ring-primary/30">
-              <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
+            <ProfileAvatar src={avatarUrl} fallback={initials} className="h-9 w-9 ring-2 ring-primary/30" fallbackClassName="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold" />
             <span className="text-[10px] font-mono font-bold text-emerald-400">R$ 125</span>
           </div>
         )}
