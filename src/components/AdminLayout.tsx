@@ -195,7 +195,7 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const timeStr = formatTimeBR();
 
   return (
-    <div className="min-h-screen flex w-full">
+    <div className="h-screen flex w-full overflow-hidden">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0 max-w-full overflow-hidden">
         {/* Desktop header */}
