@@ -125,7 +125,7 @@ function VoiceAssistantContent() {
         // ignore
       }
     };
-  }, [conversation]);
+  }, []);
 
   const handleClose = useCallback(() => {
     endSession();
