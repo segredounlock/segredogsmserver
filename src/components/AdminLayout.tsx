@@ -195,7 +195,7 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const timeStr = formatTimeBR();
 
   return (
-    <div className="min-h-screen flex w-full">
+    <div className="h-screen flex w-full overflow-hidden">
       <AdminSidebar />
       <div className="flex-1 flex flex-col min-w-0 max-w-full overflow-hidden">
         {/* Desktop header */}
@@ -237,7 +237,7 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-3 md:p-6 pb-20 md:pb-6 overflow-x-hidden">
+        <main className="flex-1 p-3 md:p-6 pb-20 md:pb-6 overflow-y-auto overflow-x-hidden">
           {location.pathname === '/admin' && (
             <div className="md:hidden space-y-4 mb-4">
               <div>
