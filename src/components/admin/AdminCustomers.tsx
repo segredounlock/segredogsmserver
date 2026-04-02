@@ -124,6 +124,18 @@ export const AdminCustomers = () => {
     onError: (err: any) => toast.error('Erro ao alterar função: ' + err.message),
   });
 
+  const changeBadgeMutation = useMutation({
+    mutationFn: async ({ userId, badge }: { userId: string; badge: string | null }) => {
+      const { error } = await supabase.from('profiles').update({ badge } as any).eq('user_id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] });
+      toast.success('Selo alterado com sucesso');
+    },
+    onError: (err: any) => toast.error('Erro ao alterar selo: ' + err.message),
+  });
+
   const adjustBalanceMutation = useMutation({
     mutationFn: async ({ userId, amount, type, description }: { userId: string; amount: number; type: string; description: string }) => {
       const { data, error } = await supabase.rpc('adjust_balance', {
