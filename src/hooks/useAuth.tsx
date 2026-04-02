@@ -47,6 +47,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState<boolean | null>(null);
+
+  const checkTerms = useCallback(async (userId: string) => {
+    try {
+      const { data } = await supabase
+        .from('profiles')
+        .select('terms_accepted_at')
+        .eq('user_id', userId)
+        .maybeSingle();
+      setTermsAccepted(!!(data as any)?.terms_accepted_at);
+    } catch {
+      setTermsAccepted(false);
+    }
+  }, []);
+
+  const acceptTerms = useCallback(async () => {
+    if (!user) return;
+    await supabase
+      .from('profiles')
+      .update({ terms_accepted_at: new Date().toISOString() } as any)
+      .eq('user_id', user.id);
+    setTermsAccepted(true);
+  }, [user]);
 
   const checkAdmin = useCallback(async (userId: string) => {
     try {
