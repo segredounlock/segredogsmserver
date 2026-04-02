@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { InfoCard } from '@/components/ui/info-card';
 import { formatDateBR } from '@/lib/brazil-time';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -14,8 +13,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
   Search, Users, Eye, Shield, Wallet, Package, UserCog, DollarSign, TrendingUp, TrendingDown,
-  Crown, ChevronLeft, ChevronRight, ArrowUpDown, Mail, Calendar, Hash,
+  Crown, ChevronLeft, ChevronRight, ArrowUpDown, Mail, Calendar, Hash, Phone,
+  MoreVertical, Pencil, Trash2, UserPlus, RotateCcw, Clock, UserCheck,
 } from 'lucide-react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -28,9 +31,9 @@ import { Star } from 'lucide-react';
 const ITEMS_PER_PAGE = 10;
 
 const roleBadgeMap: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline'; color: string }> = {
-  admin: { label: 'Admin', variant: 'destructive', color: 'text-red-400' },
+  admin: { label: 'Super Admin', variant: 'destructive', color: 'text-red-400' },
   reseller: { label: 'Revendedor', variant: 'default', color: 'text-amber-400' },
-  user: { label: 'Usuário', variant: 'secondary', color: 'text-muted-foreground' },
+  user: { label: 'Viewer', variant: 'secondary', color: 'text-muted-foreground' },
 };
 
 export const AdminCustomers = () => {
@@ -38,6 +41,9 @@ export const AdminCustomers = () => {
   const { t } = useLanguage();
   const queryClient = useQueryClient();
   const [search, setSearch] = useState('');
+  const [emailFilter, setEmailFilter] = useState('');
+  const [phoneFilter, setPhoneFilter] = useState('');
+  const [nameFilter, setNameFilter] = useState('');
   const [page, setPage] = useState(1);
   const [sortBy, setSortBy] = useState<'name' | 'date' | 'orders' | 'balance'>('date');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
@@ -46,6 +52,7 @@ export const AdminCustomers = () => {
   const [balanceAmount, setBalanceAmount] = useState('');
   const [balanceType, setBalanceType] = useState<'credit' | 'debit'>('credit');
   const [balanceDesc, setBalanceDesc] = useState('');
+  const [showFilters, setShowFilters] = useState(false);
 
   // ── Queries ──
   const { data: profiles = [], isLoading } = useQuery({
@@ -111,9 +118,7 @@ export const AdminCustomers = () => {
   // ── Mutations ──
   const changeRoleMutation = useMutation({
     mutationFn: async ({ userId, newRole }: { userId: string; newRole: string }) => {
-      // Delete existing roles
       await supabase.from('user_roles').delete().eq('user_id', userId);
-      // Insert new role
       const { error } = await supabase.from('user_roles').insert({ user_id: userId, role: newRole as any });
       if (error) throw error;
     },
@@ -139,9 +144,7 @@ export const AdminCustomers = () => {
   const adjustBalanceMutation = useMutation({
     mutationFn: async ({ userId, amount, type, description }: { userId: string; amount: number; type: string; description: string }) => {
       const { data, error } = await supabase.rpc('adjust_balance', {
-        p_user_id: userId,
-        p_amount: amount,
-        p_type: type,
+        p_user_id: userId, p_amount: amount, p_type: type,
         p_description: description || `${type === 'credit' ? 'Crédito' : 'Débito'} manual pelo admin`,
       });
       if (error) throw error;
@@ -157,23 +160,41 @@ export const AdminCustomers = () => {
     onError: (err: any) => toast.error('Erro: ' + err.message),
   });
 
+  const updateProfileMutation = useMutation({
+    mutationFn: async ({ userId, data }: { userId: string; data: Record<string, any> }) => {
+      const { error } = await supabase.from('profiles').update(data).eq('user_id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] });
+      toast.success('Perfil atualizado');
+    },
+    onError: (err: any) => toast.error('Erro: ' + err.message),
+  });
+
   // ── Helpers ──
   const getRoles = (userId: string) => roles.filter((r) => r.user_id === userId).map((r) => r.role);
   const getBalance = (userId: string) => balances.find((b) => b.user_id === userId)?.balance || 0;
 
   // ── Filtering, Sorting, Pagination ──
   const processedProfiles = useMemo(() => {
-    let list = profiles.filter((p) =>
-      !search ||
-      p.display_name?.toLowerCase().includes(search.toLowerCase()) ||
-      p.email?.toLowerCase().includes(search.toLowerCase())
-    );
+    let list = [...profiles];
 
+    if (search) {
+      const s = search.toLowerCase();
+      list = list.filter(p => p.display_name?.toLowerCase().includes(s) || p.email?.toLowerCase().includes(s));
+    }
+    if (emailFilter) {
+      list = list.filter(p => p.email?.toLowerCase().includes(emailFilter.toLowerCase()));
+    }
+    if (phoneFilter) {
+      list = list.filter(p => (p as any).phone?.includes(phoneFilter));
+    }
+    if (nameFilter) {
+      list = list.filter(p => p.display_name?.toLowerCase().includes(nameFilter.toLowerCase()));
+    }
     if (filterRole !== 'all') {
-      list = list.filter((p) => {
-        const userRoles = getRoles(p.user_id);
-        return userRoles.includes(filterRole as any);
-      });
+      list = list.filter(p => getRoles(p.user_id).includes(filterRole as any));
     }
 
     list.sort((a, b) => {
@@ -188,7 +209,7 @@ export const AdminCustomers = () => {
     });
 
     return list;
-  }, [profiles, search, filterRole, sortBy, sortDir, roles, orderCounts, balances]);
+  }, [profiles, search, emailFilter, phoneFilter, nameFilter, filterRole, sortBy, sortDir, roles, orderCounts, balances]);
 
   const totalPages = Math.ceil(processedProfiles.length / ITEMS_PER_PAGE);
   const paginatedProfiles = processedProfiles.slice((page - 1) * ITEMS_PER_PAGE, page * ITEMS_PER_PAGE);
@@ -211,175 +232,221 @@ export const AdminCustomers = () => {
     adjustBalanceMutation.mutate({ userId: selectedUser, amount, type: balanceType, description: balanceDesc });
   };
 
+  const resetFilters = () => {
+    setSearch(''); setEmailFilter(''); setPhoneFilter(''); setNameFilter('');
+    setFilterRole('all'); setPage(1);
+  };
+
   // ── Stats ──
   const totalBalance = balances.reduce((s, b) => s + Number(b.balance), 0);
   const adminCount = roles.filter(r => r.role === 'admin').length;
   const resellerCount = roles.filter(r => r.role === 'reseller').length;
 
+  // Recently added (last 30 days)
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  const recentlyAdded = profiles.filter(p => new Date(p.created_at) > thirtyDaysAgo).length;
+
+  const startItem = (page - 1) * ITEMS_PER_PAGE + 1;
+  const endItem = Math.min(page * ITEMS_PER_PAGE, processedProfiles.length);
+
   return (
-    <div className="space-y-4">
-      <InfoCard
-        title="Gestão de Usuários"
-        color="blue"
-        lines={[
-          '👥 <strong>Base de clientes:</strong> Gerencie usuários, funções, saldo e pedidos.',
-          '🔍 <strong>Busca:</strong> Filtre por nome, email ou função.',
-          '💰 <strong>Saldo:</strong> Adicione ou remova créditos diretamente.',
-        ]}
-      />
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="font-heading text-2xl font-bold md:text-3xl">Gestão de Usuários</h1>
+          <p className="text-sm text-muted-foreground mt-1">Gerencie usuários e seus acessos</p>
+        </div>
+      </div>
 
-      {/* Stats row */}
+      {/* Stats cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="border-0 bg-card">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-blue-500/15 flex items-center justify-center">
-              <Users className="h-5 w-5 text-blue-400" />
+        <Card className="border-0 bg-card/80">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Users className="h-4 w-4" />
+                Total Usuários
+              </div>
+              <MoreVertical className="h-3.5 w-3.5 text-muted-foreground/50" />
             </div>
-            <div>
-              <p className="text-2xl font-bold">{profiles.length}</p>
-              <p className="text-xs text-muted-foreground">Total Usuários</p>
-            </div>
+            <p className="text-3xl font-bold">{profiles.length.toLocaleString('pt-BR')}</p>
+            <Users className="h-12 w-12 text-muted-foreground/10 absolute bottom-2 right-2" />
           </CardContent>
         </Card>
-        <Card className="border-0 bg-card">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-red-500/15 flex items-center justify-center">
-              <Shield className="h-5 w-5 text-red-400" />
+        <Card className="border-0 bg-card/80">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <UserCheck className="h-4 w-4" />
+                Com Funções
+              </div>
+              <MoreVertical className="h-3.5 w-3.5 text-muted-foreground/50" />
             </div>
-            <div>
-              <p className="text-2xl font-bold">{adminCount}</p>
-              <p className="text-xs text-muted-foreground">Admins</p>
-            </div>
+            <p className="text-3xl font-bold">{roles.length.toLocaleString('pt-BR')}</p>
           </CardContent>
         </Card>
-        <Card className="border-0 bg-card">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-amber-500/15 flex items-center justify-center">
-              <Crown className="h-5 w-5 text-amber-400" />
+        <Card className="border-0 bg-card/80">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <UserPlus className="h-4 w-4" />
+                Novos (30 dias)
+              </div>
+              <MoreVertical className="h-3.5 w-3.5 text-muted-foreground/50" />
             </div>
-            <div>
-              <p className="text-2xl font-bold">{resellerCount}</p>
-              <p className="text-xs text-muted-foreground">Revendedores</p>
-            </div>
+            <p className="text-3xl font-bold">{recentlyAdded}</p>
           </CardContent>
         </Card>
-        <Card className="border-0 bg-card">
-          <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-emerald-500/15 flex items-center justify-center">
-              <DollarSign className="h-5 w-5 text-emerald-400" />
+        <Card className="border-0 bg-card/80">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                <Clock className="h-4 w-4" />
+                Saldo Total
+              </div>
+              <MoreVertical className="h-3.5 w-3.5 text-muted-foreground/50" />
             </div>
-            <div>
-              <p className="text-2xl font-bold font-mono">R$ {totalBalance.toFixed(2)}</p>
-              <p className="text-xs text-muted-foreground">Saldo Total</p>
-            </div>
+            <p className="text-3xl font-bold font-mono">R$ {totalBalance.toFixed(0)}</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Buscar por nome ou email..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="pl-10 bg-muted/50 border-0" />
-        </div>
-        <Select value={filterRole} onValueChange={(v) => { setFilterRole(v); setPage(1); }}>
-          <SelectTrigger className="w-[160px] bg-muted/50 border-0">
-            <SelectValue placeholder="Filtrar função" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todas funções</SelectItem>
-            <SelectItem value="admin">Admin</SelectItem>
-            <SelectItem value="reseller">Revendedor</SelectItem>
-            <SelectItem value="user">Usuário</SelectItem>
-          </SelectContent>
-        </Select>
-        <div className="flex items-center gap-2 text-sm text-muted-foreground shrink-0">
-          <Users className="h-4 w-4" />
-          <span><strong className="text-foreground">{processedProfiles.length}</strong> encontrados</span>
-        </div>
-      </div>
+      {/* Search & Filters */}
+      <Card className="border-0 bg-card/80">
+        <CardContent className="p-4 space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <Label className="text-xs font-semibold mb-1.5 block">Buscar</Label>
+              <Input placeholder="Buscar usuários..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="bg-muted/50 border-border/50" />
+            </div>
+            <div>
+              <Label className="text-xs font-semibold mb-1.5 block">Email</Label>
+              <Input placeholder="Filtrar por email" value={emailFilter} onChange={(e) => { setEmailFilter(e.target.value); setPage(1); }} className="bg-muted/50 border-border/50" />
+            </div>
+            <div>
+              <Label className="text-xs font-semibold mb-1.5 block">Telefone</Label>
+              <Input placeholder="Filtrar por telefone" value={phoneFilter} onChange={(e) => { setPhoneFilter(e.target.value); setPage(1); }} className="bg-muted/50 border-border/50" />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <Label className="text-xs font-semibold mb-1.5 block">Nome</Label>
+              <Input placeholder="Buscar por nome" value={nameFilter} onChange={(e) => { setNameFilter(e.target.value); setPage(1); }} className="bg-muted/50 border-border/50" />
+            </div>
+            <div className="flex items-end gap-2">
+              <Select value={filterRole} onValueChange={(v) => { setFilterRole(v); setPage(1); }}>
+                <SelectTrigger className="bg-muted/50 border-border/50 flex-1">
+                  <SelectValue placeholder="Filtrar função" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas funções</SelectItem>
+                  <SelectItem value="admin">Admin</SelectItem>
+                  <SelectItem value="reseller">Revendedor</SelectItem>
+                  <SelectItem value="user">Usuário</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button variant="outline" size="sm" className="gap-1.5 shrink-0" onClick={() => setPage(1)}>
+                <Search className="h-3.5 w-3.5" /> Filtrar
+              </Button>
+              <Button variant="ghost" size="sm" className="gap-1.5 shrink-0 text-muted-foreground" onClick={resetFilters}>
+                <RotateCcw className="h-3.5 w-3.5" /> Limpar
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Table */}
       <Card className="border-0 shadow-sm">
         <CardContent className="p-0">
           {isLoading ? (
             <div className="p-4 space-y-3">
-              {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
+              {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}
             </div>
           ) : paginatedProfiles.length === 0 ? (
-            <p className="text-muted-foreground text-center py-12">Nenhum cliente encontrado.</p>
+            <p className="text-muted-foreground text-center py-12">Nenhum usuário encontrado.</p>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>
-                      <button onClick={() => handleSort('name')} className="flex items-center gap-1 hover:text-foreground transition-colors">
+                  <TableRow className="border-b border-border/30">
+                    <TableHead className="font-semibold text-foreground">
+                      <button onClick={() => handleSort('name')} className="flex items-center gap-1 hover:text-primary transition-colors">
                         Nome <ArrowUpDown className="h-3 w-3" />
                       </button>
                     </TableHead>
-                    <TableHead className="hidden md:table-cell">Email</TableHead>
-                    <TableHead>Função</TableHead>
-                    <TableHead className="hidden sm:table-cell">
-                      <button onClick={() => handleSort('balance')} className="flex items-center gap-1 hover:text-foreground transition-colors">
-                        Saldo <ArrowUpDown className="h-3 w-3" />
+                    <TableHead className="hidden md:table-cell font-semibold text-foreground">Email</TableHead>
+                    <TableHead className="hidden lg:table-cell font-semibold text-foreground">Telefone</TableHead>
+                    <TableHead className="hidden sm:table-cell font-semibold text-foreground">
+                      <button onClick={() => handleSort('date')} className="flex items-center gap-1 hover:text-primary transition-colors">
+                        Data Cadastro <ArrowUpDown className="h-3 w-3" />
                       </button>
                     </TableHead>
-                    <TableHead className="hidden sm:table-cell">
-                      <button onClick={() => handleSort('orders')} className="flex items-center gap-1 hover:text-foreground transition-colors">
-                        Pedidos <ArrowUpDown className="h-3 w-3" />
-                      </button>
-                    </TableHead>
-                    <TableHead className="hidden lg:table-cell">
-                      <button onClick={() => handleSort('date')} className="flex items-center gap-1 hover:text-foreground transition-colors">
-                        Cadastro <ArrowUpDown className="h-3 w-3" />
-                      </button>
-                    </TableHead>
-                    <TableHead className="w-[60px]">Ações</TableHead>
+                    <TableHead className="font-semibold text-foreground text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {paginatedProfiles.map((profile) => {
                     const userRoles = getRoles(profile.user_id);
-                    const count = (orderCounts as Record<string, number>)[profile.user_id] || 0;
-                    const balance = getBalance(profile.user_id);
                     const primaryRole = userRoles[0] || 'user';
                     const roleConfig = roleBadgeMap[primaryRole] || roleBadgeMap.user;
                     return (
-                      <TableRow key={profile.id} className="hover:bg-muted/30 cursor-pointer" onClick={() => setSelectedUser(profile.user_id)}>
+                      <TableRow key={profile.id} className="hover:bg-muted/20 border-b border-border/20">
                         <TableCell>
                           <div className="flex items-center gap-3">
-                            <Avatar className="h-8 w-8 shrink-0">
-                              <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">
-                                {(profile.display_name || 'U').slice(0, 2).toUpperCase()}
+                            <Avatar className="h-9 w-9 shrink-0">
+                              <AvatarFallback className="bg-muted text-muted-foreground text-xs font-bold">
+                                {(profile.display_name || 'U').slice(0, 1).toUpperCase()}
                               </AvatarFallback>
                             </Avatar>
                             <div className="min-w-0">
-                              <p className="font-medium text-sm truncate flex items-center gap-1">
+                              <p className="font-semibold text-sm truncate flex items-center gap-1.5">
                                 {profile.display_name || '—'}
                                 <VerificationBadge badge={(profile as any).badge as BadgeType} size="sm" />
                               </p>
-                              <p className="text-xs text-muted-foreground truncate md:hidden">{profile.email || '—'}</p>
+                              <Badge variant={roleConfig.variant} className="text-[10px] mt-0.5 px-1.5 py-0">
+                                {roleConfig.label}
+                              </Badge>
                             </div>
                           </div>
                         </TableCell>
-                        <TableCell className="text-sm hidden md:table-cell">{profile.email || '—'}</TableCell>
-                        <TableCell>
-                          <Badge variant={roleConfig.variant} className="text-xs">{roleConfig.label}</Badge>
+                        <TableCell className="text-sm text-muted-foreground hidden md:table-cell">
+                          {profile.email || '—'}
                         </TableCell>
-                        <TableCell className="hidden sm:table-cell">
-                          <span className="text-sm font-mono text-emerald-400">R$ {Number(balance).toFixed(2)}</span>
+                        <TableCell className="text-sm text-muted-foreground hidden lg:table-cell">
+                          {(profile as any).phone || '—'}
                         </TableCell>
-                        <TableCell className="hidden sm:table-cell">
-                          <Badge variant="outline" className="text-xs">{count}</Badge>
-                        </TableCell>
-                        <TableCell className="text-muted-foreground text-xs hidden lg:table-cell whitespace-nowrap">
+                        <TableCell className="text-sm text-muted-foreground hidden sm:table-cell whitespace-nowrap">
                           {formatDateBR(profile.created_at)}
                         </TableCell>
-                        <TableCell>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={(e) => { e.stopPropagation(); setSelectedUser(profile.user_id); }}>
-                            <Eye className="h-4 w-4" />
-                          </Button>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
+                              onClick={() => setSelectedUser(profile.user_id)}
+                            >
+                              <Eye className="h-3.5 w-3.5" /> View
+                            </Button>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="h-7 w-7">
+                                  <MoreVertical className="h-4 w-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => setSelectedUser(profile.user_id)}>
+                                  <Pencil className="h-4 w-4 mr-2" /> Editar
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => setSelectedUser(profile.user_id)}>
+                                  <UserCog className="h-4 w-4 mr-2" /> Atribuir Funções
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
                         </TableCell>
                       </TableRow>
                     );
@@ -390,17 +457,31 @@ export const AdminCustomers = () => {
           )}
 
           {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="flex items-center justify-between px-4 py-3 border-t border-border/50">
+          {totalPages > 0 && (
+            <div className="flex items-center justify-between px-4 py-3 border-t border-border/30">
               <p className="text-xs text-muted-foreground">
-                Página {page} de {totalPages}
+                Mostrando {startItem} a {endItem} de {processedProfiles.length} resultados
               </p>
-              <div className="flex gap-1">
-                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
-                  <ChevronLeft className="h-4 w-4" />
+              <div className="flex items-center gap-1">
+                <Button variant="ghost" size="sm" className="text-xs" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
+                  Previous
                 </Button>
-                <Button variant="outline" size="icon" className="h-8 w-8" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>
-                  <ChevronRight className="h-4 w-4" />
+                {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                  const pageNum = i + 1;
+                  return (
+                    <Button
+                      key={pageNum}
+                      variant={page === pageNum ? 'default' : 'ghost'}
+                      size="sm"
+                      className={`h-8 w-8 text-xs ${page === pageNum ? 'bg-primary text-primary-foreground' : ''}`}
+                      onClick={() => setPage(pageNum)}
+                    >
+                      {pageNum}
+                    </Button>
+                  );
+                })}
+                <Button variant="ghost" size="sm" className="text-xs" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>
+                  Next
                 </Button>
               </div>
             </div>
@@ -413,13 +494,16 @@ export const AdminCustomers = () => {
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3">
-              <Avatar className="h-10 w-10">
-                <AvatarFallback className="bg-primary/10 text-primary font-bold">
-                  {(selectedProfile?.display_name || 'U').slice(0, 2).toUpperCase()}
+              <Avatar className="h-12 w-12">
+                <AvatarFallback className="bg-muted text-muted-foreground text-lg font-bold">
+                  {(selectedProfile?.display_name || 'U').slice(0, 1).toUpperCase()}
                 </AvatarFallback>
               </Avatar>
               <div>
-                <p className="text-lg flex items-center gap-1.5">{selectedProfile?.display_name || 'Usuário'} <VerificationBadge badge={(selectedProfile as any)?.badge as BadgeType} size="md" /></p>
+                <p className="text-lg flex items-center gap-1.5">
+                  {selectedProfile?.display_name || 'Usuário'}
+                  <VerificationBadge badge={(selectedProfile as any)?.badge as BadgeType} size="md" />
+                </p>
                 <p className="text-sm text-muted-foreground font-normal">{selectedProfile?.email}</p>
               </div>
             </DialogTitle>
@@ -447,6 +531,20 @@ export const AdminCustomers = () => {
                     <p className="text-sm bg-muted/50 rounded-lg px-3 py-2">{selectedProfile.email}</p>
                   </div>
                   <div className="space-y-1">
+                    <Label className="text-xs text-muted-foreground flex items-center gap-1"><Phone className="h-3 w-3" /> Telefone</Label>
+                    <Input
+                      defaultValue={(selectedProfile as any).phone || ''}
+                      placeholder="Adicionar telefone"
+                      className="bg-muted/50 border-0"
+                      onBlur={(e) => {
+                        const val = e.target.value;
+                        if (val !== ((selectedProfile as any).phone || '')) {
+                          updateProfileMutation.mutate({ userId: selectedProfile.user_id, data: { phone: val || null } });
+                        }
+                      }}
+                    />
+                  </div>
+                  <div className="space-y-1">
                     <Label className="text-xs text-muted-foreground flex items-center gap-1"><Calendar className="h-3 w-3" /> Cadastro</Label>
                     <p className="text-sm bg-muted/50 rounded-lg px-3 py-2">{formatDateBR(selectedProfile.created_at)}</p>
                   </div>
@@ -457,15 +555,6 @@ export const AdminCustomers = () => {
                   <div className="space-y-1">
                     <Label className="text-xs text-muted-foreground flex items-center gap-1"><Package className="h-3 w-3" /> Total Pedidos</Label>
                     <p className="text-sm bg-muted/50 rounded-lg px-3 py-2">{(orderCounts as any)[selectedUser!] || 0}</p>
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-xs text-muted-foreground flex items-center gap-1"><UserCog className="h-3 w-3" /> Função</Label>
-                    <div className="flex gap-1 bg-muted/50 rounded-lg px-3 py-2">
-                      {selectedRoles.map(r => {
-                        const cfg = roleBadgeMap[r] || roleBadgeMap.user;
-                        return <Badge key={r} variant={cfg.variant} className="text-xs">{cfg.label}</Badge>;
-                      })}
-                    </div>
                   </div>
                 </div>
               </TabsContent>
@@ -493,7 +582,6 @@ export const AdminCustomers = () => {
                         )}
                       </div>
                     </div>
-
                     <div className="space-y-2">
                       <Label className="text-xs">Escolher selo</Label>
                       <div className="grid grid-cols-2 gap-2">
@@ -572,7 +660,6 @@ export const AdminCustomers = () => {
                   </CardContent>
                 </Card>
 
-                {/* Transaction history */}
                 <Card className="border border-border/50">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-sm">Últimas Movimentações</CardTitle>
@@ -650,7 +737,7 @@ export const AdminCustomers = () => {
                   <CardHeader className="pb-3">
                     <CardTitle className="text-sm flex items-center gap-2">
                       <UserCog className="h-4 w-4 text-purple-400" />
-                      Alterar Função
+                      Atribuir Funções
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
@@ -663,7 +750,6 @@ export const AdminCustomers = () => {
                         })}
                       </div>
                     </div>
-
                     <div className="space-y-2">
                       <Label className="text-xs">Nova função</Label>
                       <div className="grid grid-cols-3 gap-2">
