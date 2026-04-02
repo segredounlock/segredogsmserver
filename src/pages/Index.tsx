@@ -535,32 +535,59 @@ const LandingPage = () => {
       <section className="relative overflow-hidden">
         <div className="relative">
           {heroSlides.map((slide, i) => (
-            <div
+            <motion.div
               key={i}
-              className={`${i === heroSlide ? 'block' : 'hidden'} bg-gradient-to-r ${slide.gradient} transition-all duration-700`}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: i === heroSlide ? 1 : 0 }}
+              transition={{ duration: 0.7 }}
+              className={`${i === heroSlide ? 'block' : 'hidden'} bg-gradient-to-r ${slide.gradient}`}
             >
               <div className="container py-14 md:py-20">
                 <div className="max-w-2xl">
-                  <h1 className="font-heading text-3xl md:text-5xl font-bold text-white leading-tight">
+                  <motion.h1
+                    key={`title-${heroSlide}`}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.1 }}
+                    className="font-heading text-3xl md:text-5xl font-bold text-white leading-tight"
+                  >
                     {slide.title}
-                  </h1>
-                  <p className="mt-2 text-lg md:text-xl text-white/80 font-medium">
+                  </motion.h1>
+                  <motion.p
+                    key={`sub-${heroSlide}`}
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.2 }}
+                    className="mt-2 text-lg md:text-xl text-white/80 font-medium"
+                  >
                     {slide.subtitle}
-                  </p>
-                  <p className="mt-3 text-sm text-white/60 max-w-lg">
+                  </motion.p>
+                  <motion.p
+                    key={`desc-${heroSlide}`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.3 }}
+                    className="mt-3 text-sm text-white/60 max-w-lg"
+                  >
                     {slide.desc}
-                  </p>
-                  <div className="mt-6 flex gap-3">
+                  </motion.p>
+                  <motion.div
+                    key={`cta-${heroSlide}`}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: 0.4 }}
+                    className="mt-6 flex gap-3"
+                  >
                     <Button size="lg" className="bg-success hover:bg-success/90 text-white font-semibold px-6" asChild>
                       <Link to="/services">{t('landing.hero.cta')}</Link>
                     </Button>
                     <Button size="lg" variant="outline" className="border-white/30 text-white hover:bg-white/10 px-6" asChild>
                       <Link to="/login">{t('nav.login')}</Link>
                     </Button>
-                  </div>
+                  </motion.div>
                 </div>
               </div>
-            </div>
+            </motion.div>
           ))}
           {/* Carousel dots */}
           <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2">
