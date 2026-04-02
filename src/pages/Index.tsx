@@ -244,23 +244,52 @@ const Index = () => {
           ))}
         </div>
 
-        {/* Quick Actions 2x2 */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {/* Quick Actions 2x2 — 3D tilt cards */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4" style={{ perspective: '800px' }}>
           {[
-            { icon: Store, label: 'Loja', desc: 'Ver serviços', url: '/services', color: 'text-primary', bg: 'bg-primary/10' },
-            { icon: Wallet, label: 'Saldo', desc: 'Adicionar', url: '/balance', color: 'text-success', bg: 'bg-success/10' },
-            { icon: Clock, label: 'Pedidos', desc: 'Histórico', url: '/orders', color: 'text-warning', bg: 'bg-warning/10' },
-            { icon: Zap, label: 'Suporte', desc: 'Ajuda', url: '/support', color: 'text-cyan-400', bg: 'bg-cyan-400/10' },
+            { icon: Store, label: 'Loja', desc: 'Ver serviços', url: '/services', color: 'text-primary', bg: 'bg-primary/15', glow: 'hsl(var(--primary))' },
+            { icon: Wallet, label: 'Saldo', desc: 'Adicionar', url: '/balance', color: 'text-success', bg: 'bg-success/15', glow: 'hsl(var(--success))' },
+            { icon: Clock, label: 'Pedidos', desc: 'Histórico', url: '/orders', color: 'text-warning', bg: 'bg-warning/15', glow: 'hsl(142 71% 45%)' },
+            { icon: Zap, label: 'Suporte', desc: 'Ajuda', url: '/support', color: 'text-cyan-400', bg: 'bg-cyan-400/15', glow: 'hsl(188 80% 60%)' },
           ].map((item, i) => (
-            <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + i * 0.05 }} whileTap={{ scale: 0.97 }}>
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, rotateY: -30, z: -100 }}
+              animate={{ opacity: 1, rotateY: 0, z: 0 }}
+              transition={{ type: 'spring', stiffness: 120, damping: 14, delay: 0.3 + i * 0.1 }}
+              whileHover={{
+                rotateY: 8,
+                rotateX: -5,
+                scale: 1.05,
+                z: 30,
+                transition: { type: 'spring', stiffness: 300, damping: 15 },
+              }}
+              whileTap={{ scale: 0.95, rotateY: 0, rotateX: 0 }}
+              style={{ transformStyle: 'preserve-3d' }}
+            >
               <Link to={item.url}>
-                <Card className="border-0 shadow-card hover-scale cursor-pointer">
-                    <CardContent className="flex flex-col items-center gap-3 p-6">
-                     <div className={`h-16 w-16 rounded-2xl flex items-center justify-center ${item.bg}`}>
-                       <item.icon className={`h-8 w-8 ${item.color}`} />
-                     </div>
-                    <p className="text-sm font-heading font-bold">{item.label}</p>
-                    <p className="text-xs text-muted-foreground">{item.desc}</p>
+                <Card
+                  className="border-0 shadow-card cursor-pointer overflow-hidden relative group"
+                  style={{ transformStyle: 'preserve-3d' }}
+                >
+                  {/* Glow effect on hover */}
+                  <div
+                    className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-500 rounded-xl"
+                    style={{ background: `radial-gradient(circle at 50% 0%, ${item.glow}, transparent 70%)` }}
+                  />
+                  <CardContent className="flex flex-col items-center gap-3 p-6 relative z-10">
+                    <motion.div
+                      className={`h-16 w-16 rounded-2xl flex items-center justify-center ${item.bg}`}
+                      whileHover={{
+                        rotateZ: [0, -10, 10, -5, 0],
+                        transition: { duration: 0.5 },
+                      }}
+                      style={{ transformStyle: 'preserve-3d', transform: 'translateZ(20px)' }}
+                    >
+                      <item.icon className={`h-8 w-8 ${item.color}`} />
+                    </motion.div>
+                    <p className="text-sm font-heading font-bold" style={{ transform: 'translateZ(15px)' }}>{item.label}</p>
+                    <p className="text-xs text-muted-foreground" style={{ transform: 'translateZ(10px)' }}>{item.desc}</p>
                   </CardContent>
                 </Card>
               </Link>
