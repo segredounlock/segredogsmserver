@@ -192,6 +192,54 @@
   }
 }
 
+/* ───── Glass Card ───── */
+.glass-card {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid hsl(var(--primary) / 0.08);
+  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.glass-card:hover {
+  border-color: hsl(var(--primary) / 0.15);
+  box-shadow: 0 4px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 24px hsl(var(--primary) / 0.04);
+}
+
+/* ───── RGB Border ───── */
+@keyframes rgb-border {
+  0%   { border-color: hsl(0, 70%, 60%); }
+  16%  { border-color: hsl(60, 70%, 55%); }
+  33%  { border-color: hsl(120, 70%, 50%); }
+  50%  { border-color: hsl(180, 70%, 55%); }
+  66%  { border-color: hsl(240, 70%, 60%); }
+  83%  { border-color: hsl(300, 70%, 60%); }
+  100% { border-color: hsl(360, 70%, 60%); }
+}
+.rgb-border {
+  border: 1.5px solid transparent;
+  animation: rgb-border 6s linear infinite;
+}
+
+/* ───── Nav Item Active ───── */
+.nav-item-active {
+  position: relative;
+  background: hsl(var(--primary) / 0.1);
+  border: 1px solid hsl(var(--primary) / 0.25);
+  color: hsl(var(--primary));
+}
+.nav-item-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: hsl(var(--primary));
+  box-shadow: 0 0 8px hsl(var(--primary) / 0.4);
+}
+
 /* ───── Text Effects ───── */
 
 /* Diamond Shimmer */
