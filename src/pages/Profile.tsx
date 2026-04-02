@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { ReauthDialog } from '@/components/ReauthDialog';
 import { Layout } from '@/components/Layout';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/i18n/LanguageContext';
