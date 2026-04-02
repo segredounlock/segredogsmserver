@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { useConversation } from '@elevenlabs/react';
+import { ConversationProvider, useConversation } from '@elevenlabs/react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -11,14 +11,15 @@ import { VoiceTranscript } from '@/components/voice/VoiceTranscript';
 
 type SessionStatus = 'idle' | 'connecting' | 'connected' | 'error';
 
-export function VoiceAssistant() {
+const ELEVENLABS_AGENT_ID = 'agent_2401kn6n8rw4fvzr0xph0scaxskv';
+
+function VoiceAssistantContent() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [sessionStatus, setSessionStatus] = useState<SessionStatus>('idle');
   const [userTranscript, setUserTranscript] = useState('');
   const [agentText, setAgentText] = useState('');
-  const [isMuted, setIsMuted] = useState(false);
   const hasRequestedMic = useRef(false);
 
   const conversation = useConversation({
@@ -30,6 +31,7 @@ export function VoiceAssistant() {
       console.log('🔴 ElevenLabs Agent disconnected');
       setSessionStatus('idle');
       setUserTranscript('');
+      setAgentText('');
     },
     onMessage: (message: any) => {
       if (message.type === 'user_transcript') {
@@ -51,44 +53,43 @@ export function VoiceAssistant() {
 
   const startSession = useCallback(async () => {
     if (sessionStatus === 'connecting' || sessionStatus === 'connected') return;
+
     setSessionStatus('connecting');
     setAgentText('');
     setUserTranscript('');
 
     try {
-      // Request mic permission
       await navigator.mediaDevices.getUserMedia({ audio: true });
       hasRequestedMic.current = true;
 
-      // Try secure token first, fallback to public agent ID
-      let sessionOpts: any;
+      let sessionOpts: { conversationToken: string; connectionType: 'webrtc' } | { agentId: string; connectionType: 'webrtc' } | undefined;
+
       try {
         const { data: { session: authSession } } = await supabase.auth.getSession();
-        const response = await fetch(
-          `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/voice-session-token`,
-          {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Authorization: `Bearer ${authSession?.access_token || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-              apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-            },
-          }
-        );
+        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/voice-session-token`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${authSession?.access_token || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          },
+        });
+
         if (response.ok) {
           const { token } = await response.json();
           if (token) {
-            sessionOpts = { conversationToken: token, connectionType: 'webrtc' as const };
+            sessionOpts = { conversationToken: token, connectionType: 'webrtc' };
           }
         }
-      } catch { /* fallback below */ }
-
-      // Fallback: use public agent ID directly
-      if (!sessionOpts) {
-        sessionOpts = { agentId: 'agent_2401kn6n8rw4fvzr0xph0scaxskv', connectionType: 'webrtc' as const };
+      } catch {
+        // fallback below
       }
 
-      await conversation.startSession(sessionOpts);
+      if (!sessionOpts) {
+        sessionOpts = { agentId: ELEVENLABS_AGENT_ID, connectionType: 'webrtc' };
+      }
+
+      conversation.startSession(sessionOpts);
     } catch (err: any) {
       console.error('Start session error:', err);
       setSessionStatus('error');
@@ -99,30 +100,31 @@ export function VoiceAssistant() {
     }
   }, [conversation, sessionStatus, toast]);
 
-  const endSession = useCallback(async () => {
+  const endSession = useCallback(() => {
     try {
-      await conversation.endSession();
-    } catch { /* ignore */ }
+      conversation.endSession();
+    } catch {
+      // ignore
+    }
     setSessionStatus('idle');
     setUserTranscript('');
+    setAgentText('');
   }, [conversation]);
 
   const toggleMute = useCallback(() => {
-    setIsMuted(prev => !prev);
-    // The SDK handles muting internally through the WebRTC track
-  }, []);
+    conversation.setMuted(!conversation.isMuted);
+  }, [conversation]);
 
-  // Cleanup on unmount
   useEffect(() => {
     return () => {
       try {
         conversation.endSession();
       } catch {
+        // ignore
       }
     };
-  }, []);
+  }, [conversation]);
 
-  // Close panel → end session
   const handleClose = useCallback(() => {
     endSession();
     setOpen(false);
@@ -144,12 +146,14 @@ export function VoiceAssistant() {
 
   return (
     <>
-      {/* Floating button */}
       <AnimatePresence>
         {!open && (
           <motion.button
-            initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
-            whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            exit={{ scale: 0 }}
+            whileHover={{ scale: 1.1 }}
+            whileTap={{ scale: 0.9 }}
             onClick={() => setOpen(true)}
             className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 h-14 w-14 rounded-full
               bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-lg shadow-violet-500/30
@@ -161,7 +165,6 @@ export function VoiceAssistant() {
         )}
       </AnimatePresence>
 
-      {/* Voice panel */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -174,7 +177,6 @@ export function VoiceAssistant() {
               rounded-2xl border border-border/50 bg-card/95 backdrop-blur-xl
               shadow-2xl shadow-black/20 flex flex-col overflow-hidden"
           >
-            {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-border/50
               bg-gradient-to-r from-violet-600/10 to-blue-600/10">
               <div className="flex items-center gap-2">
@@ -191,9 +193,7 @@ export function VoiceAssistant() {
               </Button>
             </div>
 
-            {/* Body */}
             <div className="flex-1 flex flex-col items-center justify-center px-6 py-4 gap-6">
-              {/* Waveform / Visual */}
               <VoiceWaveform
                 isConnected={isConnected}
                 isSpeaking={speaking}
@@ -201,7 +201,6 @@ export function VoiceAssistant() {
                 conversation={conversation}
               />
 
-              {/* Transcript area */}
               <VoiceTranscript
                 userTranscript={userTranscript}
                 agentText={agentText}
@@ -209,7 +208,6 @@ export function VoiceAssistant() {
                 isConnected={isConnected}
               />
 
-              {/* Idle state */}
               {!isConnected && !isConnecting && (
                 <div className="text-center space-y-2">
                   <p className="text-sm font-medium">Olá! Eu sou a Luna 👋</p>
@@ -220,7 +218,6 @@ export function VoiceAssistant() {
               )}
             </div>
 
-            {/* Controls */}
             <div className="p-4 border-t border-border/50 bg-card/80 flex items-center justify-center gap-4">
               {!isConnected && !isConnecting ? (
                 <Button
@@ -242,7 +239,7 @@ export function VoiceAssistant() {
                     className="h-10 w-10 rounded-full"
                     onClick={toggleMute}
                   >
-                    {isMuted ? <MicOff className="h-4 w-4 text-red-400" /> : <Mic className="h-4 w-4 text-violet-400" />}
+                    {conversation.isMuted ? <MicOff className="h-4 w-4 text-red-400" /> : <Mic className="h-4 w-4 text-violet-400" />}
                   </Button>
                   <Button
                     onClick={endSession}
@@ -259,5 +256,13 @@ export function VoiceAssistant() {
         )}
       </AnimatePresence>
     </>
+  );
+}
+
+export function VoiceAssistant() {
+  return (
+    <ConversationProvider>
+      <VoiceAssistantContent />
+    </ConversationProvider>
   );
 }
