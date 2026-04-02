@@ -37,6 +37,7 @@ export function AIAssistant() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const handleSendRef = useRef<(text?: string) => void>();
   const speakRef = useRef<(text: string) => void>();
+  const startListeningRef = useRef<() => void>();
   const hasGreetedRef = useRef(false);
 
   const isSpeaking = voiceStatus === 'speaking' || voiceStatus === 'fallback';
@@ -56,6 +57,12 @@ export function AIAssistant() {
         setMessages([{ role: 'assistant', content: greeting }]);
         speakRef.current?.(greeting);
       }, 500);
+    }
+    // Auto-start listening when opened via the floating button
+    if (open && !listening && !loading) {
+      setTimeout(() => {
+        startListeningRef.current?.();
+      }, 800);
     }
   }, [open]);
 
@@ -290,6 +297,7 @@ export function AIAssistant() {
 
   handleSendRef.current = handleSend;
   speakRef.current = speak;
+  startListeningRef.current = startListening;
 
   const clearChat = () => { setMessages([]); stopAudio(); };
 
