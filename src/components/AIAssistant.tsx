@@ -346,7 +346,6 @@ export function AIAssistant() {
 
   const statusLabel = (() => {
     if (voiceStatus === 'speaking') return '🔊 Falando...';
-    if (voiceStatus === 'fallback') return '🔊 Falando (navegador)';
     if (voiceStatus === 'generating') return '🎙️ Gerando áudio...';
     if (loading) return '⏳ Pensando...';
     if (listening) return '🎤 Ouvindo...';
