@@ -23,6 +23,7 @@ type VoiceStatus = 'idle' | 'thinking' | 'generating' | 'speaking' | 'fallback';
 export function AIAssistant() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
