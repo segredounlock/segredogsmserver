@@ -261,6 +261,22 @@ export const AdminBanners = () => {
                         />
                       </div>
 
+                      {/* Accent Color */}
+                      <div className="space-y-2">
+                        <Label className="text-xs font-semibold">🎨 Cor do Banner</Label>
+                        <div className="flex gap-2">
+                          {colorOptions.map(c => (
+                            <button
+                              key={c.value}
+                              onClick={() => update(banner.id, 'accent_color', c.value)}
+                              className={`h-8 w-8 rounded-full transition-all ${c.bg} ${
+                                banner.accent_color === c.value ? 'ring-2 ring-white/50 scale-110' : 'opacity-60 hover:opacity-80'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
                       {/* On/Off + Delete */}
                       <div className="flex items-center justify-between pt-2 border-t border-border/30">
                         <div className="flex items-center gap-2">
