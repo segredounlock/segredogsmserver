@@ -7,7 +7,7 @@ import {
   LayoutDashboard, Package, Smartphone, Users, BarChart3, Settings, LogOut, Key,
   ShoppingCart, MessageSquare, HelpCircle, Wallet, Shield, Activity, Globe, Megaphone,
   CreditCard, Bell, Bot, AppWindow, Store, Ticket, FileText, Crown, User, PieChart,
-  Moon, ChevronLeft, ChevronRight,
+  Moon, ChevronLeft, ChevronRight, Clock,
 } from 'lucide-react';
 import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { FloatingMenuIcon } from '@/components/FloatingMenuIcon';
