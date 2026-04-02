@@ -10,7 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Search, Smartphone, FileText, Server, Wifi, Wrench, Loader2, AlertTriangle, ChevronDown, ChevronRight, Tag } from 'lucide-react';
+import { Search, Smartphone, Server, Upload, Loader2, AlertTriangle, ChevronDown, ChevronRight, Tag } from 'lucide-react';
 import { InfoCard } from '@/components/ui/info-card';
 import { CategoryCarousel } from '@/components/CategoryCarousel';
 import { useQuery } from '@tanstack/react-query';
