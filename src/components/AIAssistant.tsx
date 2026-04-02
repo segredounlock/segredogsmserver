@@ -1,9 +1,8 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useLanguage } from '@/i18n/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bot, X, Mic, MicOff, Send, Volume2, VolumeX, Loader2, Trash2 } from 'lucide-react';
+import { Bot, X, Mic, MicOff, Send, Volume2, VolumeX, Loader2, Trash2, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -14,7 +13,6 @@ interface Message {
   content: string;
 }
 
-// Web Speech API types
 interface SpeechRecognitionEvent extends Event {
   results: SpeechRecognitionResultList;
 }
@@ -29,16 +27,24 @@ export function AIAssistant() {
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [ttsEnabled, setTtsEnabled] = useState(true);
+  const [ttsLoading, setTtsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const currentAudioUrlRef = useRef<string | null>(null);
 
-  // Scroll to bottom on new messages
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Initialize speech recognition
+  // Cleanup audio on unmount
+  useEffect(() => {
+    return () => {
+      stopAudio();
+    };
+  }, []);
+
   const startListening = useCallback(() => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -55,17 +61,11 @@ export function AIAssistant() {
       const transcript = event.results[0][0].transcript;
       setInput(transcript);
       setListening(false);
-      // Auto-send voice input
       handleSend(transcript);
     };
 
-    recognition.onerror = () => {
-      setListening(false);
-    };
-
-    recognition.onend = () => {
-      setListening(false);
-    };
+    recognition.onerror = () => setListening(false);
+    recognition.onend = () => setListening(false);
 
     recognitionRef.current = recognition;
     recognition.start();
@@ -77,41 +77,110 @@ export function AIAssistant() {
     setListening(false);
   }, []);
 
-  // TTS - warm up voices on first open
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  // Stop current audio playback
+  const stopAudio = useCallback(() => {
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
+    if (currentAudioUrlRef.current) {
+      URL.revokeObjectURL(currentAudioUrlRef.current);
+      currentAudioUrlRef.current = null;
+    }
+    setSpeaking(false);
+    setTtsLoading(false);
+  }, []);
 
-  useEffect(() => {
-    if (!open || !window.speechSynthesis) return;
-    const loadVoices = () => {
-      const v = window.speechSynthesis.getVoices();
-      if (v.length) setVoices(v);
-    };
-    loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-    // Warm up with empty utterance (unlocks audio on some browsers)
-    const warmup = new SpeechSynthesisUtterance('');
-    warmup.volume = 0;
-    window.speechSynthesis.speak(warmup);
-    return () => { window.speechSynthesis.onvoiceschanged = null; };
-  }, [open]);
+  // ElevenLabs TTS
+  const speak = useCallback(async (text: string) => {
+    if (!ttsEnabled) return;
 
-  const speak = useCallback((text: string) => {
-    if (!ttsEnabled || !window.speechSynthesis) return;
+    // Stop any current audio
+    stopAudio();
+
+    // Clean markdown formatting for speech
+    const cleanText = text
+      .replace(/[#*_`\[\]()]/g, '')
+      .replace(/\n{2,}/g, '. ')
+      .replace(/\n/g, ', ')
+      .trim();
+
+    if (!cleanText) return;
+
+    setTtsLoading(true);
+
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+
+      const response = await fetch(
+        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/elevenlabs-tts`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session?.access_token || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+            apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+          },
+          body: JSON.stringify({ text: cleanText }),
+        }
+      );
+
+      if (!response.ok) {
+        console.warn('ElevenLabs TTS failed, falling back to browser TTS');
+        fallbackSpeak(cleanText);
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!data.audioContent) {
+        fallbackSpeak(cleanText);
+        return;
+      }
+
+      // Play using data URI — browser natively decodes base64
+      const audioUrl = `data:audio/mpeg;base64,${data.audioContent}`;
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
+
+      audio.onplay = () => {
+        setTtsLoading(false);
+        setSpeaking(true);
+      };
+      audio.onended = () => {
+        setSpeaking(false);
+        audioRef.current = null;
+      };
+      audio.onerror = () => {
+        console.warn('Audio playback error, falling back to browser TTS');
+        setSpeaking(false);
+        setTtsLoading(false);
+        fallbackSpeak(cleanText);
+      };
+
+      await audio.play();
+    } catch (e) {
+      console.warn('ElevenLabs TTS error:', e);
+      setTtsLoading(false);
+      fallbackSpeak(cleanText);
+    }
+  }, [ttsEnabled, stopAudio]);
+
+  // Browser fallback TTS
+  const fallbackSpeak = useCallback((text: string) => {
+    if (!window.speechSynthesis) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'pt-BR';
     utterance.rate = 1.05;
-    // Try to find a PT-BR voice
-    const ptVoice = voices.find(v => v.lang.startsWith('pt')) || null;
+    const ptVoice = window.speechSynthesis.getVoices().find(v => v.lang.startsWith('pt'));
     if (ptVoice) utterance.voice = ptVoice;
     utterance.onstart = () => setSpeaking(true);
     utterance.onend = () => setSpeaking(false);
-    utterance.onerror = (e) => {
-      console.warn('TTS error:', e);
-      setSpeaking(false);
-    };
+    utterance.onerror = () => setSpeaking(false);
     window.speechSynthesis.speak(utterance);
-  }, [ttsEnabled, voices]);
+  }, []);
 
   const handleSend = async (overrideText?: string) => {
     const text = overrideText || input.trim();
@@ -149,8 +218,8 @@ export function AIAssistant() {
       const assistantMsg: Message = { role: 'assistant', content: data.reply };
       setMessages((prev) => [...prev, assistantMsg]);
 
-      // Speak response
-      speak(data.reply.replace(/[#*_`\[\]]/g, ''));
+      // Speak with ElevenLabs
+      speak(data.reply);
     } catch (e: any) {
       toast({ title: e.message || 'Erro ao conectar com a assistente', variant: 'destructive' });
     } finally {
@@ -160,7 +229,7 @@ export function AIAssistant() {
 
   const clearChat = () => {
     setMessages([]);
-    window.speechSynthesis?.cancel();
+    stopAudio();
   };
 
   if (!user) return null;
@@ -182,7 +251,6 @@ export function AIAssistant() {
               flex items-center justify-center hover:shadow-violet-500/50 transition-shadow"
           >
             <Bot className="h-6 w-6" />
-            {/* Pulse animation */}
             <span className="absolute inset-0 rounded-full bg-violet-500/30 animate-ping" />
           </motion.button>
         )}
@@ -205,24 +273,34 @@ export function AIAssistant() {
             <div className="flex items-center justify-between px-4 py-3 border-b border-border/50
               bg-gradient-to-r from-violet-600/10 to-blue-600/10">
               <div className="flex items-center gap-2">
-                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-violet-600 to-blue-600 flex items-center justify-center">
-                  <Bot className="h-4 w-4 text-white" />
+                <div className="relative">
+                  <div className="h-8 w-8 rounded-full bg-gradient-to-br from-violet-600 to-blue-600 flex items-center justify-center">
+                    <Bot className="h-4 w-4 text-white" />
+                  </div>
+                  {speaking && (
+                    <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-green-500 border-2 border-card animate-pulse" />
+                  )}
                 </div>
                 <div>
                   <h3 className="text-sm font-bold">Luna</h3>
                   <p className="text-[10px] text-muted-foreground">
-                    {speaking ? '🔊 Falando...' : loading ? '⏳ Pensando...' : '🟢 Online'}
+                    {speaking ? '🔊 Falando...' : ttsLoading ? '🎙️ Preparando áudio...' : loading ? '⏳ Pensando...' : '🟢 Online'}
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-1">
+                {speaking && (
+                  <Button variant="ghost" size="icon" className="h-7 w-7 text-red-400 hover:text-red-300" onClick={stopAudio}>
+                    <Square className="h-3 w-3 fill-current" />
+                  </Button>
+                )}
                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setTtsEnabled(!ttsEnabled)}>
-                  {ttsEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+                  {ttsEnabled ? <Volume2 className="h-3.5 w-3.5 text-violet-400" /> : <VolumeX className="h-3.5 w-3.5" />}
                 </Button>
                 <Button variant="ghost" size="icon" className="h-7 w-7" onClick={clearChat}>
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
-                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setOpen(false); window.speechSynthesis?.cancel(); }}>
+                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setOpen(false); stopAudio(); }}>
                   <X className="h-3.5 w-3.5" />
                 </Button>
               </div>
@@ -238,7 +316,7 @@ export function AIAssistant() {
                   <div>
                     <p className="font-semibold text-sm">Olá! Eu sou a Luna 👋</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Sua assistente IA. Pergunte sobre pedidos, saldo, serviços ou crie tarefas!
+                      Sua assistente IA com voz premium. Pergunte sobre pedidos, saldo, serviços ou crie tarefas!
                     </p>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
