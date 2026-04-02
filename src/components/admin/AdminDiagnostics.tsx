@@ -6,6 +6,7 @@ import { Separator } from '@/components/ui/separator';
 import { Activity, CheckCircle, XCircle, Loader2, RefreshCw, Clock, Server, Wifi, Copy } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
+import { useQuery } from '@tanstack/react-query';
 
 interface TestResult {
   label: string;
@@ -22,6 +23,20 @@ export const AdminDiagnostics = () => {
   const { toast } = useToast();
   const [results, setResults] = useState<TestResult[]>([]);
   const [running, setRunning] = useState(false);
+
+  // Fetch active connection to use in tests
+  const { data: activeConnection } = useQuery({
+    queryKey: ['active_connection_diag'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('api_connections')
+        .select('id, name')
+        .eq('is_active', true)
+        .limit(1)
+        .maybeSingle();
+      return data;
+    },
+  });
 
   const addResult = (r: TestResult) => setResults(prev => [...prev, r]);
 
@@ -96,8 +111,20 @@ export const AdminDiagnostics = () => {
     const t2Start = performance.now();
     addResult({ label: 'Backend PHP via dhrufusion-sync (test)', status: 'pending', message: 'Testando...' });
     try {
+      if (!activeConnection?.id) {
+        const elapsed = Math.round(performance.now() - t2Start);
+        setResults(prev => prev.map((r, i) => i === prev.length - 1 ? {
+          ...r,
+          status: 'error' as const,
+          elapsed,
+          message: 'Nenhuma conexão API ativa encontrada. Configure uma em API & Conexões.',
+        } : r));
+        setRunning(false);
+        return;
+      }
+
       const { data, error } = await supabase.functions.invoke('dhrufusion-sync', {
-        body: { action: 'test' },
+        body: { action: 'test', connectionId: activeConnection.id },
       });
       const elapsed = Math.round(performance.now() - t2Start);
 
