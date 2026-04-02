@@ -672,9 +672,14 @@ const LandingPage = () => {
                     {uniqueGroups.map(([clean, original], i) => {
                       const [bg1, bg2] = getAvatarColor(original);
                       return (
-                        <button
+                        <motion.button
                           key={i}
                           onClick={() => navigate('/login')}
+                          initial={{ opacity: 0, scale: 0.9 }}
+                          whileInView={{ opacity: 1, scale: 1 }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.3, delay: i * 0.04 }}
+                          whileHover={{ scale: 1.05 }}
                           className="flex flex-col items-center gap-2 p-4 bg-card rounded-xl border border-border/40 hover:shadow-md hover:border-primary/30 transition-all group"
                         >
                           <div
@@ -686,7 +691,7 @@ const LandingPage = () => {
                           <p className="text-xs font-medium text-center line-clamp-2 group-hover:text-primary transition-colors">
                             {clean}
                           </p>
-                        </button>
+                        </motion.button>
                       );
                     })}
                   </div>
