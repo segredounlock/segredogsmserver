@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { getUserInitials, getDisplayName } from '@/lib/user-utils';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -151,7 +152,7 @@ const Profile = () => {
   const handleAvatarClick = () => {
     const input = document.createElement('input');
     input.type = 'file';
-    input.accept = 'image/*';
+    input.accept = 'image/*,video/mp4,image/gif';
     input.onchange = (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (file) uploadAvatarMutation.mutate(file);
@@ -170,12 +171,12 @@ const Profile = () => {
             <CardContent className="p-8">
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
                 <div className="relative group cursor-pointer" onClick={handleAvatarClick}>
-                  <Avatar className="h-20 w-20 ring-2 ring-red-500/30 shrink-0">
-                    {(profile as any)?.avatar_url && (
-                      <AvatarImage src={(profile as any).avatar_url} alt={displayName} />
-                    )}
-                    <AvatarFallback className="bg-gradient-to-br from-destructive to-destructive/70 text-white text-2xl font-bold">{initials}</AvatarFallback>
-                  </Avatar>
+                  <ProfileAvatar
+                    src={(profile as any)?.avatar_url}
+                    fallback={initials}
+                    className="h-20 w-20 ring-2 ring-red-500/30 shrink-0"
+                    fallbackClassName="bg-gradient-to-br from-destructive to-destructive/70 text-white text-2xl font-bold"
+                  />
                   <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
                     <Camera className="h-6 w-6 text-white" />
                   </div>

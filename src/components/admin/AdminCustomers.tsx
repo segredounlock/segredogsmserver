@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -419,14 +420,12 @@ export const AdminCustomers = () => {
                       <TableRow key={profile.id} className="hover:bg-muted/20 border-b border-border/20">
                         <TableCell>
                           <div className="flex items-center gap-3">
-                            <Avatar className="h-9 w-9 shrink-0">
-                              {(profile as any).avatar_url && (
-                                <AvatarImage src={(profile as any).avatar_url} alt={profile.display_name || ''} />
-                              )}
-                              <AvatarFallback className="bg-muted text-muted-foreground text-xs font-bold">
-                                {(profile.display_name || 'U').slice(0, 1).toUpperCase()}
-                              </AvatarFallback>
-                            </Avatar>
+                            <ProfileAvatar
+                              src={(profile as any).avatar_url}
+                              fallback={(profile.display_name || 'U').slice(0, 1).toUpperCase()}
+                              className="h-9 w-9 shrink-0"
+                              fallbackClassName="bg-muted text-muted-foreground text-xs font-bold"
+                            />
                             <div className="min-w-0">
                               <p className="font-semibold text-sm truncate flex items-center gap-1.5">
                                 {profile.display_name || '—'}
@@ -521,20 +520,18 @@ export const AdminCustomers = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3">
               <div className="relative group">
-                <Avatar className="h-14 w-14">
-                  {(selectedProfile as any)?.avatar_url && (
-                    <AvatarImage src={(selectedProfile as any).avatar_url} alt={selectedProfile?.display_name || ''} />
-                  )}
-                  <AvatarFallback className="bg-muted text-muted-foreground text-xl font-bold">
-                    {(selectedProfile?.display_name || 'U').slice(0, 1).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <ProfileAvatar
+                  src={(selectedProfile as any)?.avatar_url}
+                  fallback={(selectedProfile?.display_name || 'U').slice(0, 1).toUpperCase()}
+                  className="h-14 w-14"
+                  fallbackClassName="bg-muted text-muted-foreground text-xl font-bold"
+                />
                 <button
                   className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                   onClick={() => {
                     const input = document.createElement('input');
                     input.type = 'file';
-                    input.accept = 'image/*';
+                    input.accept = 'image/*,video/mp4,image/gif';
                     input.onchange = (e) => {
                       const file = (e.target as HTMLInputElement).files?.[0];
                       if (file && selectedUser) {
