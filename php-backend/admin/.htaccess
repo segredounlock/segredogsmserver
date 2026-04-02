@@ -1,12 +1,29 @@
+# ============================================================
+# Painel Admin — Configuração Apache
+# ============================================================
+
 # Credenciais do admin
 SetEnv ADMIN_USER "admin"
 SetEnv ADMIN_PASS_HASH "$2b$12$o4YjqIIqsqJuhbtN9NcZDePWmGfUcdfMExYejGUnYe1pgphCgj69O"
 
-# Protege arquivos sensíveis
-<FilesMatch "^(config|auth|api)\.php$">
-    # api.php é acessado via AJAX do painel, então permitido
+# GitHub OAuth (preencher quando configurar)
+# SetEnv GITHUB_CLIENT_ID "seu_client_id"
+# SetEnv GITHUB_CLIENT_SECRET "seu_client_secret"
+
+# ============================================================
+# Segurança — Bloqueia acesso direto a arquivos sensíveis
+# ============================================================
+<FilesMatch "^(config|auth)\.php$">
+    Require all denied
 </FilesMatch>
 
 <FilesMatch "^github_config\.json$">
     Require all denied
 </FilesMatch>
+
+# Headers de segurança
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>

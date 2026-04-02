@@ -9,7 +9,11 @@
 // ============================================================
 // CONFIGURAÇÃO
 // ============================================================
-define('WEBHOOK_SECRET', getenv('GITHUB_WEBHOOK_SECRET') ?: 'CHANGE_ME_TO_A_SECURE_SECRET');
+$webhookSecret = getenv('GITHUB_WEBHOOK_SECRET');
+if (!$webhookSecret) {
+    error_log('[SEGREDO] GITHUB_WEBHOOK_SECRET deve ser definido como variável de ambiente.');
+}
+define('WEBHOOK_SECRET', $webhookSecret ?: '');
 if (!defined('REPO_PATH')) define('REPO_PATH', getenv('REPO_PATH') ?: dirname(__DIR__, 2));
 define('BRANCH', getenv('DEPLOY_BRANCH') ?: 'main');
 define('LOG_FILE', __DIR__ . '/deploy.log');
@@ -69,9 +73,12 @@ if (empty($payload)) {
 
 // Verificar assinatura do GitHub
 $signature = $_SERVER['HTTP_X_HUB_SIGNATURE_256'] ?? '';
-if (WEBHOOK_SECRET !== 'CHANGE_ME_TO_A_SECURE_SECRET' && !verifySignature($payload, $signature)) {
+if (!empty(WEBHOOK_SECRET) && !verifySignature($payload, $signature)) {
     logMsg('ERROR: Assinatura inválida');
     jsonResponse(['error' => 'Assinatura inválida'], 403);
+}
+if (empty(WEBHOOK_SECRET)) {
+    logMsg('WARNING: GITHUB_WEBHOOK_SECRET não configurado — assinatura não verificada');
 }
 
 // Decodificar

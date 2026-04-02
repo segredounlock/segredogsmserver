@@ -1,14 +1,47 @@
-# Token de autenticação para o backend intermediário
+# ============================================================
+# Backend Intermediário — Configuração Apache
+# ============================================================
+
+# Token de autenticação (deve ser igual ao PROVIDER_BACKEND_TOKEN no Lovable)
 SetEnv PROVIDER_TOKEN "fd5339ace9967aaa6c88bca2adb21d1dd7e1e104c364c8cfaaa7930f5efea2a4"
 
+# Timeout para chamadas ao fornecedor (segundos)
+SetEnv PROVIDER_TIMEOUT "30"
+
+# Rate limiting: requests por IP por minuto
+SetEnv RATE_LIMIT_PER_MINUTE "60"
+
+# CORS — origens permitidas ('*' para qualquer)
+SetEnv ALLOWED_ORIGINS "*"
+
+# Debug mode (NUNCA true em produção)
+SetEnv DEBUG_MODE "false"
+
+# ============================================================
+# Rewrite — Redireciona tudo para index.php
+# ============================================================
 RewriteEngine On
 
-# Redireciona tudo para index.php mantendo o path
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^(.*)$ index.php/$1 [QSA,L]
 
-# Bloqueia acesso direto a arquivos PHP internos
+# ============================================================
+# Segurança — Bloqueia acesso direto a arquivos internos
+# ============================================================
 <FilesMatch "^(config|middleware)\.php$">
     Require all denied
 </FilesMatch>
+
+# Bloqueia acesso a arquivos de log e helpers
+<FilesMatch "\.(log|json)$">
+    Require all denied
+</FilesMatch>
+
+# Headers de segurança
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

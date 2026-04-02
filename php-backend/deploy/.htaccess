@@ -1,4 +1,35 @@
+# ============================================================
+# Deploy — Configuração Apache
+# ============================================================
+
+# Webhook secret (deve ser o mesmo configurado no GitHub)
+# Gere com: python3 -c "import secrets; print(secrets.token_hex(32))"
+# SetEnv GITHUB_WEBHOOK_SECRET "seu_secret_aqui"
+
+# Branch para deploy
+SetEnv DEPLOY_BRANCH "main"
+
+# ============================================================
+# Segurança
+# ============================================================
+
 # Proteger log de deploy
 <Files "deploy.log">
     Require all denied
 </Files>
+
+# Proteger script de setup
+<Files "setup.sh">
+    Require all denied
+</Files>
+
+# Bloqueia arquivos sensíveis
+<FilesMatch "\.(log|sh)$">
+    Require all denied
+</FilesMatch>
+
+# Headers de segurança
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+</IfModule>
