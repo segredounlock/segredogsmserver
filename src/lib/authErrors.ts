@@ -25,16 +25,42 @@ const errorTranslations: Record<string, Record<Language, string>> = {
     en: 'Too many attempts. Please try again later.',
     'pt-BR': 'Muitas tentativas. Tente novamente mais tarde.',
   },
+  'Email rate limit exceeded': {
+    en: 'Too many emails sent. Please wait a few minutes.',
+    'pt-BR': 'Limite de emails excedido. Aguarde alguns minutos.',
+  },
+  'Unable to validate email address': {
+    en: 'Invalid email address.',
+    'pt-BR': 'Endereço de email inválido.',
+  },
+  'New password should be different from the old password': {
+    en: 'New password must be different from the current one.',
+    'pt-BR': 'A nova senha deve ser diferente da atual.',
+  },
+  'Auth session missing': {
+    en: 'Session expired. Please sign in again.',
+    'pt-BR': 'Sessão expirada. Faça login novamente.',
+  },
+  'User not found': {
+    en: 'No account found with this email.',
+    'pt-BR': 'Nenhuma conta encontrada com este email.',
+  },
+  'Password is too weak': {
+    en: 'Password is too weak. Use a stronger password.',
+    'pt-BR': 'Senha muito fraca. Use uma senha mais forte.',
+  },
+  'over_email_send_rate_limit': {
+    en: 'Too many emails. Please wait before trying again.',
+    'pt-BR': 'Muitos emails enviados. Aguarde antes de tentar novamente.',
+  },
 };
 
 export const translateAuthError = (message: string, language: Language): string => {
-  // Exact match
   if (errorTranslations[message]) {
     return errorTranslations[message][language];
   }
-  // Partial match (some errors include dynamic content)
   for (const [key, translations] of Object.entries(errorTranslations)) {
-    if (message.includes(key)) {
+    if (message.toLowerCase().includes(key.toLowerCase())) {
       return translations[language];
     }
   }
