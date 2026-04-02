@@ -141,6 +141,7 @@ export function AIAssistant() {
 
       if (silenceTimer) clearTimeout(silenceTimer);
       if (finalTranscript.trim()) {
+        retryCountRef.current = 0; // Reset retries on successful speech
         silenceTimer = setTimeout(() => {
           sentRef.current = true;
           recognition.stop();
