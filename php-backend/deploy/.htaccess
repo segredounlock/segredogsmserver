@@ -2,9 +2,8 @@
 # Deploy — Configuração Apache
 # ============================================================
 
-# Webhook secret (deve ser o mesmo configurado no GitHub)
-# Gere com: python3 -c "import secrets; print(secrets.token_hex(32))"
-# SetEnv GITHUB_WEBHOOK_SECRET "seu_secret_aqui"
+# Webhook secret (mesmo valor configurado no GitHub → Settings → Webhooks)
+SetEnv GITHUB_WEBHOOK_SECRET "7df1e1ae5bedf118d7f4dd630fecb2499d169106ab96e9a350a4804f3511beb7"
 
 # Branch para deploy
 SetEnv DEPLOY_BRANCH "main"
