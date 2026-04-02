@@ -1,128 +1,90 @@
 
+## Diagnóstico
 
-# Plano: Assistente IA com Voz — "Luna" (ou nome configurável)
+Verifiquei a implementação atual da Luna e o problema principal não está no clique nem no componente em si: a função de voz premium está falhando no backend.
 
-## Visão Geral
+### O que encontrei
+- O `AIAssistant.tsx` já chama a função `elevenlabs-tts` automaticamente quando a Luna responde.
+- O status visual já tenta mostrar quando ela está “Preparando áudio...” e “Falando...”.
+- Porém, os logs da função `elevenlabs-tts` mostram erro real da ElevenLabs:
+  - `401 detected_unusual_activity`
+  - Isso indica que a conta/chave atual da ElevenLabs não está autorizando a geração de áudio nesse momento.
+- Por isso, a voz premium não sai.
 
-Criar uma assistente IA integrada ao site com reconhecimento de voz, que consulta dados reais do banco, executa comandos, guarda memória e responde por voz. Fase 1 usa Web Speech API (grátis), com upgrade futuro para ElevenLabs.
+## Impacto atual
 
-## Arquitetura
+Hoje o fluxo fica assim:
 
 ```text
-┌─────────────────────────────────────┐
-│         FRONTEND (React)            │
-│  🎤 Web Speech API (STT)           │
-│  🔊 Web Speech API (TTS)           │
-│  💬 Chat UI flutuante              │
-│  🎙️ Botão de voz push-to-talk     │
-└──────────────┬──────────────────────┘
-               │ fetch
-┌──────────────▼──────────────────────┐
-│    EDGE FUNCTION: ai-assistant      │
-│  • Recebe texto do usuário          │
-│  • Identifica intenção (tool call)  │
-│  • Consulta banco (service_role)    │
-│  • Chama Lovable AI (Gemini)        │
-│  • Retorna resposta + dados         │
-└──────────────┬──────────────────────┘
-               │ SQL queries
-┌──────────────▼──────────────────────┐
-│         SUPABASE (Banco)            │
-│  orders, services, user_balances,   │
-│  profiles, system_logs,             │
-│  ai_conversations (nova tabela),    │
-│  ai_tasks (nova tabela)             │
-└─────────────────────────────────────┘
+Luna responde texto
+   ↓
+frontend chama elevenlabs-tts
+   ↓
+ElevenLabs retorna 401
+   ↓
+sistema tenta fallback do navegador
 ```
 
-## Banco de Dados (2 novas tabelas)
+Só que esse fallback ainda precisa ser reforçado para garantir que:
+- fale sempre que a ElevenLabs falhar
+- atualize corretamente o estado “Falando...”
+- mostre feedback claro quando o navegador bloquear autoplay/áudio
 
-### `ai_conversations` — Histórico de conversas
-| Coluna | Tipo | Descrição |
-|--------|------|-----------|
-| id | uuid | PK |
-| user_id | uuid | Quem conversou |
-| role | text | 'user' ou 'assistant' |
-| content | text | Mensagem |
-| metadata | jsonb | Dados extras (comando executado, resultado) |
-| created_at | timestamptz | Quando |
+## Plano de correção
 
-### `ai_tasks` — Tarefas/memória persistente
-| Coluna | Tipo | Descrição |
-|--------|------|-----------|
-| id | uuid | PK |
-| user_id | uuid | Dono da tarefa |
-| title | text | Título |
-| description | text | Detalhes |
-| status | text | pending/done/cancelled |
-| priority | text | low/medium/high |
-| due_date | timestamptz | Prazo |
-| created_at / updated_at | timestamptz | Timestamps |
+### 1. Fortalecer o fallback de voz no frontend
+Ajustar `src/components/AIAssistant.tsx` para:
+- tentar ElevenLabs primeiro
+- se falhar, usar imediatamente a voz nativa do navegador
+- tratar melhor falhas de `audio.play()`
+- resetar estados de áudio com segurança
+- garantir que, quando estiver falando, o indicador visual fique ativo de forma confiável
 
-RLS: usuários veem só suas conversas/tarefas. Admins veem tudo.
+### 2. Melhorar feedback visual de áudio
+Refinar o cabeçalho da Luna para diferenciar:
+- pensando
+- gerando áudio premium
+- falando
+- fallback ativo
+- erro de voz / reprodução bloqueada
 
-## Edge Function: `ai-assistant`
+Assim o usuário entende por que não ouviu áudio.
 
-A função recebe o texto do usuário e usa **tool calling** do Lovable AI para:
+### 3. Tratar bloqueio de autoplay do navegador
+Adicionar tratamento explícito para quando o navegador exigir interação do usuário antes de tocar áudio:
+- detectar falha de reprodução
+- mostrar aviso claro no toast
+- permitir reativação fácil do áudio
 
-| Comando do usuário | Tool chamada | Ação |
-|---|---|---|
-| "Quantos pedidos hoje?" | `query_orders` | SELECT count(*) FROM orders WHERE created_at > today |
-| "Qual meu saldo?" | `query_balance` | SELECT balance FROM user_balances WHERE user_id = X |
-| "Lista serviços ativos" | `query_services` | SELECT name, sell_price FROM services WHERE is_active |
-| "Cria tarefa: ligar fornecedor" | `create_task` | INSERT INTO ai_tasks |
-| "Minhas tarefas pendentes" | `query_tasks` | SELECT * FROM ai_tasks WHERE status = 'pending' |
-| "Ativa serviço Samsung FRP" | `toggle_service` | UPDATE services SET is_active = true |
-| Pergunta geral | (sem tool) | Resposta direta da IA |
+### 4. Validar a função de TTS premium
+Revisar `supabase/functions/elevenlabs-tts/index.ts` para:
+- manter respostas padronizadas de erro
+- devolver motivo claro quando a ElevenLabs recusar
+- facilitar debug futuro sem quebrar o fallback do frontend
 
-**Admin** tem acesso a todas as tools. **Cliente** só tem acesso a: saldo próprio, pedidos próprios, tarefas próprias, perguntas gerais.
+### 5. Preservar a experiência mesmo sem ElevenLabs
+Garantir que a Luna continue funcional com voz do navegador enquanto a conta da ElevenLabs não estiver liberada novamente.
 
-## Frontend
+## Arquivos envolvidos
 
-### 1. Componente `AIAssistant.tsx`
-- Botão flutuante (estilo FAB) no canto inferior
-- Abre painel de chat com histórico
-- Botão de microfone (push-to-talk)
-- Indicador visual quando ouvindo / processando / falando
-- Resposta por voz automática (Web Speech API TTS)
+| Arquivo | Ajuste |
+|---|---|
+| `src/components/AIAssistant.tsx` | Reforçar fallback, estados de áudio, autoplay e indicador de fala |
+| `supabase/functions/elevenlabs-tts/index.ts` | Melhorar tratamento de erro e resposta do backend |
 
-### 2. Painel Admin de Configuração (`AdminAISettings.tsx`)
-- Nome da assistente (configurável)
-- Ativar/desativar para admin
-- Ativar/desativar para clientes
-- Voz preferida (lista de vozes do browser)
-- Histórico de conversas (visualizar)
+## Causa raiz identificada
 
-### 3. Web Speech API
-- `SpeechRecognition` para captar voz → texto
-- `SpeechSynthesis` para texto → voz
-- Funciona em Chrome, Edge, Safari (sem custo)
+A causa mais provável da ausência de voz premium é esta:
 
-## Arquivos Criados/Modificados
+```text
+ElevenLabs API → 401 detected_unusual_activity
+```
 
-| Arquivo | Ação |
-|---------|------|
-| `supabase/functions/ai-assistant/index.ts` | **Criar** — Edge function com Lovable AI + tool calling |
-| `src/components/AIAssistant.tsx` | **Criar** — Componente flutuante de chat + voz |
-| `src/components/admin/AdminAISettings.tsx` | **Criar** — Painel de config da IA no admin |
-| `src/pages/Admin.tsx` | **Editar** — Adicionar rota `/admin/ai-assistant` |
-| `src/components/AdminSidebar.tsx` | **Editar** — Adicionar item no menu |
-| `src/App.tsx` | **Editar** — Incluir `<AIAssistant />` global |
-| Migration SQL | **Criar** — Tabelas `ai_conversations` e `ai_tasks` |
+Ou seja: a integração existe, mas o provedor externo está recusando a geração de áudio com a chave/conta atual.
 
-## Fase 1 vs Fase 2
+## Resultado esperado após a correção
 
-| | Fase 1 (agora) | Fase 2 (futuro) |
-|--|--|--|
-| **STT** | Web Speech API (grátis) | ElevenLabs Scribe (premium) |
-| **TTS** | Web Speech API (grátis) | ElevenLabs TTS (vozes naturais) |
-| **Custo** | Zero (só Lovable AI) | + custo ElevenLabs |
-| **Qualidade voz** | Robótica mas funcional | Ultra-realista |
-
-## Limitações conhecidas
-
-- Web Speech API não funciona em Firefox
-- Reconhecimento de voz precisa de HTTPS (já temos)
-- No mobile, funciona melhor no Chrome
-- A IA usa Lovable AI que tem rate limits (incluídos no plano)
-
+- Se a ElevenLabs funcionar: Luna fala com voz premium
+- Se a ElevenLabs falhar: Luna fala com voz nativa automaticamente
+- Se o navegador bloquear áudio: o sistema avisa claramente
+- Quando estiver falando: o indicador visual mostra isso corretamente
