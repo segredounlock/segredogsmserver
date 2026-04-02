@@ -56,11 +56,19 @@ const Services = () => {
   const rentalServices = cachedServices.filter(s => s.service_type === 'rental');
 
   // Extract unique group names for the filter
-  const allGroupNames = useMemo(() => {
-    const names = new Set<string>();
-    cachedServices.forEach(s => { if (s.group_name) names.add(s.group_name); });
-    return Array.from(names).sort();
+  const groupsWithCounts = useMemo(() => {
+    const map = new Map<string, number>();
+    cachedServices.forEach(s => {
+      if (s.group_name) map.set(s.group_name, (map.get(s.group_name) || 0) + 1);
+    });
+    return Array.from(map.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([name, count]) => ({ name, count }));
   }, [cachedServices]);
+
+  const allGroupNames = useMemo(() => {
+    return groupsWithCounts.map(g => g.name);
+  }, [groupsWithCounts]);
 
   const filterServices = (services: CachedService[]) =>
     services.filter(s => {
