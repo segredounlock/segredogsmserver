@@ -113,10 +113,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(session?.user ?? null);
       
       if (session?.user) {
-        // Defer to avoid potential deadlocks with Supabase
-        setTimeout(() => checkAdmin(session.user.id), 0);
+        setTimeout(() => {
+          checkAdmin(session.user.id);
+          checkTerms(session.user.id);
+        }, 0);
       } else {
         setIsAdmin(false);
+        setTermsAccepted(null);
       }
       setLoading(false);
 
