@@ -179,7 +179,7 @@ const adminTools = [
 ];
 
 // Client tools (subset)
-const clientToolNames = new Set(["query_balance", "query_orders", "query_tasks", "create_task", "update_task", "query_services", "navigate_to_page"]);
+const clientToolNames = new Set(["query_balance", "query_orders", "query_tasks", "create_task", "update_task", "query_services", "navigate_to_page", "scroll_page"]);
 
 async function executeTool(
   toolName: string,
