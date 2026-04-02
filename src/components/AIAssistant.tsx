@@ -172,8 +172,9 @@ export function AIAssistant() {
       } else if (!finalTranscript.trim()) {
         setListening(false);
         // In background mode, auto-restart if ended without result
-        if (backgroundRef.current && !loadingRef.current) {
-          setTimeout(() => startListeningRef.current?.(), 1000);
+        if (backgroundRef.current && !loadingRef.current && retryCountRef.current < maxRetries) {
+          retryCountRef.current++;
+          setTimeout(() => startListeningRef.current?.(), 2000);
         }
       }
     };
