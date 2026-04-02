@@ -140,11 +140,7 @@ export function AppSidebar() {
             className="glass-card rounded-xl p-3 space-y-2 rgb-border"
           >
             <div className="flex items-center gap-2">
-              <Avatar className="h-9 w-9 shrink-0 ring-2 ring-primary/30">
-                <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
+              <ProfileAvatar src={avatarUrl} fallback={initials} className="h-9 w-9 shrink-0 ring-2 ring-primary/30" fallbackClassName="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold" />
               <div className="flex flex-col min-w-0">
                 <span className="text-sm font-bold truncate">{displayName}</span>
                 <span className="text-[10px] text-muted-foreground truncate">{user?.email || 'user@email.com'}</span>
