@@ -79,6 +79,7 @@ const Admin = () => {
         <Route path="diagnostics" element={<AdminDiagnostics />} />
         <Route path="security" element={<AdminSecurity />} />
         <Route path="banners" element={<AdminBanners />} />
+        <Route path="ai-assistant" element={<AdminAISettings />} />
         <Route path="help" element={<AdminPlaceholder title="Ajuda" description="Documentação e tutoriais" />} />
       </Routes>
     </AdminLayout>
