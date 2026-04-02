@@ -1092,7 +1092,7 @@ if (file_exists(DEPLOY_LOG)) {
 
                 <div class="card-simple">
                     <h3>🔍 Diagnóstico Completo</h3>
-                    <div class="log-viewer"><?php
+                    <div class="log-viewer log-plain"><?php
                         $checks = [
                             'exec()' => canExec() ? '✅ Disponível' : '❌ Bloqueado',
                             'shell_exec()' => canShellExec() ? '✅ Disponível' : '❌ Bloqueado',
