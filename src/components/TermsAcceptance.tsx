@@ -231,7 +231,7 @@ export const TermsAcceptance = ({ onAccepted }: { onAccepted: () => void }) => {
                 </ul>
               </Section>
             </div>
-          </ScrollArea>
+          </div>
 
           {/* Footer sticky */}
           <div className="shrink-0 border-t border-border bg-card px-5 py-4 space-y-3">
