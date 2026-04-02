@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send } from 'lucide-react';
+import { getColorClasses } from '@/lib/banner-colors';
 
 interface PromoBannerProps {
   title?: string;
@@ -8,13 +9,15 @@ interface PromoBannerProps {
   visible?: boolean;
   link?: string;
   icon_url?: string;
+  accentColor?: string;
   onClose?: () => void;
 }
 
 const floatingEmojis = ['🤖', '⚡', '📱', '🚀', '💬'];
 
-export const PromoBanner = ({ title, subtitle, visible = true, link, icon_url, onClose }: PromoBannerProps) => {
+export const PromoBanner = ({ title, subtitle, visible = true, link, icon_url, accentColor = 'green', onClose }: PromoBannerProps) => {
   const [dismissed, setDismissed] = useState(false);
+  const colors = getColorClasses(accentColor);
 
   if (!visible || dismissed) return null;
 
@@ -33,9 +36,11 @@ export const PromoBanner = ({ title, subtitle, visible = true, link, icon_url, o
       >
         <div
           onClick={() => link && window.open(link, '_blank')}
-          className={`relative overflow-hidden rounded-xl border border-primary/20 ${link ? 'cursor-pointer' : ''}`}
-          style={{ background: 'linear-gradient(135deg, hsl(var(--primary) / 0.15), hsl(var(--background)), hsl(var(--accent) / 0.1))' }}
+          className={`relative overflow-hidden rounded-xl border ${colors.border} bg-card ${colors.glow} ${link ? 'cursor-pointer' : ''}`}
         >
+          <div className={`absolute top-0 left-0 right-0 h-0.5 ${colors.accent}`} />
+          <div className={`absolute top-0 left-0 bottom-0 w-0.5 ${colors.accent}`} />
+
           {/* Floating emojis */}
           {floatingEmojis.map((emoji, i) => (
             <motion.span
@@ -54,20 +59,18 @@ export const PromoBanner = ({ title, subtitle, visible = true, link, icon_url, o
           ))}
 
           <div className="relative flex items-center gap-3 p-4">
-            {/* Animated icon */}
             <motion.div
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/15"
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${colors.iconBg}`}
               animate={{ scale: [1, 1.05, 1], rotate: [0, 3, -3, 0] }}
               transition={{ duration: 3, repeat: Infinity }}
             >
               {icon_url ? (
                 <img src={icon_url} alt="" className="h-7 w-7 rounded-lg object-cover" />
               ) : (
-                <Send className="h-6 w-6 text-primary" />
+                <Send className={`h-6 w-6 ${colors.iconColor}`} />
               )}
             </motion.div>
 
-            {/* Text */}
             <div className="flex-1 min-w-0 pr-8">
               <p className="text-sm font-heading font-bold">
                 <span className="shimmer-letters">{title || 'Promoção'}</span> 🤖 🚀
@@ -77,7 +80,6 @@ export const PromoBanner = ({ title, subtitle, visible = true, link, icon_url, o
               </p>
             </div>
 
-            {/* Close */}
             <button
               onClick={(e) => { e.stopPropagation(); handleClose(); }}
               className="absolute top-3 right-3 p-1 rounded-lg hover:bg-destructive/15 text-destructive transition-colors"
@@ -86,9 +88,8 @@ export const PromoBanner = ({ title, subtitle, visible = true, link, icon_url, o
             </button>
           </div>
 
-          {/* Bottom animated bar */}
           <motion.div
-            className="h-0.5 bg-gradient-to-r from-primary via-accent to-primary"
+            className={`h-0.5 ${colors.accent}`}
             animate={{ backgroundPosition: ['0% 50%', '100% 50%', '0% 50%'] }}
             style={{ backgroundSize: '200% 100%' }}
             transition={{ duration: 4, repeat: Infinity }}

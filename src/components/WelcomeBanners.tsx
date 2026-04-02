@@ -13,6 +13,7 @@ export interface BannerRow {
   link: string;
   icon_url: string | null;
   enabled: boolean;
+  accent_color: string;
 }
 
 export const WelcomeBanners = () => {
