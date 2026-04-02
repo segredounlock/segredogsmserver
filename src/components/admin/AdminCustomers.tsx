@@ -355,7 +355,10 @@ export const AdminCustomers = () => {
                               </AvatarFallback>
                             </Avatar>
                             <div className="min-w-0">
-                              <p className="font-medium text-sm truncate">{profile.display_name || '—'}</p>
+                              <p className="font-medium text-sm truncate flex items-center gap-1">
+                                {profile.display_name || '—'}
+                                <VerificationBadge badge={(profile as any).badge as BadgeType} size="sm" />
+                              </p>
                               <p className="text-xs text-muted-foreground truncate md:hidden">{profile.email || '—'}</p>
                             </div>
                           </div>
