@@ -238,8 +238,8 @@ export function AIAssistant() {
       );
 
       if (!response.ok) {
-        console.warn('ElevenLabs TTS failed, using browser voice');
-        fallbackSpeak(cleanText);
+        console.warn('[Luna] ElevenLabs TTS failed:', response.status);
+        setVoiceStatus('idle');
         return;
       }
 
@@ -252,25 +252,24 @@ export function AIAssistant() {
       audio.onplay = () => setVoiceStatus('speaking');
       audio.onended = () => { setVoiceStatus('idle'); URL.revokeObjectURL(audioUrl); };
       audio.onerror = () => {
-        console.warn('[Luna] Audio playback error, using browser voice');
+        console.warn('[Luna] Audio playback error');
         setVoiceStatus('idle');
         URL.revokeObjectURL(audioUrl);
-        fallbackSpeak(cleanText);
       };
 
       audio.src = audioUrl;
       try {
         await audio.play();
       } catch (playErr) {
-        console.warn('[Luna] Autoplay blocked, using browser voice:', playErr);
+        console.warn('[Luna] Autoplay blocked:', playErr);
         URL.revokeObjectURL(audioUrl);
-        fallbackSpeak(cleanText);
+        setVoiceStatus('idle');
       }
     } catch (e) {
-      console.warn('TTS error:', e);
-      fallbackSpeak(cleanText);
+      console.warn('[Luna] TTS error:', e);
+      setVoiceStatus('idle');
     }
-  }, [ttsEnabled, stopAudio, fallbackSpeak]);
+  }, [ttsEnabled, stopAudio]);
 
   const handleSend = async (overrideText?: string) => {
     const text = overrideText || input.trim();
