@@ -1,38 +1,76 @@
 
 
-# Plano: Filtrar serviços `placefileorder` (file) na categoria Servidor
+# Plano: Replicar estrutura exata da KF Software na Landing Page
 
-## Situação Atual
+## O que está diferente
 
-- A API DhruFusion retorna dois tipos de serviços: `imeiservicelist` (IMEI) e `fileservicelist` (File/Servidor)
-- No sync, serviços file são salvos com `service_type: 'file'` no `cached_services`
-- Na página Services.tsx, já existe a tab **Servidor** que mostra `service_type === 'file'`
-- O PlaceOrder.tsx recebe o `type` via query param e já diferencia IMEI vs file (mostra upload de arquivo para file)
+A KF Software tem uma estrutura muito específica que nosso layout atual **não replica**:
 
-## Problema
+1. **Banner de categoria → Cards de serviço agrupados abaixo** — Na KF, cada banner largo tem 3 cards de serviço logo abaixo dele. Nosso layout separa banners e serviços em seções independentes.
+2. **Cards com fundo claro/branco** — Os cards da KF têm fundo branco, logo da marca à esquerda, nome + preço + tempo à direita. Layout horizontal simples.
+3. **Fundo cinza claro** — A KF usa `#f0f2f5` como fundo geral, não dark mode.
+4. **Seção "Bem-vindo"** abaixo dos serviços com ilustração de personagem segurando celular.
+5. **Navbar simples** no topo com logo, links e botão Login/Register.
 
-Os serviços `file` (que usam `placefileorder`) já aparecem na tab Servidor, mas:
-1. As tabs **Remoto** e **Aluguel** ficam sempre vazias (não existem esses tipos no sync)
-2. Não há distinção clara para o usuário de que serviços Servidor exigem upload de arquivo
+## Problema fundamental
 
-## Alterações Propostas
+Não é possível replicar "exatamente igual" porque:
+- A KF usa **imagens de produto/marca reais** (logos da Xiaomi, Samsung, Phoenix Tool, etc.) — nós usamos dados dinâmicos do banco
+- A KF tem **ilustrações personalizadas** feitas sob medida (personagem com celular, banners com composição gráfica)
+- O nosso sistema é **dark theme** — a KF é light theme
 
-### 1. Remover tabs vazias (Remoto/Aluguel) da página Services
-- Simplificar para apenas **IMEI** e **Servidor** (as duas categorias reais da API)
-- Manter a estrutura preparada para adicionar novas tabs quando houver dados
+## Proposta: Replicar a ESTRUTURA exata
 
-### 2. Adicionar badge visual "Upload" nos serviços Servidor
-- Indicar claramente que serviços da tab Servidor requerem envio de arquivo
-- Mostrar ícone de upload ao lado do nome do serviço
+Vou manter nosso dark theme e identidade, mas replicar fielmente a **organização visual** da KF:
 
-### 3. Garantir que PlaceOrder diferencia corretamente
-- Quando `type=file`, mostrar o formulário de upload (já funciona)
-- Adicionar label "Serviço de Servidor" no review do pedido
+### 1. Reestruturar layout: Banner → Cards agrupados
 
-## Arquivos Modificados
+Em vez de separar banners e serviços, cada seção de categoria terá:
+```text
+┌─────────────────────────────────────────────────┐
+│  BANNER DA CATEGORIA (imagem larga)             │
+└─────────────────────────────────────────────────┘
+┌──────────┐ ┌──────────┐ ┌──────────┐
+│ [logo]   │ │ [logo]   │ │ [logo]   │
+│ Nome     │ │ Nome     │ │ Nome     │
+│ $2.5 Inst│ │ $24 48h  │ │ $18 5min │
+└──────────┘ └──────────┘ └──────────┘
+
+┌─────────────────────────────────────────────────┐
+│  BANNER DA CATEGORIA 2                          │
+└─────────────────────────────────────────────────┘
+┌──────────┐ ┌──────────┐ ┌──────────┐
+│ ...      │ │ ...      │ │ ...      │
+└──────────┘ └──────────┘ └──────────┘
+```
+
+### 2. Cards estilo KF (horizontal, logo + info)
+- Logo/avatar à esquerda (quadrado com bordas suaves)
+- Nome do serviço (truncado)
+- Preço em destaque (badge colorido)
+- Tempo de entrega (badge separado)
+- Fundo card levemente mais claro que o background
+
+### 3. Agrupar serviços por `group_name` sob os banners
+- Cada banner representa um grupo real de serviços do banco
+- Os 3 primeiros serviços de cada grupo aparecem como cards abaixo
+- Máximo 3 grupos/seções na landing
+
+### 4. Seção "Bem-vindo" abaixo
+- Headline + subtítulo + CTA
+- Manter o estilo do hero atual mas reposicionar para baixo (como na KF)
+
+### 5. Hero simplificado no topo
+- Manter mais limpo, sem tanto conteúdo
+- Foco no banner principal de destaque
+
+## Arquivos modificados
 
 | Arquivo | Alteração |
 |---------|-----------|
-| `src/pages/Services.tsx` | Remover tabs Remoto/Aluguel vazias, adicionar badge "Upload" em serviços file |
-| `src/pages/PlaceOrder.tsx` | Label "Servidor" no step de review |
+| `src/components/landing/ServiceGrid.tsx` | Reestruturar para agrupar serviços por categoria com banner + cards |
+| `src/components/landing/CategoryBanners.tsx` | Integrar dentro do ServiceGrid (banner + cards juntos) |
+| `src/components/landing/HeroSection.tsx` | Simplificar para ser mais limpo |
+| `src/components/landing/BenefitsSection.tsx` | Transformar em seção "Bem-vindo" estilo KF |
+| `src/pages/Index.tsx` | Ajustar ordem dos componentes |
 
