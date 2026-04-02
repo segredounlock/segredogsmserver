@@ -520,11 +520,33 @@ export const AdminCustomers = () => {
         <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3">
-              <Avatar className="h-12 w-12">
-                <AvatarFallback className="bg-muted text-muted-foreground text-lg font-bold">
-                  {(selectedProfile?.display_name || 'U').slice(0, 1).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
+              <div className="relative group">
+                <Avatar className="h-14 w-14">
+                  {(selectedProfile as any)?.avatar_url && (
+                    <AvatarImage src={(selectedProfile as any).avatar_url} alt={selectedProfile?.display_name || ''} />
+                  )}
+                  <AvatarFallback className="bg-muted text-muted-foreground text-xl font-bold">
+                    {(selectedProfile?.display_name || 'U').slice(0, 1).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+                <button
+                  className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
+                  onClick={() => {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'image/*';
+                    input.onchange = (e) => {
+                      const file = (e.target as HTMLInputElement).files?.[0];
+                      if (file && selectedUser) {
+                        uploadAvatarMutation.mutate({ userId: selectedUser, file });
+                      }
+                    };
+                    input.click();
+                  }}
+                >
+                  <Camera className="h-5 w-5 text-white" />
+                </button>
+              </div>
               <div>
                 <p className="text-lg flex items-center gap-1.5">
                   {selectedProfile?.display_name || 'Usuário'}
