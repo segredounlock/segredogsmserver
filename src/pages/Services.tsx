@@ -6,16 +6,16 @@ import { DashboardLayout } from '@/components/DashboardLayout';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { Search, Smartphone, FileText, Server, Wifi, Wrench, Loader2, AlertTriangle, ChevronDown, ChevronRight } from 'lucide-react';
+import { Search, Smartphone, FileText, Server, Wifi, Wrench, Loader2, AlertTriangle, ChevronDown, ChevronRight, Tag } from 'lucide-react';
 import { InfoCard } from '@/components/ui/info-card';
 import { CategoryCarousel } from '@/components/CategoryCarousel';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { extractBrand, extractBrandsFromServices } from '@/lib/service-categories';
 
 interface CachedService {
   id: string;
@@ -24,8 +24,11 @@ interface CachedService {
   name: string;
   credit: number | null;
   group_name: string | null;
+  category: string | null;
   extra_data: any;
 }
+
+type FilterMode = 'group' | 'brand';
 
 const Services = () => {
   const { t } = useLanguage();
@@ -33,6 +36,8 @@ const Services = () => {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [selectedGroup, setSelectedGroup] = useState('');
+  const [selectedBrand, setSelectedBrand] = useState('');
+  const [filterMode, setFilterMode] = useState<FilterMode>('group');
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
 
   const { data: cachedServices = [], isLoading, error } = useQuery({
@@ -55,7 +60,7 @@ const Services = () => {
   const remoteServices = cachedServices.filter(s => s.service_type === 'remote');
   const rentalServices = cachedServices.filter(s => s.service_type === 'rental');
 
-  // Extract unique group names for the filter
+  // Group names for carousel
   const groupsWithCounts = useMemo(() => {
     const map = new Map<string, number>();
     cachedServices.forEach(s => {
@@ -66,24 +71,31 @@ const Services = () => {
       .map(([name, count]) => ({ name, count }));
   }, [cachedServices]);
 
-  const allGroupNames = useMemo(() => {
-    return groupsWithCounts.map(g => g.name);
-  }, [groupsWithCounts]);
+  // Brands extracted from names
+  const brandsWithCounts = useMemo(() => {
+    return extractBrandsFromServices(cachedServices);
+  }, [cachedServices]);
 
   const filterServices = (services: CachedService[]) =>
     services.filter(s => {
       const matchSearch = s.name.toLowerCase().includes(search.toLowerCase()) ||
         (s.group_name || '').toLowerCase().includes(search.toLowerCase());
       const matchGroup = !selectedGroup || s.group_name === selectedGroup;
-      return matchSearch && matchGroup;
+      const matchBrand = !selectedBrand || extractBrand(s.name) === selectedBrand;
+      return matchSearch && matchGroup && matchBrand;
     });
 
   const groupByName = (services: CachedService[]) => {
     const groups: Record<string, CachedService[]> = {};
     for (const s of services) {
-      const g = s.group_name || 'Outros';
-      if (!groups[g]) groups[g] = [];
-      groups[g].push(s);
+      let key: string;
+      if (filterMode === 'brand') {
+        key = extractBrand(s.name) || 'Outros';
+      } else {
+        key = s.group_name || 'Outros';
+      }
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(s);
     }
     return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
   };
@@ -108,24 +120,32 @@ const Services = () => {
     navigate(`/place-order?${params.toString()}`);
   };
 
-  const ServiceRow = ({ service }: { service: CachedService }) => (
-    <div className="flex items-center justify-between py-2.5 px-3 rounded-md hover:bg-muted/50 transition-colors">
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium truncate">{service.name}</p>
-        <p className="text-xs text-muted-foreground">
-          {service.extra_data?.TIME || service.extra_data?.DELIVERYTIME || 'N/A'}
-        </p>
+  const ServiceRow = ({ service }: { service: CachedService }) => {
+    const brand = extractBrand(service.name);
+    return (
+      <div className="flex items-center justify-between py-2.5 px-3 rounded-md hover:bg-muted/50 transition-colors">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-medium truncate">{service.name}</p>
+          <div className="flex items-center gap-2 mt-0.5">
+            <p className="text-xs text-muted-foreground">
+              {service.extra_data?.TIME || service.extra_data?.DELIVERYTIME || 'N/A'}
+            </p>
+            {brand && filterMode === 'group' && (
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0">{brand}</Badge>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-3 shrink-0 ml-3">
+          <span className="text-sm font-bold text-primary whitespace-nowrap">
+            {service.credit ?? '?'} {t('services.credits')}
+          </span>
+          <Button size="sm" variant="outline" onClick={() => handleOrder(service)}>
+            {t('services.order')}
+          </Button>
+        </div>
       </div>
-      <div className="flex items-center gap-3 shrink-0 ml-3">
-        <span className="text-sm font-bold text-primary whitespace-nowrap">
-          {service.credit ?? '?'} {t('services.credits')}
-        </span>
-        <Button size="sm" variant="outline" onClick={() => handleOrder(service)}>
-          {t('services.order')}
-        </Button>
-      </div>
-    </div>
-  );
+    );
+  };
 
   const GroupedServiceList = ({ services }: { services: CachedService[] }) => {
     const filtered = filterServices(services);
@@ -168,11 +188,11 @@ const Services = () => {
 
   // Mock for non-logged users
   const mockImei = [
-    { id: '1', service_type: 'imei', external_id: '1', name: 'iPhone Factory Unlock - AT&T', credit: 25, group_name: 'Apple', extra_data: { TIME: '1-3 days' } },
-    { id: '2', service_type: 'imei', external_id: '2', name: 'Samsung Unlock - T-Mobile', credit: 15, group_name: 'Samsung', extra_data: { TIME: '1-24 hours' } },
+    { id: '1', service_type: 'imei', external_id: '1', name: 'iPhone Factory Unlock - AT&T', credit: 25, group_name: 'Apple', category: null, extra_data: { TIME: '1-3 days' } },
+    { id: '2', service_type: 'imei', external_id: '2', name: 'Samsung Unlock - T-Mobile', credit: 15, group_name: 'Samsung', category: null, extra_data: { TIME: '1-24 hours' } },
   ];
   const mockFile = [
-    { id: '101', service_type: 'file', external_id: '101', name: 'Samsung FRP Remove', credit: 20, group_name: 'Samsung', extra_data: { TIME: '1-24 hours' } },
+    { id: '101', service_type: 'file', external_id: '101', name: 'Samsung FRP Remove', credit: 20, group_name: 'Samsung', category: null, extra_data: { TIME: '1-24 hours' } },
   ];
   const mockRemote: CachedService[] = [];
   const mockRental: CachedService[] = [];
@@ -182,6 +202,12 @@ const Services = () => {
   const displayRemote = user ? remoteServices : mockRemote;
   const displayRental = user ? rentalServices : mockRental;
   const showLoading = user && isLoading;
+
+  const handleFilterModeChange = (mode: FilterMode) => {
+    setFilterMode(mode);
+    setSelectedGroup('');
+    setSelectedBrand('');
+  };
 
   const content = (
     <div className="space-y-6">
@@ -215,13 +241,46 @@ const Services = () => {
         </Alert>
       )}
 
-      {/* Category Carousel */}
-      {!showLoading && groupsWithCounts.length > 0 && (
-        <CategoryCarousel
-          categories={groupsWithCounts}
-          selected={selectedGroup}
-          onSelect={setSelectedGroup}
-        />
+      {/* Filter mode toggle */}
+      {!showLoading && (groupsWithCounts.length > 0 || brandsWithCounts.length > 0) && (
+        <div className="space-y-3">
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant={filterMode === 'group' ? 'default' : 'outline'}
+              onClick={() => handleFilterModeChange('group')}
+              className="text-xs gap-1.5"
+            >
+              <Tag className="h-3.5 w-3.5" />
+              Por Categoria
+            </Button>
+            <Button
+              size="sm"
+              variant={filterMode === 'brand' ? 'default' : 'outline'}
+              onClick={() => handleFilterModeChange('brand')}
+              className="text-xs gap-1.5"
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              Por Marca
+            </Button>
+          </div>
+
+          {filterMode === 'group' && groupsWithCounts.length > 0 && (
+            <CategoryCarousel
+              categories={groupsWithCounts}
+              selected={selectedGroup}
+              onSelect={setSelectedGroup}
+            />
+          )}
+
+          {filterMode === 'brand' && brandsWithCounts.length > 0 && (
+            <CategoryCarousel
+              categories={brandsWithCounts.map(b => ({ name: b.brand, count: b.count }))}
+              selected={selectedBrand}
+              onSelect={setSelectedBrand}
+            />
+          )}
+        </div>
       )}
 
       <div className="flex gap-2">
