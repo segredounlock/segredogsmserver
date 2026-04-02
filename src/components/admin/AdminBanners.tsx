@@ -72,6 +72,7 @@ export const AdminBanners = () => {
         link: banner.link,
         icon_url: banner.icon_url,
         enabled: banner.enabled,
+        accent_color: banner.accent_color,
       })
       .eq('id', banner.id);
 
