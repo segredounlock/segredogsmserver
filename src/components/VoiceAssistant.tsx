@@ -89,7 +89,9 @@ function VoiceAssistantContent() {
         sessionOpts = { agentId: ELEVENLABS_AGENT_ID, connectionType: 'webrtc' };
       }
 
-      conversation.startSession(sessionOpts);
+      console.log('🎙️ Starting session with opts:', JSON.stringify(sessionOpts));
+      await conversation.startSession(sessionOpts);
+      console.log('🎙️ Session started successfully');
     } catch (err: any) {
       console.error('Start session error:', err);
       setSessionStatus('error');
