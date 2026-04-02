@@ -467,6 +467,62 @@ export const AdminCustomers = () => {
                 </div>
               </TabsContent>
 
+              {/* ── Badge Tab ── */}
+              <TabsContent value="badge" className="space-y-4 mt-4">
+                <Card className="border border-border/50">
+                  <CardHeader className="pb-3">
+                    <CardTitle className="text-sm flex items-center gap-2">
+                      <Star className="h-4 w-4 text-primary" />
+                      Selo de Verificação
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                      <Label className="text-xs">Selo atual</Label>
+                      <div className="flex items-center gap-2 bg-muted/50 rounded-lg px-3 py-2">
+                        {(selectedProfile as any)?.badge ? (
+                          <>
+                            <VerificationBadge badge={(selectedProfile as any).badge as BadgeType} size="md" />
+                            <span className="text-sm font-medium">{BADGE_CONFIG[(selectedProfile as any).badge as keyof typeof BADGE_CONFIG]?.label || 'Nenhum'}</span>
+                          </>
+                        ) : (
+                          <span className="text-sm text-muted-foreground">Nenhum selo atribuído</span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label className="text-xs">Escolher selo</Label>
+                      <div className="grid grid-cols-2 gap-2">
+                        <Button
+                          variant={(selectedProfile as any)?.badge === null || !(selectedProfile as any)?.badge ? 'default' : 'outline'}
+                          className="text-sm justify-start gap-2"
+                          disabled={changeBadgeMutation.isPending}
+                          onClick={() => changeBadgeMutation.mutate({ userId: selectedUser!, badge: null })}
+                        >
+                          ❌ Nenhum
+                        </Button>
+                        {(Object.entries(BADGE_CONFIG) as [string, typeof BADGE_CONFIG[keyof typeof BADGE_CONFIG]][]).map(([key, config]) => {
+                          const isActive = (selectedProfile as any)?.badge === key;
+                          return (
+                            <Button
+                              key={key}
+                              variant={isActive ? 'default' : 'outline'}
+                              className={`text-sm justify-start gap-2 ${isActive ? '' : 'opacity-70'}`}
+                              disabled={changeBadgeMutation.isPending}
+                              onClick={() => changeBadgeMutation.mutate({ userId: selectedUser!, badge: key })}
+                            >
+                              <VerificationBadge badge={key as BadgeType} size="sm" animate={false} />
+                              {config.label}
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
               {/* ── Balance Tab ── */}
               <TabsContent value="balance" className="space-y-4 mt-4">
                 <Card className="border border-border/50">
