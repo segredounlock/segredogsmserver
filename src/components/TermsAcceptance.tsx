@@ -58,7 +58,7 @@ export const TermsAcceptance = ({ onAccepted }: { onAccepted: () => void }) => {
           </div>
 
           {/* Scrollable content */}
-          <ScrollArea className="flex-1 min-h-0">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain -webkit-overflow-scrolling-touch">
             <div className="px-5 py-4 space-y-5 text-sm text-muted-foreground">
               {/* Aviso inicial */}
               <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
