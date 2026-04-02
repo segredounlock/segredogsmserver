@@ -22,6 +22,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { useLanguage } from '@/i18n/LanguageContext';
+import { VerificationBadge, BADGE_CONFIG, BadgeType } from '@/components/VerificationBadge';
+import { Star } from 'lucide-react';
 
 const ITEMS_PER_PAGE = 10;
 
