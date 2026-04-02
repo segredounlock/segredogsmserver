@@ -63,28 +63,82 @@ export function AIAssistant() {
     return () => { stopAudio(); };
   }, []);
 
-  const startListening = useCallback(() => {
+  const startListening = useCallback(async () => {
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
       toast({ title: 'Reconhecimento de voz não suportado neste navegador', variant: 'destructive' });
       return;
     }
+
+    // Auto-request microphone permission on click
+    try {
+      await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      toast({ title: 'Permissão de microfone necessária para usar voz', variant: 'destructive' });
+      return;
+    }
+
+    // Enable TTS automatically when user starts voice mode
+    if (!ttsEnabled) setTtsEnabled(true);
+
     const recognition = new SpeechRecognition();
     recognition.lang = 'pt-BR';
-    recognition.continuous = false;
-    recognition.interimResults = false;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    let finalTranscript = '';
+    let silenceTimer: ReturnType<typeof setTimeout> | null = null;
+
     recognition.onresult = (event: SpeechRecognitionEvent) => {
-      const transcript = event.results[0][0].transcript;
-      setInput(transcript);
-      setListening(false);
-      handleSendRef.current?.(transcript);
+      let interim = '';
+      finalTranscript = '';
+
+      for (let i = 0; i < event.results.length; i++) {
+        const result = event.results[i];
+        if (result.isFinal) {
+          finalTranscript += result[0].transcript;
+        } else {
+          interim += result[0].transcript;
+        }
+      }
+
+      // Show interim results in input field for visual feedback
+      setInput(finalTranscript || interim);
+
+      // Reset silence timer - send after 1.5s of silence after final result
+      if (silenceTimer) clearTimeout(silenceTimer);
+      if (finalTranscript.trim()) {
+        silenceTimer = setTimeout(() => {
+          recognition.stop();
+          setListening(false);
+          handleSendRef.current?.(finalTranscript.trim());
+        }, 1500);
+      }
     };
-    recognition.onerror = () => setListening(false);
-    recognition.onend = () => setListening(false);
+
+    recognition.onerror = (e: any) => {
+      console.warn('Speech recognition error:', e.error);
+      if (e.error !== 'no-speech') {
+        setListening(false);
+      }
+    };
+
+    recognition.onend = () => {
+      // If we have a pending final transcript that wasn't sent yet
+      if (finalTranscript.trim() && silenceTimer) {
+        clearTimeout(silenceTimer);
+        setListening(false);
+        handleSendRef.current?.(finalTranscript.trim());
+      } else if (!finalTranscript.trim()) {
+        setListening(false);
+      }
+    };
+
     recognitionRef.current = recognition;
     recognition.start();
     setListening(true);
-  }, []);
+  }, [ttsEnabled]);
 
   const stopListening = useCallback(() => {
     recognitionRef.current?.stop();
