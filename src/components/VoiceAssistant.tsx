@@ -111,8 +111,9 @@ export function VoiceAssistant() {
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (conversation.status === 'connected') {
-        conversation.endSession().catch(() => {});
+      try {
+        conversation.endSession();
+      } catch {
       }
     };
   }, []);
