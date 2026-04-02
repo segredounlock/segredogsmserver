@@ -210,7 +210,7 @@ export function AdminSidebar() {
             </button>
           </div>
           <button
-            onClick={signOut}
+            onClick={() => signOut()}
             className={`w-full flex items-center ${collapsed ? 'justify-center' : ''} gap-2 py-2.5 rounded-xl
               border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors text-sm font-medium
               ${collapsed ? 'px-2' : 'justify-center'}`}

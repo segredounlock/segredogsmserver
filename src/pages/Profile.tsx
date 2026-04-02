@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { ReauthDialog } from '@/components/ReauthDialog';
 import { Layout } from '@/components/Layout';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -109,10 +110,16 @@ const Profile = () => {
     onError: (err: any) => toast.error('Erro: ' + err.message),
   });
 
-  // Change password mutation
+  // Reauth state for password change
+  const [showReauth, setShowReauth] = useState(false);
+
+  // Change password mutation — requires reauth first
   const changePasswordMutation = useMutation({
     mutationFn: async () => {
-      if (newPassword.length < 6) throw new Error('A senha deve ter pelo menos 6 caracteres');
+      if (newPassword.length < 8) throw new Error('A senha deve ter pelo menos 8 caracteres');
+      if (!/[A-Z]/.test(newPassword) || !/[a-z]/.test(newPassword) || !/\d/.test(newPassword)) {
+        throw new Error('A senha deve conter maiúscula, minúscula e número');
+      }
       if (newPassword !== confirmPassword) throw new Error('As senhas não coincidem');
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
@@ -124,6 +131,12 @@ const Profile = () => {
     },
     onError: (err: any) => toast.error(err.message),
   });
+
+  // Trigger reauth before password change
+  const handlePasswordChange = () => {
+    if (!newPassword || !confirmPassword) return;
+    setShowReauth(true);
+  };
 
   // Upload avatar mutation
   const uploadAvatarMutation = useMutation({
@@ -320,7 +333,7 @@ const Profile = () => {
                     />
                   </div>
                   <Button
-                    onClick={() => changePasswordMutation.mutate()}
+                    onClick={handlePasswordChange}
                     disabled={changePasswordMutation.isPending || !newPassword || !confirmPassword}
                     variant="outline"
                     className="w-full h-11 text-base gap-2"
@@ -417,6 +430,12 @@ const Profile = () => {
           </motion.div>
         </div>
       </div>
+      {/* Reauth dialog for password change */}
+      <ReauthDialog
+        open={showReauth}
+        onOpenChange={setShowReauth}
+        onSuccess={() => changePasswordMutation.mutate()}
+      />
     </Layout>
   );
 };
