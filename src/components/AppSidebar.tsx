@@ -156,11 +156,7 @@ export function AppSidebar() {
         {/* User card — collapsed */}
         {collapsed && (
           <div className="flex flex-col items-center gap-2">
-            <Avatar className="h-9 w-9 ring-2 ring-primary/30">
-              <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
+            <ProfileAvatar src={avatarUrl} fallback={initials} className="h-9 w-9 ring-2 ring-primary/30" fallbackClassName="bg-gradient-to-br from-primary to-accent text-white text-xs font-bold" />
             <span className="text-[10px] font-mono font-bold text-emerald-400">R$ 125</span>
           </div>
         )}

@@ -192,11 +192,7 @@ export function AdminSidebar() {
         {/* User card — collapsed */}
         {collapsed && (
           <div className="flex flex-col items-center">
-            <Avatar className="h-9 w-9 ring-2 ring-red-500/30">
-              <AvatarFallback className="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs font-bold">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
+            <ProfileAvatar src={avatarUrl} fallback={initials} className="h-9 w-9 ring-2 ring-red-500/30" fallbackClassName="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs font-bold" />
           </div>
         )}
 
