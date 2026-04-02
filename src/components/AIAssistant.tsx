@@ -354,7 +354,7 @@ export function AIAssistant() {
     setTtsEnabled(true);
     retryCountRef.current = 0;
     prewarmAudio();
-    setTimeout(() => startListeningRef.current?.(), 300);
+    // Don't start listening here — the useEffect will start it after greeting finishes
     toast({ title: '🟣 Luna ativa em segundo plano', description: 'Fale a qualquer momento — ela está ouvindo!' });
   }, [prewarmAudio]);
 
