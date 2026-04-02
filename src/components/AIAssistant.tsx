@@ -187,6 +187,9 @@ export function AIAssistant() {
   const handleSend = async (overrideText?: string) => {
     const text = overrideText || input.trim();
     if (!text || loading) return;
+    // Stop any current audio when user sends new message
+    stopAudio();
+    if (!text || loading) return;
 
     const userMsg: Message = { role: 'user', content: text };
     setMessages((prev) => [...prev, userMsg]);
