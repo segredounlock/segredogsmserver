@@ -130,10 +130,29 @@ const adminTools = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "navigate_to_page",
+      description: "Navigate the user to a specific page in the app. Use this when the user asks to go somewhere, check something, or you want to guide them to a page.",
+      parameters: {
+        type: "object",
+        properties: {
+          page: {
+            type: "string",
+            enum: ["services", "orders", "balance", "transactions", "support", "profile", "place-order", "admin"],
+            description: "The page to navigate to",
+          },
+          message: { type: "string", description: "Optional message to show the user about why you're navigating" },
+        },
+        required: ["page"],
+      },
+    },
+  },
 ];
 
 // Client tools (subset)
-const clientToolNames = new Set(["query_balance", "query_orders", "query_tasks", "create_task", "update_task"]);
+const clientToolNames = new Set(["query_balance", "query_orders", "query_tasks", "create_task", "update_task", "query_services", "navigate_to_page"]);
 
 async function executeTool(
   toolName: string,
@@ -238,6 +257,21 @@ async function executeTool(
         if (error) return JSON.stringify({ error: error.message });
         if (args.count_only) return JSON.stringify({ count });
         return JSON.stringify(data);
+      }
+
+      case "navigate_to_page": {
+        const pageMap: Record<string, string> = {
+          services: "/services",
+          orders: "/orders",
+          balance: "/balance",
+          transactions: "/transactions",
+          support: "/support",
+          profile: "/profile",
+          "place-order": "/place-order",
+          admin: "/admin",
+        };
+        const path = pageMap[String(args.page)] || "/";
+        return JSON.stringify({ action: "navigate", path, message: args.message || null });
       }
 
       default:
@@ -370,6 +404,7 @@ Regras:
 
     // Handle tool calls (up to 3 rounds)
     let rounds = 0;
+    const actions: Array<{ type: string; path?: string; message?: string }> = [];
     while (assistantMessage?.tool_calls && rounds < 3) {
       rounds++;
       const toolResults = [];
@@ -381,6 +416,14 @@ Regras:
 
         console.log(`Tool call: ${tc.function.name}`, toolArgs);
         const toolResult = await executeTool(tc.function.name, toolArgs, user.id, isAdmin, supabaseAdmin);
+
+        // Collect navigation actions
+        try {
+          const parsed = JSON.parse(toolResult);
+          if (parsed.action === "navigate") {
+            actions.push({ type: "navigate", path: parsed.path, message: parsed.message });
+          }
+        } catch {}
 
         toolResults.push({
           role: "tool",
@@ -416,10 +459,10 @@ Regras:
     // Save conversation (fire and forget)
     supabaseAdmin.from("ai_conversations").insert([
       { user_id: user.id, role: "user", content: message },
-      { user_id: user.id, role: "assistant", content: reply, metadata: { tools_used: assistantMessage?.tool_calls?.map((tc: any) => tc.function.name) || [] } },
+      { user_id: user.id, role: "assistant", content: reply, metadata: { tools_used: assistantMessage?.tool_calls?.map((tc: any) => tc.function.name) || [], actions } },
     ]).then(() => {});
 
-    return new Response(JSON.stringify({ reply }), {
+    return new Response(JSON.stringify({ reply, actions }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {

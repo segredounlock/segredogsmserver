@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import ReactMarkdown from 'react-markdown';
+import { useNavigate } from 'react-router-dom';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -22,6 +23,7 @@ type VoiceStatus = 'idle' | 'thinking' | 'generating' | 'speaking' | 'fallback';
 export function AIAssistant() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
@@ -218,6 +220,15 @@ export function AIAssistant() {
       const assistantMsg: Message = { role: 'assistant', content: data.reply };
       setMessages((prev) => [...prev, assistantMsg]);
       speak(data.reply);
+
+      // Handle navigation actions
+      if (data.actions?.length) {
+        for (const action of data.actions) {
+          if (action.type === 'navigate' && action.path) {
+            setTimeout(() => navigate(action.path), 1500);
+          }
+        }
+      }
     } catch (e: any) {
       toast({ title: e.message || 'Erro ao conectar com a assistente', variant: 'destructive' });
     } finally {
