@@ -95,6 +95,13 @@ export function AdminSidebar() {
   const isActive = (path: string) => path === '/admin' ? location.pathname === '/admin' : location.pathname.startsWith(path);
   const initials = getUserInitials(user, 'A');
 
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase.from('profiles').select('avatar_url').eq('user_id', user.id).maybeSingle()
+      .then(({ data }) => { if (data?.avatar_url) setAvatarUrl(data.avatar_url); });
+  }, [user?.id]);
+
   const renderSection = (label: string, items: MenuItem[], startIndex: number) => (
     <div className="space-y-1">
       {!collapsed && (
