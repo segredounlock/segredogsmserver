@@ -420,6 +420,9 @@ export const AdminCustomers = () => {
                         <TableCell>
                           <div className="flex items-center gap-3">
                             <Avatar className="h-9 w-9 shrink-0">
+                              {(profile as any).avatar_url && (
+                                <AvatarImage src={(profile as any).avatar_url} alt={profile.display_name || ''} />
+                              )}
                               <AvatarFallback className="bg-muted text-muted-foreground text-xs font-bold">
                                 {(profile.display_name || 'U').slice(0, 1).toUpperCase()}
                               </AvatarFallback>
