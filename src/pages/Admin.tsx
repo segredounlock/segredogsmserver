@@ -20,6 +20,7 @@ import { AdminTransacoes } from '@/components/admin/AdminTransacoes';
 import { AdminGateways } from '@/components/admin/AdminGateways';
 import { AdminSettings } from '@/components/admin/AdminSettings';
 import { AdminCronJobs } from '@/components/admin/AdminCronJobs';
+import { AdminDiagnostics } from '@/components/admin/AdminDiagnostics';
 
 const Admin = () => {
   const { user, isAdmin, loading: authLoading } = useAuth();
@@ -74,6 +75,7 @@ const Admin = () => {
         <Route path="account" element={<AdminAccount />} />
         <Route path="reports" element={<AdminReports />} />
         <Route path="api-settings" element={<AdminApiSettings />} />
+        <Route path="diagnostics" element={<AdminDiagnostics />} />
         <Route path="security" element={<AdminSecurity />} />
         <Route path="banners" element={<AdminBanners />} />
         <Route path="help" element={<AdminPlaceholder title="Ajuda" description="Documentação e tutoriais" />} />
