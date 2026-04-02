@@ -37,6 +37,7 @@ export function AIAssistant() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const handleSendRef = useRef<(text?: string) => void>();
   const speakRef = useRef<(text: string) => void>();
+  const startListeningRef = useRef<() => void>();
   const hasGreetedRef = useRef(false);
 
   const isSpeaking = voiceStatus === 'speaking' || voiceStatus === 'fallback';
