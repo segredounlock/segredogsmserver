@@ -21,6 +21,7 @@ import Transactions from "./pages/Transactions";
 import Support from "./pages/Support";
 import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
+import Terms from "./pages/Terms";
 import { VoiceAssistant } from "@/components/VoiceAssistant";
 
 const queryClient = new QueryClient();
