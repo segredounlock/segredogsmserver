@@ -69,7 +69,7 @@ export function AIAssistant() {
         speakRef.current?.(greeting);
       }, 500);
     }
-    if (open && !listening && !loading) {
+    if (open && !listening && !loading && backgroundRef.current) {
       setTimeout(() => {
         startListeningRef.current?.();
       }, 800);
