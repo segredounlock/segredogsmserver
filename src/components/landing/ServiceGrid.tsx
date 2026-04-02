@@ -4,8 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
-import { Clock, ArrowRight, Loader2, TrendingUp } from 'lucide-react';
+import { Clock, ArrowRight, Loader2, Smartphone, Server, Wrench } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import bannerImei from '@/assets/banner-imei.jpg';
+import bannerServer from '@/assets/banner-server.jpg';
+import bannerTools from '@/assets/banner-tools.jpg';
 
 interface ServiceCard {
   id: string;
@@ -40,7 +43,38 @@ const getGradient = (name: string) => {
   return gradients[hash % gradients.length];
 };
 
-/* ─── Card component ─── */
+/* Category banner definitions */
+const categoryBanners = [
+  {
+    key: 'imei',
+    title: 'Serviços IMEI',
+    desc: 'Desbloqueio via IMEI para todas as marcas',
+    image: bannerImei,
+    icon: Smartphone,
+    accentHsl: '0 85% 55%',
+    filter: (s: ServiceCard) => s.service_type === 'imei',
+  },
+  {
+    key: 'file',
+    title: 'Servidor & Ativação',
+    desc: 'FRP Remove, iCloud e serviços de servidor',
+    image: bannerServer,
+    icon: Server,
+    accentHsl: '142 76% 36%',
+    filter: (s: ServiceCard) => s.service_type === 'file',
+  },
+  {
+    key: 'tools',
+    title: 'Ferramentas & Créditos',
+    desc: 'Créditos e ferramentas profissionais',
+    image: bannerTools,
+    icon: Wrench,
+    accentHsl: '38 92% 50%',
+    filter: (s: ServiceCard) => s.service_type !== 'imei' && s.service_type !== 'file',
+  },
+];
+
+/* ─── Horizontal card (KF style) ─── */
 const ServiceCardItem = ({ service, onClick }: { service: ServiceCard; onClick: () => void }) => {
   const name = cleanName(service.name);
   const time = getTime(service.extra_data);
@@ -54,24 +88,24 @@ const ServiceCardItem = ({ service, onClick }: { service: ServiceCard; onClick: 
   return (
     <motion.button
       onClick={onClick}
-      whileHover={{ y: -4 }}
+      whileHover={{ y: -3 }}
       whileTap={{ scale: 0.98 }}
-      className="flex items-center gap-4 p-4 bg-card/60 rounded-2xl border border-border/15 hover:border-primary/20 hover:bg-card/90 transition-all duration-300 text-left w-full group hover:shadow-xl hover:shadow-black/10"
+      className="flex items-center gap-4 p-4 bg-card/70 rounded-xl border border-border/10 hover:border-primary/20 hover:bg-card/90 transition-all text-left w-full group hover:shadow-lg hover:shadow-black/10"
     >
       {/* Avatar */}
       {hasImage ? (
-        <div className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-xl bg-muted/20 overflow-hidden border border-white/5">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-muted/20 overflow-hidden border border-white/5">
           <img
             src={service.image_url!}
             alt={name}
-            className="h-9 w-9 object-contain"
+            className="h-8 w-8 object-contain"
             loading="lazy"
             onError={() => setImgError(true)}
           />
         </div>
       ) : (
         <div
-          className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-xl text-white font-bold text-[11px] tracking-wider shadow-md"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-white font-bold text-[10px] tracking-wider shadow-sm"
           style={{ background: `linear-gradient(145deg, ${bg1}, ${bg2})` }}
         >
           {initials}
@@ -80,15 +114,15 @@ const ServiceCardItem = ({ service, onClick }: { service: ServiceCard; onClick: 
 
       {/* Content */}
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-semibold leading-snug line-clamp-2 text-foreground/85 group-hover:text-primary transition-colors">
+        <p className="text-[12px] font-semibold leading-snug line-clamp-2 text-foreground/80 group-hover:text-primary transition-colors">
           {name}
         </p>
-        <div className="flex items-center gap-3 mt-2">
-          <span className="text-sm font-bold text-success tabular-nums">
+        <div className="flex items-center gap-2.5 mt-1.5">
+          <span className="text-xs font-bold text-success tabular-nums">
             R$ {price.toFixed(2)}
           </span>
           {time && (
-            <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-full">
+            <span className="inline-flex items-center gap-1 text-[9px] text-muted-foreground bg-muted/30 px-1.5 py-0.5 rounded-full">
               <Clock className="h-2.5 w-2.5" />
               {time}
             </span>
@@ -97,30 +131,66 @@ const ServiceCardItem = ({ service, onClick }: { service: ServiceCard; onClick: 
       </div>
 
       {/* Arrow */}
-      <div className="shrink-0 h-9 w-9 rounded-xl bg-white/[0.03] group-hover:bg-primary/10 flex items-center justify-center transition-all">
-        <ArrowRight className="h-3.5 w-3.5 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+      <div className="shrink-0 h-8 w-8 rounded-lg bg-white/[0.03] group-hover:bg-primary/10 flex items-center justify-center transition-all">
+        <ArrowRight className="h-3 w-3 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
       </div>
     </motion.button>
   );
 };
 
-/* ─── Section header ─── */
-const SectionHeader = ({ title, subtitle, icon: Icon, accent = 'primary' }: {
-  title: string; subtitle?: string; icon?: any; accent?: string;
-}) => (
-  <div className="mb-10 md:mb-12">
-    <div className="flex items-center gap-3 mb-2">
-      <div className={`w-1 h-8 rounded-full ${accent === 'success' ? 'bg-gradient-to-b from-success to-success/20' : 'bg-gradient-to-b from-primary to-primary/20'}`} />
-      <h2 className="font-heading text-xl md:text-2xl font-bold tracking-tight">{title}</h2>
-      {Icon && <Icon className={`h-5 w-5 ${accent === 'success' ? 'text-success/50' : 'text-primary/50'}`} />}
-    </div>
-    {subtitle && (
-      <p className="text-sm text-muted-foreground ml-[19px] mt-1">{subtitle}</p>
-    )}
-  </div>
-);
+/* ─── Category Banner ─── */
+const CategoryBanner = ({ cat, index }: { cat: typeof categoryBanners[0]; index: number }) => {
+  const navigate = useNavigate();
 
-/* ─── Main grid ─── */
+  return (
+    <motion.button
+      onClick={() => navigate('/login')}
+      initial={{ opacity: 0, y: 25 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.45, delay: index * 0.08 }}
+      whileHover={{ y: -4 }}
+      className="relative overflow-hidden rounded-2xl h-[160px] md:h-[180px] text-left w-full group"
+    >
+      <img
+        src={cat.image}
+        alt={cat.title}
+        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+        loading="lazy"
+      />
+      <div className="absolute inset-0 bg-black/55 group-hover:bg-black/45 transition-colors duration-500" />
+      <div
+        className="absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity"
+        style={{ background: `linear-gradient(to top, hsl(${cat.accentHsl} / 0.6), transparent 50%)` }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+
+      {/* Icon */}
+      <div className="absolute top-4 right-4 z-10">
+        <div
+          className="h-9 w-9 rounded-lg flex items-center justify-center backdrop-blur-md border border-white/10"
+          style={{ background: `hsl(${cat.accentHsl} / 0.15)` }}
+        >
+          <cat.icon className="h-4 w-4 text-white/80" />
+        </div>
+      </div>
+
+      {/* Content */}
+      <div className="relative z-10 h-full flex flex-col justify-end p-5">
+        <h3 className="font-heading text-lg md:text-xl font-bold text-white tracking-tight">
+          {cat.title}
+        </h3>
+        <p className="text-[10px] text-white/45 mt-1 leading-relaxed">{cat.desc}</p>
+        <div className="mt-3 inline-flex items-center gap-2 text-[10px] font-bold tracking-wide text-white/60 group-hover:text-white transition-colors uppercase">
+          <span>Ver Todos</span>
+          <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
+        </div>
+      </div>
+    </motion.button>
+  );
+};
+
+/* ─── Main: Banner → Cards grouped ─── */
 const ServiceGrid = () => {
   const navigate = useNavigate();
 
@@ -139,166 +209,72 @@ const ServiceGrid = () => {
 
   const handleOrder = () => navigate('/login');
 
-  const recentServices = services.slice(0, 9);
-  const bestSelling = useMemo(() => {
-    return [...services]
-      .filter(s => (s.sell_price ?? s.credit ?? 0) > 0)
-      .sort(() => 0.5 - Math.random())
-      .slice(0, 9);
-  }, [services]);
-
-  const uniqueGroups = useMemo(() => {
-    const groups = new Map<string, { name: string; count: number }>();
-    services.forEach(s => {
-      if (s.group_name) {
-        const clean = cleanName(s.group_name);
-        if (clean.length > 2) {
-          const existing = groups.get(clean);
-          groups.set(clean, {
-            name: s.group_name,
-            count: (existing?.count || 0) + 1,
-          });
-        }
-      }
-    });
-    return Array.from(groups.entries())
-      .sort((a, b) => b[1].count - a[1].count)
-      .slice(0, 10);
+  const groupedCategories = useMemo(() => {
+    return categoryBanners.map(cat => ({
+      ...cat,
+      services: services.filter(cat.filter).slice(0, 3),
+    })).filter(cat => cat.services.length > 0);
   }, [services]);
 
   if (isLoading) {
     return (
-      <div className="flex flex-col items-center justify-center py-28 gap-4">
+      <div className="flex flex-col items-center justify-center py-24 gap-3">
         <div className="relative">
           <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl" />
-          <Loader2 className="h-8 w-8 animate-spin text-primary relative z-10" />
+          <Loader2 className="h-7 w-7 animate-spin text-primary relative z-10" />
         </div>
-        <p className="text-xs text-muted-foreground font-medium">Carregando catálogo...</p>
+        <p className="text-xs text-muted-foreground">Carregando catálogo...</p>
       </div>
     );
   }
 
   return (
-    <div>
-      {/* Recent Services */}
-      {recentServices.length > 0 && (
-        <section className="py-14 md:py-20">
-          <div className="container">
-            <SectionHeader
-              title="Adicionados Recentemente"
-              subtitle={`${services.length} serviços disponíveis na plataforma`}
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-              {recentServices.map((s, i) => (
+    <div className="py-8 md:py-14">
+      <div className="container space-y-10 md:space-y-14">
+        {/* Each category: banner + 3 cards below */}
+        {groupedCategories.map((cat, catIdx) => (
+          <section key={cat.key}>
+            {/* Category Banner */}
+            <CategoryBanner cat={cat} index={catIdx} />
+
+            {/* Service cards below banner */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
+              {cat.services.map((s, i) => (
                 <motion.div
                   key={s.id}
-                  initial={{ opacity: 0, y: 20 }}
+                  initial={{ opacity: 0, y: 15 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-30px' }}
-                  transition={{ duration: 0.35, delay: Math.min(i * 0.05, 0.3) }}
+                  viewport={{ once: true, margin: '-20px' }}
+                  transition={{ duration: 0.3, delay: Math.min(i * 0.06, 0.2) }}
                 >
                   <ServiceCardItem service={s} onClick={handleOrder} />
                 </motion.div>
               ))}
             </div>
-            {services.length > 9 && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                viewport={{ once: true }}
-                className="mt-12 text-center"
-              >
-                <Button
-                  variant="outline"
-                  size="lg"
-                  asChild
-                  className="gap-2.5 px-10 h-12 text-sm rounded-xl border-border/30 hover:border-primary/25 hover:bg-primary/5"
-                >
-                  <Link to="/services">
-                    Ver Todos os Serviços <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              </motion.div>
-            )}
-          </div>
-        </section>
-      )}
+          </section>
+        ))}
 
-      {/* Separator */}
-      <div className="container">
-        <div className="h-px bg-gradient-to-r from-transparent via-border/30 to-transparent" />
+        {/* View all CTA */}
+        {services.length > 9 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className="text-center pt-4"
+          >
+            <Button
+              variant="outline"
+              size="lg"
+              asChild
+              className="gap-2.5 px-10 h-12 text-sm rounded-xl border-border/30 hover:border-primary/25 hover:bg-primary/5"
+            >
+              <Link to="/services">
+                Ver Todos os Serviços <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </motion.div>
+        )}
       </div>
-
-      {/* Best Selling */}
-      {bestSelling.length > 0 && (
-        <section className="py-14 md:py-20">
-          <div className="container">
-            <SectionHeader
-              title="Mais Vendidos"
-              subtitle="Serviços populares entre nossos clientes"
-              icon={TrendingUp}
-              accent="success"
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-              {bestSelling.map((s, i) => (
-                <motion.div
-                  key={`best-${s.id}`}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-30px' }}
-                  transition={{ duration: 0.35, delay: Math.min(i * 0.05, 0.3) }}
-                >
-                  <ServiceCardItem service={s} onClick={handleOrder} />
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Separator */}
-      <div className="container">
-        <div className="h-px bg-gradient-to-r from-transparent via-border/30 to-transparent" />
-      </div>
-
-      {/* Categories */}
-      {uniqueGroups.length > 0 && (
-        <section className="py-14 md:py-20">
-          <div className="container">
-            <SectionHeader title="Categorias" subtitle="Navegue por grupo de serviço" />
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">
-              {uniqueGroups.map(([clean, { name: original, count }], i) => {
-                const [bg1, bg2] = getGradient(original);
-                return (
-                  <motion.button
-                    key={i}
-                    onClick={() => navigate('/login')}
-                    initial={{ opacity: 0, scale: 0.94 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.3, delay: Math.min(i * 0.04, 0.25) }}
-                    whileHover={{ y: -5 }}
-                    className="flex flex-col items-center gap-3.5 p-6 bg-card/50 rounded-2xl border border-border/15 hover:border-primary/15 hover:bg-card/80 hover:shadow-lg hover:shadow-black/5 transition-all group"
-                  >
-                    <div
-                      className="h-13 w-13 rounded-xl flex items-center justify-center text-white font-bold text-xs tracking-wider group-hover:scale-110 transition-transform duration-300 shadow-md"
-                      style={{ background: `linear-gradient(145deg, ${bg1}, ${bg2})` }}
-                    >
-                      {clean.substring(0, 2).toUpperCase()}
-                    </div>
-                    <div className="text-center">
-                      <p className="text-[11px] font-semibold text-foreground/75 line-clamp-2 group-hover:text-primary transition-colors leading-snug">
-                        {clean}
-                      </p>
-                      <p className="text-[10px] text-muted-foreground mt-1">{count} serviços</p>
-                    </div>
-                  </motion.button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      )}
     </div>
   );
 };

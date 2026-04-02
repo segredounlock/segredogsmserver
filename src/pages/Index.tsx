@@ -382,7 +382,6 @@ const Index = () => {
 /* ─── Landing page for unauthenticated visitors ─── */
 import { Layout } from '@/components/Layout';
 import HeroSection from '@/components/landing/HeroSection';
-import CategoryBanners from '@/components/landing/CategoryBanners';
 import ServiceGrid from '@/components/landing/ServiceGrid';
 import BenefitsSection from '@/components/landing/BenefitsSection';
 
@@ -390,7 +389,6 @@ const LandingPage = () => {
   return (
     <Layout>
       <HeroSection />
-      <CategoryBanners />
       <ServiceGrid />
       <BenefitsSection />
     </Layout>
