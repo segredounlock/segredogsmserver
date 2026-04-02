@@ -62,7 +62,8 @@ export function AIAssistant() {
       const transcript = event.results[0][0].transcript;
       setInput(transcript);
       setListening(false);
-      handleSend(transcript);
+      // Use ref to always call the latest handleSend
+      handleSendRef.current?.(transcript);
     };
 
     recognition.onerror = () => setListening(false);
