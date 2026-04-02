@@ -149,6 +149,33 @@ const adminTools = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "scroll_page",
+      description: "Scroll the current page. Can scroll to top, bottom, up, down, or to a specific section by ID or data-section attribute. Can also navigate to a page first, then scroll to a section.",
+      parameters: {
+        type: "object",
+        properties: {
+          direction: {
+            type: "string",
+            enum: ["top", "bottom", "up", "down"],
+            description: "Scroll direction. Use 'top' for beginning, 'bottom' for end, 'up'/'down' for incremental scroll.",
+          },
+          section: {
+            type: "string",
+            description: "Section ID or data-section value to scroll to (e.g. 'services', 'benefits', 'banners', 'hero', 'footer', 'orders-list', 'balance-info').",
+          },
+          page: {
+            type: "string",
+            enum: ["services", "orders", "balance", "transactions", "support", "profile", "place-order", "admin"],
+            description: "Optional: navigate to this page first, then scroll to section.",
+          },
+          message: { type: "string", description: "Optional message about the scroll action" },
+        },
+      },
+    },
+  },
 ];
 
 // Client tools (subset)
