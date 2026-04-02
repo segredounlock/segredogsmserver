@@ -255,10 +255,10 @@ const Index = () => {
             <motion.div key={i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 + i * 0.05 }} whileTap={{ scale: 0.97 }}>
               <Link to={item.url}>
                 <Card className="border-0 shadow-card hover-scale cursor-pointer">
-                  <CardContent className="flex flex-col items-center gap-3 p-5">
-                    <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${item.bg}`}>
-                      <item.icon className={`h-6 w-6 ${item.color}`} />
-                    </div>
+                    <CardContent className="flex flex-col items-center gap-3 p-6">
+                     <div className={`h-16 w-16 rounded-2xl flex items-center justify-center ${item.bg}`}>
+                       <item.icon className={`h-8 w-8 ${item.color}`} />
+                     </div>
                     <p className="text-sm font-heading font-bold">{item.label}</p>
                     <p className="text-xs text-muted-foreground">{item.desc}</p>
                   </CardContent>
