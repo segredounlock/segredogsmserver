@@ -108,16 +108,20 @@ export const TermsAcceptance = ({ onAccepted }: { onAccepted: () => void }) => {
                 </ul>
               </div>
 
-              {/* Sem reembolso */}
-              <div className="rounded-xl border-l-4 border-destructive bg-destructive/5 p-4 space-y-2">
-                <h3 className="text-xs font-bold text-destructive flex items-center gap-2 uppercase">
-                  ⚠️ ATENÇÃO: NÃO EXISTE REEMBOLSO
+              {/* Política de Reembolso */}
+              <div className="rounded-xl border-l-4 border-amber-500 bg-amber-500/5 p-4 space-y-2">
+                <h3 className="text-xs font-bold text-amber-400 flex items-center gap-2 uppercase">
+                  💰 POLÍTICA DE REEMBOLSO
                 </h3>
                 <p>
-                  Mesmo que você não consiga usar ou o procedimento não funcione,{' '}
-                  <strong className="text-foreground">NÃO TEM VOLTA.</strong>
+                  Quando aplicável dentro das regras da plataforma, o reembolso será realizado{' '}
+                  <strong className="text-foreground">exclusivamente em créditos na plataforma</strong> para reutilização do saldo.
                 </p>
-                <p className="font-bold text-destructive text-xs">🔒 USE POR SUA CONTA E RISCO</p>
+                <ul className="space-y-1 text-xs">
+                  <li className="flex items-start gap-2">✅ <span>Reembolso em <strong className="text-foreground">créditos</strong> quando dentro das regras</span></li>
+                  <li className="flex items-start gap-2">❌ <span><strong className="text-foreground">Não realizamos devoluções em dinheiro</strong></span></li>
+                </ul>
+                <p className="font-bold text-amber-400 text-xs">🔒 USE COM RESPONSABILIDADE</p>
               </div>
 
               {/* Obrigações Imediatas */}
