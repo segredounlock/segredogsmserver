@@ -258,6 +258,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          badge: string | null
           created_at: string
           display_name: string | null
           email: string | null
@@ -266,6 +267,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          badge?: string | null
           created_at?: string
           display_name?: string | null
           email?: string | null
@@ -274,6 +276,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          badge?: string | null
           created_at?: string
           display_name?: string | null
           email?: string | null
