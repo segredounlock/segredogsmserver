@@ -419,7 +419,7 @@ export const AdminCustomers = () => {
                 </AvatarFallback>
               </Avatar>
               <div>
-                <p className="text-lg">{selectedProfile?.display_name || 'Usuário'}</p>
+                <p className="text-lg flex items-center gap-1.5">{selectedProfile?.display_name || 'Usuário'} <VerificationBadge badge={(selectedProfile as any)?.badge as BadgeType} size="md" /></p>
                 <p className="text-sm text-muted-foreground font-normal">{selectedProfile?.email}</p>
               </div>
             </DialogTitle>
