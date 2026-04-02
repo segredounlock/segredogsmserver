@@ -520,14 +520,12 @@ export const AdminCustomers = () => {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3">
               <div className="relative group">
-                <Avatar className="h-14 w-14">
-                  {(selectedProfile as any)?.avatar_url && (
-                    <AvatarImage src={(selectedProfile as any).avatar_url} alt={selectedProfile?.display_name || ''} />
-                  )}
-                  <AvatarFallback className="bg-muted text-muted-foreground text-xl font-bold">
-                    {(selectedProfile?.display_name || 'U').slice(0, 1).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <ProfileAvatar
+                  src={(selectedProfile as any)?.avatar_url}
+                  fallback={(selectedProfile?.display_name || 'U').slice(0, 1).toUpperCase()}
+                  className="h-14 w-14"
+                  fallbackClassName="bg-muted text-muted-foreground text-xl font-bold"
+                />
                 <button
                   className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                   onClick={() => {
