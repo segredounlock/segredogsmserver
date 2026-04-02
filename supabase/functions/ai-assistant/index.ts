@@ -302,6 +302,22 @@ async function executeTool(
         return JSON.stringify({ action: "navigate", path, message: args.message || null });
       }
 
+      case "scroll_page": {
+        const result: Record<string, unknown> = { action: "scroll" };
+        if (args.page) {
+          const pageMap: Record<string, string> = {
+            services: "/services", orders: "/orders", balance: "/balance",
+            transactions: "/transactions", support: "/support", profile: "/profile",
+            "place-order": "/place-order", admin: "/admin",
+          };
+          result.navigateFirst = pageMap[String(args.page)] || "/";
+        }
+        if (args.section) result.section = args.section;
+        if (args.direction) result.direction = args.direction;
+        if (args.message) result.message = args.message;
+        return JSON.stringify(result);
+      }
+
       default:
         return JSON.stringify({ error: `Tool desconhecida: ${toolName}` });
     }
