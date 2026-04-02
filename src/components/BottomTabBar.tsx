@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
 import {
   LayoutDashboard, Package, Wallet, Smartphone, X, History, LifeBuoy, Heart, Settings,
-  Star, MoreHorizontal, ShieldCheck, User,
+  Star, MoreHorizontal, ShieldCheck, User, LogOut,
 } from 'lucide-react';
 import { FloatingMenuIcon, FloatingGridIcon } from '@/components/FloatingMenuIcon';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
