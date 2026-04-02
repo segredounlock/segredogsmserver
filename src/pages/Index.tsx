@@ -707,13 +707,24 @@ const LandingPage = () => {
             <h2 className="font-heading text-2xl font-bold text-center mb-8">{t('landing.features.title')}</h2>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {features.map((f, i) => (
-                <div key={i} className="text-center group">
-                  <div className="mb-3 mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors">
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 25 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: i * 0.1 }}
+                  className="text-center group"
+                >
+                  <motion.div
+                    whileHover={{ scale: 1.1, rotate: 5 }}
+                    transition={{ type: 'spring', stiffness: 300 }}
+                    className="mb-3 mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 group-hover:bg-primary/20 transition-colors"
+                  >
                     <f.icon className="h-7 w-7 text-primary" />
-                  </div>
+                  </motion.div>
                   <h3 className="font-heading text-sm font-semibold mb-1">{f.title}</h3>
                   <p className="text-xs text-muted-foreground">{f.desc}</p>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
@@ -725,28 +736,62 @@ const LandingPage = () => {
             <h2 className="font-heading text-2xl font-bold text-center mb-8">{t('landing.how.title')}</h2>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {steps.map((step, i) => (
-                <div key={i} className="relative text-center group">
-                  <div className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-full bg-success/10 group-hover:bg-success/20 transition-colors">
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.4, delay: i * 0.12 }}
+                  className="relative text-center group"
+                >
+                  <motion.div
+                    whileHover={{ scale: 1.15 }}
+                    className="mb-3 inline-flex h-14 w-14 items-center justify-center rounded-full bg-success/10 group-hover:bg-success/20 transition-colors"
+                  >
                     <span className="font-heading text-xl font-bold text-success">{step.num}</span>
-                  </div>
+                  </motion.div>
                   <h3 className="font-heading text-sm font-semibold mb-1">{step.title}</h3>
                   <p className="text-xs text-muted-foreground">{step.desc}</p>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>
         </section>
 
         {/* CTA */}
-        <section className="bg-gradient-to-r from-success to-success/80">
+        <motion.section
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+          className="bg-gradient-to-r from-success to-success/80"
+        >
           <div className="container py-10 text-center">
-            <h2 className="font-heading text-2xl font-bold text-white md:text-3xl mb-2">
+            <motion.h2
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="font-heading text-2xl font-bold text-white md:text-3xl mb-2"
+            >
               {t('landing.hero.title')}
-            </h2>
-            <p className="text-white/80 mb-6 max-w-lg mx-auto text-sm">
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="text-white/80 mb-6 max-w-lg mx-auto text-sm"
+            >
               {t('landing.hero.description')}
-            </p>
-            <div className="flex items-center justify-center gap-3">
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="flex items-center justify-center gap-3"
+            >
               <Button size="lg" variant="secondary" className="font-semibold px-8" asChild>
                 <Link to="/signup">{t('nav.signup')}</Link>
               </Button>
