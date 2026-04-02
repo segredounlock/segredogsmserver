@@ -47,7 +47,7 @@ export function AIAssistant() {
   const retryCountRef = useRef(0);
   const maxRetries = 20;
 
-  const isSpeaking = voiceStatus === 'speaking' || voiceStatus === 'fallback';
+  const isSpeaking = voiceStatus === 'speaking';
 
   // Keep refs in sync
   useEffect(() => { backgroundRef.current = backgroundActive; }, [backgroundActive]);
