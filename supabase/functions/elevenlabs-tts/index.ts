@@ -1,5 +1,4 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { encode as base64Encode } from "https://deno.land/std@0.168.0/encoding/base64.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -35,8 +34,9 @@ serve(async (req) => {
     const cleanText = text.slice(0, 4000);
     const selectedVoice = voiceId || DEFAULT_VOICE_ID;
 
+    // Use streaming endpoint for faster time-to-first-audio
     const response = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${selectedVoice}?output_format=mp3_44100_128`,
+      `https://api.elevenlabs.io/v1/text-to-speech/${selectedVoice}/stream?output_format=mp3_44100_128`,
       {
         method: "POST",
         headers: {
@@ -45,13 +45,13 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           text: cleanText,
-          model_id: "eleven_multilingual_v2",
+          model_id: "eleven_turbo_v2_5",
           voice_settings: {
             stability: 0.55,
             similarity_boost: 0.8,
-            style: 0.4,
+            style: 0.3,
             use_speaker_boost: true,
-            speed: 1.0,
+            speed: 1.05,
           },
         }),
       }
@@ -71,13 +71,14 @@ serve(async (req) => {
       );
     }
 
-    const audioBuffer = await response.arrayBuffer();
-    const audioBase64 = base64Encode(audioBuffer);
-
-    return new Response(
-      JSON.stringify({ audioContent: audioBase64 }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    // Stream the audio directly back to the client
+    return new Response(response.body, {
+      headers: {
+        ...corsHeaders,
+        "Content-Type": "audio/mpeg",
+        "Transfer-Encoding": "chunked",
+      },
+    });
   } catch (e) {
     console.error("elevenlabs-tts error:", e);
     return new Response(
