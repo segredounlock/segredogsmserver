@@ -33,11 +33,30 @@ export function AIAssistant() {
   const inputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const handleSendRef = useRef<(text?: string) => void>();
+  const speakRef = useRef<(text: string) => void>();
   const currentAudioUrlRef = useRef<string | null>(null);
+  const hasGreetedRef = useRef(false);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
+
+  // Auto-greet when opening chat for the first time
+  useEffect(() => {
+    if (open && messages.length === 0 && !hasGreetedRef.current && ttsEnabled && user) {
+      hasGreetedRef.current = true;
+      const userName = user.user_metadata?.full_name?.split(' ')[0] || '';
+      const greeting = userName
+        ? `Olá ${userName}! Eu sou a Luna, sua assistente virtual. Como posso te ajudar hoje?`
+        : `Olá! Eu sou a Luna, sua assistente virtual. Como posso te ajudar hoje?`;
+      
+      // Small delay to let the panel animate in
+      setTimeout(() => {
+        setMessages([{ role: 'assistant', content: greeting }]);
+        speakRef.current?.(greeting);
+      }, 500);
+    }
+  }, [open]);
 
   // Cleanup audio on unmount
   useEffect(() => {
@@ -232,8 +251,9 @@ export function AIAssistant() {
     }
   };
 
-  // Keep ref updated so voice recognition always calls latest handleSend
+  // Keep refs updated so callbacks always use latest versions
   handleSendRef.current = handleSend;
+  speakRef.current = speak;
 
   const clearChat = () => {
     setMessages([]);
