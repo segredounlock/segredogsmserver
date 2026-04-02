@@ -57,6 +57,12 @@ export function AIAssistant() {
         speakRef.current?.(greeting);
       }, 500);
     }
+    // Auto-start listening when opened via the floating button
+    if (open && !listening && !loading) {
+      setTimeout(() => {
+        startListeningRef.current?.();
+      }, 800);
+    }
   }, [open]);
 
   useEffect(() => {
