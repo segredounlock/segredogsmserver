@@ -156,8 +156,9 @@ export function AIAssistant() {
       if (e.error !== 'no-speech') {
         setListening(false);
         // In background mode, retry after errors
-        if (backgroundRef.current && e.error !== 'not-allowed') {
-          setTimeout(() => startListeningRef.current?.(), 2000);
+        if (backgroundRef.current && e.error !== 'not-allowed' && retryCountRef.current < maxRetries) {
+          retryCountRef.current++;
+          setTimeout(() => startListeningRef.current?.(), 3000);
         }
       }
     };
