@@ -19,6 +19,7 @@ import { AdminBanners } from '@/components/admin/AdminBanners';
 import { AdminTransacoes } from '@/components/admin/AdminTransacoes';
 import { AdminGateways } from '@/components/admin/AdminGateways';
 import { AdminSettings } from '@/components/admin/AdminSettings';
+import { AdminCronJobs } from '@/components/admin/AdminCronJobs';
 
 const Admin = () => {
   const { user, isAdmin, loading: authLoading } = useAuth();
