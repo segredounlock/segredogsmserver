@@ -611,13 +611,21 @@ const LandingPage = () => {
         ) : (
           <>
             {/* Recent Added */}
-            {recentServices.length > 0 && (
+             {recentServices.length > 0 && (
               <section className="py-8 border-b border-border/50">
                 <div className="container">
                   <SectionHeader title="Adicionados Recentemente" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {recentServices.map(s => (
-                      <ServiceGridCard key={s.id} service={s} onClick={handleOrder} />
+                    {recentServices.map((s, i) => (
+                      <motion.div
+                        key={s.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: '-40px' }}
+                        transition={{ duration: 0.4, delay: i * 0.05 }}
+                      >
+                        <ServiceGridCard service={s} onClick={handleOrder} />
+                      </motion.div>
                     ))}
                   </div>
                   {services.length > 12 && (
@@ -639,8 +647,16 @@ const LandingPage = () => {
                 <div className="container">
                   <SectionHeader title="Mais Vendidos" />
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    {bestSelling.map(s => (
-                      <ServiceGridCard key={`best-${s.id}`} service={s} onClick={handleOrder} />
+                    {bestSelling.map((s, i) => (
+                      <motion.div
+                        key={`best-${s.id}`}
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: '-40px' }}
+                        transition={{ duration: 0.4, delay: i * 0.05 }}
+                      >
+                        <ServiceGridCard service={s} onClick={handleOrder} />
+                      </motion.div>
                     ))}
                   </div>
                 </div>
