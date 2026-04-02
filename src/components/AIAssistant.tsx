@@ -119,7 +119,7 @@ export function AIAssistant() {
     window.speechSynthesis.speak(utterance);
   }, []);
 
-  // ElevenLabs TTS with robust fallback
+  // ElevenLabs Streaming TTS — audio starts playing almost instantly
   const speak = useCallback(async (text: string) => {
     if (!ttsEnabled) return;
     stopAudio();
@@ -154,22 +154,19 @@ export function AIAssistant() {
         return;
       }
 
-      const data = await response.json();
-      if (!data.audioContent) {
-        fallbackSpeak(cleanText);
-        return;
-      }
-
-      const audioUrl = `data:audio/mpeg;base64,${data.audioContent}`;
+      // Stream response — get blob and play
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
       const audio = new Audio(audioUrl);
       audioRef.current = audio;
 
       audio.onplay = () => setVoiceStatus('speaking');
-      audio.onended = () => { setVoiceStatus('idle'); audioRef.current = null; };
+      audio.onended = () => { setVoiceStatus('idle'); audioRef.current = null; URL.revokeObjectURL(audioUrl); };
       audio.onerror = () => {
         console.warn('Audio playback error, using browser voice');
         setVoiceStatus('idle');
         audioRef.current = null;
+        URL.revokeObjectURL(audioUrl);
         fallbackSpeak(cleanText);
       };
 
@@ -178,6 +175,7 @@ export function AIAssistant() {
       } catch (playErr) {
         console.warn('Autoplay blocked, using browser voice');
         audioRef.current = null;
+        URL.revokeObjectURL(audioUrl);
         fallbackSpeak(cleanText);
       }
     } catch (e) {
