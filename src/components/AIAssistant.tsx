@@ -234,27 +234,28 @@ export function AIAssistant() {
         return;
       }
 
-      // Stream response — get blob and play
+      // Stream response — get blob and play using pre-warmed element
       const audioBlob = await response.blob();
       const audioUrl = URL.createObjectURL(audioBlob);
-      const audio = new Audio(audioUrl);
+      
+      // Reuse unlocked audio element if available, otherwise create new
+      const audio = audioRef.current || new Audio();
       audioRef.current = audio;
 
       audio.onplay = () => setVoiceStatus('speaking');
-      audio.onended = () => { setVoiceStatus('idle'); audioRef.current = null; URL.revokeObjectURL(audioUrl); };
+      audio.onended = () => { setVoiceStatus('idle'); URL.revokeObjectURL(audioUrl); };
       audio.onerror = () => {
-        console.warn('Audio playback error, using browser voice');
+        console.warn('[Luna] Audio playback error, using browser voice');
         setVoiceStatus('idle');
-        audioRef.current = null;
         URL.revokeObjectURL(audioUrl);
         fallbackSpeak(cleanText);
       };
 
+      audio.src = audioUrl;
       try {
         await audio.play();
       } catch (playErr) {
-        console.warn('Autoplay blocked, using browser voice');
-        audioRef.current = null;
+        console.warn('[Luna] Autoplay blocked, using browser voice:', playErr);
         URL.revokeObjectURL(audioUrl);
         fallbackSpeak(cleanText);
       }
