@@ -1,18 +1,28 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { useLocation } from 'react-router-dom';
+import { DashboardSkeleton } from '@/components/skeletons/DashboardSkeleton';
+import { ServicesSkeleton } from '@/components/skeletons/ServicesSkeleton';
+import { OrdersSkeleton } from '@/components/skeletons/OrdersSkeleton';
+import { AuthSkeleton } from '@/components/skeletons/AuthSkeleton';
 
-export const PageSkeleton = () => (
-  <div className="min-h-screen flex items-center justify-center bg-background">
-    <div className="w-full max-w-md space-y-4 p-6">
-      <Skeleton className="h-8 w-3/4 mx-auto" />
-      <Skeleton className="h-4 w-1/2 mx-auto" />
-      <div className="space-y-3 pt-4">
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <div className="grid grid-cols-2 gap-3">
-          <Skeleton className="h-20 rounded-xl" />
-          <Skeleton className="h-20 rounded-xl" />
-        </div>
-        <Skeleton className="h-32 w-full rounded-xl" />
-      </div>
-    </div>
-  </div>
-);
+export const PageSkeleton = () => {
+  // Try to detect route for contextual skeleton
+  try {
+    const location = useLocation();
+    const path = location.pathname;
+
+    if (path === '/login' || path === '/signup' || path === '/forgot-password' || path === '/reset-password') {
+      return <AuthSkeleton />;
+    }
+    if (path === '/services' || path === '/place-order') {
+      return <ServicesSkeleton />;
+    }
+    if (path === '/orders') {
+      return <OrdersSkeleton />;
+    }
+    // Dashboard and all other pages
+    return <DashboardSkeleton />;
+  } catch {
+    // If useLocation fails (outside Router), use dashboard skeleton
+    return <DashboardSkeleton />;
+  }
+};
