@@ -96,12 +96,15 @@ export const BottomTabBar = () => {
               {/* Header */}
               <div className="flex items-center justify-between px-5 pb-3">
                 <p className="text-base font-heading font-bold">Menu</p>
-                <button
-                  onClick={() => setMenuOpen(false)}
-                  className="w-8 h-8 rounded-full bg-destructive/10 flex items-center justify-center text-destructive"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                <div className="flex items-center gap-2">
+                  <LanguageToggle size="lg" />
+                  <button
+                    onClick={() => setMenuOpen(false)}
+                    className="w-8 h-8 rounded-full bg-destructive/10 flex items-center justify-center text-destructive"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
 
               {/* User card */}
