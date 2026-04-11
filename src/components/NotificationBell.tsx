@@ -27,6 +27,7 @@ const demoNotifications: Notification[] = [
 
 export const NotificationBell = () => {
   const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
   const unreadCount = demoNotifications.length;
 
   return (
@@ -78,8 +79,8 @@ export const NotificationBell = () => {
                     <div key={n.id} className="flex items-start gap-3 p-3 hover:bg-muted/50 transition-colors border-b border-border/30 last:border-0">
                       <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${color}`} />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs leading-relaxed">{n.title}</p>
-                        <p className="text-[10px] text-muted-foreground mt-0.5">{n.time} atrás</p>
+                        <p className="text-xs leading-relaxed">{t(n.titleKey as any)}</p>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">{n.time}</p>
                       </div>
                     </div>
                   );
