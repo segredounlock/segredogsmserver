@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { getDisplayName, getUserInitials } from '@/lib/user-utils';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { motion } from 'framer-motion';
@@ -15,6 +16,7 @@ import { AppSidebar } from '@/components/AppSidebar';
 
 export const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const displayName = getDisplayName(user);
   const initials = getUserInitials(user);
@@ -31,7 +33,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
           <div className="flex items-center gap-1 px-3 shrink-0 border-l border-border/50">
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input placeholder="Buscar..." className="pl-8 h-8 w-40 bg-muted/50 border-0 text-xs" />
+              <Input placeholder={t('dashboard.search')} className="pl-8 h-8 w-40 bg-muted/50 border-0 text-xs" />
             </div>
             <LanguageToggle />
             <ThemeToggle />
@@ -54,7 +56,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-xs text-muted-foreground">
-                Olá,{' '}
+                {t('dashboard.hello')}{' '}
                 <motion.span className="inline-block origin-[70%_80%]" animate={{ rotate: [0, 14, -8, 14, -4, 10, 0] }} transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }}>👋</motion.span>
               </p>
               <p className="text-sm font-heading font-bold truncate">{displayName}</p>

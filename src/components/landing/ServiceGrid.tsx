@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { Clock, ArrowRight, Loader2, Smartphone, Server, Wrench } from 'lucide-react';
@@ -43,12 +44,13 @@ const getGradient = (name: string) => {
   return gradients[hash % gradients.length];
 };
 
-/* Category banner definitions */
-const categoryBanners = [
+/* Category banner definitions - uses translation keys */
+const getCategoryBanners = (t: (key: any) => string) => [
   {
     key: 'imei',
-    title: 'Serviços IMEI',
-    desc: 'Desbloqueio via IMEI para todas as marcas',
+    title: t('cat.imeiTitle'),
+    desc: t('cat.imeiDesc'),
+    cta: t('serviceGrid.seeAll'),
     image: bannerImei,
     icon: Smartphone,
     accentHsl: '0 85% 55%',
@@ -56,8 +58,9 @@ const categoryBanners = [
   },
   {
     key: 'file',
-    title: 'Servidor & Ativação',
-    desc: 'FRP Remove, iCloud e serviços de servidor',
+    title: t('cat.serverTitle'),
+    desc: t('cat.serverDesc'),
+    cta: t('serviceGrid.seeAll'),
     image: bannerServer,
     icon: Server,
     accentHsl: '142 76% 36%',
@@ -65,8 +68,9 @@ const categoryBanners = [
   },
   {
     key: 'tools',
-    title: 'Ferramentas & Créditos',
-    desc: 'Créditos e ferramentas profissionais',
+    title: t('cat.toolsTitle'),
+    desc: t('cat.toolsDesc'),
+    cta: t('serviceGrid.seeAll'),
     image: bannerTools,
     icon: Wrench,
     accentHsl: '38 92% 50%',
@@ -139,7 +143,7 @@ const ServiceCardItem = ({ service, onClick }: { service: ServiceCard; onClick: 
 };
 
 /* ─── Category Banner ─── */
-const CategoryBanner = ({ cat, index }: { cat: typeof categoryBanners[0]; index: number }) => {
+const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBanners>[0]; index: number }) => {
   const navigate = useNavigate();
 
   return (
@@ -182,7 +186,7 @@ const CategoryBanner = ({ cat, index }: { cat: typeof categoryBanners[0]; index:
         </h3>
         <p className="text-[10px] text-white/45 mt-1 leading-relaxed">{cat.desc}</p>
         <div className="mt-3 inline-flex items-center gap-2 text-[10px] font-bold tracking-wide text-white/60 group-hover:text-white transition-colors uppercase">
-          <span>Ver Todos</span>
+          <span>{cat.cta || 'View All'}</span>
           <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
         </div>
       </div>
@@ -193,6 +197,9 @@ const CategoryBanner = ({ cat, index }: { cat: typeof categoryBanners[0]; index:
 /* ─── Main: Banner → Cards grouped ─── */
 const ServiceGrid = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
+
+  const categoryBanners = useMemo(() => getCategoryBanners(t), [t]);
 
   const { data: services = [], isLoading } = useQuery({
     queryKey: ['public-services'],
@@ -214,7 +221,7 @@ const ServiceGrid = () => {
       ...cat,
       services: services.filter(cat.filter).slice(0, 3),
     })).filter(cat => cat.services.length > 0);
-  }, [services]);
+  }, [services, categoryBanners]);
 
   if (isLoading) {
     return (
@@ -223,7 +230,7 @@ const ServiceGrid = () => {
           <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl" />
           <Loader2 className="h-7 w-7 animate-spin text-primary relative z-10" />
         </div>
-        <p className="text-xs text-muted-foreground">Carregando catálogo...</p>
+        <p className="text-xs text-muted-foreground">{t('serviceGrid.loadingCatalog')}</p>
       </div>
     );
   }
@@ -269,7 +276,7 @@ const ServiceGrid = () => {
               className="gap-2.5 px-10 h-12 text-sm rounded-xl border-border/30 hover:border-primary/25 hover:bg-primary/5"
             >
               <Link to="/services">
-                Ver Todos os Serviços <ArrowRight className="h-4 w-4" />
+                {t('serviceGrid.viewAll')} <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
           </motion.div>

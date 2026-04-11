@@ -27,7 +27,7 @@ const HeroSection = () => {
               <span className="animate-ping absolute h-full w-full rounded-full bg-success opacity-60" />
               <span className="relative rounded-full h-2 w-2 bg-success" />
             </span>
-            <span className="text-[11px] font-semibold text-white/60 tracking-widest uppercase">Plataforma GSM #1</span>
+            <span className="text-[11px] font-semibold text-white/60 tracking-widest uppercase">{t('hero.platformBadge')}</span>
           </motion.div>
 
           {/* Headline */}
@@ -37,9 +37,9 @@ const HeroSection = () => {
             transition={{ delay: 0.1 }}
             className="font-heading text-[2.2rem] md:text-[3.2rem] font-extrabold text-white leading-[1.08] tracking-tight"
           >
-            Desbloqueio de{' '}
+            {t('hero.unlock')}{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-primary/80 to-primary/60">
-              Celulares
+              {t('hero.unlockOf')}
             </span>
           </motion.h1>
 
@@ -49,7 +49,7 @@ const HeroSection = () => {
             transition={{ delay: 0.2 }}
             className="mt-5 text-sm md:text-[15px] text-white/40 max-w-md mx-auto leading-relaxed"
           >
-            Serviços IMEI, FRP, iCloud e ferramentas profissionais com entrega rápida e segura.
+            {t('hero.subtitle')}
           </motion.p>
 
           {/* CTAs */}
@@ -65,7 +65,7 @@ const HeroSection = () => {
               asChild
             >
               <Link to="/services">
-                Ver Serviços <ArrowRight className="h-4 w-4" />
+                {t('hero.viewServices')} <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
             <Button
@@ -73,7 +73,7 @@ const HeroSection = () => {
               className="bg-success hover:bg-success/90 text-white font-bold px-8 h-12 gap-2 shadow-2xl shadow-success/25 text-sm rounded-xl"
               asChild
             >
-              <Link to="/signup">Começar Agora</Link>
+              <Link to="/signup">{t('hero.startNow')}</Link>
             </Button>
             <Button
               size="lg"
@@ -93,9 +93,9 @@ const HeroSection = () => {
             className="mt-9 flex items-center justify-center gap-6 flex-wrap"
           >
             {[
-              { icon: Shield, text: 'SSL Seguro' },
-              { icon: Lock, text: 'Dados Protegidos' },
-              { icon: Zap, text: 'Entrega Rápida' },
+              { icon: Shield, text: t('hero.sslSecure') },
+              { icon: Lock, text: t('hero.dataProtected') },
+              { icon: Zap, text: t('hero.fastDelivery') },
             ].map((item, i) => (
               <div key={i} className="flex items-center gap-2 text-white/20">
                 <item.icon className="h-3.5 w-3.5" />

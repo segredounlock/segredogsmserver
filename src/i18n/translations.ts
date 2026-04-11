@@ -447,6 +447,64 @@ export const translations = {
     // Admin API Settings
     'adminApi.title': 'API Connections',
     'adminApi.subtitle': 'Manage multiple DhruFusion connections',
+
+    // Hero Section
+    'hero.unlockOf': 'Phone',
+    'hero.unlock': 'Unlocking',
+    'hero.subtitle': 'IMEI, FRP, iCloud services and professional tools with fast and secure delivery.',
+    'hero.viewServices': 'View Services',
+    'hero.startNow': 'Start Now',
+    'hero.platformBadge': 'GSM Platform #1',
+    'hero.sslSecure': 'SSL Secure',
+    'hero.dataProtected': 'Data Protected',
+    'hero.fastDelivery': 'Fast Delivery',
+
+    // Category Banners
+    'cat.imeiTitle': 'IMEI Services',
+    'cat.imeiDesc': 'IMEI unlocking for all brands and carriers',
+    'cat.imeiCta': 'View Services',
+    'cat.serverTitle': 'Server & Activation',
+    'cat.serverDesc': 'FRP Remove, iCloud, activation and professional server services',
+    'cat.serverCta': 'Explore',
+    'cat.toolsTitle': 'Tools & Credits',
+    'cat.toolsDesc': 'Credits, rental and professional tools for technicians',
+    'cat.toolsCta': 'Access',
+    'cat.servicesCount': 'services',
+
+    // Benefits / About
+    'benefits.welcome': 'Welcome to your GSM platform',
+    'benefits.welcomeDesc': 'We offer hundreds of professional unlocking, activation and digital tool services. All in one platform, with fast delivery and dedicated support.',
+    'benefits.services': 'Services',
+    'benefits.online': 'Online',
+    'benefits.clients': 'Clients',
+    'benefits.readyToUnlock': 'Ready to unlock?',
+    'benefits.readyDesc': 'Sign up for free and access hundreds of professional services.',
+    'benefits.createFreeAccount': 'Create Free Account',
+    'benefits.doLogin': 'Login',
+    'benefits.freeSignup': 'Free signup',
+    'benefits.noMonthlyFee': 'No monthly fee',
+
+    // Service Grid
+    'serviceGrid.viewAll': 'View All Services',
+    'serviceGrid.loadingCatalog': 'Loading catalog...',
+    'serviceGrid.seeAll': 'See All',
+
+    // Dashboard Layout
+    'dashboard.search': 'Search...',
+    'dashboard.hello': 'Hello,',
+
+    // Order Utils
+    'status.pending': 'Pending',
+    'status.processing': 'Processing',
+    'status.completed': 'Completed',
+    'status.cancelled': 'Cancelled',
+    'status.rejected': 'Rejected',
+
+    // Notifications
+    'notif.orderCompleted': 'Order #1234 completed successfully',
+    'notif.depositConfirmed': 'Deposit of $50.00 confirmed',
+    'notif.orderProcessing': 'Order #1230 processing',
+    'notif.newServicesAvailable': 'New Samsung services available',
   },
   'pt-BR': {
     // Nav
@@ -894,6 +952,64 @@ export const translations = {
     // Admin API Settings
     'adminApi.title': 'Conexões API',
     'adminApi.subtitle': 'Gerencie múltiplas conexões DhruFusion',
+
+    // Hero Section
+    'hero.unlockOf': 'Celulares',
+    'hero.unlock': 'Desbloqueio de',
+    'hero.subtitle': 'Serviços IMEI, FRP, iCloud e ferramentas profissionais com entrega rápida e segura.',
+    'hero.viewServices': 'Ver Serviços',
+    'hero.startNow': 'Começar Agora',
+    'hero.platformBadge': 'Plataforma GSM #1',
+    'hero.sslSecure': 'SSL Seguro',
+    'hero.dataProtected': 'Dados Protegidos',
+    'hero.fastDelivery': 'Entrega Rápida',
+
+    // Category Banners
+    'cat.imeiTitle': 'Serviços IMEI',
+    'cat.imeiDesc': 'Desbloqueio via IMEI para todas as marcas e operadoras do mercado',
+    'cat.imeiCta': 'Ver Serviços',
+    'cat.serverTitle': 'Servidor & Ativação',
+    'cat.serverDesc': 'FRP Remove, iCloud, ativação e serviços de servidor profissional',
+    'cat.serverCta': 'Explorar',
+    'cat.toolsTitle': 'Ferramentas & Créditos',
+    'cat.toolsDesc': 'Créditos, aluguel e ferramentas profissionais para técnicos',
+    'cat.toolsCta': 'Acessar',
+    'cat.servicesCount': 'serviços',
+
+    // Benefits / About
+    'benefits.welcome': 'Bem-vindo à sua plataforma GSM',
+    'benefits.welcomeDesc': 'Oferecemos centenas de serviços profissionais de desbloqueio, ativação e ferramentas digitais. Tudo em uma única plataforma, com entrega rápida e suporte dedicado.',
+    'benefits.services': 'Serviços',
+    'benefits.online': 'Online',
+    'benefits.clients': 'Clientes',
+    'benefits.readyToUnlock': 'Pronto para desbloquear?',
+    'benefits.readyDesc': 'Cadastre-se gratuitamente e acesse centenas de serviços profissionais.',
+    'benefits.createFreeAccount': 'Criar Conta Grátis',
+    'benefits.doLogin': 'Fazer Login',
+    'benefits.freeSignup': 'Cadastro gratuito',
+    'benefits.noMonthlyFee': 'Sem mensalidade',
+
+    // Service Grid
+    'serviceGrid.viewAll': 'Ver Todos os Serviços',
+    'serviceGrid.loadingCatalog': 'Carregando catálogo...',
+    'serviceGrid.seeAll': 'Ver Todos',
+
+    // Dashboard Layout
+    'dashboard.search': 'Buscar...',
+    'dashboard.hello': 'Olá,',
+
+    // Order Utils
+    'status.pending': 'Pendente',
+    'status.processing': 'Processando',
+    'status.completed': 'Concluído',
+    'status.cancelled': 'Cancelado',
+    'status.rejected': 'Rejeitado',
+
+    // Notifications
+    'notif.orderCompleted': 'Pedido #1234 concluído com sucesso',
+    'notif.depositConfirmed': 'Depósito de R$ 50,00 confirmado',
+    'notif.orderProcessing': 'Pedido #1230 em processamento',
+    'notif.newServicesAvailable': 'Novos serviços Samsung disponíveis',
   },
 } as const;
 

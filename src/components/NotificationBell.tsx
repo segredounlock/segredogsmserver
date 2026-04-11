@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, ShoppingCart, Wallet, CheckCircle, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/i18n/LanguageContext';
 
 interface Notification {
   id: number;
   type: 'order' | 'balance' | 'success' | 'info';
-  title: string;
+  titleKey: string;
   time: string;
 }
 
@@ -18,14 +19,15 @@ const notifIcons = {
 };
 
 const demoNotifications: Notification[] = [
-  { id: 1, type: 'success', title: 'Pedido #1234 concluído com sucesso', time: '2 min' },
-  { id: 2, type: 'balance', title: 'Depósito de R$ 50,00 confirmado', time: '15 min' },
-  { id: 3, type: 'order', title: 'Pedido #1230 em processamento', time: '1h' },
-  { id: 4, type: 'info', title: 'Novos serviços Samsung disponíveis', time: '3h' },
+  { id: 1, type: 'success', titleKey: 'notif.orderCompleted', time: '2 min' },
+  { id: 2, type: 'balance', titleKey: 'notif.depositConfirmed', time: '15 min' },
+  { id: 3, type: 'order', titleKey: 'notif.orderProcessing', time: '1h' },
+  { id: 4, type: 'info', titleKey: 'notif.newServicesAvailable', time: '3h' },
 ];
 
 export const NotificationBell = () => {
   const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
   const unreadCount = demoNotifications.length;
 
   return (
@@ -77,8 +79,8 @@ export const NotificationBell = () => {
                     <div key={n.id} className="flex items-start gap-3 p-3 hover:bg-muted/50 transition-colors border-b border-border/30 last:border-0">
                       <Icon className={`h-4 w-4 mt-0.5 shrink-0 ${color}`} />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs leading-relaxed">{n.title}</p>
-                        <p className="text-[10px] text-muted-foreground mt-0.5">{n.time} atrás</p>
+                        <p className="text-xs leading-relaxed">{t(n.titleKey as any)}</p>
+                        <p className="text-[10px] text-muted-foreground mt-0.5">{n.time}</p>
                       </div>
                     </div>
                   );
