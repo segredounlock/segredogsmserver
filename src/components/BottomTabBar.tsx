@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useState } from 'react';
 import {
   LayoutDashboard, Package, Wallet, Smartphone, X, History, LifeBuoy, Heart, Settings,
-  Star, MoreHorizontal, ShieldCheck, User, LogOut,
+  Star, MoreHorizontal, ShieldCheck, User, LogOut, HelpCircle,
 } from 'lucide-react';
 import { FloatingMenuIcon, FloatingGridIcon } from '@/components/FloatingMenuIcon';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -45,6 +45,7 @@ export const BottomTabBar = () => {
     { labelKey: 'tab.history', icon: History, url: '/transactions', color: 'text-purple-400' },
     { labelKey: 'sidebar.profile', icon: User, url: '/profile', color: 'text-pink-400' },
     { labelKey: 'tab.support', icon: LifeBuoy, url: '/support', color: 'text-cyan-400' },
+    { labelKey: 'tab.help', icon: HelpCircle, url: '/ajuda', color: 'text-green-400' },
     { labelKey: 'tab.favorites', icon: Heart, url: '/favorites', color: 'text-pink-500' },
     { labelKey: 'tab.settings', icon: Settings, url: '/settings', color: 'text-orange-400' },
   ];
