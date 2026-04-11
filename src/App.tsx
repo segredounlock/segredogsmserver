@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -7,22 +8,26 @@ import { LanguageProvider } from "@/i18n/LanguageContext";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BottomTabBar } from "@/components/BottomTabBar";
-import Index from "./pages/Index";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import Services from "./pages/Services";
-import Orders from "./pages/Orders";
-import PlaceOrder from "./pages/PlaceOrder";
-import Admin from "./pages/Admin";
-import Balance from "./pages/Balance";
-import Transactions from "./pages/Transactions";
-import Support from "./pages/Support";
-import Profile from "./pages/Profile";
-import NotFound from "./pages/NotFound";
-import Terms from "./pages/Terms";
+import { PageSkeleton } from "@/components/PageSkeleton";
 import { AIAssistant } from "@/components/AIAssistant";
+
+// Lazy-loaded pages
+const Index = lazy(() => import("./pages/Index"));
+const Login = lazy(() => import("./pages/Login"));
+const Signup = lazy(() => import("./pages/Signup"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Services = lazy(() => import("./pages/Services"));
+const Orders = lazy(() => import("./pages/Orders"));
+const PlaceOrder = lazy(() => import("./pages/PlaceOrder"));
+const Admin = lazy(() => import("./pages/Admin"));
+const Balance = lazy(() => import("./pages/Balance"));
+const Transactions = lazy(() => import("./pages/Transactions"));
+const Support = lazy(() => import("./pages/Support"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Help = lazy(() => import("./pages/Help"));
+const Terms = lazy(() => import("./pages/Terms"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
@@ -34,29 +39,32 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AuthProvider>
-            <Routes>
-              {/* Public routes */}
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
-              <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/reset-password" element={<ResetPassword />} />
-              <Route path="/termos" element={<Terms />} />
+            <Suspense fallback={<PageSkeleton />}>
+              <Routes>
+                {/* Public routes */}
+                <Route path="/login" element={<Login />} />
+                <Route path="/signup" element={<Signup />} />
+                <Route path="/forgot-password" element={<ForgotPassword />} />
+                <Route path="/reset-password" element={<ResetPassword />} />
+                <Route path="/termos" element={<Terms />} />
 
-              {/* Protected routes — require login */}
-              <Route path="/" element={<Index />} />
-              <Route path="/services" element={<ProtectedRoute><Services /></ProtectedRoute>} />
-              <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
-              <Route path="/place-order" element={<ProtectedRoute><PlaceOrder /></ProtectedRoute>} />
-              <Route path="/balance" element={<ProtectedRoute><Balance /></ProtectedRoute>} />
-              <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
-              <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
-              <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                {/* Protected routes — require login */}
+                <Route path="/" element={<Index />} />
+                <Route path="/services" element={<ProtectedRoute><Services /></ProtectedRoute>} />
+                <Route path="/orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+                <Route path="/place-order" element={<ProtectedRoute><PlaceOrder /></ProtectedRoute>} />
+                <Route path="/balance" element={<ProtectedRoute><Balance /></ProtectedRoute>} />
+                <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
+                <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
+                <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
+                <Route path="/ajuda" element={<ProtectedRoute><Help /></ProtectedRoute>} />
 
-              {/* Admin routes — require login + admin role */}
-              <Route path="/admin/*" element={<ProtectedRoute requireAdmin><Admin /></ProtectedRoute>} />
+                {/* Admin routes — require login + admin role */}
+                <Route path="/admin/*" element={<ProtectedRoute requireAdmin><Admin /></ProtectedRoute>} />
 
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
             <BottomTabBar />
             <AIAssistant />
           </AuthProvider>

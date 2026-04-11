@@ -518,7 +518,106 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      cached_services_public: {
+        Row: {
+          category: string | null
+          connection_id: string | null
+          external_id: string | null
+          extra_data: Json | null
+          group_name: string | null
+          id: string | null
+          name: string | null
+          service_type: string | null
+          synced_at: string | null
+        }
+        Insert: {
+          category?: string | null
+          connection_id?: string | null
+          external_id?: string | null
+          extra_data?: Json | null
+          group_name?: string | null
+          id?: string | null
+          name?: string | null
+          service_type?: string | null
+          synced_at?: string | null
+        }
+        Update: {
+          category?: string | null
+          connection_id?: string | null
+          external_id?: string | null
+          extra_data?: Json | null
+          group_name?: string | null
+          id?: string | null
+          name?: string | null
+          service_type?: string | null
+          synced_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cached_services_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "api_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      services_public: {
+        Row: {
+          category: string | null
+          connection_id: string | null
+          created_at: string | null
+          external_id: string | null
+          extra_data: Json | null
+          group_name: string | null
+          id: string | null
+          image_url: string | null
+          is_active: boolean | null
+          name: string | null
+          sell_price: number | null
+          service_type: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          category?: string | null
+          connection_id?: string | null
+          created_at?: string | null
+          external_id?: string | null
+          extra_data?: Json | null
+          group_name?: string | null
+          id?: string | null
+          image_url?: string | null
+          is_active?: boolean | null
+          name?: string | null
+          sell_price?: number | null
+          service_type?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          category?: string | null
+          connection_id?: string | null
+          created_at?: string | null
+          external_id?: string | null
+          extra_data?: Json | null
+          group_name?: string | null
+          id?: string | null
+          image_url?: string | null
+          is_active?: boolean | null
+          name?: string | null
+          sell_price?: number | null
+          service_type?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "services_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "api_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       adjust_balance: {

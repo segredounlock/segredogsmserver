@@ -13,6 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { ArrowLeft, ArrowRight, CheckCircle, Loader2, Smartphone, FileText, AlertCircle, Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { HelpTooltip } from '@/components/HelpTooltip';
 
 type Step = 'details' | 'review' | 'success';
 
@@ -171,7 +172,10 @@ const PlaceOrder = () => {
               {isImei ? (
                 <>
                   <div className="space-y-2">
-                    <Label htmlFor="imei">{t('order.imei.label')} *</Label>
+                    <Label htmlFor="imei" className="flex items-center gap-1">
+                      {t('order.imei.label')} *
+                      <HelpTooltip text="O IMEI é o número único do seu celular. Digite *#06# no discador para encontrá-lo. São 15 dígitos." />
+                    </Label>
                     <Input id="imei" placeholder={t('order.imei.placeholder')} value={imei} onChange={(e) => setImei(e.target.value.replace(/\D/g, '').slice(0, 15))} maxLength={15} required />
                     {imei && !validateImei(imei) && <p className="text-xs text-destructive">{t('order.imei.invalid')}</p>}
                     <p className="text-xs text-muted-foreground">{t('order.imei.hint')}</p>
