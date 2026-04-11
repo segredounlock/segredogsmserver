@@ -40,6 +40,7 @@ const App = () => (
         <Sonner />
         <BrowserRouter>
           <AuthProvider>
+            <ChunkErrorBoundary>
             <Suspense fallback={<PageSkeleton />}>
               <Routes>
                 {/* Public routes */}
