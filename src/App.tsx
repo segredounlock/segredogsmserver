@@ -9,6 +9,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { BottomTabBar } from "@/components/BottomTabBar";
 import { PageSkeleton } from "@/components/PageSkeleton";
+import { ChunkErrorBoundary } from "@/components/ChunkErrorBoundary";
 import { AIAssistant } from "@/components/AIAssistant";
 
 // Lazy-loaded pages
