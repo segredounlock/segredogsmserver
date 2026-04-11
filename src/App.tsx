@@ -67,6 +67,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
+            </ChunkErrorBoundary>
             <BottomTabBar />
             <AIAssistant />
           </AuthProvider>
