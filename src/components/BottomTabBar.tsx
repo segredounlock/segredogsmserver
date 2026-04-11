@@ -163,7 +163,7 @@ export const BottomTabBar = () => {
       <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden safe-area-bottom">
         <div className="relative">
           <div className="absolute inset-0 bg-card/90 backdrop-blur-xl border-t border-border" />
-          <div className="relative flex items-center justify-around px-2 py-2">
+          <div className="relative flex items-center justify-around px-2 py-3">
             {mainTabs.map((tab, i) => {
               const active = isActive(tab.url);
 
@@ -173,23 +173,23 @@ export const BottomTabBar = () => {
                   <motion.button
                     key={tab.url}
                     onClick={() => navigate(tab.url)}
-                    className="flex flex-col items-center justify-center relative -mt-6 z-10 flex-1"
+                    className="flex flex-col items-center justify-center relative -mt-8 z-10 flex-1"
                     whileTap={{ scale: 0.9 }}
                   >
                     {/* Snake border circle */}
-                    <div className="relative w-14 h-14">
-                      <svg className="absolute inset-0 w-14 h-14 animate-[spin_8s_linear_infinite]" viewBox="0 0 56 56">
-                        <circle cx="28" cy="28" r="26" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeDasharray="6 4" opacity="0.4" />
+                    <div className="relative w-[68px] h-[68px]">
+                      <svg className="absolute inset-0 w-[68px] h-[68px] animate-[spin_8s_linear_infinite]" viewBox="0 0 68 68">
+                        <circle cx="34" cy="34" r="32" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeDasharray="6 4" opacity="0.4" />
                       </svg>
-                      <svg className="absolute inset-0 w-14 h-14 animate-[spin_12s_linear_infinite_reverse]" viewBox="0 0 56 56">
-                        <circle cx="28" cy="28" r="22" fill="none" stroke="hsl(var(--primary))" strokeWidth="1.5" strokeDasharray="4 6" opacity="0.25" />
+                      <svg className="absolute inset-0 w-[68px] h-[68px] animate-[spin_12s_linear_infinite_reverse]" viewBox="0 0 68 68">
+                        <circle cx="34" cy="34" r="27" fill="none" stroke="hsl(var(--primary))" strokeWidth="1.5" strokeDasharray="4 6" opacity="0.25" />
                       </svg>
-                      <div className={`absolute inset-2 rounded-full flex items-center justify-center
+                      <div className={`absolute inset-2.5 rounded-full flex items-center justify-center
                         ${active ? 'bg-primary shadow-glow' : 'bg-primary/20 border border-primary/30'}`}>
-                        <tab.icon className={`h-6 w-6 ${active ? 'text-primary-foreground' : tab.color}`} />
+                        <tab.icon className={`h-7 w-7 ${active ? 'text-primary-foreground' : tab.color}`} />
                       </div>
                     </div>
-                    <span className={`text-[10px] font-bold mt-0.5 ${active ? 'text-primary' : tab.color}`}>
+                    <span className={`text-[11px] font-bold mt-0.5 ${active ? 'text-primary' : tab.color}`}>
                       {t(tab.labelKey as any)}
                     </span>
                   </motion.button>
@@ -201,18 +201,18 @@ export const BottomTabBar = () => {
                 <motion.button
                   key={tab.url}
                   onClick={() => navigate(tab.url)}
-                  className={`flex flex-col items-center justify-center gap-0.5 flex-1 h-full tap-highlight-transparent
+                  className={`flex flex-col items-center justify-center gap-1 flex-1 h-full tap-highlight-transparent
                     ${active ? '' : 'opacity-50'}`}
                   whileTap={{ scale: 0.9 }}
                 >
-                  <FloatingMenuIcon icon={tab.icon} color={tab.color} isActive={active} index={i} size="h-5 w-5" />
-                  <span className={`text-[10px] font-medium ${active ? tab.color : 'text-muted-foreground'}`}>
+                  <FloatingMenuIcon icon={tab.icon} color={tab.color} isActive={active} index={i} size="h-7 w-7" />
+                  <span className={`text-[11px] font-medium ${active ? tab.color : 'text-muted-foreground'}`}>
                     {t(tab.labelKey as any)}
                   </span>
                   {active && (
                     <motion.div
                       layoutId="nav-dot"
-                      className="w-1 h-1 rounded-full mt-0.5"
+                      className="w-1.5 h-1.5 rounded-full mt-0.5"
                       style={{ backgroundColor: getGlowSolid(tab.color) }}
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                     />
@@ -224,10 +224,10 @@ export const BottomTabBar = () => {
             {/* More button */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className="flex flex-col items-center justify-center gap-0.5 flex-1 h-full opacity-50 tap-highlight-transparent"
+              className="flex flex-col items-center justify-center gap-1 flex-1 h-full opacity-50 tap-highlight-transparent"
             >
-              {menuOpen ? <X className="h-5 w-5 text-muted-foreground" /> : <MoreHorizontal className="h-5 w-5 text-muted-foreground" />}
-              <span className="text-[10px] font-medium text-muted-foreground">{t('tab.more')}</span>
+              {menuOpen ? <X className="h-7 w-7 text-muted-foreground" /> : <MoreHorizontal className="h-7 w-7 text-muted-foreground" />}
+              <span className="text-[11px] font-medium text-muted-foreground">{t('tab.more')}</span>
             </button>
           </div>
         </div>
