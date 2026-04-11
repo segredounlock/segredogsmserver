@@ -56,7 +56,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
             </Avatar>
             <div className="flex-1 min-w-0">
               <p className="text-xs text-muted-foreground">
-                Olá,{' '}
+                {t('dashboard.hello')}{' '}
                 <motion.span className="inline-block origin-[70%_80%]" animate={{ rotate: [0, 14, -8, 14, -4, 10, 0] }} transition={{ duration: 1.5, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }}>👋</motion.span>
               </p>
               <p className="text-sm font-heading font-bold truncate">{displayName}</p>

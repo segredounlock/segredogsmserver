@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext';
+
 /**
  * Status colors for order badges (Tailwind classes)
  */
@@ -10,7 +12,29 @@ export const statusColors: Record<string, string> = {
 };
 
 /**
- * Status labels in Portuguese
+ * Get status color classes for a given status
+ */
+export function getStatusColor(status: string): string {
+  return statusColors[status] || '';
+}
+
+/**
+ * Hook to get translated status labels
+ */
+export function useStatusLabels() {
+  const { t } = useLanguage();
+  
+  const getStatusLabel = (status: string): string => {
+    const key = `status.${status}` as any;
+    const translated = t(key);
+    return translated !== key ? translated : status;
+  };
+
+  return { getStatusLabel };
+}
+
+/**
+ * Static status labels (fallback for non-React contexts)
  */
 export const statusLabels: Record<string, string> = {
   pending: 'Pendente',
@@ -21,14 +45,7 @@ export const statusLabels: Record<string, string> = {
 };
 
 /**
- * Get status color classes for a given status
- */
-export function getStatusColor(status: string): string {
-  return statusColors[status] || '';
-}
-
-/**
- * Get status label for a given status
+ * Get status label for a given status (static, non-i18n)
  */
 export function getStatusLabel(status: string): string {
   return statusLabels[status] || status;
