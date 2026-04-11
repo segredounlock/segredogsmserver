@@ -4,6 +4,7 @@ import { NotificationBell } from '@/components/NotificationBell';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Search, Settings } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -14,6 +15,7 @@ import { AppSidebar } from '@/components/AppSidebar';
 
 export const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const displayName = getDisplayName(user);
   const initials = getUserInitials(user);
 
@@ -60,8 +62,9 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
             <div className="bg-primary/10 border border-primary/20 rounded-full px-3 py-1.5 shrink-0">
               <span className="text-xs font-mono font-bold text-success">R$ 125,50</span>
             </div>
+            <LanguageToggle />
             <NotificationBell />
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground" onClick={() => navigate('/profile')}>
               <Settings className="h-4 w-4" />
             </Button>
           </div>
