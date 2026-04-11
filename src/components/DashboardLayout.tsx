@@ -16,6 +16,7 @@ import { AppSidebar } from '@/components/AppSidebar';
 
 export const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const displayName = getDisplayName(user);
   const initials = getUserInitials(user);
