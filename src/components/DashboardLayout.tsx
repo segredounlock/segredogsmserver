@@ -31,7 +31,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
           <div className="flex items-center gap-1 px-3 shrink-0 border-l border-border/50">
             <div className="relative">
               <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input placeholder="Buscar..." className="pl-8 h-8 w-40 bg-muted/50 border-0 text-xs" />
+              <Input placeholder={t('dashboard.search')} className="pl-8 h-8 w-40 bg-muted/50 border-0 text-xs" />
             </div>
             <LanguageToggle />
             <ThemeToggle />

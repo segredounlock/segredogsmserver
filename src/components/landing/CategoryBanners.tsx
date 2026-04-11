@@ -1,42 +1,44 @@
 import { useNavigate } from 'react-router-dom';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { motion } from 'framer-motion';
 import { ArrowRight, Smartphone, Server, Wrench } from 'lucide-react';
 import bannerImei from '@/assets/banner-imei.jpg';
 import bannerServer from '@/assets/banner-server.jpg';
 import bannerTools from '@/assets/banner-tools.jpg';
 
-const categories = [
-  {
-    title: 'Serviços IMEI',
-    desc: 'Desbloqueio via IMEI para todas as marcas e operadoras do mercado',
-    cta: 'Ver Serviços',
-    image: bannerImei,
-    icon: Smartphone,
-    accentHsl: '0 85% 55%',
-    count: '200+',
-  },
-  {
-    title: 'Servidor & Ativação',
-    desc: 'FRP Remove, iCloud, ativação e serviços de servidor profissional',
-    cta: 'Explorar',
-    image: bannerServer,
-    icon: Server,
-    accentHsl: '142 76% 36%',
-    count: '150+',
-  },
-  {
-    title: 'Ferramentas & Créditos',
-    desc: 'Créditos, aluguel e ferramentas profissionais para técnicos',
-    cta: 'Acessar',
-    image: bannerTools,
-    icon: Wrench,
-    accentHsl: '38 92% 50%',
-    count: '50+',
-  },
-];
-
 const CategoryBanners = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
+
+  const categories = [
+    {
+      title: t('cat.imeiTitle'),
+      desc: t('cat.imeiDesc'),
+      cta: t('cat.imeiCta'),
+      image: bannerImei,
+      icon: Smartphone,
+      accentHsl: '0 85% 55%',
+      count: '200+',
+    },
+    {
+      title: t('cat.serverTitle'),
+      desc: t('cat.serverDesc'),
+      cta: t('cat.serverCta'),
+      image: bannerServer,
+      icon: Server,
+      accentHsl: '142 76% 36%',
+      count: '150+',
+    },
+    {
+      title: t('cat.toolsTitle'),
+      desc: t('cat.toolsDesc'),
+      cta: t('cat.toolsCta'),
+      image: bannerTools,
+      icon: Wrench,
+      accentHsl: '38 92% 50%',
+      count: '50+',
+    },
+  ];
 
   return (
     <section className="py-8 md:py-12 -mt-16 relative z-10">
@@ -54,15 +56,12 @@ const CategoryBanners = () => {
               whileTap={{ scale: 0.98 }}
               className="relative overflow-hidden rounded-2xl h-[200px] md:h-[220px] text-left group"
             >
-              {/* Background */}
               <img
                 src={cat.image}
                 alt={cat.title}
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 loading="lazy"
               />
-
-              {/* Overlays */}
               <div className="absolute inset-0 bg-black/55 group-hover:bg-black/45 transition-colors duration-500" />
               <div
                 className="absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity"
@@ -70,7 +69,6 @@ const CategoryBanners = () => {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
-              {/* Icon badge */}
               <div className="absolute top-4 right-4 z-10">
                 <div
                   className="h-10 w-10 rounded-xl flex items-center justify-center backdrop-blur-md border border-white/10"
@@ -80,12 +78,10 @@ const CategoryBanners = () => {
                 </div>
               </div>
 
-              {/* Count badge */}
               <div className="absolute top-4 left-5 z-10">
-                <span className="text-[10px] font-bold tracking-wider text-white/50 uppercase">{cat.count} serviços</span>
+                <span className="text-[10px] font-bold tracking-wider text-white/50 uppercase">{cat.count} {t('cat.servicesCount')}</span>
               </div>
 
-              {/* Content */}
               <div className="relative z-10 h-full flex flex-col justify-end p-5 md:p-6">
                 <h3 className="font-heading text-xl md:text-[22px] font-bold text-white tracking-tight leading-tight">
                   {cat.title}
@@ -99,7 +95,6 @@ const CategoryBanners = () => {
                 </div>
               </div>
 
-              {/* Border glow */}
               <div
                 className="absolute inset-0 rounded-2xl border border-transparent group-hover:border-white/10 transition-colors duration-500"
                 style={{ boxShadow: `inset 0 0 0 0 hsl(${cat.accentHsl} / 0)` }}
