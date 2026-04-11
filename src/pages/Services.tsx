@@ -211,7 +211,10 @@ const Services = () => {
   const content = (
     <div className="space-y-6">
       <div>
-        <h1 className="font-heading text-2xl font-bold md:text-3xl">{t('services.title')}</h1>
+        <h1 className="font-heading text-2xl font-bold md:text-3xl flex items-center gap-2">
+          {t('services.title')}
+          <HelpTooltip text="Aqui estão todos os serviços de desbloqueio disponíveis. Escolha por categoria ou marca e clique em 'Pedir' para fazer um pedido." />
+        </h1>
         <p className="text-sm text-muted-foreground mt-1">{t('services.subtitle')}</p>
       </div>
       <InfoCard
