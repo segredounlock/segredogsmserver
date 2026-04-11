@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { FloatingMenuIcon, FloatingGridIcon } from '@/components/FloatingMenuIcon';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { LanguageToggle } from '@/components/LanguageToggle';
 import { getDisplayName, getUserInitials } from '@/lib/user-utils';
 import { getGlowSolid } from '@/lib/glow-utils';
 
