@@ -41,6 +41,7 @@ const Services = () => {
   const [selectedBrand, setSelectedBrand] = useState('');
   const [filterMode, setFilterMode] = useState<FilterMode>('group');
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const { data: cachedServices = [], isLoading, error } = useQuery({
     queryKey: ['cached_services'],
