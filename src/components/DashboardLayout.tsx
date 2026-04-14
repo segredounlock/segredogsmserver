@@ -3,16 +3,19 @@ import { FloatingSupportButton } from '@/components/FloatingSupportButton';
 import { NotificationBell } from '@/components/NotificationBell';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { ThemeToggle } from '@/components/ThemeToggle';
-import { Search, Settings } from 'lucide-react';
+import { ProfileAvatar } from '@/components/ProfileAvatar';
+import { Search, Settings, LogOut, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { getDisplayName, getUserInitials } from '@/lib/user-utils';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { motion } from 'framer-motion';
 import { AppSidebar } from '@/components/AppSidebar';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { supabase } from '@/integrations/supabase/client';
+import { useQuery } from '@tanstack/react-query';
 
 export const DashboardLayout = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
