@@ -187,32 +187,31 @@ const Orders = () => {
             </Card>
 
             {/* Mobile card list */}
-            <div className="md:hidden space-y-3">
+            <div className="md:hidden space-y-2">
               {displayOrders.map((order) => (
                 <Card key={order.id} className="border-0 shadow-sm" onClick={() => handleViewDetails(order)}>
-                  <CardContent className="p-4">
-                    <div className="flex items-center gap-4">
-                      <div className={`h-11 w-11 rounded-xl flex items-center justify-center shrink-0 ${
+                  <CardContent className="p-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
                         order.status === 'completed' ? 'bg-success/10' :
                         order.status === 'processing' ? 'bg-primary/10' :
-                        order.status === 'pending' ? 'bg-warning/10' : 'bg-destructive/10'
+                        order.status === 'pending' ? 'bg-blue-500/10' : 'bg-destructive/10'
                       }`}>
-                        <Zap className={`h-5 w-5 ${
+                        <Zap className={`h-4 w-4 ${
                           order.status === 'completed' ? 'text-success' :
                           order.status === 'processing' ? 'text-primary' :
-                          order.status === 'pending' ? 'text-warning' : 'text-destructive'
+                          order.status === 'pending' ? 'text-blue-400' : 'text-destructive'
                         }`} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">{order.service_name}</p>
-                        <div className="flex items-center gap-3 mt-1">
-                          <span className="text-xs font-mono text-muted-foreground">{order.imei || order.id.slice(0, 8)}</span>
-                          <span className="text-xs text-muted-foreground">{formatDateBR(order.created_at)}</span>
+                        <p className="text-xs font-medium truncate">{order.service_name}</p>
+                        <div className="flex items-center justify-between mt-0.5">
+                          <span className="text-[10px] text-muted-foreground">{formatDateBR(order.created_at)}</span>
+                          <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 shrink-0 ${statusColors[order.status] || ''}`}>
+                            {statusLabels[order.status] || order.status}
+                          </Badge>
                         </div>
                       </div>
-                      <Badge variant="outline" className={`text-xs shrink-0 ${statusColors[order.status] || ''}`}>
-                        {statusLabels[order.status] || order.status}
-                      </Badge>
                     </div>
                   </CardContent>
                 </Card>
