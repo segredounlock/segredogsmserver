@@ -71,7 +71,7 @@ export const translations = {
     'services.order': 'Order Now',
     'services.price': 'Price',
     'services.time': 'Estimated Time',
-    'services.credits': 'credits',
+    'services.credits': 'USD',
 
     // Orders
     'orders.title': 'My Orders',
@@ -576,7 +576,7 @@ export const translations = {
     'services.order': 'Pedir Agora',
     'services.price': 'Preço',
     'services.time': 'Tempo Estimado',
-    'services.credits': 'créditos',
+    'services.credits': 'USD',
 
     // Orders
     'orders.title': 'Meus Pedidos',
