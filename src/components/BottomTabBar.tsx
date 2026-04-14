@@ -10,6 +10,7 @@ import {
 import { FloatingMenuIcon, FloatingGridIcon } from '@/components/FloatingMenuIcon';
 import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { getDisplayName, getUserInitials } from '@/lib/user-utils';
 import { getGlowSolid } from '@/lib/glow-utils';
 import { supabase } from '@/integrations/supabase/client';
