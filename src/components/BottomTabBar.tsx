@@ -32,6 +32,13 @@ export const BottomTabBar = () => {
   const displayName = getDisplayName(user);
   const initials = getUserInitials(user);
 
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase.from('profiles').select('avatar_url').eq('user_id', user.id).maybeSingle()
+      .then(({ data }) => { if (data?.avatar_url) setAvatarUrl(data.avatar_url); });
+  }, [user?.id]);
+
   const mainTabs: Tab[] = [
     { labelKey: 'tab.home', icon: LayoutDashboard, url: '/', color: 'text-red-500' },
     { labelKey: 'tab.store', icon: Smartphone, url: '/services', color: 'text-blue-400' },
