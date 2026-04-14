@@ -11,7 +11,69 @@
   }
 
   :root {
-    /* Apenas Dark Mode — conforme documentação */
+    /* Light Mode */
+    --background: 0 0% 98%;
+    --foreground: 0 0% 10%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
+
+    --primary: 0 85% 55%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 93%;
+    --secondary-foreground: 0 0% 15%;
+
+    --muted: 0 0% 93%;
+    --muted-foreground: 0 0% 40%;
+
+    --accent: 0 75% 45%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 0%;
+
+    --border: 0 0% 88%;
+    --input: 0 0% 88%;
+    --ring: 0 85% 55%;
+
+    --radius: 0.75rem;
+
+    --sidebar-background: 0 0% 97%;
+    --sidebar-foreground: 0 0% 40%;
+    --sidebar-primary: 0 85% 55%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 93%;
+    --sidebar-accent-foreground: 0 0% 10%;
+    --sidebar-border: 0 0% 88%;
+    --sidebar-ring: 0 85% 55%;
+
+    --stat-orange: 25 95% 53%;
+    --stat-green: 142 76% 36%;
+    --stat-teal: 172 66% 50%;
+    --stat-pink: 330 81% 60%;
+
+    --cyber: 142 90% 45%;
+    --cyber-dim: 142 60% 25%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(0 85% 55%) 0%, hsl(0 75% 40%) 100%);
+    --gradient-dark: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(0 0% 97%) 100%);
+    --gradient-card: linear-gradient(145deg, hsl(0 0% 100%) 0%, hsl(0 0% 97%) 100%);
+
+    --shadow-glow: 0 0 30px -5px hsl(0 85% 55% / 0.2);
+    --shadow-card: 0 4px 20px -2px hsl(0 0% 0% / 0.08);
+  }
+
+  .dark {
     --background: 0 0% 4%;
     --foreground: 0 0% 95%;
 
@@ -46,9 +108,6 @@
     --input: 0 0% 18%;
     --ring: 0 85% 55%;
 
-    --radius: 0.75rem;
-
-    /* Sidebar */
     --sidebar-background: 0 0% 4%;
     --sidebar-foreground: 0 0% 55%;
     --sidebar-primary: 0 85% 55%;
@@ -58,22 +117,18 @@
     --sidebar-border: 0 0% 12%;
     --sidebar-ring: 0 85% 55%;
 
-    /* Stat card colors */
     --stat-orange: 25 95% 53%;
     --stat-green: 142 76% 36%;
     --stat-teal: 172 66% 50%;
     --stat-pink: 330 81% 60%;
 
-    /* Cyber / terminal colors */
     --cyber: 142 90% 45%;
     --cyber-dim: 142 60% 25%;
 
-    /* Gradients — conforme documentação */
     --gradient-primary: linear-gradient(135deg, hsl(0 85% 55%) 0%, hsl(0 75% 40%) 100%);
     --gradient-dark: linear-gradient(180deg, hsl(0 0% 7%) 0%, hsl(0 0% 4%) 100%);
     --gradient-card: linear-gradient(145deg, hsl(0 0% 10%) 0%, hsl(0 0% 6%) 100%);
 
-    /* Shadows — conforme documentação */
     --shadow-glow: 0 0 30px -5px hsl(0 85% 55% / 0.4);
     --shadow-card: 0 4px 20px -2px hsl(0 0% 0% / 0.5);
   }
