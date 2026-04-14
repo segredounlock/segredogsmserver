@@ -2,16 +2,17 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   LayoutDashboard, Package, Wallet, Smartphone, X, History, LifeBuoy, Heart, Settings,
   Star, MoreHorizontal, ShieldCheck, User, LogOut, HelpCircle,
 } from 'lucide-react';
 import { FloatingMenuIcon, FloatingGridIcon } from '@/components/FloatingMenuIcon';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { getDisplayName, getUserInitials } from '@/lib/user-utils';
 import { getGlowSolid } from '@/lib/glow-utils';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Tab {
   labelKey: string;
@@ -30,6 +31,13 @@ export const BottomTabBar = () => {
 
   const displayName = getDisplayName(user);
   const initials = getUserInitials(user);
+
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase.from('profiles').select('avatar_url').eq('user_id', user.id).maybeSingle()
+      .then(({ data }) => { if (data?.avatar_url) setAvatarUrl(data.avatar_url); });
+  }, [user?.id]);
 
   const mainTabs: Tab[] = [
     { labelKey: 'tab.home', icon: LayoutDashboard, url: '/', color: 'text-red-500' },
@@ -110,11 +118,12 @@ export const BottomTabBar = () => {
               {/* User card */}
               <div className="mx-4 mb-4 glass-card rounded-xl p-3">
                 <div className="flex items-center gap-3">
-                  <Avatar className="h-10 w-10 ring-2 ring-primary/30">
-                    <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-sm font-bold">
-                      {initials}
-                    </AvatarFallback>
-                  </Avatar>
+                  <ProfileAvatar
+                    src={avatarUrl}
+                    fallback={initials}
+                    className="h-10 w-10 ring-2 ring-primary/30"
+                    fallbackClassName="bg-gradient-to-br from-primary to-accent text-white text-sm font-bold"
+                  />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold truncate">{displayName}</p>
                     <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
