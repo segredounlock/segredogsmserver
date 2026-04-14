@@ -10,7 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Search, Smartphone, Server, Upload, Loader2, AlertTriangle, ChevronDown, ChevronRight, Tag } from 'lucide-react';
+import { Search, Smartphone, Server, Upload, Loader2, AlertTriangle, ChevronDown, ChevronRight, Tag, Package, Wifi } from 'lucide-react';
 import { InfoCard } from '@/components/ui/info-card';
 import { HelpTooltip } from '@/components/HelpTooltip';
 import { CategoryCarousel } from '@/components/CategoryCarousel';
@@ -320,20 +320,32 @@ const Services = () => {
       {showLoading ? (
         <div className="flex justify-center py-12"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>
       ) : (
-        <Tabs defaultValue="imei">
-          <TabsList className="w-full grid grid-cols-2">
+        <Tabs defaultValue="all">
+          <TabsList className="w-full grid grid-cols-4">
+            <TabsTrigger value="all" className="gap-1.5 text-xs md:text-sm">
+              <Package className="h-4 w-4" />Todos ({filterServices([...displayImei, ...displayFile]).length})
+            </TabsTrigger>
             <TabsTrigger value="imei" className="gap-1.5 text-xs md:text-sm">
               <Smartphone className="h-4 w-4" />IMEI ({filterServices(displayImei).length})
             </TabsTrigger>
             <TabsTrigger value="file" className="gap-1.5 text-xs md:text-sm">
               <Server className="h-4 w-4" />Servidor ({filterServices(displayFile).length})
             </TabsTrigger>
+            <TabsTrigger value="remote" className="gap-1.5 text-xs md:text-sm">
+              <Wifi className="h-4 w-4" />Remotos (0)
+            </TabsTrigger>
           </TabsList>
+          <TabsContent value="all" className="mt-4">
+            <GroupedServiceList services={[...displayImei, ...displayFile]} />
+          </TabsContent>
           <TabsContent value="imei" className="mt-4">
             <GroupedServiceList services={displayImei} />
           </TabsContent>
           <TabsContent value="file" className="mt-4">
             <GroupedServiceList services={displayFile} />
+          </TabsContent>
+          <TabsContent value="remote" className="mt-4">
+            <p className="py-12 text-center text-muted-foreground">{t('services.noResults')}</p>
           </TabsContent>
         </Tabs>
       )}
