@@ -189,7 +189,12 @@ const Orders = () => {
             {/* Mobile card list */}
             <div className="md:hidden space-y-2">
               {displayOrders.map((order) => (
-                <Card key={order.id} className="border-0 shadow-sm" onClick={() => handleViewDetails(order)}>
+                <Card key={order.id} className={`border-0 shadow-sm ${
+                  order.status === 'completed' ? 'bg-success/5 border-l-2 border-l-success/40' :
+                  order.status === 'processing' ? 'bg-warning/5 border-l-2 border-l-warning/40' :
+                  order.status === 'pending' ? 'bg-blue-500/5 border-l-2 border-l-blue-500/40' :
+                  'bg-destructive/5 border-l-2 border-l-destructive/40'
+                }`} onClick={() => handleViewDetails(order)}>
                   <CardContent className="p-3">
                     <div className="flex items-center gap-2.5">
                       <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
