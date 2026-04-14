@@ -190,9 +190,18 @@ const Profile = () => {
                     className="h-20 w-20 ring-2 ring-red-500/30 shrink-0"
                     fallbackClassName="bg-gradient-to-br from-destructive to-destructive/70 text-white text-2xl font-bold"
                   />
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Camera className="h-6 w-6 text-white" />
-                  </div>
+                  {/* No photo: permanent camera icon */}
+                  {!(profile as any)?.avatar_url && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/40 rounded-full">
+                      <Camera className="h-7 w-7 text-white" />
+                    </div>
+                  )}
+                  {/* Has photo: camera on hover */}
+                  {(profile as any)?.avatar_url && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                      <Camera className="h-6 w-6 text-white" />
+                    </div>
+                  )}
                   {uploadAvatarMutation.isPending && (
                     <div className="absolute inset-0 flex items-center justify-center bg-black/60 rounded-full">
                       <div className="h-5 w-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
