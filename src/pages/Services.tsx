@@ -130,34 +130,37 @@ const Services = () => {
   const ServiceRow = ({ service }: { service: CachedService }) => {
     const brand = extractBrand(service.name);
     const price = formatPrice(service.credit);
+    const deliveryTime = service.extra_data?.TIME || service.extra_data?.DELIVERYTIME || 'N/A';
     return (
-      <div className="flex items-center justify-between py-2.5 px-3 rounded-md hover:bg-muted/50 transition-colors">
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium truncate">{service.name}</p>
-          <div className="flex items-center gap-2 mt-0.5">
-          <p className="text-xs text-muted-foreground">
-              {service.extra_data?.TIME || service.extra_data?.DELIVERYTIME || 'N/A'}
-            </p>
-            {brand && filterMode === 'group' && (
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0">{brand}</Badge>
-            )}
-            {service.service_type === 'file' && (
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0 gap-0.5 text-orange-500 border-orange-500/30">
-                <Upload className="h-2.5 w-2.5" />Upload
-              </Badge>
-            )}
+      <div className="py-3 px-3 rounded-lg hover:bg-muted/50 transition-colors space-y-2">
+        {/* Row 1: Name + badges */}
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium leading-snug break-words">{service.name}</p>
+            <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+              <span className="text-[11px] text-muted-foreground">{deliveryTime}</span>
+              {brand && filterMode === 'group' && (
+                <Badge variant="outline" className="text-[10px] px-1.5 py-0 shrink-0">{brand}</Badge>
+              )}
+              {service.service_type === 'file' && (
+                <Badge variant="outline" className="text-[10px] px-1.5 py-0 gap-0.5 text-orange-500 border-orange-500/30 shrink-0">
+                  <Upload className="h-2.5 w-2.5" />Upload
+                </Badge>
+              )}
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-3 shrink-0 ml-3">
-          <div className="text-right">
-            <span className="text-sm font-bold text-primary whitespace-nowrap block">
+        {/* Row 2: Price + order button */}
+        <div className="flex items-center justify-between">
+          <div>
+            <span className="text-sm font-bold text-primary whitespace-nowrap">
               $ {price.usd} USD
             </span>
-            <span className="text-[11px] text-muted-foreground whitespace-nowrap block">
+            <span className="text-[11px] text-muted-foreground ml-2 whitespace-nowrap">
               R$ {price.brl} BRL
             </span>
           </div>
-          <Button size="sm" variant="outline" onClick={() => handleOrder(service)}>
+          <Button size="sm" variant="outline" onClick={() => handleOrder(service)} className="text-xs h-8 px-3 shrink-0">
             {t('services.order')}
           </Button>
         </div>
