@@ -10,6 +10,7 @@ import {
 import { FloatingMenuIcon, FloatingGridIcon } from '@/components/FloatingMenuIcon';
 import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { getDisplayName, getUserInitials } from '@/lib/user-utils';
 import { getGlowSolid } from '@/lib/glow-utils';
 import { supabase } from '@/integrations/supabase/client';
@@ -105,6 +106,8 @@ export const BottomTabBar = () => {
               <div className="flex items-center justify-between px-5 pb-3">
                 <p className="text-base font-heading font-bold">Menu</p>
                 <div className="flex items-center gap-2">
+                  <ThemeToggle />
+                  <LanguageToggle />
                   <button
                     onClick={() => setMenuOpen(false)}
                     className="w-8 h-8 rounded-full bg-destructive/10 flex items-center justify-center text-destructive"
