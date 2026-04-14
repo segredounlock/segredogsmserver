@@ -101,7 +101,7 @@ const BenefitsSection = React.forwardRef<HTMLDivElement>((_, ref) => {
               <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-white tracking-tight">
                 {t('benefits.readyToUnlock')}
               </h2>
-              <p className="text-white/45 mt-4 mb-8 text-sm leading-relaxed max-w-md mx-auto">
+              <p className="text-white/80 mt-4 mb-8 text-sm leading-relaxed max-w-md mx-auto">
                 {t('benefits.readyDesc')}
               </p>
             </motion.div>
@@ -140,9 +140,9 @@ const BenefitsSection = React.forwardRef<HTMLDivElement>((_, ref) => {
               className="mt-8 flex items-center justify-center gap-6 flex-wrap"
             >
               {[t('benefits.freeSignup'), t('benefits.noMonthlyFee'), `${t('landing.features.support.title')}`].map((text, i) => (
-                <div key={i} className="flex items-center gap-1.5 text-white/30">
-                  <CheckCircle className="h-3.5 w-3.5" />
-                  <span className="text-[10px] font-medium">{text}</span>
+                <div key={i} className="flex items-center gap-1.5 text-white/70">
+                  <CheckCircle className="h-4 w-4" />
+                  <span className="text-xs font-semibold">{text}</span>
                 </div>
               ))}
             </motion.div>
