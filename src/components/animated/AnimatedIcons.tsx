@@ -351,3 +351,63 @@ export const AnimatedCreditCard = ({ size = 48, className }: AnimatedIconProps) 
     />
   </motion.svg>
 );
+
+/* ═══════ AnimatedSignalBars (Sinal Crescente/Decrescente) ═══════ */
+export const AnimatedSignalBars = ({ size = 48, className }: AnimatedIconProps) => {
+  const barCount = 5;
+  const barWidth = 6;
+  const gap = 3;
+  const maxHeight = 36;
+  const baseY = 50;
+
+  return (
+    <motion.svg
+      viewBox="0 0 64 64"
+      width={size}
+      height={size}
+      className={className}
+      whileHover={{ scale: 1.1 }}
+      transition={{ type: 'spring', stiffness: 300 }}
+    >
+      <defs>
+        <linearGradient id="signalGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stopColor="hsl(var(--primary) / 0.4)" />
+          <stop offset="100%" stopColor="hsl(var(--primary))" />
+        </linearGradient>
+      </defs>
+      {Array.from({ length: barCount }).map((_, i) => {
+        const height = ((i + 1) / barCount) * maxHeight;
+        const x = 14 + i * (barWidth + gap);
+        return (
+          <motion.rect
+            key={i}
+            x={x}
+            rx="2"
+            width={barWidth}
+            fill="url(#signalGrad)"
+            initial={{ height: 0, y: baseY }}
+            animate={{
+              height: [0, height, height, 0],
+              y: [baseY, baseY - height, baseY - height, baseY],
+            }}
+            transition={{
+              duration: 2.4,
+              repeat: Infinity,
+              ease: 'easeInOut',
+              delay: i * 0.15,
+            }}
+          />
+        );
+      })}
+      {/* Glow pulse */}
+      <motion.circle
+        cx="32"
+        cy="12"
+        r="3"
+        fill="hsl(var(--primary))"
+        animate={{ opacity: [0, 1, 0], scale: [0.5, 1.2, 0.5] }}
+        transition={{ duration: 2.4, repeat: Infinity, repeatDelay: 0.5 }}
+      />
+    </motion.svg>
+  );
+};
