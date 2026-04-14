@@ -139,6 +139,12 @@
     @apply border-border;
   }
 
+  /* Light mode: ensure cards always have visible borders */
+  :root:not(.dark) [class*="bg-card"],
+  :root:not(.dark) .rounded-lg[class*="shadow"] {
+    border: 1px solid hsl(var(--border)) !important;
+  }
+
   body {
     @apply bg-background text-foreground;
     font-family: 'Inter', system-ui, sans-serif;
