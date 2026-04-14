@@ -24,6 +24,24 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
   const displayName = getDisplayName(user);
   const initials = getUserInitials(user);
 
+  const { data: profile } = useQuery({
+    queryKey: ['profile-avatar', user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('profiles')
+        .select('avatar_url, display_name')
+        .eq('user_id', user!.id)
+        .maybeSingle();
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    navigate('/login');
+  };
+
   return (
     <div className="h-screen flex w-full overflow-hidden">
       <AppSidebar />
@@ -41,22 +59,44 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
             <LanguageToggle />
             <ThemeToggle />
             <NotificationBell />
-            <Avatar className="h-7 w-7 ml-1 ring-1 ring-primary/20">
-              <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-[10px]">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="ml-1 rounded-full ring-1 ring-primary/20 hover:ring-primary/50 transition-all focus:outline-none">
+                  <ProfileAvatar
+                    src={profile?.avatar_url}
+                    fallback={initials}
+                    className="h-7 w-7 cursor-pointer"
+                    fallbackClassName="bg-gradient-to-br from-primary to-accent text-white text-[10px]"
+                  />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <div className="px-3 py-2">
+                  <p className="text-sm font-medium truncate">{displayName}</p>
+                  <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => navigate('/profile')} className="gap-2 cursor-pointer">
+                  <User className="h-4 w-4" /> Perfil
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout} className="gap-2 cursor-pointer text-destructive focus:text-destructive">
+                  <LogOut className="h-4 w-4" /> Sair
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
 
         {/* Mobile header */}
         <header className="sticky top-0 z-40 md:hidden bg-card/90 backdrop-blur-xl border-b border-border/50" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
           <div className="flex items-center gap-3 px-4 py-3">
-            <Avatar className="h-10 w-10 shrink-0 ring-2 ring-primary/30">
-              <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-sm font-bold">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
+            <ProfileAvatar
+              src={profile?.avatar_url}
+              fallback={initials}
+              className="h-10 w-10 shrink-0 ring-2 ring-primary/30"
+              fallbackClassName="bg-gradient-to-br from-primary to-accent text-white text-sm font-bold"
+            />
             <div className="flex-1 min-w-0">
               <p className="text-xs text-muted-foreground">
                 {t('dashboard.hello')}{' '}
