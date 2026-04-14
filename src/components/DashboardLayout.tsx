@@ -107,7 +107,6 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
             <div className="bg-primary/10 border border-primary/20 rounded-full px-3 py-1.5 shrink-0">
               <span className="text-xs font-mono font-bold text-success">R$ 125,50</span>
             </div>
-            <LanguageToggle />
             <NotificationBell />
           </div>
           <LiveTickerBar />
