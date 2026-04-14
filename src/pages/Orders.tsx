@@ -163,7 +163,12 @@ const Orders = () => {
                     </thead>
                     <tbody>
                       {displayOrders.map((order) => (
-                        <tr key={order.id} className="border-b border-border/30 hover:bg-muted/30">
+                        <tr key={order.id} className={`border-b border-border/30 hover:bg-muted/30 ${
+                          order.status === 'completed' ? 'bg-success/5' :
+                          order.status === 'processing' ? 'bg-warning/5' :
+                          order.status === 'pending' ? 'bg-blue-500/5' :
+                          order.status === 'cancelled' || order.status === 'rejected' ? 'bg-destructive/5' : ''
+                        }`}>
                           <td className="p-4 font-mono text-sm">{order.dhrufusion_order_id || order.id.slice(0, 8)}</td>
                           <td className="p-4 font-medium text-sm max-w-[250px] truncate">{order.service_name}</td>
                           <td className="p-4 font-mono text-sm">{order.imei || '—'}</td>
