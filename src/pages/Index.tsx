@@ -353,14 +353,14 @@ const Index = () => {
                             {formatDateTimeBR(order.created_at)}
                           </p>
                           <div className="flex items-center gap-1 shrink-0">
-                            <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                             <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${
                               order.status === 'completed' ? 'bg-success' :
-                              order.status === 'processing' ? 'bg-primary animate-pulse' :
+                              order.status === 'processing' ? 'bg-warning animate-pulse' :
                               order.status === 'pending' ? 'bg-blue-400' : 'bg-destructive'
                             }`} />
                             <span className={`text-[10px] md:text-[11px] font-medium whitespace-nowrap ${
                               order.status === 'completed' ? 'text-success' :
-                              order.status === 'processing' ? 'text-primary' :
+                              order.status === 'processing' ? 'text-warning' :
                               order.status === 'pending' ? 'text-blue-400' : 'text-destructive'
                             }`}>
                               {order.status === 'completed' ? 'Concluído' :
