@@ -5,8 +5,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, Smartphone, Package, ShieldCheck, PlusCircle, LogOut, Wallet,
-  LifeBuoy, History, User, Moon, ChevronLeft, ChevronRight,
+  LifeBuoy, History, User, ChevronLeft, ChevronRight,
 } from 'lucide-react';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { FloatingMenuIcon } from '@/components/FloatingMenuIcon';
 import { getUserInitials, getDisplayName } from '@/lib/user-utils';
@@ -198,9 +199,7 @@ export function AppSidebar() {
         <div className="space-y-2 pt-2 border-t border-border/50">
           <div className={`flex items-center ${collapsed ? 'justify-center' : 'justify-between px-1'}`}>
             {!collapsed && <span className="text-sm text-muted-foreground">{t('sidebar.theme')}</span>}
-            <button className="p-1.5 rounded-lg hover:bg-muted/50 transition-colors">
-              <Moon className="h-4 w-4 text-emerald-400" />
-            </button>
+            <ThemeToggle />
           </div>
           <button
             onClick={() => signOut()}
