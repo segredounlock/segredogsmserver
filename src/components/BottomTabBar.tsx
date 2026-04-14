@@ -173,9 +173,9 @@ export const BottomTabBar = () => {
       </AnimatePresence>
 
       {/* Bottom Nav Bar */}
-      <div className={`fixed bottom-0 left-0 right-0 md:hidden safe-area-bottom ${menuOpen ? 'z-40' : 'z-40'}`}>
+      <div className={`fixed bottom-0 left-0 right-0 md:hidden safe-area-bottom ${menuOpen ? 'z-[45]' : 'z-40'}`}>
         <div className="relative">
-          <div className="absolute inset-0 bg-card/90 backdrop-blur-xl border-t border-border" />
+          <div className="absolute inset-0 bg-card/90 backdrop-blur-xl border-t border-border z-[1]" />
           <div className="relative flex items-center justify-around px-2 py-3">
             {mainTabs.map((tab, i) => {
               const active = isActive(tab.url);
