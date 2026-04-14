@@ -224,20 +224,20 @@ const Index = () => {
         </div>
 
         {/* Stats Row — 3 columns */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-3 gap-2 md:gap-4">
           {[
-            { animatedIcon: <AnimatedPackage size={28} />, label: 'Produtos', value: stats.total, bg: 'bg-primary/10' },
-            { animatedIcon: <AnimatedShoppingBag size={28} />, label: 'Compras', value: stats.completed, bg: 'bg-success/10' },
-            { animatedIcon: <AnimatedTrophy size={28} />, label: 'Pontos', value: 10, bg: 'bg-warning/10' },
+            { animatedIcon: <AnimatedPackage size={24} />, label: 'Produtos', value: stats.total, bg: 'bg-primary/10' },
+            { animatedIcon: <AnimatedShoppingBag size={24} />, label: 'Compras', value: stats.completed, bg: 'bg-success/10' },
+            { animatedIcon: <AnimatedTrophy size={24} />, label: 'Pontos', value: 10, bg: 'bg-warning/10' },
           ].map((item, i) => (
             <motion.div key={i} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.3 + i * 0.08 }}>
               <Card className="border-0 shadow-card">
-                <CardContent className="flex flex-col items-center gap-3 p-5">
-                  <div className={`h-12 w-12 rounded-xl flex items-center justify-center ${item.bg}`}>
+                <CardContent className="flex flex-col items-center gap-2 p-3 md:p-5">
+                  <div className={`h-10 w-10 md:h-12 md:w-12 rounded-xl flex items-center justify-center ${item.bg}`}>
                     {item.animatedIcon}
                   </div>
-                  <p className="font-heading text-xl font-bold"><AnimatedCounter value={item.value} /></p>
-                  <p className="text-xs text-muted-foreground">{item.label}</p>
+                  <p className="font-heading text-lg md:text-xl font-bold"><AnimatedCounter value={item.value} /></p>
+                  <p className="text-[11px] md:text-xs text-muted-foreground">{item.label}</p>
                 </CardContent>
               </Card>
             </motion.div>
@@ -245,7 +245,7 @@ const Index = () => {
         </div>
 
         {/* Quick Actions 2x2 — 3D tilt cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4" style={{ perspective: '800px' }}>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4" style={{ perspective: '800px' }}>
           {[
             { icon: Store, label: 'Loja', desc: 'Ver serviços', url: '/services', color: 'text-primary', bg: 'bg-primary/15', glow: 'hsl(var(--primary))' },
             { icon: Wallet, label: 'Saldo', desc: 'Adicionar', url: '/balance', color: 'text-success', bg: 'bg-success/15', glow: 'hsl(var(--success))' },
@@ -272,24 +272,23 @@ const Index = () => {
                   className="border-0 shadow-card cursor-pointer overflow-hidden relative group"
                   style={{ transformStyle: 'preserve-3d' }}
                 >
-                  {/* Glow effect on hover */}
                   <div
                     className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity duration-500 rounded-xl"
                     style={{ background: `radial-gradient(circle at 50% 0%, ${item.glow}, transparent 70%)` }}
                   />
-                  <CardContent className="flex flex-col items-center gap-3 p-6 relative z-10">
+                  <CardContent className="flex flex-col items-center gap-2 p-4 md:p-6 relative z-10">
                     <motion.div
-                      className={`h-16 w-16 rounded-2xl flex items-center justify-center ${item.bg}`}
+                      className={`h-12 w-12 md:h-16 md:w-16 rounded-2xl flex items-center justify-center ${item.bg}`}
                       whileHover={{
                         rotateZ: [0, -10, 10, -5, 0],
                         transition: { duration: 0.5 },
                       }}
                       style={{ transformStyle: 'preserve-3d', transform: 'translateZ(20px)' }}
                     >
-                      <item.icon className={`h-8 w-8 ${item.color}`} />
+                      <item.icon className={`h-6 w-6 md:h-8 md:w-8 ${item.color}`} />
                     </motion.div>
-                    <p className="text-sm font-heading font-bold" style={{ transform: 'translateZ(15px)' }}>{item.label}</p>
-                    <p className="text-xs text-muted-foreground" style={{ transform: 'translateZ(10px)' }}>{item.desc}</p>
+                    <p className="text-xs md:text-sm font-heading font-bold" style={{ transform: 'translateZ(15px)' }}>{item.label}</p>
+                    <p className="text-[11px] md:text-xs text-muted-foreground" style={{ transform: 'translateZ(10px)' }}>{item.desc}</p>
                   </CardContent>
                 </Card>
               </Link>
