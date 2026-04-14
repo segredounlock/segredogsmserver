@@ -1,10 +1,11 @@
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { Zap, Shield, Headphones, DollarSign, ArrowRight, CheckCircle, Smartphone, Signal } from 'lucide-react';
 
-const BenefitsSection = () => {
+const BenefitsSection = React.forwardRef<HTMLDivElement>((_, ref) => {
   const { t } = useLanguage();
 
   const features = [
@@ -150,6 +151,8 @@ const BenefitsSection = () => {
       </section>
     </>
   );
-};
+});
+
+BenefitsSection.displayName = 'BenefitsSection';
 
 export default BenefitsSection;
