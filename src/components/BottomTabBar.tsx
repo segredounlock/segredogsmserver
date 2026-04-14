@@ -2,16 +2,17 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import {
   LayoutDashboard, Package, Wallet, Smartphone, X, History, LifeBuoy, Heart, Settings,
   Star, MoreHorizontal, ShieldCheck, User, LogOut, HelpCircle,
 } from 'lucide-react';
 import { FloatingMenuIcon, FloatingGridIcon } from '@/components/FloatingMenuIcon';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { getDisplayName, getUserInitials } from '@/lib/user-utils';
 import { getGlowSolid } from '@/lib/glow-utils';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Tab {
   labelKey: string;
