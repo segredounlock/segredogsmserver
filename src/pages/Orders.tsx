@@ -122,22 +122,22 @@ const Orders = () => {
         />
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="bg-muted/50 h-11">
-            <TabsTrigger value="all" className="text-sm gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Package className="h-4 w-4" />
-              Todos
+          <TabsList className="bg-muted/50 h-auto p-1 w-full grid grid-cols-4">
+            <TabsTrigger value="all" className="text-[11px] md:text-sm gap-1 px-1 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Package className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Todos</span>
             </TabsTrigger>
-            <TabsTrigger value="imei" className="text-sm gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Smartphone className="h-4 w-4" />
-              IMEI
+            <TabsTrigger value="imei" className="text-[11px] md:text-sm gap-1 px-1 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Smartphone className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">IMEI</span>
             </TabsTrigger>
-            <TabsTrigger value="server" className="text-sm gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Server className="h-4 w-4" />
-              Servidor
+            <TabsTrigger value="server" className="text-[11px] md:text-sm gap-1 px-1 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Server className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Servidor</span>
             </TabsTrigger>
-            <TabsTrigger value="remote" className="text-sm gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-              <Wifi className="h-4 w-4" />
-              Remotos
+            <TabsTrigger value="remote" className="text-[11px] md:text-sm gap-1 px-1 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+              <Wifi className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">Remotos</span>
             </TabsTrigger>
           </TabsList>
         </Tabs>
