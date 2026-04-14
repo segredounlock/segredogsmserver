@@ -285,11 +285,22 @@ const Services = () => {
         </div>
       )}
 
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder={t('services.search')} value={search} onChange={(e) => setSearch(e.target.value)} className="pl-10 bg-muted/50 border-0 w-full" />
-        </div>
+      <div className="relative">
+        <Search className="absolute left-3.5 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          placeholder={t('services.search')}
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="pl-11 pr-4 h-11 bg-card border border-border rounded-xl text-sm shadow-sm focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-all w-full"
+        />
+        {search && (
+          <button
+            onClick={() => setSearch('')}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+          >
+            ✕
+          </button>
+        )}
       </div>
 
       {showLoading ? (
