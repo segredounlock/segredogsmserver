@@ -336,14 +336,14 @@ const Index = () => {
                       'bg-destructive/5 border-l-2 border-l-destructive/40'
                     }`}>
                       <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        order.status === 'completed' ? 'bg-success/10' :
-                        order.status === 'processing' ? 'bg-primary/10' :
-                        order.status === 'pending' ? 'bg-warning/10' : 'bg-destructive/10'
+                         order.status === 'completed' ? 'bg-success/10' :
+                        order.status === 'processing' ? 'bg-warning/10' :
+                        order.status === 'pending' ? 'bg-blue-500/10' : 'bg-destructive/10'
                       }`}>
                         <Zap className={`h-4 w-4 ${
                           order.status === 'completed' ? 'text-success' :
-                          order.status === 'processing' ? 'text-primary' :
-                          order.status === 'pending' ? 'text-warning' : 'text-destructive'
+                          order.status === 'processing' ? 'text-warning' :
+                          order.status === 'pending' ? 'text-blue-400' : 'text-destructive'
                         }`} />
                       </div>
                       <div className="min-w-0 flex-1">
