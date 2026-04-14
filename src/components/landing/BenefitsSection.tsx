@@ -3,7 +3,8 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
-import { Zap, Shield, Headphones, DollarSign, ArrowRight, CheckCircle, Smartphone, Signal } from 'lucide-react';
+import { Zap, Shield, Headphones, DollarSign, ArrowRight, CheckCircle, Smartphone } from 'lucide-react';
+import { AnimatedSignalBars } from '@/components/animated/AnimatedIcons';
 
 const BenefitsSection = React.forwardRef<HTMLDivElement>((_, ref) => {
   const { t } = useLanguage();
@@ -37,9 +38,7 @@ const BenefitsSection = React.forwardRef<HTMLDivElement>((_, ref) => {
                     <motion.div animate={{ y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}>
                       <Smartphone className="h-24 w-24 text-primary/30" />
                     </motion.div>
-                    <motion.div animate={{ scale: [1, 1.1, 1] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}>
-                      <Signal className="h-12 w-12 text-success/25" />
-                    </motion.div>
+                    <AnimatedSignalBars size={56} />
                     <div className="grid grid-cols-3 gap-3 mt-4 w-full">
                       {['500+', '24/7', '10k+'].map((val, i) => (
                         <div key={i} className="text-center p-3 bg-white/[0.03] rounded-xl border border-white/[0.05]">
