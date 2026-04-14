@@ -23,6 +23,7 @@ const Orders = lazy(() => import("./pages/Orders"));
 const PlaceOrder = lazy(() => import("./pages/PlaceOrder"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Balance = lazy(() => import("./pages/Balance"));
+const Favorites = lazy(() => import("./pages/Favorites"));
 const Transactions = lazy(() => import("./pages/Transactions"));
 const Support = lazy(() => import("./pages/Support"));
 const Profile = lazy(() => import("./pages/Profile"));
@@ -57,6 +58,7 @@ const App = () => (
                 <Route path="/place-order" element={<ProtectedRoute><PlaceOrder /></ProtectedRoute>} />
                 <Route path="/balance" element={<ProtectedRoute><Balance /></ProtectedRoute>} />
                 <Route path="/transactions" element={<ProtectedRoute><Transactions /></ProtectedRoute>} />
+                <Route path="/favorites" element={<ProtectedRoute><Favorites /></ProtectedRoute>} />
                 <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
                 <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
                 <Route path="/ajuda" element={<ProtectedRoute><Help /></ProtectedRoute>} />
