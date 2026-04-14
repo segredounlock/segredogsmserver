@@ -223,53 +223,70 @@ const Orders = () => {
       </div>
 
       <Dialog open={!!selectedOrder} onOpenChange={(open) => !open && setSelectedOrder(null)}>
-        <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-base">Detalhes do Pedido</DialogTitle>
-          </DialogHeader>
+        <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto p-0">
+          <div className="p-5 pb-0">
+            <DialogHeader>
+              <DialogTitle className="text-lg font-heading font-bold">Detalhes do Pedido</DialogTitle>
+            </DialogHeader>
+          </div>
           {selectedOrder && (
-            <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="space-y-0">
+              {/* Service & Type */}
+              <div className="grid grid-cols-2 gap-x-4 gap-y-0 px-5 py-3 border-b border-border/40">
                 <div>
-                  <p className="text-muted-foreground text-[10px]">Serviço</p>
-                  <p className="font-medium text-xs">{selectedOrder.service_name}</p>
+                  <p className="text-[11px] text-muted-foreground mb-0.5">Serviço</p>
+                  <p className="text-sm font-medium leading-snug">{selectedOrder.service_name}</p>
                 </div>
                 <div>
-                  <p className="text-muted-foreground text-[10px]">Tipo</p>
-                  <p className="font-medium text-xs">{selectedOrder.order_type === 'file' ? 'Arquivo' : 'IMEI'}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground text-[10px]">IMEI</p>
-                  <p className="font-mono text-xs">{selectedOrder.imei || '—'}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground text-[10px]">Status</p>
-                  <Badge variant="outline" className={`text-[10px] ${statusColors[selectedOrder.status] || ''}`}>{selectedOrder.status}</Badge>
-                </div>
-                <div>
-                  <p className="text-muted-foreground text-[10px]">Ref</p>
-                  <p className="font-mono text-[10px]">{selectedOrder.dhrufusion_order_id || '—'}</p>
-                </div>
-                <div>
-                  <p className="text-muted-foreground text-[10px]">Data</p>
-                  <p className="text-xs">{new Date(selectedOrder.created_at).toLocaleString('pt-BR')}</p>
+                  <p className="text-[11px] text-muted-foreground mb-0.5">Tipo</p>
+                  <p className="text-sm font-medium">{selectedOrder.order_type === 'file' ? 'Arquivo' : 'IMEI'}</p>
                 </div>
               </div>
-              {selectedOrder.result && (
+
+              {/* IMEI & Status */}
+              <div className="grid grid-cols-2 gap-x-4 px-5 py-3 border-b border-border/40">
                 <div>
-                  <p className="text-muted-foreground text-[10px] mb-1">Resultado</p>
-                  <pre className="bg-muted p-3 rounded-lg text-[10px] font-mono whitespace-pre-wrap break-all">{selectedOrder.result}</pre>
+                  <p className="text-[11px] text-muted-foreground mb-0.5">IMEI</p>
+                  <p className="text-sm font-mono">{selectedOrder.imei || '—'}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-muted-foreground mb-0.5">Status</p>
+                  <Badge variant="outline" className={`text-xs mt-0.5 ${statusColors[selectedOrder.status] || ''}`}>
+                    {statusLabels[selectedOrder.status] || selectedOrder.status}
+                  </Badge>
+                </div>
+              </div>
+
+              {/* Ref & Date */}
+              <div className="grid grid-cols-2 gap-x-4 px-5 py-3 border-b border-border/40">
+                <div>
+                  <p className="text-[11px] text-muted-foreground mb-0.5">Ref</p>
+                  <p className="text-sm font-mono">{selectedOrder.dhrufusion_order_id || '—'}</p>
+                </div>
+                <div>
+                  <p className="text-[11px] text-muted-foreground mb-0.5">Data</p>
+                  <p className="text-sm">{new Date(selectedOrder.created_at).toLocaleString('pt-BR')}</p>
+                </div>
+              </div>
+
+              {/* Result */}
+              {selectedOrder.result && (
+                <div className="px-5 py-3 border-b border-border/40">
+                  <p className="text-[11px] text-muted-foreground mb-1.5">Resultado</p>
+                  <pre className="bg-muted/60 border border-border/50 p-3 rounded-lg text-xs font-mono whitespace-pre-wrap break-all leading-relaxed">{selectedOrder.result}</pre>
                 </div>
               )}
+
+              {/* DhruFusion Details */}
               {selectedOrder.dhrufusion_order_id && (
-                <div>
-                  <p className="text-muted-foreground text-[10px] mb-2 flex items-center gap-2">
+                <div className="px-5 py-4">
+                  <p className="text-[11px] text-muted-foreground mb-2 flex items-center gap-2">
                     Dados DhruFusion {loadingDetails && <Loader2 className="h-3 w-3 animate-spin" />}
                   </p>
                   {loadingDetails ? (
-                    <div className="space-y-2">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-6 w-full" />)}</div>
+                    <div className="space-y-2">{[...Array(4)].map((_, i) => <Skeleton key={i} className="h-6 w-full rounded-md" />)}</div>
                   ) : dhruDetails ? renderDhruDetails(dhruDetails) : (
-                    <p className="text-xs text-muted-foreground">Nenhum dado retornado.</p>
+                    <p className="text-sm text-muted-foreground">Nenhum dado retornado.</p>
                   )}
                 </div>
               )}
