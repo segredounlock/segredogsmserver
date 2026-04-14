@@ -135,8 +135,14 @@ const Services = () => {
     const deliveryTime = service.extra_data?.TIME || service.extra_data?.DELIVERYTIME || 'N/A';
     return (
       <div className="py-3 px-3 rounded-lg hover:bg-muted/50 transition-colors space-y-2">
-        {/* Row 1: Name + badges */}
+        {/* Row 1: Name + heart + badges */}
         <div className="flex items-start gap-2">
+          <button
+            onClick={() => toggleFavorite({ external_id: service.external_id, name: service.name, service_type: service.service_type, credit: service.credit, extra_data: service.extra_data })}
+            className="mt-0.5 shrink-0 transition-transform active:scale-90"
+          >
+            <Heart className={`h-4 w-4 ${isFavorite(service.external_id) ? 'text-pink-500 fill-pink-500' : 'text-muted-foreground'}`} />
+          </button>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium leading-snug break-words">{service.name}</p>
             <div className="flex items-center gap-1.5 mt-1 flex-wrap">
