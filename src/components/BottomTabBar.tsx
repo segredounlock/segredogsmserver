@@ -118,11 +118,12 @@ export const BottomTabBar = () => {
               {/* User card */}
               <div className="mx-4 mb-4 glass-card rounded-xl p-3">
                 <div className="flex items-center gap-3">
-                  <Avatar className="h-10 w-10 ring-2 ring-primary/30">
-                    <AvatarFallback className="bg-gradient-to-br from-primary to-accent text-white text-sm font-bold">
-                      {initials}
-                    </AvatarFallback>
-                  </Avatar>
+                  <ProfileAvatar
+                    src={avatarUrl}
+                    fallback={initials}
+                    className="h-10 w-10 ring-2 ring-primary/30"
+                    fallbackClassName="bg-gradient-to-br from-primary to-accent text-white text-sm font-bold"
+                  />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold truncate">{displayName}</p>
                     <p className="text-xs text-muted-foreground truncate">{user?.email}</p>
