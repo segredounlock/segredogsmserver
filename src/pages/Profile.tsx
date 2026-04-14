@@ -400,22 +400,21 @@ const Profile = () => {
                   </Button>
                 </div>
 
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="text-center p-4 rounded-xl bg-muted/50 border border-border/50">
-                    <div className="flex justify-center mb-2"><div className="p-2 rounded-full bg-amber-500/20"><Clock className="h-5 w-5 text-amber-400" /></div></div>
-                    <p className="text-2xl font-bold text-amber-400">0</p>
-                    <span className="text-xs uppercase tracking-wider text-muted-foreground">{t('profile.pending')}</span>
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="text-center p-3 rounded-xl bg-muted/50 border border-border/50">
+                    <div className="flex justify-center mb-1.5"><div className="p-2 rounded-full bg-amber-500/20"><Clock className="h-4 w-4 text-amber-400" /></div></div>
+                    <p className="text-xl font-bold text-amber-400">0</p>
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground block mt-0.5">{t('profile.pending')}</span>
                   </div>
-                  <div className="text-center p-4 rounded-xl bg-muted/50 border border-border/50">
-                    <div className="flex justify-center mb-2"><div className="p-2 rounded-full bg-emerald-500/20"><Users className="h-5 w-5 text-emerald-400" /></div></div>
-                    <p className="text-2xl font-bold text-emerald-400">0</p>
-                    <span className="text-xs uppercase tracking-wider text-muted-foreground">{t('profile.active')}</span>
+                  <div className="text-center p-3 rounded-xl bg-muted/50 border border-border/50">
+                    <div className="flex justify-center mb-1.5"><div className="p-2 rounded-full bg-emerald-500/20"><Users className="h-4 w-4 text-emerald-400" /></div></div>
+                    <p className="text-xl font-bold text-emerald-400">0</p>
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground block mt-0.5">{t('profile.active')}</span>
                   </div>
-                  <div className="text-center p-4 rounded-xl bg-muted/50 border border-border/50">
-                    <div className="flex justify-center mb-2"><div className="p-2 rounded-full bg-red-500/20"><DollarSign className="h-5 w-5 text-red-400" /></div></div>
-                    <p className="text-2xl font-bold text-red-400">R$</p>
-                    <p className="text-2xl font-bold text-red-400 -mt-1">0,00</p>
-                    <span className="text-xs uppercase tracking-wider text-muted-foreground">{t('profile.totalEarned')}</span>
+                  <div className="text-center p-3 rounded-xl bg-muted/50 border border-border/50">
+                    <div className="flex justify-center mb-1.5"><div className="p-2 rounded-full bg-red-500/20"><DollarSign className="h-4 w-4 text-red-400" /></div></div>
+                    <p className="text-lg font-bold text-red-400 leading-tight">R$ 0,00</p>
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground block mt-0.5">{t('profile.totalEarned')}</span>
                   </div>
                 </div>
 
