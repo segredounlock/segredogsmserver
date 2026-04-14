@@ -141,7 +141,7 @@ const Services = () => {
         </div>
         <div className="flex items-center gap-3 shrink-0 ml-3">
           <span className="text-sm font-bold text-primary whitespace-nowrap">
-            {service.credit ?? '?'} {t('services.credits')}
+            $ {service.credit ?? '?'} {t('services.credits')}
           </span>
           <Button size="sm" variant="outline" onClick={() => handleOrder(service)}>
             {t('services.order')}
