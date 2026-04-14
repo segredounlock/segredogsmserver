@@ -119,8 +119,17 @@ const Services = () => {
     navigate(`/place-order?${params.toString()}`);
   };
 
+  const USD_TO_BRL = 5.0; // Taxa de câmbio fixa
+
+  const formatPrice = (credit: number | null) => {
+    const usd = credit ?? 0;
+    const brl = usd * USD_TO_BRL;
+    return { usd: usd.toFixed(2), brl: brl.toFixed(2) };
+  };
+
   const ServiceRow = ({ service }: { service: CachedService }) => {
     const brand = extractBrand(service.name);
+    const price = formatPrice(service.credit);
     return (
       <div className="flex items-center justify-between py-2.5 px-3 rounded-md hover:bg-muted/50 transition-colors">
         <div className="min-w-0 flex-1">
@@ -140,9 +149,14 @@ const Services = () => {
           </div>
         </div>
         <div className="flex items-center gap-3 shrink-0 ml-3">
-          <span className="text-sm font-bold text-primary whitespace-nowrap">
-            $ {service.credit ?? '?'} {t('services.credits')}
-          </span>
+          <div className="text-right">
+            <span className="text-sm font-bold text-primary whitespace-nowrap block">
+              $ {price.usd} USD
+            </span>
+            <span className="text-[11px] text-muted-foreground whitespace-nowrap block">
+              R$ {price.brl} BRL
+            </span>
+          </div>
           <Button size="sm" variant="outline" onClick={() => handleOrder(service)}>
             {t('services.order')}
           </Button>
