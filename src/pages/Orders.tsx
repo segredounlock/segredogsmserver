@@ -163,7 +163,12 @@ const Orders = () => {
                     </thead>
                     <tbody>
                       {displayOrders.map((order) => (
-                        <tr key={order.id} className="border-b border-border/30 hover:bg-muted/30">
+                        <tr key={order.id} className={`border-b border-border/30 hover:bg-muted/30 ${
+                          order.status === 'completed' ? 'bg-success/5' :
+                          order.status === 'processing' ? 'bg-warning/5' :
+                          order.status === 'pending' ? 'bg-blue-500/5' :
+                          order.status === 'cancelled' || order.status === 'rejected' ? 'bg-destructive/5' : ''
+                        }`}>
                           <td className="p-4 font-mono text-sm">{order.dhrufusion_order_id || order.id.slice(0, 8)}</td>
                           <td className="p-4 font-medium text-sm max-w-[250px] truncate">{order.service_name}</td>
                           <td className="p-4 font-mono text-sm">{order.imei || '—'}</td>
@@ -189,7 +194,12 @@ const Orders = () => {
             {/* Mobile card list */}
             <div className="md:hidden space-y-2">
               {displayOrders.map((order) => (
-                <Card key={order.id} className="border-0 shadow-sm" onClick={() => handleViewDetails(order)}>
+                <Card key={order.id} className={`border-0 shadow-sm ${
+                  order.status === 'completed' ? 'bg-success/5 border-l-2 border-l-success/40' :
+                  order.status === 'processing' ? 'bg-warning/5 border-l-2 border-l-warning/40' :
+                  order.status === 'pending' ? 'bg-blue-500/5 border-l-2 border-l-blue-500/40' :
+                  'bg-destructive/5 border-l-2 border-l-destructive/40'
+                }`} onClick={() => handleViewDetails(order)}>
                   <CardContent className="p-3">
                     <div className="flex items-center gap-2.5">
                       <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
