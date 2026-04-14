@@ -41,7 +41,7 @@ const Favorites = () => {
 
         <InfoCard
           title="Acesso Rápido"
-          color="pink"
+          color="red"
           lines={[
             '⭐ Favorite serviços na página de <strong>Loja</strong> clicando no ícone de coração.',
             '🚀 Aqui você pede serviços com apenas um clique!',
