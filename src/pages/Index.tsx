@@ -329,7 +329,12 @@ const Index = () => {
               ) : (
                 <div className="space-y-1">
                   {displayOrders.slice(0, 5).map(order => (
-                    <div key={order.id} className="flex items-center gap-2 p-2 md:p-2.5 rounded-lg hover:bg-muted/50 transition-colors">
+                    <div key={order.id} className={`flex items-center gap-2 p-2 md:p-2.5 rounded-lg transition-colors ${
+                      order.status === 'completed' ? 'bg-success/5 border-l-2 border-l-success/40' :
+                      order.status === 'processing' ? 'bg-warning/5 border-l-2 border-l-warning/40' :
+                      order.status === 'pending' ? 'bg-blue-500/5 border-l-2 border-l-blue-500/40' :
+                      'bg-destructive/5 border-l-2 border-l-destructive/40'
+                    }`}>
                       <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
                         order.status === 'completed' ? 'bg-success/10' :
                         order.status === 'processing' ? 'bg-primary/10' :
