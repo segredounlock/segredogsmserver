@@ -105,7 +105,6 @@ export const BottomTabBar = () => {
               <div className="flex items-center justify-between px-5 pb-3">
                 <p className="text-base font-heading font-bold">Menu</p>
                 <div className="flex items-center gap-2">
-                  <LanguageToggle size="lg" />
                   <button
                     onClick={() => setMenuOpen(false)}
                     className="w-8 h-8 rounded-full bg-destructive/10 flex items-center justify-center text-destructive"
