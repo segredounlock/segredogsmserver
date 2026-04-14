@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingCart, Trophy, Zap, Radio } from 'lucide-react';
 import { useLanguage } from '@/i18n/LanguageContext';
@@ -31,16 +31,66 @@ const demoTickersPtBR: TickerItem[] = [
   { id: 10, type: 'purchase', username: 'Thiago B.', messageArgs: 'OnePlus FRP Bypass — R$ 12.00' },
 ];
 
+const SCROLL_PAUSE = 800; // ms to pause before scrolling
+const SCROLL_SPEED = 40; // px per second
+const POST_SCROLL_PAUSE = 600; // ms to pause after scroll finishes
+
 export const LiveTickerBar = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const { t } = useLanguage();
+  const textRef = useRef<HTMLSpanElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+
+  const goNext = useCallback(() => {
+    setCurrentIndex(prev => (prev + 1) % demoTickersPtBR.length);
+  }, []);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentIndex(prev => (prev + 1) % demoTickersPtBR.length);
-    }, 3500);
-    return () => clearInterval(interval);
-  }, []);
+    // After entry animation, check if text overflows
+    const checkOverflow = () => {
+      const text = textRef.current;
+      const container = containerRef.current;
+      if (!text || !container) {
+        // No overflow, just wait and go next
+        timerRef.current = setTimeout(goNext, 3500);
+        return;
+      }
+
+      const overflow = text.scrollWidth - container.clientWidth;
+      
+      if (overflow > 10) {
+        // Text overflows: pause, scroll left, pause, then go next
+        const scrollDuration = (overflow / SCROLL_SPEED) * 1000;
+        
+        // Set CSS animation
+        text.style.transition = 'none';
+        text.style.transform = 'translateX(0)';
+        
+        timerRef.current = setTimeout(() => {
+          if (textRef.current) {
+            textRef.current.style.transition = `transform ${scrollDuration}ms linear`;
+            textRef.current.style.transform = `translateX(-${overflow}px)`;
+          }
+          
+          timerRef.current = setTimeout(() => {
+            goNext();
+          }, scrollDuration + POST_SCROLL_PAUSE);
+        }, SCROLL_PAUSE);
+      } else {
+        // No overflow, standard timing
+        timerRef.current = setTimeout(goNext, 3500);
+      }
+    };
+
+    // Wait for entry animation to finish (300ms)
+    const entryTimer = setTimeout(checkOverflow, 350);
+
+    return () => {
+      clearTimeout(entryTimer);
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [currentIndex, goNext]);
 
   const current = demoTickersPtBR[currentIndex];
   const { icon: Icon, color } = tickerIcons[current.type];
@@ -56,7 +106,7 @@ export const LiveTickerBar = () => {
       <Radio className="w-3 h-3 text-emerald-400 animate-pulse shrink-0" />
       <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider shrink-0">{t('ticker.live')}</span>
       <div className="h-3 w-px bg-border shrink-0" />
-      <div className="flex-1 min-w-0 overflow-hidden h-5 relative">
+      <div ref={containerRef} className="flex-1 min-w-0 overflow-hidden h-5 relative">
         <AnimatePresence mode="wait">
           <motion.div
             key={current.id + '-' + currentIndex}
@@ -67,7 +117,7 @@ export const LiveTickerBar = () => {
             className="flex items-center gap-1.5 absolute inset-0"
           >
             <Icon className={`w-3 h-3 shrink-0 ${color}`} />
-            <span className="text-xs truncate">
+            <span ref={textRef} className="text-xs whitespace-nowrap inline-block">
               <span className="font-medium">{current.username}</span>{' '}
               <span className="text-muted-foreground">{getMessage()}</span>
             </span>
