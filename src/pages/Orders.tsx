@@ -177,7 +177,7 @@ const Orders = () => {
                               {statusLabels[order.status] || order.status}
                             </Badge>
                           </td>
-                          <td className="p-4 text-sm text-muted-foreground">{formatDateBR(order.created_at)}</td>
+                          <td className="p-4 text-sm text-muted-foreground">{new Date(order.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</td>
                           <td className="p-4 text-right">
                             <Button variant="ghost" size="sm" onClick={() => handleViewDetails(order)} className="text-sm gap-2">
                               <Eye className="h-4 w-4" /> Detalhes
@@ -216,7 +216,7 @@ const Orders = () => {
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium truncate">{order.service_name}</p>
                         <div className="flex items-center justify-between mt-0.5">
-                          <span className="text-[10px] text-muted-foreground">{formatDateBR(order.created_at)}</span>
+                          <span className="text-[10px] text-muted-foreground">{new Date(order.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                           <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 shrink-0 ${statusColors[order.status] || ''}`}>
                             {statusLabels[order.status] || order.status}
                           </Badge>
