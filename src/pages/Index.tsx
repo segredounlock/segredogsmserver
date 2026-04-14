@@ -329,16 +329,21 @@ const Index = () => {
               ) : (
                 <div className="space-y-1">
                   {displayOrders.slice(0, 5).map(order => (
-                    <div key={order.id} className="flex items-center gap-2 p-2 md:p-2.5 rounded-lg hover:bg-muted/50 transition-colors">
+                    <div key={order.id} className={`flex items-center gap-2 p-2 md:p-2.5 rounded-lg transition-colors ${
+                      order.status === 'completed' ? 'bg-success/5 border-l-2 border-l-success/40' :
+                      order.status === 'processing' ? 'bg-warning/5 border-l-2 border-l-warning/40' :
+                      order.status === 'pending' ? 'bg-blue-500/5 border-l-2 border-l-blue-500/40' :
+                      'bg-destructive/5 border-l-2 border-l-destructive/40'
+                    }`}>
                       <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        order.status === 'completed' ? 'bg-success/10' :
-                        order.status === 'processing' ? 'bg-primary/10' :
-                        order.status === 'pending' ? 'bg-warning/10' : 'bg-destructive/10'
+                         order.status === 'completed' ? 'bg-success/10' :
+                        order.status === 'processing' ? 'bg-warning/10' :
+                        order.status === 'pending' ? 'bg-blue-500/10' : 'bg-destructive/10'
                       }`}>
                         <Zap className={`h-4 w-4 ${
                           order.status === 'completed' ? 'text-success' :
-                          order.status === 'processing' ? 'text-primary' :
-                          order.status === 'pending' ? 'text-warning' : 'text-destructive'
+                          order.status === 'processing' ? 'text-warning' :
+                          order.status === 'pending' ? 'text-blue-400' : 'text-destructive'
                         }`} />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -348,14 +353,14 @@ const Index = () => {
                             {formatDateTimeBR(order.created_at)}
                           </p>
                           <div className="flex items-center gap-1 shrink-0">
-                            <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                             <span className={`h-1.5 w-1.5 rounded-full shrink-0 ${
                               order.status === 'completed' ? 'bg-success' :
-                              order.status === 'processing' ? 'bg-primary animate-pulse' :
+                              order.status === 'processing' ? 'bg-warning animate-pulse' :
                               order.status === 'pending' ? 'bg-blue-400' : 'bg-destructive'
                             }`} />
                             <span className={`text-[10px] md:text-[11px] font-medium whitespace-nowrap ${
                               order.status === 'completed' ? 'text-success' :
-                              order.status === 'processing' ? 'text-primary' :
+                              order.status === 'processing' ? 'text-warning' :
                               order.status === 'pending' ? 'text-blue-400' : 'text-destructive'
                             }`}>
                               {order.status === 'completed' ? 'Concluído' :
