@@ -10,13 +10,14 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Search, Smartphone, Server, Upload, Loader2, AlertTriangle, ChevronDown, ChevronRight, Tag, Package, Wifi } from 'lucide-react';
+import { Search, Smartphone, Server, Upload, Loader2, AlertTriangle, ChevronDown, ChevronRight, Tag, Package, Wifi, Heart } from 'lucide-react';
 import { InfoCard } from '@/components/ui/info-card';
 import { HelpTooltip } from '@/components/HelpTooltip';
 import { CategoryCarousel } from '@/components/CategoryCarousel';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { extractBrand, extractBrandsFromServices } from '@/lib/service-categories';
+import { useFavorites } from '@/hooks/useFavorites';
 
 interface CachedService {
   id: string;
@@ -40,6 +41,7 @@ const Services = () => {
   const [selectedBrand, setSelectedBrand] = useState('');
   const [filterMode, setFilterMode] = useState<FilterMode>('group');
   const [openGroups, setOpenGroups] = useState<Set<string>>(new Set());
+  const { isFavorite, toggleFavorite } = useFavorites();
 
   const { data: cachedServices = [], isLoading, error } = useQuery({
     queryKey: ['cached_services'],
@@ -133,8 +135,14 @@ const Services = () => {
     const deliveryTime = service.extra_data?.TIME || service.extra_data?.DELIVERYTIME || 'N/A';
     return (
       <div className="py-3 px-3 rounded-lg hover:bg-muted/50 transition-colors space-y-2">
-        {/* Row 1: Name + badges */}
+        {/* Row 1: Name + heart + badges */}
         <div className="flex items-start gap-2">
+          <button
+            onClick={() => toggleFavorite({ external_id: service.external_id, name: service.name, service_type: service.service_type, credit: service.credit, extra_data: service.extra_data })}
+            className="mt-0.5 shrink-0 transition-transform active:scale-90"
+          >
+            <Heart className={`h-4 w-4 ${isFavorite(service.external_id) ? 'text-pink-500 fill-pink-500' : 'text-muted-foreground'}`} />
+          </button>
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium leading-snug break-words">{service.name}</p>
             <div className="flex items-center gap-1.5 mt-1 flex-wrap">

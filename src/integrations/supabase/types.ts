@@ -277,6 +277,39 @@ export type Database = {
           },
         ]
       }
+      favorite_services: {
+        Row: {
+          created_at: string
+          credit: number | null
+          extra_data: Json | null
+          id: string
+          service_external_id: string
+          service_name: string
+          service_type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          credit?: number | null
+          extra_data?: Json | null
+          id?: string
+          service_external_id: string
+          service_name: string
+          service_type?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          credit?: number | null
+          extra_data?: Json | null
+          id?: string
+          service_external_id?: string
+          service_name?: string
+          service_type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           created_at: string
