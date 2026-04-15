@@ -1,78 +1,98 @@
 
 
-# Melhorias para a Luna funcionar perfeitamente
+# Plano de Segurança Completa — Varredura e Blindagem
 
-## Análise da situação atual
+## Relatório de Vulnerabilidades Encontradas
 
-A Luna usa **três sistemas separados** que não estão integrados de forma ideal:
-1. **Web Speech API** (navegador) para ouvir o usuário — instável no iOS Safari, falha em background tabs, depende de servidores Google
-2. **Backend AI** (edge function `ai-assistant`) para processar texto e gerar resposta
-3. **ElevenLabs TTS** (edge function `elevenlabs-tts`) para gerar áudio da resposta
+| # | Vulnerabilidade | Risco | Status |
+|---|----------------|-------|--------|
+| 1 | Tabela `orders`: políticas RLS atribuídas ao role `public` em vez de `authenticated` | **ALTO** | Corrigível |
+| 2 | Tabela `services`: coluna `credit` (custo interno) exposta para todos os autenticados | **MÉDIO** | Corrigível |
+| 3 | Edge functions `elevenlabs-tts` e `voice-session-token`: sem autenticação JWT — qualquer pessoa pode chamar | **ALTO** | Corrigível |
+| 4 | Edge function `dhrufusion-services`: sem verificação de role admin para ações sensíveis | **BAIXO** | OK (serviços são dados públicos para clientes) |
+| 5 | Storage bucket `avatars`: permite listagem pública de todos os arquivos | **MÉDIO** | Corrigível |
+| 6 | `cached_services`: segunda política SELECT só permite admin, mas a intenção pode ser permitir leitura para usuários comuns (sem custo) — política duplicada/incorreta | **BAIXO** | Corrigível |
+| 7 | AI assistant `toggle_service`: verificação de admin é feita em código (correto), mas usa `supabaseAdmin` (service role) — se a checagem de isAdmin falhar, escala privilégio | **MÉDIO** | Revisão |
+| 8 | `system_logs` e `audit_trail`: sem política INSERT para `authenticated` — logs do frontend via `log_action` RPC dependem de SECURITY DEFINER (OK) | **BAIXO** | OK |
+| 9 | Extensão `pgcrypto` não instalada (usuário solicitou) | **INFO** | Instalar |
+| 10 | Falta rate limiting nas edge functions | **MÉDIO** | Implementável |
 
-Existe também o `VoiceAssistant.tsx` que usa o **ElevenLabs Conversational AI SDK** via WebRTC mas **não está sendo usado** no app.
+---
 
-## Problemas identificados pela pesquisa
+## Plano de Implementação
 
-1. **Web Speech API é instável no mobile**: Safari iOS tem bugs conhecidos com `continuous: true` e `interimResults: true` — o reconhecimento às vezes muda para cloud e fica lento, ou para de funcionar em background
-2. **Latência tripla**: Usuário fala → Web Speech API transcreve → fetch para AI backend → fetch para TTS → reproduz áudio. São 3 roundtrips sequenciais
-3. **ElevenLabs SDK v1.0.0 tem novos hooks granulares** (`useConversationControls`, `useConversationStatus`, etc.) que melhoram performance
-4. **Interrupção parcial**: A interrupção atual para o áudio mas não cancela o TTS fetch em andamento
-5. **Retry infinito em background**: O sistema de retry pode consumir bateria e dados sem necessidade
+### 1. Instalar pgcrypto
+- Migration: `CREATE EXTENSION IF NOT EXISTS pgcrypto;`
 
-## Plano de melhorias
+### 2. Corrigir RLS da tabela `orders`
+- Dropar as 2 políticas com role `public` e recriar para `authenticated`:
+```sql
+DROP POLICY "Users can view their own orders" ON orders;
+DROP POLICY "Users can create their own orders" ON orders;
+CREATE POLICY "Users can view their own orders" ON orders
+  FOR SELECT TO authenticated USING (auth.uid() = user_id);
+CREATE POLICY "Users can create their own orders" ON orders
+  FOR INSERT TO authenticated WITH CHECK (auth.uid() = user_id);
+```
 
-### Melhoria 1: Migrar para ElevenLabs Conversational AI (WebRTC)
+### 3. Ocultar coluna `credit` da tabela `services` para usuários comuns
+- Criar uma VIEW `public.services_public` que exclui `credit` e `connection_id`
+- Ou: alterar a política existente para usar uma função SECURITY DEFINER que filtra colunas
+- **Abordagem escolhida**: Criar view sem `credit` e `connection_id`, e usar no frontend; manter tabela original só para admin
 
-**O que muda para você**: Luna responde muito mais rápido, sem atrasos. A voz é mais natural e a conversa flui como uma ligação telefônica.
+### 4. Proteger edge functions ElevenLabs com autenticação JWT
+- Adicionar verificação de `Authorization` header + `getUser()` em `elevenlabs-tts` e `voice-session-token`
+- Qualquer usuário autenticado pode usar (não precisa ser admin)
 
-**Detalhes técnicos**:
-- Substituir o sistema atual (Web Speech API + AI backend + TTS separado) pelo **ElevenLabs Conversational AI Agent** via WebRTC
-- O VoiceAssistant.tsx já tem a base — integrar essa abordagem no AIAssistant.tsx
-- WebRTC cuida de: STT, processamento AI, e TTS em uma única conexão — eliminando os 3 roundtrips
-- Echo cancellation e noise removal nativos do WebRTC
-- Funciona melhor no mobile (iOS/Safari)
+### 5. Adicionar rate limiting básico nas edge functions
+- Implementar um padrão simples de rate limiting usando a tabela `system_logs` — contar requests nos últimos N segundos por user_id
+- Aplicar em: `dhrufusion-orders` (criar pedido), `elevenlabs-tts`, `ai-assistant`
+- Limite sugerido: 10 requests/minuto por usuário para TTS, 5/minuto para criar pedidos
 
-**Porém**: O Agent do ElevenLabs precisaria ser configurado com as mesmas instruções/tools que o `ai-assistant` edge function tem (saldo, pedidos, navegação, scroll). Isso requer configurar o Agent no painel ElevenLabs com as ferramentas certas.
+### 6. Corrigir listagem pública do bucket `avatars`
+- Adicionar política SELECT mais restritiva no `storage.objects` para o bucket avatars (apenas owner ou caminho público específico)
+- **Nota**: Isso requer cuidado — avatars precisam ser visíveis publicamente. A recomendação é manter público mas sem listagem (requer configuração no dashboard — ação manual)
 
-### Melhoria 2: Modo híbrido — WebRTC para voz + chat texto mantido
+### 7. Corrigir política duplicada em `cached_services`
+- A segunda política SELECT é idêntica à parte de admin do ALL. Remover duplicata ou ajustar para que usuários comuns possam ler (sem `credit`):
+```sql
+DROP POLICY "Authenticated can read cached_services without cost" ON cached_services;
+-- Se necessário, criar nova política sem expor credit
+```
 
-**O que muda**: Quando você fala, usa WebRTC (rápido). Quando digita, usa o backend atual.
+### 8. Auditoria — garantir logs em todas as ações críticas
+- Já existem logs em: login, signup, orders, sync, password change ✅
+- Adicionar logs em: toggle_service (ai-assistant), alterações de perfil, alterações de saldo
+- A função `log_action` já é SECURITY DEFINER ✅
 
-**Detalhes técnicos**:
-- Manter o chat de texto com o `ai-assistant` edge function
-- Para modo voz, usar `@elevenlabs/react` ConversationProvider com WebRTC
-- Quando ativa modo voz (clica mic), inicia sessão WebRTC com o Agent
-- Quando digita texto, usa o fluxo atual (fetch AI + TTS)
-- Melhora significativa na latência de voz sem perder funcionalidade de texto
+### 9. Revisar frontend — remover dados sensíveis
+- Verificar se `credit` (custo interno) está sendo exibido no frontend para clientes comuns
+- Garantir que nenhuma service_role key está hardcoded no código cliente
+- `.env` contém apenas `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` ✅
 
-### Melhoria 3: Otimizações no sistema atual (sem migração)
+### 10. Proteção contra brute force
+- Supabase Auth já tem proteção nativa contra brute force ✅
+- O sistema já loga tentativas de login falhadas ✅
+- Adicionar: bloqueio temporário após 5 tentativas falhas consecutivas (via edge function wrapper — **ação futura/manual**)
 
-Mesmo mantendo a arquitetura atual, aplicar:
+---
 
-1. **AbortController no TTS**: Cancelar o fetch de TTS quando o usuário interrompe, economizando recursos
-2. **Streaming TTS**: Já está usando `/stream` na edge function, mas o client faz `.blob()` — espera o áudio inteiro. Usar `MediaSource` API para reproduzir enquanto baixa
-3. **Timeout de silêncio reduzido**: De 1500ms para 1000ms — resposta mais rápida após o usuário parar de falar
-4. **Debounce no retry**: Backoff exponencial em vez de retry fixo a cada 2-3s
-5. **Limpar recognition ao desmontar**: Garantir `recognition.abort()` no cleanup
-6. **Cache de sessão TTS**: Reutilizar a mesma conexão auth em vez de chamar `getSession()` a cada speak
+## Arquivos a Modificar
 
-### Melhoria 4: Feedback visual melhorado
+1. **Nova migration SQL** — pgcrypto, fix RLS orders, fix cached_services policy
+2. **`supabase/functions/elevenlabs-tts/index.ts`** — adicionar auth JWT
+3. **`supabase/functions/voice-session-token/index.ts`** — adicionar auth JWT
+4. **`supabase/functions/dhrufusion-orders/index.ts`** — adicionar rate limiting simples
+5. **`supabase/functions/ai-assistant/index.ts`** — adicionar log de auditoria em toggle_service
 
-1. **Indicador de volume real**: Usar `AudioContext.analyser` para mostrar waveform real do que a Luna está falando
-2. **Indicador de que o usuário está sendo ouvido**: Mostrar nível do mic em tempo real
-3. **Toast menos intrusivo**: Usar um micro-indicator em vez de toast para status changes
+## O que NÃO será alterado (para não quebrar nada)
+- Estrutura de tabelas existente
+- Fluxo de autenticação
+- Edge functions que já têm auth (dhrufusion-sync, dhrufusion-account)
+- Frontend routing e componentes UI
 
-## Recomendação
-
-**Melhoria 2 (modo híbrido)** é a melhor relação custo-benefício:
-- Voz via WebRTC = latência drasticamente menor, melhor qualidade no mobile
-- Chat texto mantém todas as funcionalidades atuais (tools, navegação, scroll)
-- Usa o SDK que já está instalado (`@elevenlabs/react@1.0.1`)
-
-Combinado com as **otimizações da Melhoria 3** (AbortController, streaming, timeout) no fluxo de texto.
-
-### Arquivos alterados
-- `src/components/AIAssistant.tsx` — Adicionar modo WebRTC para voz, AbortController, streaming TTS, melhor cleanup
-- `src/components/voice/VoiceWaveform.tsx` — Waveform com AudioContext analyser
-- `supabase/functions/elevenlabs-tts/index.ts` — Sem alterações (já otimizado)
+## Pendências para ação manual
+- Configurar política de listagem restritiva no bucket `avatars` (via backend settings)
+- Rate limiting avançado com Redis/KV (futuro)
+- WAF/Cloudflare protection (infra)
 
