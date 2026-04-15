@@ -43,9 +43,9 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
   };
 
   return (
-    <div className="h-screen flex w-full overflow-hidden">
+    <div className="min-h-screen md:h-screen flex w-full overflow-x-hidden md:overflow-hidden">
       <AppSidebar />
-      <div className="flex-1 flex flex-col min-w-0 max-w-full overflow-hidden">
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 max-w-full overflow-hidden">
         {/* Desktop header */}
         <header className="sticky top-0 z-40 hidden md:flex h-11 items-center border-b bg-background/80 backdrop-blur-md">
           <div className="flex-1 overflow-hidden">
@@ -113,7 +113,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
         </header>
 
         {/* Page content */}
-        <main className="flex-1 p-3 md:p-6 pb-20 md:pb-6 overflow-y-auto overflow-x-hidden">
+        <main className="flex-1 min-h-0 p-3 md:p-6 pb-20 md:pb-6 overflow-y-auto overflow-x-hidden">
           {children}
         </main>
       </div>
