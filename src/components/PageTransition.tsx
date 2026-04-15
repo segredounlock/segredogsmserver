@@ -24,7 +24,7 @@ export const PageTransition = ({ children }: { children: React.ReactNode }) => {
       exit="exit"
       variants={pageVariants}
       transition={pageTransition}
-      className="w-full"
+      className="w-full h-full min-h-screen"
     >
       {children}
     </motion.div>
