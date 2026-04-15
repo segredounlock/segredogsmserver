@@ -129,6 +129,20 @@ Deno.serve(async (req) => {
     const isCreate = action.startsWith('place');
     const startTime = Date.now();
 
+    // Rate limiting for order creation: max 5 per minute
+    if (isCreate) {
+      const windowStart = new Date(Date.now() - 60_000).toISOString();
+      const { count } = await adminClient
+        .from('system_logs')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('action_type', 'CREATE_ORDER')
+        .gte('created_at', windowStart);
+      if ((count ?? 0) >= 5) {
+        return json({ error: 'Limite de pedidos excedido. Aguarde 1 minuto.' }, 429);
+      }
+    }
+
     if (isCreate) {
       endpoint = '/create-order';
       const orderParams: Record<string, string> = {};
