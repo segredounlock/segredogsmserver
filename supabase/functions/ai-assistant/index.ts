@@ -237,6 +237,29 @@ async function executeTool(
         else return JSON.stringify({ error: "Precisa de service_name ou service_id" });
         const { data, error } = await query.select("id, name, is_active");
         if (error) return JSON.stringify({ error: error.message });
+        // Audit trail for toggle_service
+        try {
+          for (const svc of (data || [])) {
+            await supabaseAdmin.from("audit_trail").insert({
+              entity: "service",
+              entity_id: svc.id,
+              change_type: "UPDATE",
+              after_value: { is_active: svc.is_active },
+              changed_by: userId,
+              description: `Luna toggle_service: ${svc.name} → ${svc.is_active ? 'ativo' : 'inativo'}`,
+            });
+            await supabaseAdmin.from("system_logs").insert({
+              user_id: userId,
+              action_type: "TOGGLE_SERVICE",
+              entity: "service",
+              entity_id: svc.id,
+              status: "SUCCESS",
+              request_payload: args as any,
+            });
+          }
+        } catch (auditErr) {
+          console.error("[audit] toggle_service log failed:", auditErr);
+        }
         return JSON.stringify({ updated: data });
       }
 

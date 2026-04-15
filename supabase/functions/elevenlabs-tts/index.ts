@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -7,6 +8,8 @@ const corsHeaders = {
 };
 
 const DEFAULT_VOICE_ID = "FGY2WhTYpPnrIDTdsKH5";
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_MAX = 10;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -14,6 +17,60 @@ serve(async (req) => {
   }
 
   try {
+    // === JWT Authentication ===
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader?.startsWith("Bearer ")) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized", reason: "no_auth" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_ANON_KEY")!,
+      { global: { headers: { Authorization: authHeader } } }
+    );
+
+    const token = authHeader.replace("Bearer ", "");
+    const { data: claimsData, error: claimsError } = await supabase.auth.getClaims(token);
+    if (claimsError || !claimsData?.claims) {
+      return new Response(
+        JSON.stringify({ error: "Unauthorized", reason: "invalid_token" }),
+        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+    const userId = claimsData.claims.sub;
+
+    // === Rate Limiting ===
+    const adminClient = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+    const windowStart = new Date(Date.now() - RATE_LIMIT_WINDOW_MS).toISOString();
+    const { count } = await adminClient
+      .from("system_logs")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("action_type", "TTS_REQUEST")
+      .gte("created_at", windowStart);
+
+    if ((count ?? 0) >= RATE_LIMIT_MAX) {
+      return new Response(
+        JSON.stringify({ error: "Rate limit exceeded. Try again in 1 minute.", reason: "rate_limited" }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Log request
+    adminClient.from("system_logs").insert({
+      user_id: userId,
+      action_type: "TTS_REQUEST",
+      entity: "tts",
+      status: "SUCCESS",
+    }).then(() => {});
+
+    // === TTS Logic ===
     const ELEVENLABS_API_KEY = Deno.env.get("ELEVENLABS_API_KEY");
     if (!ELEVENLABS_API_KEY) {
       return new Response(
@@ -34,7 +91,6 @@ serve(async (req) => {
     const cleanText = text.slice(0, 4000);
     const selectedVoice = voiceId || DEFAULT_VOICE_ID;
 
-    // Use streaming endpoint for faster time-to-first-audio
     const response = await fetch(
       `https://api.elevenlabs.io/v1/text-to-speech/${selectedVoice}/stream?output_format=mp3_44100_128`,
       {
@@ -71,7 +127,6 @@ serve(async (req) => {
       );
     }
 
-    // Stream the audio directly back to the client
     return new Response(response.body, {
       headers: {
         ...corsHeaders,
