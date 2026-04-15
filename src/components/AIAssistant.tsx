@@ -385,7 +385,7 @@ function AIAssistantContent() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 10 }}
-            className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 flex items-center gap-2"
+            className="fixed bottom-[12rem] right-4 md:bottom-6 md:right-6 z-50 flex items-center gap-2"
           >
             <motion.div
               className="flex items-center gap-2 px-3 py-2 rounded-full bg-card/90 backdrop-blur-xl border border-violet-500/30 shadow-lg shadow-violet-500/20 cursor-pointer"
@@ -437,7 +437,7 @@ function AIAssistantContent() {
             initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }}
             whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}
             onClick={() => { prewarmAudio(); activateBackground(); setOpen(true); }}
-            className="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-50 h-14 w-14 rounded-full
+            className="fixed bottom-[12rem] right-4 md:bottom-6 md:right-6 z-50 h-14 w-14 rounded-full
               bg-gradient-to-br from-violet-600 to-blue-600 text-white shadow-lg shadow-violet-500/30
               flex items-center justify-center hover:shadow-violet-500/50 transition-shadow"
           >
@@ -455,8 +455,8 @@ function AIAssistantContent() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed bottom-20 right-2 md:bottom-6 md:right-6 z-50
-              w-[calc(100vw-1rem)] max-w-[400px] h-[70vh] max-h-[600px]
+            className="fixed bottom-[5.5rem] right-2 md:bottom-6 md:right-6 z-50
+              w-[calc(100vw-1rem)] max-w-[400px] h-[65vh] max-h-[600px]
               rounded-2xl border border-border/50 bg-card/95 backdrop-blur-xl
               shadow-2xl shadow-black/20 flex flex-col overflow-hidden"
           >
