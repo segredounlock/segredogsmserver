@@ -418,8 +418,8 @@ const ServiceGrid = () => {
   const groupedCategories = useMemo(() => {
     return categoryBanners.map(cat => ({
       ...cat,
-      services: services.filter(cat.filter).slice(0, 9),
-    })).filter(cat => cat.services.length > 0);
+      services: services.filter(cat.filter).slice(0, 6),
+    }));
   }, [services, categoryBanners]);
 
   if (isLoading) {
@@ -434,55 +434,52 @@ const ServiceGrid = () => {
     );
   }
 
+  // Banner grande principal: usa IMEI (ou primeira categoria com banner)
+  const mainBannerCat = groupedCategories.find(c => c.slides && c.slides.length > 0) || groupedCategories[0];
+
   return (
     <div className="pt-2 md:pt-4 pb-8 md:pb-14">
-      <div className="container space-y-10 md:space-y-14">
-        {/* Each category: full-width banner + 3 columns (each with optional mini-banner on top) */}
-        {groupedCategories.map((cat, catIdx) => {
-          const colSlides = cat.services.length > 0 ? (columnBanners[cat.key as 'imei' | 'file' | 'tools'] || []) : [];
-          // Split services into 3 column groups
-          const cols: ServiceCard[][] = [[], [], []];
-          cat.services.forEach((s, i) => cols[i % 3].push(s));
-          // Distribute mini-banners across 3 columns (one slide per column when there are >=3,
-          // else show all available in column 1)
-          const bannersPerCol: BannerSlide[][] = [[], [], []];
-          if (colSlides.length === 1) bannersPerCol[0] = colSlides;
-          else if (colSlides.length === 2) { bannersPerCol[0] = [colSlides[0]]; bannersPerCol[1] = [colSlides[1]]; }
-          else if (colSlides.length >= 3) {
-            bannersPerCol[0] = [colSlides[0]];
-            bannersPerCol[1] = [colSlides[1]];
-            bannersPerCol[2] = colSlides.slice(2);
-          }
+      <div className="container space-y-6 md:space-y-8">
+        {/* 1 Banner grande no topo */}
+        {mainBannerCat && <CategoryBanner cat={mainBannerCat} index={0} />}
 
-          return (
-            <section key={cat.key} className="space-y-4">
-              {/* Full-width Category Banner */}
-              <CategoryBanner cat={cat} index={catIdx} />
+        {/* 3 colunas categorizadas: IMEI | Servidor | Aluguel */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {groupedCategories.map((cat, colIdx) => {
+            const colSlides = columnBanners[cat.key as 'imei' | 'file' | 'tools'] || [];
+            return (
+              <div key={cat.key} className="flex flex-col gap-3">
+                {/* Mini-banner da categoria no topo da coluna */}
+                {colSlides.length > 0 && <ColumnBannerCarousel slides={colSlides} />}
 
-              {/* 3 columns: each with optional mini-banner on top + services list */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {cols.map((colServices, colIdx) => (
-                  <div key={colIdx} className="flex flex-col gap-3">
-                    {bannersPerCol[colIdx].length > 0 && (
-                      <ColumnBannerCarousel slides={bannersPerCol[colIdx]} />
-                    )}
-                    {colServices.map((s, i) => (
-                      <motion.div
-                        key={s.id}
-                        initial={{ opacity: 0, y: 10 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, margin: '-20px' }}
-                        transition={{ duration: 0.3, delay: Math.min(i * 0.05, 0.2) }}
-                      >
-                        <ServiceCardItem service={s} onClick={handleOrder} />
-                      </motion.div>
-                    ))}
+                {/* Título da coluna */}
+                <h3 className="font-heading text-sm font-bold text-foreground/90 px-1 flex items-center gap-2">
+                  <cat.icon className="h-4 w-4" style={{ color: `hsl(${cat.accentHsl})` }} />
+                  {cat.title}
+                </h3>
+
+                {/* Lista de serviços daquela categoria */}
+                {cat.services.length > 0 ? (
+                  cat.services.map((s, i) => (
+                    <motion.div
+                      key={s.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: '-20px' }}
+                      transition={{ duration: 0.3, delay: Math.min(i * 0.05, 0.2) }}
+                    >
+                      <ServiceCardItem service={s} onClick={handleOrder} />
+                    </motion.div>
+                  ))
+                ) : (
+                  <div className="text-xs text-muted-foreground italic px-2 py-4 text-center bg-card/30 rounded-lg border border-border/10">
+                    {t('serviceGrid.loadingCatalog')}
                   </div>
-                ))}
+                )}
               </div>
-            </section>
-          );
-        })}
+            );
+          })}
+        </div>
 
         {/* View all CTA */}
         {services.length > 9 && (
