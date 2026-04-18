@@ -1,6 +1,6 @@
-# 📋 Sistema de Desbloqueio — Documentação Técnica Completa
+# 📋 Segredo GSM Server — Documentação Técnica Completa
 
-Última atualização: abril 2026
+Última atualização: novembro 2026
 
 ---
 
@@ -8,23 +8,24 @@
 
 ```
 ┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
-│  React Frontend │────▶│  Edge Functions   │────▶│  PHP Backend    │
-│  (Vite + TS)    │     │  (Deno/Supabase)  │     │  (Intermediário)│
+│  React Frontend │────▶│  Edge Functions  │────▶│  PHP Backend    │
+│  (Vite + TS)    │     │  (Deno/Lovable)  │     │  (Intermediário)│
+│  PWA installable│     │                  │     │                 │
 └─────────────────┘     └──────────────────┘     └────────┬────────┘
         │                        │                         │
         │                        ▼                         ▼
         │               ┌──────────────────┐     ┌─────────────────┐
-        └──────────────▶│  Supabase DB     │     │  DhruFusion API │
+        └──────────────▶│  Lovable Cloud   │     │  DhruFusion API │
                         │  (PostgreSQL)    │     │  (Fornecedor)   │
                         └──────────────────┘     └─────────────────┘
 ```
 
 ### Fluxo de dados
-1. **Usuário** interage com o frontend React
-2. **Frontend** chama Edge Functions do Supabase (proxy seguro)
-3. **Edge Functions** validam auth, chamam PHP backend com token
+1. **Usuário** interage com o frontend React (web ou PWA instalado)
+2. **Frontend** chama Edge Functions do Lovable Cloud (proxy seguro)
+3. **Edge Functions** validam JWT, chamam PHP backend com token compartilhado
 4. **PHP Backend** faz requisições ao DhruFusion API com credenciais do fornecedor
-5. **Respostas** retornam pelo mesmo caminho, dados são salvos no Supabase DB
+5. **Respostas** retornam pelo mesmo caminho; dados são persistidos no banco
 
 ---
 
@@ -33,21 +34,25 @@
 ### Frontend (`src/`)
 | Pasta | Descrição |
 |-------|-----------|
-| `src/pages/` | Páginas: Index, Login, Signup, Services, Orders, PlaceOrder, Balance, Transactions, Profile, Support, Help, Admin, Terms |
-| `src/components/` | Componentes reutilizáveis: Layout, Header, BottomTabBar, AIAssistant (Luna), HelpTooltip, PageSkeleton |
-| `src/components/admin/` | Painel admin: Dashboard, Services, Orders, Customers, Settings, API, Logs, Security |
-| `src/components/ui/` | shadcn/ui components (Button, Card, Dialog, etc.) |
-| `src/hooks/` | useAuth, useToast, useMobile |
-| `src/i18n/` | Sistema bilíngue PT-BR/EN com LanguageContext |
-| `src/lib/` | Utilitários: brazil-time, mockData, order-utils, service-categories, user-utils |
+| `src/pages/` | Index, Login, Signup, ForgotPassword, ResetPassword, Services, Orders, PlaceOrder, Balance, Transactions, Profile, Support, Help, Favorites, Admin, Terms, NotFound |
+| `src/components/` | Layout, Header, BottomTabBar, AdminLayout, AdminSidebar, AppSidebar, AIAssistant (Luna), VoiceAssistant, HelpTooltip, PageSkeleton, ProtectedRoute, FloatingMenuIcon, FloatingSupportButton, ProfileAvatar, NotificationBell, ThemeToggle, LanguageToggle, **InstallAppButton** |
+| `src/components/admin/` | Dashboard, Services, Orders, Customers, Settings, ApiSettings, AISettings, Logs, Security, Banners, CronJobs, Diagnostics, Financeiro, Transacoes, Reports, Gateways, Account |
+| `src/components/landing/` | HeroSection, ServiceGrid, BenefitsSection, BrandsMarquee, CategoryBanners, PromoBannersCarousel |
+| `src/components/banners/` | PopupBanner, PromoBanner, SlideBanner |
+| `src/components/skeletons/` | AuthSkeleton, DashboardSkeleton, OrdersSkeleton, ServicesSkeleton |
+| `src/components/voice/` | VoiceTranscript, VoiceWaveform |
+| `src/components/ui/` | shadcn/ui (Button, Card, Dialog, Sheet, Toast, etc.) |
+| `src/hooks/` | useAuth, useToast, useMobile, useFavorites, **usePWAInstall** |
+| `src/i18n/` | Sistema bilíngue PT-BR/EN com LanguageContext + localStorage |
+| `src/lib/` | brazil-time, mockData, order-utils, service-categories, service-classifier, user-utils, banner-colors, glow-utils, dhrufusionErrors, authErrors, category-icons |
 | `src/integrations/supabase/` | Client e types auto-gerados (NÃO EDITAR) |
 
 ### Backend (Edge Functions — `supabase/functions/`)
 | Função | Descrição |
 |--------|-----------|
-| `ai-assistant` | Assistente Luna — IA com tools (saldo, pedidos, navegação) |
+| `ai-assistant` | Assistente Luna — IA com tools (saldo, pedidos, navegação) via Lovable AI Gateway |
 | `elevenlabs-tts` | Text-to-Speech para voz da Luna |
-| `voice-session-token` | Token de sessão WebRTC para voz |
+| `voice-session-token` | Token WebRTC para sessão de voz |
 | `dhrufusion-services` | Proxy: listar serviços do fornecedor |
 | `dhrufusion-orders` | Proxy: criar/consultar pedidos |
 | `dhrufusion-account` | Proxy: info da conta do fornecedor |
@@ -57,12 +62,14 @@
 ### PHP Backend (`php-backend/`)
 | Arquivo | Descrição |
 |---------|-----------|
-| `api/index.php` | Router principal — 8 endpoints REST |
+| `api/index.php` | Router principal — endpoints REST |
 | `api/config.php` | Configuração (token, timeout, CORS) |
 | `api/middleware.php` | Validação de token, CORS, rate limiting |
 | `api/providers/DhruFusionAdapter.php` | Adapter para API DhruFusion |
 | `api/helpers/Response.php` | Respostas JSON padronizadas |
 | `api/helpers/Logger.php` | Sistema de logs |
+| `admin/` | Painel admin PHP standalone (legado) |
+| `deploy/` | Scripts de deploy e webhook |
 
 ---
 
@@ -70,19 +77,20 @@
 
 | Tabela | Descrição | RLS |
 |--------|-----------|-----|
-| `profiles` | Dados do usuário (nome, email, telefone, avatar, badge) | Próprio usuário + admin |
-| `user_roles` | Roles: admin, user, reseller | Leitura própria + admin gerencia |
+| `profiles` | Dados do usuário (nome, email, telefone, avatar, badge, terms_accepted_at) | Próprio usuário + admin |
+| `user_roles` | Roles: `admin`, `user`, `reseller` | Leitura própria + admin gerencia |
 | `user_balances` | Saldo do usuário (USD) | Próprio + admin |
-| `balance_transactions` | Histórico de transações (crédito/débito) | Próprio + admin |
-| `orders` | Pedidos de desbloqueio (IMEI, status, resultado) | Próprio + admin |
+| `balance_transactions` | Histórico de transações (crédito/débito) com balance_before/after | Próprio + admin |
+| `orders` | Pedidos de desbloqueio (IMEI, status, resultado, extra_fields) | Próprio + admin |
 | `services` | Serviços configurados pelo admin (preço de venda, imagem) | Admin gerencia, users leem ativos |
-| `cached_services` | Cache de serviços do fornecedor (sync) | Admin only |
-| `api_connections` | Conexões API (URL, credenciais) | Admin only |
-| `banners` | Banners promocionais | Público (enabled) + admin |
+| `cached_services` | Cache de serviços do fornecedor (sync periódico) | Admin only |
+| `favorite_services` | Serviços favoritos por usuário | Próprio |
+| `api_connections` | Conexões API (URL, credenciais, last_sync) | Admin only |
+| `banners` | Banners promocionais (slide, popup, promo) | Público (enabled) + admin |
 | `ai_conversations` | Histórico de conversas com Luna | Próprio + admin |
 | `ai_tasks` | Tarefas criadas pela Luna | Próprio + admin |
-| `system_logs` | Logs de ações do sistema | Admin only |
-| `audit_trail` | Trilha de auditoria (alterações) | Admin visualiza |
+| `system_logs` | Logs de ações do sistema (com response_time_ms, error_category) | Admin only |
+| `audit_trail` | Trilha de auditoria (alterações com before/after value) | Admin visualiza |
 
 ### Views Seguras
 | View | Descrição |
@@ -94,8 +102,8 @@
 | Função | Descrição |
 |--------|-----------|
 | `has_role(user_id, role)` | Verifica se usuário tem role (SECURITY DEFINER) |
-| `adjust_balance(...)` | Ajusta saldo com lock, transação e auditoria |
-| `log_action(...)` | Registra ação no system_logs |
+| `adjust_balance(...)` | Ajusta saldo com lock, transação atômica e auditoria |
+| `log_action(...)` | Registra ação no `system_logs` |
 | `handle_new_user()` | Trigger: cria profile + balance + role ao cadastrar |
 
 ---
@@ -105,36 +113,46 @@
 ### Implementado
 - ✅ Row Level Security (RLS) em todas as tabelas
 - ✅ Verificação de senha vazada (HIBP) ativada
-- ✅ Custo interno (credit) oculto de usuários comuns
-- ✅ Token de autenticação entre Edge Functions ↔ PHP backend
+- ✅ Custo interno (`credit`) oculto de usuários comuns via views
+- ✅ Token compartilhado entre Edge Functions ↔ PHP backend
 - ✅ Rate limiting por IP no PHP backend
 - ✅ Validação de input (IMEI, JSON, Content-Type)
 - ✅ CORS configurado
 - ✅ Signup anônimo desativado
-- ✅ Views com SECURITY INVOKER
+- ✅ Views com `SECURITY INVOKER`
+- ✅ Login com lockout (5 tentativas / 60s)
+- ✅ ReauthDialog para ações sensíveis
+- ✅ TermsAcceptance obrigatório no signup
 
 ### Fluxo de Autenticação
-1. Usuário faz login/signup via Supabase Auth
-2. Confirmação de e-mail obrigatória
+1. Usuário faz login/signup via Lovable Cloud Auth
+2. Confirmação de e-mail obrigatória (configurável)
 3. Trigger `handle_new_user` cria profile + balance + role
 4. JWT validado em todas as requisições protegidas
-5. Admin verificado via `has_role()` com SECURITY DEFINER
+5. Admin verificado via `has_role()` com `SECURITY DEFINER`
+6. Reset de senha via e-mail (`/forgot-password` → `/reset-password`)
 
 ---
 
 ## 🤖 Assistente Luna (IA)
 
 ### Capacidades
-- Consultar saldo e pedidos
+- Consultar saldo e pedidos do usuário
 - Listar serviços disponíveis
 - Navegar pelo sistema (scroll, links)
 - Responder dúvidas gerais
 - Voz premium via WebRTC (ElevenLabs)
+- Histórico persistido em `ai_conversations`
+
+### Modelos suportados (Lovable AI Gateway)
+- `google/gemini-2.5-flash` (padrão — rápido e barato)
+- `google/gemini-2.5-pro` (raciocínio complexo)
+- `openai/gpt-5-mini` (alternativa balanceada)
 
 ### Regras da Luna
 - Nunca revela detalhes técnicos da infraestrutura
-- Nunca menciona tecnologias de voz
-- Sempre responde em português do Brasil
+- Nunca menciona tecnologias de voz subjacentes
+- Sempre responde em português do Brasil (ou inglês conforme idioma do usuário)
 - Tom profissional e amigável
 
 ---
@@ -144,7 +162,7 @@
 | Rota | Página | Protegida | Descrição |
 |------|--------|-----------|-----------|
 | `/` | Index | Não* | Dashboard (logado) ou Landing (visitante) |
-| `/login` | Login | Não | Tela de login |
+| `/login` | Login | Não | Tela de login + botão **Instalar App** |
 | `/signup` | Signup | Não | Cadastro |
 | `/forgot-password` | ForgotPassword | Não | Recuperação de senha |
 | `/reset-password` | ResetPassword | Não | Redefinir senha |
@@ -154,6 +172,7 @@
 | `/place-order` | PlaceOrder | Sim | Fazer pedido |
 | `/balance` | Balance | Sim | Saldo e transações |
 | `/transactions` | Transactions | Sim | Extrato detalhado |
+| `/favorites` | Favorites | Sim | Serviços favoritos |
 | `/support` | Support | Sim | Suporte |
 | `/profile` | Profile | Sim | Perfil do usuário |
 | `/ajuda` | Help | Sim | Central de ajuda/FAQ |
@@ -163,12 +182,35 @@
 
 ## 🎨 Design System
 
-- **Tema**: Dark mode only
-- **Cores**: Primary blue (#3B82F6), accent purple, success green, warning amber, destructive red
-- **Admin**: Primary red (#DC2626) em fundo preto
-- **Fontes**: Space Grotesk (headings), Inter (body)
+- **Tema**: Light + Dark mode (toggle persistido)
+- **Cores**: Primary red (#DC2626 / hsl(0 85% 55%)), accent vermelho mais escuro, success verde, warning amber, destructive red
+- **Admin**: Primary red em fundo preto puro
+- **Fontes**: Space Grotesk (headings), Inter (body), JetBrains Mono (code)
 - **Componentes**: shadcn/ui + Tailwind CSS v3
-- **Animações**: Framer Motion
+- **Animações**: Framer Motion + keyframes CSS (shimmer, glitch, pulse-glow)
+- **Tokens semânticos**: definidos em `src/index.css` (HSL) e `tailwind.config.ts`
+- **Glass morphism**: classes `.glass`, `.glass-card`
+- **Efeitos de texto**: `.text-shimmer`, `.snake-text-effect`, `.shimmer-letters`, `.glitch-text`
+- **Safe area mobile**: `.safe-area-top` e `.safe-area-bottom` para iOS notch/status bar
+
+---
+
+## 📱 PWA (Progressive Web App)
+
+### Recursos
+- ✅ Instalável em iOS (Safari → Compartilhar → Adicionar à Tela)
+- ✅ Instalável em Android/Desktop (prompt automático via `beforeinstallprompt`)
+- ✅ Manifest em `public/manifest.json` com `display: standalone`
+- ✅ Botão **Instalar App** integrado na tela de Login
+- ✅ Detecção automática de plataforma (iOS vs Android/Desktop)
+- ✅ Hook `usePWAInstall` gerencia estado de instalação
+- ✅ Safe area respeitada em headers (iOS status bar)
+- ✅ BottomTabBar otimizado com ícones grandes e labels legíveis
+
+### Componente `InstallAppButton`
+- Em Android/Desktop: dispara prompt nativo de instalação
+- Em iOS/Safari: abre Dialog com instruções passo a passo
+- Mostra estado "App instalado" quando já presente
 
 ---
 
@@ -180,19 +222,38 @@
 | `DHRUFUSION_USERNAME` | Usuário DhruFusion |
 | `DHRUFUSION_API_KEY` | Chave API DhruFusion |
 | `PROVIDER_BACKEND_URL` | URL do PHP backend |
-| `PROVIDER_BACKEND_TOKEN` | Token compartilhado Edge↔PHP |
+| `PROVIDER_BACKEND_TOKEN` | Token compartilhado Edge ↔ PHP |
 | `ELEVENLABS_API_KEY` | API key ElevenLabs (voz) |
 | `ELEVENLABS_AGENT_ID` | ID do agente ElevenLabs |
-| `LOVABLE_API_KEY` | Chave Lovable AI Gateway |
+| `LOVABLE_API_KEY` | Chave Lovable AI Gateway (auto-provisionada) |
 
 ---
 
-## 🔄 Melhorias Recentes
+## 🔄 Melhorias Recentes (2026)
 
-- Lazy loading em todas as rotas (React.lazy + Suspense)
-- Loading skeletons durante carregamento
-- Página de Ajuda/FAQ com busca e categorias
-- Tooltips contextuais (HelpTooltip) em campos importantes
-- Views seguras que ocultam custo interno
-- Proteção contra senhas vazadas (HIBP)
-- Modo híbrido de voz WebRTC para Luna
+### UX & Mobile
+- ✅ **PWA completo** — instalável em iOS/Android/Desktop com fluxo guiado
+- ✅ **BottomTabBar otimizado** — ícones e labels maiores estilo app nativo
+- ✅ **Safe area iOS** — headers de Login/Signup/ForgotPassword/Header global respeitam status bar
+- ✅ **Banners com fallback** — imagens quebradas (404/400) são automaticamente ocultadas em `ServiceGrid`
+- ✅ **Refatoração Admin Customers** — busca unificada, grid responsivo, dropdown de ordenação, deleção com confirmação
+
+### Performance
+- ✅ Lazy loading em todas as rotas (React.lazy + Suspense)
+- ✅ Loading skeletons por contexto (Auth, Dashboard, Orders, Services)
+- ✅ Cache de serviços (`cached_services`) para reduzir chamadas ao fornecedor
+
+### Segurança
+- ✅ Views seguras ocultando custo interno
+- ✅ Proteção contra senhas vazadas (HIBP)
+- ✅ Lockout no login (5 tentativas / 60s)
+- ✅ Reauth para ações sensíveis
+- ✅ Audit trail completo (`audit_trail` + `system_logs`)
+
+### Funcionalidades
+- ✅ Página Help/FAQ com busca e categorias
+- ✅ HelpTooltip contextual em campos importantes
+- ✅ Modo híbrido de voz WebRTC para Luna
+- ✅ Sistema de favoritos (`favorite_services`)
+- ✅ Notificações (NotificationBell)
+- ✅ Banners admin (slide/popup/promo) com agendamento
