@@ -56,6 +56,29 @@ const stripEmoji = (str: string) =>
 
 const delay = (ms: number) => ms > 0 ? new Promise(r => setTimeout(r, ms)) : Promise.resolve();
 
+/**
+ * Strip sensitive provider account fields from extra_data before persisting.
+ * The DhruFusion API sometimes returns ACCOUNTINFO (email, balance, currency)
+ * embedded in service payloads — these MUST NEVER reach a row that may be
+ * read publicly. Also drops nested LIST/ACCOUNT trees that hold raw responses.
+ */
+const SENSITIVE_KEYS = new Set([
+  'ACCOUNTINFO', 'LIST', 'ACCOUNT', 'BALANCE',
+  'mail', 'email', 'creditraw', 'currency',
+  'API_KEY', 'APIKEY', 'apikey', 'api_key',
+  'USERNAME', 'username', 'PASSWORD', 'password',
+]);
+const sanitizeExtra = (obj: any): any => {
+  if (obj == null || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) return obj.map(sanitizeExtra);
+  const out: Record<string, any> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (SENSITIVE_KEYS.has(k)) continue;
+    out[k] = sanitizeExtra(v);
+  }
+  return out;
+};
+
 const extractServices = (data: any): any[] => {
   const success = data?.SUCCESS;
   const entries = Array.isArray(success)
@@ -189,7 +212,7 @@ Deno.serve(async (req) => {
             external_id: String(s.SERVICEID || s.ID || s.id),
             name: advancedOptions.removeEmoji ? stripEmoji(s.SERVICENAME || s.NAME || s.name || 'Unknown') : (s.SERVICENAME || s.NAME || s.name || 'Unknown'),
             credit: s.CREDIT != null ? Number(s.CREDIT) : null,
-            group_name: s.GROUPNAME || s.GROUP || null, extra_data: s,
+            group_name: s.GROUPNAME || s.GROUP || null, extra_data: sanitizeExtra(s),
           }));
           await adminClient.from('cached_services').insert(rows);
           results.imei = rows.length;
@@ -209,7 +232,7 @@ Deno.serve(async (req) => {
             external_id: String(s.SERVICEID || s.ID || s.id),
             name: advancedOptions.removeEmoji ? stripEmoji(s.SERVICENAME || s.NAME || s.name || 'Unknown') : (s.SERVICENAME || s.NAME || s.name || 'Unknown'),
             credit: s.CREDIT != null ? Number(s.CREDIT) : null,
-            group_name: s.GROUPNAME || s.GROUP || null, extra_data: s,
+            group_name: s.GROUPNAME || s.GROUP || null, extra_data: sanitizeExtra(s),
           }));
           await adminClient.from('cached_services').insert(rows);
           results.file = rows.length;
@@ -235,7 +258,7 @@ Deno.serve(async (req) => {
                 external_id: String(m.MODELID || m.ID || m.id || `${svc.external_id}_${modelCount}`),
                 name: advancedOptions.removeEmoji ? stripEmoji(m.MODELNAME || m.NAME || m.name || 'Unknown') : (m.MODELNAME || m.NAME || m.name || 'Unknown'),
                 group_name: `service_${svc.external_id}`,
-                extra_data: { ...m, parent_service_id: svc.external_id },
+                extra_data: sanitizeExtra({ ...m, parent_service_id: svc.external_id }),
               }));
               await adminClient.from('cached_services').insert(rows);
               modelCount += rows.length;
@@ -262,7 +285,7 @@ Deno.serve(async (req) => {
                 external_id: String(p.PROVIDERID || p.ID || p.id || `${svc.external_id}_${provCount}`),
                 name: advancedOptions.removeEmoji ? stripEmoji(p.PROVIDERNAME || p.NAME || p.name || 'Unknown') : (p.PROVIDERNAME || p.NAME || p.name || 'Unknown'),
                 group_name: `service_${svc.external_id}`,
-                extra_data: { ...p, parent_service_id: svc.external_id },
+                extra_data: sanitizeExtra({ ...p, parent_service_id: svc.external_id }),
               }));
               await adminClient.from('cached_services').insert(rows);
               provCount += rows.length;
@@ -284,7 +307,7 @@ Deno.serve(async (req) => {
             connection_id: conn.id, service_type: 'mep',
             external_id: String(m.MEPID || m.ID || m.id),
             name: advancedOptions.removeEmoji ? stripEmoji(m.MEPNAME || m.NAME || m.name || 'Unknown') : (m.MEPNAME || m.NAME || m.name || 'Unknown'),
-            extra_data: m,
+            extra_data: sanitizeExtra(m),
           }));
           await adminClient.from('cached_services').insert(rows);
           results.mep = rows.length;
@@ -304,7 +327,7 @@ Deno.serve(async (req) => {
           await adminClient.from('services').delete().eq('connection_id', conn.id).eq('service_type', serviceType);
           const rows = cached.map((s: any) => ({
             connection_id: conn.id, service_type: serviceType, external_id: s.external_id,
-            name: s.name, credit: s.credit, group_name: s.group_name, is_active: true, extra_data: s.extra_data,
+            name: s.name, credit: s.credit, group_name: s.group_name, is_active: true, extra_data: sanitizeExtra(s.extra_data),
           }));
           await adminClient.from('services').insert(rows);
           setupResults[setupKey] = rows.length;
@@ -356,7 +379,7 @@ Deno.serve(async (req) => {
                 external_id: String(s.SERVICEID || s.ID || s.id),
                 name: s.SERVICENAME || s.NAME || s.name || 'Unknown',
                 credit: s.CREDIT != null ? Number(s.CREDIT) : null,
-                group_name: s.GROUPNAME || s.GROUP || null, extra_data: s,
+                group_name: s.GROUPNAME || s.GROUP || null, extra_data: sanitizeExtra(s),
               }));
               await adminClient.from('cached_services').insert(rows);
               result.imei = rows.length;
@@ -373,7 +396,7 @@ Deno.serve(async (req) => {
                 external_id: String(s.SERVICEID || s.ID || s.id),
                 name: s.SERVICENAME || s.NAME || s.name || 'Unknown',
                 credit: s.CREDIT != null ? Number(s.CREDIT) : null,
-                group_name: s.GROUPNAME || s.GROUP || null, extra_data: s,
+                group_name: s.GROUPNAME || s.GROUP || null, extra_data: sanitizeExtra(s),
               }));
               await adminClient.from('cached_services').insert(rows);
               result.file = rows.length;
