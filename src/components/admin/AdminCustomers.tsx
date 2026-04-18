@@ -549,6 +549,16 @@ export const AdminCustomers = () => {
                             <DropdownMenuItem onClick={() => setSelectedUser(profile.user_id)}>
                               <Star className="h-4 w-4 mr-2" /> Trocar selo
                             </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="text-red-400 focus:text-red-400 focus:bg-red-500/10"
+                              disabled={profile.user_id === currentUser?.id}
+                              onClick={() => setUserToDelete({
+                                id: profile.user_id,
+                                name: profile.display_name || profile.email || 'usuário',
+                              })}
+                            >
+                              <Trash2 className="h-4 w-4 mr-2" /> Excluir usuário
+                            </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </div>
