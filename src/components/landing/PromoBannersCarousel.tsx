@@ -3,8 +3,7 @@ import Autoplay from 'embla-carousel-autoplay';
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { Smartphone } from 'lucide-react';
-import { LiveTickerBar } from '@/components/LiveTickerBar';
+import BrandsMarquee from '@/components/landing/BrandsMarquee';
 import promo1 from '@/assets/promo-banner-1.jpeg';
 import promo2 from '@/assets/promo-banner-2.webp';
 
@@ -34,7 +33,8 @@ const PromoBannersCarousel = () => {
       className="py-6 md:py-10"
       aria-label="Promoções em destaque"
     >
-      <div className="container">
+      <div className="container space-y-3">
+        <BrandsMarquee />
         <Carousel
           opts={{ loop: true, align: 'start' }}
           plugins={[autoplay.current]}
