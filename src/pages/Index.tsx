@@ -393,13 +393,13 @@ import PromoBannersCarousel from '@/components/landing/PromoBannersCarousel';
 const LandingPage = () => {
   return (
     <Layout>
-      {/* Lateral page vignette — matches container edge proportions */}
+      {/* Lateral page vignette — matches container edge proportions (dark mode only) */}
       <div
-        className="fixed inset-y-0 left-0 bg-gradient-to-r from-black/70 via-black/20 to-transparent pointer-events-none z-[1]"
+        className="hidden dark:block fixed inset-y-0 left-0 bg-gradient-to-r from-black/70 via-black/20 to-transparent pointer-events-none z-[1]"
         style={{ width: 'max(4rem, calc((100vw - 1280px) / 2 + 2rem))' }}
       />
       <div
-        className="fixed inset-y-0 right-0 bg-gradient-to-l from-black/70 via-black/20 to-transparent pointer-events-none z-[1]"
+        className="hidden dark:block fixed inset-y-0 right-0 bg-gradient-to-l from-black/70 via-black/20 to-transparent pointer-events-none z-[1]"
         style={{ width: 'max(4rem, calc((100vw - 1280px) / 2 + 2rem))' }}
       />
       <PromoBannersCarousel />
