@@ -1,63 +1,34 @@
 
-O usuário quer um local centralizado no painel admin para gerenciar TODOS os banners do site (não só os WelcomeBanners atuais). Atualmente existe `AdminBanners` mas só gerencia os 3 tipos (banner topo, popup, slide). Os banners do carrossel principal (`PromoBannersCarousel`) estão hardcoded em `src/components/landing/PromoBannersCarousel.tsx` com imagens importadas estáticas.
 
-## Plano: Central de Banners Gerenciável
+## Diagnóstico
 
-### 1. Migração de banco
-Adicionar novos campos/tipos na tabela `banners` existente:
-- Novo valor de `type`: `'hero_carousel'` (banner grande do carrossel principal 1280x320)
-- Novo campo `image_url` (text, nullable) — imagem completa do banner (não só ícone)
-- Novo campo `cta_text` (text, nullable) — texto do botão
-- Novo campo `start_date` / `end_date` (timestamptz, nullable) — agendamento
-- Novo campo `target_audience` (text, default 'all') — 'all' | 'logged_in' | 'guests'
+A imagem "Unlocking SELAOF!" é o arquivo estático `src/assets/banner-imei.jpg` — usado como **fallback padrão** da categoria "Serviços IMEI" quando não há banner customizado no admin.
 
-Criar bucket de storage `banners` (público) para upload de imagens.
+No banco, os 3 banners de categoria existem mas estão **desativados e sem imagem**, então o código usa os assets estáticos (`banner-imei.jpg`, `banner-server.jpg`, `banner-tools.jpg`).
 
-### 2. Nova página admin: "Central de Banners"
-Substituir o `AdminBanners` atual por uma versão expandida com **abas por tipo**:
+## Opções para resolver
 
-```text
-┌─ Central de Banners ────────────────────────┐
-│ [Hero Carrossel] [Topo] [Popup] [Slide]     │
-├──────────────────────────────────────────────┤
-│ + Adicionar Banner                           │
-│                                              │
-│ ┌──────────────────────────────────────────┐ │
-│ │ [img] Promo iPhone     [✓ Ativo]  [⋮]   │ │
-│ │       1280x320 · /services               │ │
-│ └──────────────────────────────────────────┘ │
-└──────────────────────────────────────────────┘
-```
+Preciso saber qual caminho você quer:
 
-Cada aba mostra os banners daquele tipo com:
-- Preview da imagem
-- Toggle ativo/inativo
-- Editar / Duplicar / Excluir
-- Reordenar (drag ou setas — usar campo `position`)
-- Modal de criação/edição com upload de imagem, título, subtítulo, link, CTA, cor, agendamento
+**A) Gerar 3 imagens novas com IA** (recomendado)
+- Crio imagens profissionais temáticas (1200×540) para IMEI, Servidor e Ferramentas
+- Salvo como novos assets e substituo os antigos `banner-imei.jpg` / `banner-server.jpg` / `banner-tools.jpg`
+- Resultado: visual limpo sem o "Unlocking SELAOF!" feio, e admin continua podendo sobrescrever
 
-### 3. Rota admin dedicada
-- Adicionar rota `/admin/banners` no `Admin.tsx` (já existe — apenas garantir que aponte para o novo componente)
-- Adicionar item "Banners" no menu lateral admin (`AdminSidebar`) com ícone (ImageIcon)
-- Remover o card "Banners de boas-vindas" duplicado dentro de `AdminSettings` (já fica na página própria)
+**B) Remover totalmente a imagem de fundo**
+- Banners viram blocos sólidos com gradiente colorido (vermelho/verde/laranja) + ícone, sem foto
+- Visual mais minimalista, sem qualquer imagem de fundo
 
-### 4. Atualizar componentes do site para consumir do banco
-- **`PromoBannersCarousel.tsx`**: trocar slides hardcoded por fetch de `banners` onde `type='hero_carousel'` e `enabled=true`, ordenado por `position`. Manter fallback para as imagens locais caso vazio.
-- **`WelcomeBanners.tsx`**: já consome do banco — apenas garantir que respeita `start_date`/`end_date` e `target_audience`.
+**C) Você mesmo enviar pelo admin**
+- Vá em `/admin/banners` → aba "Banner Categoria" → edite os 3, faça upload das suas imagens e ative
+- Não preciso mexer em nada no código
 
-### 5. Detalhes técnicos
-- Upload de imagens via Supabase Storage bucket `banners` (público)
-- Validação de dimensões recomendadas por tipo (warning, não bloqueio):
-  - hero_carousel: 1280x320
-  - banner (topo): 1200x120
-  - popup: 600x600
-  - slide: 1280x200
-- RLS: admins gerenciam tudo, público lê apenas `enabled=true` E dentro do range de datas
+**D) Eu desativo o fallback**
+- Se nenhum banner do admin estiver ativo, mostro só gradiente sólido (mesma coisa que B mas só ativa quando admin não definiu nada)
 
-### Arquivos afetados
-- `supabase/migrations/` — novos campos + bucket
-- `src/components/admin/AdminBanners.tsx` — reescrita com abas
-- `src/components/admin/AdminSettings.tsx` — remover card duplicado
-- `src/components/AdminSidebar.tsx` — adicionar item "Banners" se não existir
-- `src/components/landing/PromoBannersCarousel.tsx` — consumir do banco
-- `src/components/WelcomeBanners.tsx` — adicionar filtros de data/audiência
+## Minha recomendação
+
+**Opção A** — gero as 3 imagens com IA agora (estilo dark com smartphones/cadeado para IMEI, racks de servidor para Server, ferramentas/chaves para Tools), sobrescrevo os assets, e o painel admin continua funcionando normalmente para você trocar quando quiser.
+
+Qual você prefere?
+
