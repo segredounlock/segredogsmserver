@@ -971,9 +971,9 @@ export const translations = {
     'cat.serverTitle': 'Servidor & Ativação',
     'cat.serverDesc': 'FRP Remove, iCloud, ativação e serviços de servidor profissional',
     'cat.serverCta': 'Explorar',
-    'cat.toolsTitle': 'Ferramentas & Créditos',
-    'cat.toolsDesc': 'Créditos, aluguel e ferramentas profissionais para técnicos',
-    'cat.toolsCta': 'Acessar',
+    'cat.toolsTitle': 'Aluguel',
+    'cat.toolsDesc': 'Aluguel de ferramentas, créditos e ativações remotas para técnicos',
+    'cat.toolsCta': 'Alugar agora',
     'cat.servicesCount': 'serviços',
 
     // Benefits / About
