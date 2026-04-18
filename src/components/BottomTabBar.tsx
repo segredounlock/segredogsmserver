@@ -104,7 +104,10 @@ export const BottomTabBar = () => {
 
               {/* Header */}
               <div className="flex items-center justify-between px-5 pb-3">
-                <p className="text-base font-heading font-bold">Menu</p>
+                <div className="flex flex-col leading-none">
+                  <span className="font-heading text-base font-bold tracking-tight shimmer-letters">SEGREDO</span>
+                  <span className="text-[9px] uppercase tracking-widest text-muted-foreground mt-0.5">GSM Server</span>
+                </div>
                 <div className="flex items-center gap-2">
                   <ThemeToggle />
                   <LanguageToggle />
