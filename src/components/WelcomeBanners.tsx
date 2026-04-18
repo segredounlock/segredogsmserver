@@ -12,6 +12,7 @@ export interface BannerRow {
   subtitle: string;
   link: string;
   icon_url: string | null;
+  image_url: string | null;
   enabled: boolean;
   accent_color: string;
 }
