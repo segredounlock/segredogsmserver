@@ -10,7 +10,8 @@ export const Footer = React.forwardRef<HTMLElement>((_, ref) => {
       <div className="container py-8">
         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
           <div className="flex items-center gap-2">
-            <span className="font-heading text-lg font-bold">SEGREDO <span className="text-xs font-normal opacity-60">GSM SERVER</span></span>
+            <span className="font-heading text-lg font-bold tracking-tight shimmer-letters">SEGREDO</span>
+            <span className="text-xs font-normal opacity-60 uppercase tracking-widest">GSM Server</span>
           </div>
           <div className="flex items-center gap-6 text-sm text-muted-foreground">
             <Link to="/termos" className="hover:text-foreground transition-colors">{t('footer.terms')}</Link>
