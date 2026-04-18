@@ -12,6 +12,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Package, Eye, LogIn, Loader2, Clock, Zap, Smartphone, Server, Wifi, History } from 'lucide-react';
+
+const typeMeta: Record<string, { label: string; icon: typeof Smartphone; className: string }> = {
+  imei:   { label: 'IMEI',     icon: Smartphone, className: 'bg-primary/10 text-primary border-primary/20' },
+  file:   { label: 'Servidor', icon: Server,     className: 'bg-purple-500/10 text-purple-400 border-purple-500/20' },
+  remote: { label: 'Aluguel',  icon: Wifi,       className: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
+};
+
+const getTypeMeta = (type: string) => typeMeta[type] || typeMeta.imei;
 import { InfoCard } from '@/components/ui/info-card';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -155,6 +163,7 @@ const Orders = () => {
                       <tr className="border-b border-border/50">
                         <th className="text-left p-4 text-sm text-muted-foreground font-medium">ID</th>
                         <th className="text-left p-4 text-sm text-muted-foreground font-medium">Serviço</th>
+                        <th className="text-left p-4 text-sm text-muted-foreground font-medium">Tipo</th>
                         <th className="text-left p-4 text-sm text-muted-foreground font-medium">IMEI</th>
                         <th className="text-left p-4 text-sm text-muted-foreground font-medium">Status</th>
                         <th className="text-left p-4 text-sm text-muted-foreground font-medium">Data</th>
@@ -162,7 +171,10 @@ const Orders = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {displayOrders.map((order) => (
+                      {displayOrders.map((order) => {
+                        const tm = getTypeMeta(order.order_type);
+                        const TIcon = tm.icon;
+                        return (
                         <tr key={order.id} className={`border-b border-border/30 hover:bg-muted/30 ${
                           order.status === 'completed' ? 'bg-success/5' :
                           order.status === 'processing' ? 'bg-warning/5' :
@@ -171,6 +183,12 @@ const Orders = () => {
                         }`}>
                           <td className="p-4 font-mono text-sm">{order.dhrufusion_order_id || order.id.slice(0, 8)}</td>
                           <td className="p-4 font-medium text-sm max-w-[250px] truncate">{order.service_name}</td>
+                          <td className="p-4">
+                            <Badge variant="outline" className={`text-[11px] gap-1 ${tm.className}`}>
+                              <TIcon className="h-3 w-3" />
+                              {tm.label}
+                            </Badge>
+                          </td>
                           <td className="p-4 font-mono text-sm">{order.imei || '—'}</td>
                           <td className="p-4">
                             <Badge variant="outline" className={`text-xs ${statusColors[order.status] || ''}`}>
@@ -184,7 +202,8 @@ const Orders = () => {
                             </Button>
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
@@ -193,7 +212,10 @@ const Orders = () => {
 
             {/* Mobile card list */}
             <div className="md:hidden space-y-2">
-              {displayOrders.map((order) => (
+              {displayOrders.map((order) => {
+                const tm = getTypeMeta(order.order_type);
+                const TIcon = tm.icon;
+                return (
                 <Card key={order.id} className={`border-0 shadow-sm ${
                   order.status === 'completed' ? 'bg-success/5 border-l-2 border-l-success/40' :
                   order.status === 'processing' ? 'bg-warning/5 border-l-2 border-l-warning/40' :
@@ -215,17 +237,22 @@ const Orders = () => {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium truncate">{order.service_name}</p>
-                        <div className="flex items-center justify-between mt-0.5">
-                          <span className="text-[10px] text-muted-foreground">{new Date(order.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                        <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                          <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 gap-0.5 shrink-0 ${tm.className}`}>
+                            <TIcon className="h-2.5 w-2.5" />
+                            {tm.label}
+                          </Badge>
                           <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 shrink-0 ${statusColors[order.status] || ''}`}>
                             {statusLabels[order.status] || order.status}
                           </Badge>
+                          <span className="text-[10px] text-muted-foreground ml-auto">{new Date(order.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
-              ))}
+                );
+              })}
             </div>
           </>
         )}
