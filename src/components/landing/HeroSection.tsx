@@ -3,14 +3,39 @@ import { useLanguage } from '@/i18n/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
 import { ArrowRight, Shield, Zap, Lock } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 
 const HeroSection = () => {
   const { t } = useLanguage();
 
+  const { data: heroBanner } = useQuery({
+    queryKey: ['hero-banner'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('banners')
+        .select('image_url')
+        .eq('type', 'hero_carousel')
+        .eq('enabled', true)
+        .order('position')
+        .limit(1)
+        .maybeSingle();
+      return data;
+    },
+    staleTime: 60_000,
+  });
+
   return (
     <section className="relative overflow-hidden py-16 md:py-24">
-      {/* Background */}
-      <div className="absolute inset-0 bg-background dark:bg-[#050208]" />
+      {/* Background image (admin-configurable) */}
+      {heroBanner?.image_url && (
+        <div
+          className="absolute inset-0 bg-cover bg-center"
+          style={{ backgroundImage: `url(${heroBanner.image_url})` }}
+        />
+      )}
+      {/* Background overlays */}
+      <div className={`absolute inset-0 ${heroBanner?.image_url ? 'bg-black/70' : 'bg-background dark:bg-[#050208]'}`} />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_120%_80%_at_10%_20%,hsl(0_85%_55%/0.12),transparent_55%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_95%_80%,hsl(250_76%_50%/0.06),transparent_55%)]" />
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent px-0 py-0 mx-0 my-0" />
