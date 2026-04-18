@@ -388,11 +388,13 @@ import { Layout } from '@/components/Layout';
 import HeroSection from '@/components/landing/HeroSection';
 import ServiceGrid from '@/components/landing/ServiceGrid';
 import BenefitsSection from '@/components/landing/BenefitsSection';
+import PromoBannersCarousel from '@/components/landing/PromoBannersCarousel';
 
 const LandingPage = () => {
   return (
     <Layout>
       <HeroSection />
+      <PromoBannersCarousel />
       <ServiceGrid />
       <BenefitsSection />
     </Layout>
