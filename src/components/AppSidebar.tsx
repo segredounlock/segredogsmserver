@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, Smartphone, Package, ShieldCheck, PlusCircle, LogOut, Wallet,
-  LifeBuoy, History, User, ChevronLeft, ChevronRight,
+  LifeBuoy, History, User, ChevronLeft, ChevronRight, Heart,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { ProfileAvatar } from '@/components/ProfileAvatar';
