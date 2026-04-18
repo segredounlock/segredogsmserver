@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
-import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/shared/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { Input } from '@/shared/components/ui/input';
+import { Label } from '@/shared/components/ui/label';
+import { Separator } from '@/shared/components/ui/separator';
+import { useToast } from '@/shared/hooks/use-toast';
 import { translateAuthError } from '@/lib/authErrors';
 import { lovable } from '@/integrations/lovable/index';
 import { Eye, EyeOff, CheckCircle2, XCircle, UserPlus, ArrowLeft } from 'lucide-react';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { LanguageToggle } from '@/components/LanguageToggle';
+import { ThemeToggle } from '@/shared/components/ThemeToggle';
+import { LanguageToggle } from '@/shared/components/LanguageToggle';
 import logoSegredo from '@/assets/logo-segredo-unlocker.png';
 
 const passwordChecks = (pw: string, lang: string) => [

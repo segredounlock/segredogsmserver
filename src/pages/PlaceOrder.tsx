@@ -1,19 +1,19 @@
 import { useState, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
-import { DashboardLayout } from '@/components/DashboardLayout';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
-import { useToast } from '@/hooks/use-toast';
+import { DashboardLayout } from '@/layout/DashboardLayout';
+import { Button } from '@/shared/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { Input } from '@/shared/components/ui/input';
+import { Label } from '@/shared/components/ui/label';
+import { Badge } from '@/shared/components/ui/badge';
+import { Separator } from '@/shared/components/ui/separator';
+import { useToast } from '@/shared/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { ArrowLeft, ArrowRight, CheckCircle, Loader2, Smartphone, FileText, AlertCircle, Upload } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { HelpTooltip } from '@/components/HelpTooltip';
+import { HelpTooltip } from '@/shared/components/HelpTooltip';
 
 type Step = 'details' | 'review' | 'success';
 

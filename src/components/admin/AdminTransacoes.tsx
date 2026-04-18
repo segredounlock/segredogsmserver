@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { InfoCard } from '@/components/ui/info-card';
-import { formatDateTimeBR } from '@/lib/brazil-time';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Skeleton } from '@/components/ui/skeleton';
+import { InfoCard } from '@/shared/components/ui/info-card';
+import { formatDateTimeBR } from '@/shared/lib/brazil-time';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Badge } from '@/shared/components/ui/badge';
+import { Input } from '@/shared/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { mockTransactions } from '@/lib/mockData';
+import { mockTransactions } from '@/shared/lib/mockData';
 import { TrendingUp, TrendingDown, RefreshCw, DollarSign, Search, ArrowDownLeft, ArrowUpRight } from 'lucide-react';
 
 const typeConfig: Record<string, { label: string; icon: typeof TrendingUp; color: string; bgColor: string }> = {

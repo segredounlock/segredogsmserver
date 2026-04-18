@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { motion } from 'framer-motion';
 import { ArrowRight, Smartphone, Server, Wrench } from 'lucide-react';
 import bannerImei from '@/assets/banner-imei.jpg';

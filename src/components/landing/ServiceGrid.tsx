@@ -1,11 +1,11 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import Autoplay from 'embla-carousel-autoplay';
-import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
+import { Carousel, CarouselContent, CarouselItem } from '@/shared/components/ui/carousel';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useLanguage } from '@/i18n/LanguageContext';
-import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+import { Button } from '@/shared/components/ui/button';
 import { motion } from 'framer-motion';
 import { Clock, ArrowRight, Loader2, Smartphone, Server, Wrench } from 'lucide-react';
 import { Link } from 'react-router-dom';

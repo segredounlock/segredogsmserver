@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 
 export const Footer = React.forwardRef<HTMLElement>((_, ref) => {
   const { t } = useLanguage();

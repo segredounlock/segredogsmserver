@@ -1,5 +1,5 @@
-import { useLanguage } from '@/i18n/LanguageContext';
-import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+import { Button } from '@/shared/components/ui/button';
 import { Globe } from 'lucide-react';
 
 interface LanguageToggleProps {

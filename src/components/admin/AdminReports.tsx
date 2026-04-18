@@ -1,7 +1,7 @@
-import { useLanguage } from '@/i18n/LanguageContext';
-import { Card, CardContent } from '@/components/ui/card';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+import { Card, CardContent } from '@/shared/components/ui/card';
 import { BarChart3, Construction } from 'lucide-react';
-import { InfoCard } from '@/components/ui/info-card';
+import { InfoCard } from '@/shared/components/ui/info-card';
 
 export const AdminReports = () => {
   const { t } = useLanguage();

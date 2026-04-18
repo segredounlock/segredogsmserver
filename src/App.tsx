@@ -1,16 +1,16 @@
 import { lazy, Suspense } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
-import { PageTransition } from "@/components/PageTransition";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { LanguageProvider } from "@/i18n/LanguageContext";
+import { PageTransition } from "@/shared/components/PageTransition";
+import { Toaster as Sonner } from "@/shared/components/ui/sonner";
+import { Toaster } from "@/shared/components/ui/toaster";
+import { TooltipProvider } from "@/shared/components/ui/tooltip";
+import { LanguageProvider } from "@/shared/i18n/LanguageContext";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { BottomTabBar } from "@/components/BottomTabBar";
-import { PageSkeleton } from "@/components/PageSkeleton";
-import { ChunkErrorBoundary } from "@/components/ChunkErrorBoundary";
+import { BottomTabBar } from "@/layout/BottomTabBar";
+import { PageSkeleton } from "@/shared/components/PageSkeleton";
+import { ChunkErrorBoundary } from "@/shared/components/ChunkErrorBoundary";
 import { AIAssistant } from "@/components/AIAssistant";
 
 // Lazy-loaded pages

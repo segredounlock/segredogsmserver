@@ -1,14 +1,14 @@
 import { useState, useMemo } from 'react';
-import { formatDateBR } from '@/lib/brazil-time';
+import { formatDateBR } from '@/shared/lib/brazil-time';
 import { statusColors, statusLabels } from '@/lib/order-utils';
-import { useLanguage } from '@/i18n/LanguageContext';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { Badge } from '@/shared/components/ui/badge';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { mockOrders } from '@/lib/mockData';
+import { mockOrders } from '@/shared/lib/mockData';
 import {
   Zap, Users, Package, ShoppingBag, Wallet, TrendingUp, TrendingDown,
   Clock, CheckCircle2, XCircle, AlertCircle, Activity, BarChart3,

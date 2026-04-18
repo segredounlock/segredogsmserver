@@ -1,4 +1,4 @@
-import { useLanguage } from '@/i18n/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 
 /**
  * Status colors for order badges (Tailwind classes)

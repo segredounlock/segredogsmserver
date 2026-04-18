@@ -1,16 +1,16 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, Smartphone, Package, ShieldCheck, PlusCircle, LogOut, Wallet,
   LifeBuoy, History, User, ChevronLeft, ChevronRight, Heart,
 } from 'lucide-react';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { ProfileAvatar } from '@/components/ProfileAvatar';
-import { FloatingMenuIcon } from '@/components/FloatingMenuIcon';
-import { getUserInitials, getDisplayName } from '@/lib/user-utils';
+import { ThemeToggle } from '@/shared/components/ThemeToggle';
+import { ProfileAvatar } from '@/shared/components/ProfileAvatar';
+import { FloatingMenuIcon } from '@/shared/components/FloatingMenuIcon';
+import { getUserInitials, getDisplayName } from '@/shared/lib/user-utils';
 import { supabase } from '@/integrations/supabase/client';
 
 interface MenuItem {

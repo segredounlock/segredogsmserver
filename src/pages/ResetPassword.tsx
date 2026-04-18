@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/shared/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
+import { Input } from '@/shared/components/ui/input';
+import { Label } from '@/shared/components/ui/label';
+import { useToast } from '@/shared/hooks/use-toast';
 import { Smartphone, Eye, EyeOff, CheckCircle2, XCircle, Shield } from 'lucide-react';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { LanguageToggle } from '@/components/LanguageToggle';
+import { ThemeToggle } from '@/shared/components/ThemeToggle';
+import { LanguageToggle } from '@/shared/components/LanguageToggle';
 
 const passwordChecks = (pw: string, lang: string) => [
   { label: lang === 'pt-BR' ? 'Mínimo 8 caracteres' : 'At least 8 characters', ok: pw.length >= 8 },

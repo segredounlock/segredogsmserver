@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Button } from '@/shared/components/ui/button';
+import { Input } from '@/shared/components/ui/input';
+import { Label } from '@/shared/components/ui/label';
+import { Switch } from '@/shared/components/ui/switch';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
+import { Badge } from '@/shared/components/ui/badge';
 import { Save, Settings, Send, Mail, Wrench, Shield, X, Lock, LockOpen } from 'lucide-react';
 import { toast } from 'sonner';
-import { InfoCard } from '@/components/ui/info-card';
+import { InfoCard } from '@/shared/components/ui/info-card';
 
 export const AdminSettings = () => {
   const [storeName, setStoreName] = useState('GSM Server');

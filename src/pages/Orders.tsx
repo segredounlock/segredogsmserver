@@ -1,16 +1,16 @@
 import { useState } from 'react';
-import { formatDateBR } from '@/lib/brazil-time';
+import { formatDateBR } from '@/shared/lib/brazil-time';
 import { statusColors, statusLabels } from '@/lib/order-utils';
-import { mockOrders } from '@/lib/mockData';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { mockOrders } from '@/shared/lib/mockData';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
-import { DashboardLayout } from '@/components/DashboardLayout';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { DashboardLayout } from '@/layout/DashboardLayout';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Badge } from '@/shared/components/ui/badge';
+import { Button } from '@/shared/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/components/ui/dialog';
+import { Skeleton } from '@/shared/components/ui/skeleton';
+import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
 import { Package, Eye, LogIn, Loader2, Clock, Zap, Smartphone, Server, Wifi, History } from 'lucide-react';
 
 const typeMeta: Record<string, { label: string; icon: typeof Smartphone; className: string }> = {
@@ -20,11 +20,11 @@ const typeMeta: Record<string, { label: string; icon: typeof Smartphone; classNa
 };
 
 const getTypeMeta = (type: string) => typeMeta[type] || typeMeta.imei;
-import { InfoCard } from '@/components/ui/info-card';
+import { InfoCard } from '@/shared/components/ui/info-card';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Link } from 'react-router-dom';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/shared/hooks/use-toast';
 
 
 

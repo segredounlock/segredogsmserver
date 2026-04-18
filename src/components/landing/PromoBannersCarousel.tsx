@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from 'react';
 import Autoplay from 'embla-carousel-autoplay';
-import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
+import { Carousel, CarouselContent, CarouselItem } from '@/shared/components/ui/carousel';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import BrandsMarquee from '@/components/landing/BrandsMarquee';

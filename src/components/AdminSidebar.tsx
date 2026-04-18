@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
 import { motion } from 'framer-motion';
 import {
@@ -9,9 +9,9 @@ import {
   CreditCard, Bell, Bot, AppWindow, Store, Ticket, FileText, Crown, User, PieChart,
   Moon, ChevronLeft, ChevronRight, Clock,
 } from 'lucide-react';
-import { ProfileAvatar } from '@/components/ProfileAvatar';
-import { FloatingMenuIcon } from '@/components/FloatingMenuIcon';
-import { getUserInitials } from '@/lib/user-utils';
+import { ProfileAvatar } from '@/shared/components/ProfileAvatar';
+import { FloatingMenuIcon } from '@/shared/components/FloatingMenuIcon';
+import { getUserInitials } from '@/shared/lib/user-utils';
 import { supabase } from '@/integrations/supabase/client';
 
 interface MenuItem {

@@ -1,18 +1,18 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import {
   LayoutDashboard, Package, Wallet, Smartphone, X, History, LifeBuoy, Heart, Settings,
   Star, MoreHorizontal, ShieldCheck, User, LogOut, HelpCircle,
 } from 'lucide-react';
-import { FloatingMenuIcon, FloatingGridIcon } from '@/components/FloatingMenuIcon';
-import { ProfileAvatar } from '@/components/ProfileAvatar';
-import { LanguageToggle } from '@/components/LanguageToggle';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { getDisplayName, getUserInitials } from '@/lib/user-utils';
-import { getGlowSolid } from '@/lib/glow-utils';
+import { FloatingMenuIcon, FloatingGridIcon } from '@/shared/components/FloatingMenuIcon';
+import { ProfileAvatar } from '@/shared/components/ProfileAvatar';
+import { LanguageToggle } from '@/shared/components/LanguageToggle';
+import { ThemeToggle } from '@/shared/components/ThemeToggle';
+import { getDisplayName, getUserInitials } from '@/shared/lib/user-utils';
+import { getGlowSolid } from '@/shared/lib/glow-utils';
 import { supabase } from '@/integrations/supabase/client';
 
 interface Tab {

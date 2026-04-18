@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { useLanguage } from '@/i18n/LanguageContext';
-import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+import { Button } from '@/shared/components/ui/button';
 import { motion } from 'framer-motion';
 import { ArrowRight, Shield, Zap, Lock } from 'lucide-react';
 

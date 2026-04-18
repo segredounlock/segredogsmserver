@@ -1,4 +1,4 @@
-import { Language } from '@/i18n/translations';
+import { Language } from '@/shared/i18n/translations';
 
 const errorTranslations: Record<string, Record<Language, string>> = {
   'Invalid login credentials': {

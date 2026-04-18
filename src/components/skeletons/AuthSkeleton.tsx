@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 
 export const AuthSkeleton = () => (
   <div className="min-h-screen flex items-center justify-center bg-background p-4">

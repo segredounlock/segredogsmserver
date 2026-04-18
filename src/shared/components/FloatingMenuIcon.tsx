@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { LucideIcon } from 'lucide-react';
-import { getGlow } from '@/lib/glow-utils';
+import { getGlow } from '@/shared/lib/glow-utils';
 
 interface FloatingMenuIconProps {
   icon: LucideIcon;

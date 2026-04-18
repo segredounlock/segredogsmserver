@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, ShoppingCart, Wallet, CheckCircle, Info } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { Button } from '@/shared/components/ui/button';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 
 interface Notification {
   id: number;

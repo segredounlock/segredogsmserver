@@ -1,13 +1,13 @@
-import { formatDateBR } from '@/lib/brazil-time';
-import { InfoCard } from '@/components/ui/info-card';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { formatDateBR } from '@/shared/lib/brazil-time';
+import { InfoCard } from '@/shared/components/ui/info-card';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Badge } from '@/shared/components/ui/badge';
 import { Wallet, TrendingUp, TrendingDown, DollarSign, ArrowDownLeft, ArrowUpRight, RefreshCw } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { mockTransactions } from '@/lib/mockData';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { mockTransactions } from '@/shared/lib/mockData';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 
 const typeConfig: Record<string, { label: string; icon: typeof ArrowDownLeft; color: string; bgColor: string }> = {
   credit: { label: 'Crédito', icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },

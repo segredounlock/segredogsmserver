@@ -1,22 +1,22 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { getGreeting, formatDateBR, formatDateTimeBR, formatWeekdayShort } from '@/lib/brazil-time';
+import { getGreeting, formatDateBR, formatDateTimeBR, formatWeekdayShort } from '@/shared/lib/brazil-time';
 import { statusColors } from '@/lib/order-utils';
 import { Link, useNavigate } from 'react-router-dom';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
-import { getDisplayName } from '@/lib/user-utils';
-import { DashboardLayout } from '@/components/DashboardLayout';
+import { getDisplayName } from '@/shared/lib/user-utils';
+import { DashboardLayout } from '@/layout/DashboardLayout';
 import { WelcomeBanners } from '@/components/WelcomeBanners';
-import { AnimatedCounter } from '@/components/AnimatedCounter';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { AnimatedCounter } from '@/shared/components/AnimatedCounter';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Button } from '@/shared/components/ui/button';
+import { Badge } from '@/shared/components/ui/badge';
 import { Users, DollarSign, Eye, ArrowRight, Wallet, Store, Zap, Clock, Star, Calendar, Ticket } from 'lucide-react';
 import { AnimatedPackage, AnimatedShoppingBag, AnimatedWallet, AnimatedTrophy } from '@/components/animated/AnimatedIcons';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { mockOrders, mockChartData } from '@/lib/mockData';
+import { mockOrders, mockChartData } from '@/shared/lib/mockData';
 import { motion } from 'framer-motion';
 
 
@@ -384,7 +384,7 @@ const Index = () => {
 };
 
 /* ─── Landing page for unauthenticated visitors ─── */
-import { Layout } from '@/components/Layout';
+import { Layout } from '@/layout/Layout';
 import HeroSection from '@/components/landing/HeroSection';
 import ServiceGrid from '@/components/landing/ServiceGrid';
 import BenefitsSection from '@/components/landing/BenefitsSection';

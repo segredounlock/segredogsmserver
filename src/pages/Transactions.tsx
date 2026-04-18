@@ -1,15 +1,15 @@
-import { formatDateBR } from '@/lib/brazil-time';
-import { DashboardLayout } from '@/components/DashboardLayout';
-import { Card, CardContent } from '@/components/ui/card';
+import { formatDateBR } from '@/shared/lib/brazil-time';
+import { DashboardLayout } from '@/layout/DashboardLayout';
+import { Card, CardContent } from '@/shared/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
-import { mockTransactions } from '@/lib/mockData';
+import { Badge } from '@/shared/components/ui/badge';
+import { Skeleton } from '@/shared/components/ui/skeleton';
+import { mockTransactions } from '@/shared/lib/mockData';
 import { ArrowDownLeft, ArrowUpRight, RefreshCw, DollarSign } from 'lucide-react';
-import { InfoCard } from '@/components/ui/info-card';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { InfoCard } from '@/shared/components/ui/info-card';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 
 const Transactions = () => {
   const { user } = useAuth();

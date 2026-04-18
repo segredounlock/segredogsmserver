@@ -1,12 +1,12 @@
 import { AdminSidebar } from '@/components/AdminSidebar';
 import { NotificationBell } from '@/components/NotificationBell';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { LanguageToggle } from '@/components/LanguageToggle';
+import { ThemeToggle } from '@/shared/components/ThemeToggle';
+import { LanguageToggle } from '@/shared/components/LanguageToggle';
 import { useAuth } from '@/hooks/useAuth';
-import { ProfileAvatar } from '@/components/ProfileAvatar';
+import { ProfileAvatar } from '@/shared/components/ProfileAvatar';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { getGreeting, formatFullDateBR, formatTimeBR } from '@/lib/brazil-time';
+import { getGreeting, formatFullDateBR, formatTimeBR } from '@/shared/lib/brazil-time';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '@/integrations/supabase/client';
 import {
@@ -15,9 +15,9 @@ import {
   Bell, Bot, AppWindow, Store, Ticket, FileText, Crown, Shield, Key, PieChart, User,
   ArrowLeft, Stethoscope, Clock, LogOut,
 } from 'lucide-react';
-import { FloatingMenuIcon, FloatingGridIcon } from '@/components/FloatingMenuIcon';
-import { getDisplayName, getUserInitials } from '@/lib/user-utils';
-import { getGlowSolid } from '@/lib/glow-utils';
+import { FloatingMenuIcon, FloatingGridIcon } from '@/shared/components/FloatingMenuIcon';
+import { getDisplayName, getUserInitials } from '@/shared/lib/user-utils';
+import { getGlowSolid } from '@/shared/lib/glow-utils';
 
 interface AdminTab {
   label: string;

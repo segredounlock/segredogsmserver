@@ -1,19 +1,19 @@
 import { useState, useEffect, useRef } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Button } from '@/shared/components/ui/button';
+import { Input } from '@/shared/components/ui/input';
+import { Switch } from '@/shared/components/ui/switch';
+import { Label } from '@/shared/components/ui/label';
+import { Badge } from '@/shared/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/shared/components/ui/dialog';
 import {
   Image as ImageIcon, Flag, MessageCircle, Monitor, Save, X, Plus, Trash2,
   Upload, Loader2, ArrowUp, ArrowDown, Pencil, Calendar, Users, ExternalLink, LayoutGrid,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { InfoCard } from '@/components/ui/info-card';
+import { InfoCard } from '@/shared/components/ui/info-card';
 import bannerImei from '@/assets/banner-imei.jpg';
 import bannerServer from '@/assets/banner-server.jpg';
 import bannerTools from '@/assets/banner-tools.jpg';

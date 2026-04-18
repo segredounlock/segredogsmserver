@@ -1,10 +1,10 @@
-import { DashboardLayout } from '@/components/DashboardLayout';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { DashboardLayout } from '@/layout/DashboardLayout';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Badge } from '@/shared/components/ui/badge';
 import { LifeBuoy, MessageCircle, Clock, CheckCircle2 } from 'lucide-react';
-import { InfoCard } from '@/components/ui/info-card';
-import { mockTickets } from '@/lib/mockData';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { InfoCard } from '@/shared/components/ui/info-card';
+import { mockTickets } from '@/shared/lib/mockData';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 
 const Support = () => {
   const { t } = useLanguage();

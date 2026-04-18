@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useLanguage } from '@/i18n/LanguageContext';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useAuth } from '@/hooks/useAuth';
-import { LanguageToggle } from '@/components/LanguageToggle';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
+import { LanguageToggle } from '@/shared/components/LanguageToggle';
+import { ThemeToggle } from '@/shared/components/ThemeToggle';
+import { Button } from '@/shared/components/ui/button';
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/shared/components/ui/sheet';
 import { Menu } from 'lucide-react';
 import logoSegredo from '@/assets/logo-segredo-unlocker.png';
-import { cn } from '@/lib/utils';
+import { cn } from '@/shared/lib/utils';
 
 export const Header = () => {
   const { t } = useLanguage();

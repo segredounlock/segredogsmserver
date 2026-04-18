@@ -1,4 +1,4 @@
-import { Skeleton } from '@/components/ui/skeleton';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 
 export const OrdersSkeleton = () => (
   <div className="h-screen flex w-full overflow-hidden bg-background">

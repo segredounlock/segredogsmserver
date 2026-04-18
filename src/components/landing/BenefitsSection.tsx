@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { useLanguage } from '@/i18n/LanguageContext';
-import { Button } from '@/components/ui/button';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+import { Button } from '@/shared/components/ui/button';
 import { motion } from 'framer-motion';
 import { Zap, Shield, Headphones, DollarSign, ArrowRight, CheckCircle, Smartphone, Users, Globe2, Star, Clock } from 'lucide-react';
 import { AnimatedSignalBars } from '@/components/animated/AnimatedIcons';

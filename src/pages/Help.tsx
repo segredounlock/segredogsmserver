@@ -1,9 +1,9 @@
 import { useState, useMemo } from 'react';
-import { DashboardLayout } from '@/components/DashboardLayout';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { DashboardLayout } from '@/layout/DashboardLayout';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Input } from '@/shared/components/ui/input';
+import { Badge } from '@/shared/components/ui/badge';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/components/ui/accordion';
 import { Search, User, Store, ShoppingBag, Wallet, LifeBuoy, Shield, HelpCircle } from 'lucide-react';
 import { motion } from 'framer-motion';
 

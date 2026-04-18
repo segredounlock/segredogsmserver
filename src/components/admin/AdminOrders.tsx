@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { formatDateBR } from '@/lib/brazil-time';
+import { formatDateBR } from '@/shared/lib/brazil-time';
 import { statusColors, statusLabels } from '@/lib/order-utils';
-import { mockOrders } from '@/lib/mockData';
-import { useLanguage } from '@/i18n/LanguageContext';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Skeleton } from '@/components/ui/skeleton';
+import { mockOrders } from '@/shared/lib/mockData';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Badge } from '@/shared/components/ui/badge';
+import { Button } from '@/shared/components/ui/button';
+import { Input } from '@/shared/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/shared/components/ui/dialog';
+import { Skeleton } from '@/shared/components/ui/skeleton';
 import { Search, Eye, RefreshCw, Loader2, Package, Clock, CheckCircle2, XCircle, AlertTriangle, Hash, Smartphone, FileText, Server, Wifi } from 'lucide-react';
 
 const typeMeta: Record<string, { label: string; icon: typeof Smartphone; className: string }> = {
@@ -19,7 +19,7 @@ const typeMeta: Record<string, { label: string; icon: typeof Smartphone; classNa
 };
 const getTypeMeta = (type: string) => typeMeta[type] || typeMeta.imei;
 import { supabase } from '@/integrations/supabase/client';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/shared/hooks/use-toast';
 
 interface AdminOrdersProps {
   orders: any[];

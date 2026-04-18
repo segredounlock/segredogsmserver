@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
 import { ReauthDialog } from '@/components/ReauthDialog';
-import { Layout } from '@/components/Layout';
+import { Layout } from '@/layout/Layout';
 import { useAuth } from '@/hooks/useAuth';
-import { useLanguage } from '@/i18n/LanguageContext';
-import { Card, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { ProfileAvatar } from '@/components/ProfileAvatar';
-import { getUserInitials, getDisplayName } from '@/lib/user-utils';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Input } from '@/shared/components/ui/input';
+import { Button } from '@/shared/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/shared/components/ui/avatar';
+import { ProfileAvatar } from '@/shared/components/ProfileAvatar';
+import { getUserInitials, getDisplayName } from '@/shared/lib/user-utils';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -16,7 +16,7 @@ import {
   DollarSign, Zap, UserRound, Share2, Sparkles, Copy, Clock, Users, Star, ShoppingCart, Calendar, Send, Check, Camera, Lock, Eye, EyeOff,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { VerificationBadge, BadgeType } from '@/components/VerificationBadge';
+import { VerificationBadge, BadgeType } from '@/shared/components/VerificationBadge';
 
 const Profile = () => {
   const { user } = useAuth();

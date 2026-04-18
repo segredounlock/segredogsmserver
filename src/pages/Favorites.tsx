@@ -1,12 +1,12 @@
 import { useNavigate } from 'react-router-dom';
-import { DashboardLayout } from '@/components/DashboardLayout';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { DashboardLayout } from '@/layout/DashboardLayout';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Button } from '@/shared/components/ui/button';
+import { Badge } from '@/shared/components/ui/badge';
 import { Heart, Smartphone, Star, Loader2 } from 'lucide-react';
 import { useFavorites } from '@/hooks/useFavorites';
-import { useLanguage } from '@/i18n/LanguageContext';
-import { InfoCard } from '@/components/ui/info-card';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+import { InfoCard } from '@/shared/components/ui/info-card';
 
 const USD_TO_BRL = 5.0;
 

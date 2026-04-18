@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Download, Smartphone, Share, Plus, X, Check } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/shared/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/shared/components/ui/dialog';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
-import { useLanguage } from '@/i18n/LanguageContext';
-import { useToast } from '@/hooks/use-toast';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+import { useToast } from '@/shared/hooks/use-toast';
 import { motion } from 'framer-motion';
 
 interface InstallAppButtonProps {

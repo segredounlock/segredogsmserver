@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { InfoCard } from '@/components/ui/info-card';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
+import { InfoCard } from '@/shared/components/ui/info-card';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Badge } from '@/shared/components/ui/badge';
+import { Button } from '@/shared/components/ui/button';
+import { Switch } from '@/shared/components/ui/switch';
 import { Settings2, RefreshCw, CreditCard } from 'lucide-react';
 import {
   AnimatedMercadoPago,
