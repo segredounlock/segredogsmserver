@@ -51,13 +51,13 @@ const HeroSection = () => {
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2.5 bg-white/[0.05] border border-white/[0.08] rounded-full px-5 py-2 mb-7"
+            className="inline-flex items-center gap-2.5 bg-foreground/[0.05] dark:bg-white/[0.05] border border-foreground/[0.1] dark:border-white/[0.08] rounded-full px-5 py-2 mb-7"
           >
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute h-full w-full rounded-full bg-success opacity-60" />
               <span className="relative rounded-full h-2 w-2 bg-success" />
             </span>
-            <span className="text-[11px] font-semibold text-white/60 tracking-widest uppercase">{t('hero.platformBadge')}</span>
+            <span className="text-[11px] font-semibold text-foreground/70 dark:text-white/60 tracking-widest uppercase">{t('hero.platformBadge')}</span>
           </motion.div>
 
           {/* Headline */}
