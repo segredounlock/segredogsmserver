@@ -229,6 +229,109 @@
 
 ---
 
+## 🧪 Testes
+
+### Stack
+- **Vitest** — testes unitários (`vitest.config.ts`, `src/test/setup.ts`)
+- **Playwright** — testes end-to-end (`playwright.config.ts`, `playwright-fixture.ts`)
+
+### Comandos
+| Comando | Descrição |
+|---------|-----------|
+| `bun run test` | Roda Vitest em modo watch |
+| `bun run test --run` | Roda Vitest uma vez (CI) |
+| `npx playwright test` | Roda testes E2E Playwright |
+| `npx playwright test --ui` | Modo UI interativo |
+
+### Estrutura
+- `src/test/setup.ts` — setup global (mocks, matchers)
+- `src/test/example.test.ts` — teste exemplo
+- `playwright-fixture.ts` — fixtures compartilhadas (auth, mocks)
+
+---
+
+## 🚀 Deploy
+
+### Frontend (UI)
+1. Clique em **Publish** (canto superior direito do editor Lovable)
+2. As mudanças de UI ficam disponíveis em `https://segredogsmserver.lovable.app`
+3. Mudanças subsequentes exigem clicar em **Update** no diálogo de Publish
+
+### Backend (Edge Functions + DB)
+- **Automático** — edge functions e migrações de banco são deployadas imediatamente ao salvar
+- Não exige clique em Publish
+
+### Custom Domain
+1. Publique o projeto pelo menos uma vez (gera o `.lovable.app`)
+2. Vá em **Project Settings → Domains** ou **Publish dialog → Add custom domain**
+3. Configure o DNS conforme instruções (CNAME ou A records)
+
+### Preview compartilhado
+- **Share → Share preview** gera link público válido por 7 dias (sem login)
+
+### Self-hosting
+- Suportado com setup manual: https://docs.lovable.dev/tips-tricks/self-hosting
+
+---
+
+## 🔁 Fluxo de Pedido IMEI (passo a passo)
+
+```
+┌──────────┐
+│ Usuário  │  1. Acessa /services e escolhe serviço
+└────┬─────┘
+     │ 2. Clica "Pedir" → /place-order?serviceId=...
+     ▼
+┌─────────────────┐
+│ PlaceOrder.tsx  │  3. Valida IMEI (15 dígitos + Luhn)
+│                 │  4. Confirma saldo suficiente
+└────┬────────────┘
+     │ 5. POST → edge function `dhrufusion-orders`
+     ▼
+┌─────────────────────┐
+│  Edge Function      │  6. Valida JWT do usuário
+│  dhrufusion-orders  │  7. Chama RPC `adjust_balance` (lock + débito)
+│  (Deno)             │  8. Insere registro em `orders` (status=pending)
+└────┬────────────────┘
+     │ 9. POST autenticado → PHP backend (`PROVIDER_BACKEND_TOKEN`)
+     ▼
+┌─────────────────┐
+│  PHP Backend    │  10. Rate limit + validação
+│  api/index.php  │  11. Chama DhruFusionAdapter
+└────┬────────────┘
+     │ 12. POST → API DhruFusion (credenciais do fornecedor)
+     ▼
+┌──────────────────┐
+│ DhruFusion API   │  13. Cria pedido no fornecedor → retorna order_id
+└────┬─────────────┘
+     │ 14. order_id retorna pelo mesmo caminho
+     ▼
+┌─────────────────────┐
+│ orders.update       │  15. Salva `dhrufusion_order_id` + status=processing
+│ system_logs.insert  │  16. Log da ação (response_time_ms, status)
+└────┬────────────────┘
+     │ 17. Resposta → frontend exibe toast de sucesso
+     ▼
+┌──────────┐
+│ Usuário  │  18. Redirecionado para /orders
+└──────────┘
+
+🔄 Polling/Sync (cron-jobs):
+   - Edge function `cron-jobs` consulta status periodicamente
+   - Atualiza `orders.status` (success | rejected | refunded)
+   - Em caso de falha: chama `adjust_balance` para reembolso automático
+   - Notificação aparece em NotificationBell
+```
+
+### Estados possíveis de `orders.status`
+- `pending` — criado localmente, aguardando envio ao fornecedor
+- `processing` — enviado, aguardando resultado
+- `success` — concluído com `result` preenchido (código de desbloqueio)
+- `rejected` — recusado pelo fornecedor (saldo reembolsado)
+- `refunded` — reembolso manual via admin
+
+---
+
 ## 🔄 Melhorias Recentes (2026)
 
 ### UX & Mobile
