@@ -1,0 +1,54 @@
+%% Segredo GSM Server — Diagrama de Camadas
+%% Direção das setas = imports permitidos (sempre top → down)
+graph TD
+    subgraph APP["app/ — bootstrap"]
+        A1[App.tsx]
+        A2[providers.tsx]
+        A3[routes.tsx]
+        A4[PageSkeleton.tsx]
+    end
+
+    subgraph FEATURES["features/ — domínios isolados entre si"]
+        F1[auth]
+        F2[admin]
+        F3[services]
+        F4[orders]
+        F5[wallet]
+        F6[account]
+        F7[support]
+        F8[voice]
+        F9[banners]
+        F10[landing]
+    end
+
+    subgraph LAYOUT["layout/ — shells globais"]
+        L1[Header / Footer]
+        L2[DashboardLayout]
+        L3[BottomTabBar / AppSidebar]
+    end
+
+    subgraph SHARED["shared/ — primitivos"]
+        S1[components/ui — shadcn]
+        S2[hooks · lib · i18n]
+    end
+
+    subgraph INTEG["integrations/ — externos"]
+        I1[supabase/client]
+        I2[lovable]
+    end
+
+    APP --> FEATURES
+    APP --> LAYOUT
+    FEATURES --> LAYOUT
+    FEATURES --> SHARED
+    FEATURES --> INTEG
+    LAYOUT --> SHARED
+    LAYOUT --> INTEG
+    SHARED --> INTEG
+
+    %% Regra proibida (cross-feature) — representada visualmente
+    F1 -.X.- F2
+    F3 -.X.- F4
+
+    classDef forbidden stroke:#dc2626,stroke-width:2px,stroke-dasharray:5 5
+    linkStyle 8,9 stroke:#dc2626,stroke-width:2px,stroke-dasharray:5 5

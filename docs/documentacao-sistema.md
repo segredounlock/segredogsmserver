@@ -72,6 +72,74 @@ DashboardLayout, Layout, Header, Footer, BottomTabBar, AppSidebar, FloatingSuppo
 
 #### `src/integrations/supabase/` — Cliente + types (NÃO EDITAR — auto-gerado)
 
+---
+
+## 🏛️ Camadas de Arquitetura
+
+Hierarquia de dependências (top → down). Camadas inferiores **nunca** importam camadas superiores. Features são domínios **isolados entre si** — comunicação cross-feature só via `shared/` (regra enforced por ESLint `no-restricted-paths`).
+
+```mermaid
+graph TD
+    subgraph APP["app/ — bootstrap"]
+        A1[App.tsx]
+        A2[providers.tsx]
+        A3[routes.tsx]
+    end
+
+    subgraph FEATURES["features/ — domínios isolados entre si"]
+        F1[auth]
+        F2[admin]
+        F3[services]
+        F4[orders]
+        F5[wallet]
+        F6[account]
+        F7[support]
+        F8[voice]
+        F9[banners]
+        F10[landing]
+    end
+
+    subgraph LAYOUT["layout/ — shells globais"]
+        L1[Header / Footer]
+        L2[DashboardLayout]
+        L3[BottomTabBar / AppSidebar]
+    end
+
+    subgraph SHARED["shared/ — primitivos"]
+        S1[ui shadcn]
+        S2[hooks · lib · i18n]
+    end
+
+    subgraph INTEG["integrations/ — externos"]
+        I1[supabase/client]
+        I2[lovable]
+    end
+
+    APP --> FEATURES
+    APP --> LAYOUT
+    FEATURES --> LAYOUT
+    FEATURES --> SHARED
+    FEATURES --> INTEG
+    LAYOUT --> SHARED
+    LAYOUT --> INTEG
+    SHARED --> INTEG
+
+    F1 -.X.- F2
+    F3 -.X.- F4
+
+    linkStyle 8,9 stroke:#dc2626,stroke-width:2px,stroke-dasharray:5 5
+```
+
+**Regras codificadas:**
+- ✅ Setas sólidas = imports permitidos
+- ❌ Linhas tracejadas vermelhas com X = cross-feature **proibido** (ex: `auth` ↔ `admin`)
+- ⛔ `shared/` **não pode** importar de `features/` ou `layout/`
+- ⛔ `integrations/` é folha — não importa de ninguém do projeto
+
+Versão standalone do diagrama: [`architecture-diagram.mmd`](./architecture-diagram.mmd)
+
+---
+
 ### Convenções de import
 - `@/shared/...`   — primitivos UI, hooks/lib globais, i18n
 - `@/layout/...`   — shells de página
