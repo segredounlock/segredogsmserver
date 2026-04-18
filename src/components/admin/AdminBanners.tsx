@@ -110,9 +110,35 @@ export const AdminBanners = () => {
     setEditing(emptyBanner(activeTab, filtered.length + 1));
   };
 
+  // Extract storage path from a public banners URL, or null if URL is external/invalid
+  const extractBannerPath = (url: string | null | undefined): string | null => {
+    if (!url) return null;
+    const marker = '/storage/v1/object/public/banners/';
+    const idx = url.indexOf(marker);
+    if (idx === -1) return null;
+    return url.slice(idx + marker.length).split('?')[0];
+  };
+
+  const deleteOldImage = async (oldUrl: string | null | undefined) => {
+    const oldPath = extractBannerPath(oldUrl);
+    if (!oldPath) return false;
+    try {
+      const { error } = await supabase.storage.from('banners').remove([oldPath]);
+      if (error) {
+        console.warn('[banners] failed to delete old image:', error.message);
+        return false;
+      }
+      return true;
+    } catch (e) {
+      console.warn('[banners] delete old image threw:', e);
+      return false;
+    }
+  };
+
   const handleUpload = async (file: File) => {
     setUploading(true);
     try {
+      const oldUrl = editing?.image_url;
       const ext = file.name.split('.').pop();
       const path = `${activeTab}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
       const { error } = await supabase.storage.from('banners').upload(path, file, { upsert: false });
@@ -120,6 +146,9 @@ export const AdminBanners = () => {
       const { data } = supabase.storage.from('banners').getPublicUrl(path);
       setEditing(prev => prev ? { ...prev, image_url: data.publicUrl } : prev);
       toast.success('Imagem enviada!');
+      // Best-effort: remove old image from bucket so storage doesn't bloat
+      const removed = await deleteOldImage(oldUrl);
+      if (removed) toast.success('Imagem antiga removida do armazenamento');
     } catch (err: any) {
       toast.error(err.message || 'Falha no upload');
     } finally {
