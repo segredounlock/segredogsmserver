@@ -3,6 +3,8 @@ import Autoplay from 'embla-carousel-autoplay';
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { Smartphone } from 'lucide-react';
+import { LiveTickerBar } from '@/components/LiveTickerBar';
 import promo1 from '@/assets/promo-banner-1.jpeg';
 import promo2 from '@/assets/promo-banner-2.webp';
 
