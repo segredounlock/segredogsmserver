@@ -246,7 +246,7 @@ const Services = () => {
         title="Serviços Disponíveis"
         color="emerald"
         lines={[
-          '📱 <strong>IMEI/Servidor/Remoto:</strong> Navegue pelas categorias para encontrar o serviço desejado.',
+          '📱 <strong>IMEI/Servidor/Aluguel:</strong> Navegue pelas categorias para encontrar o serviço desejado.',
           '🛒 <strong>Comprar:</strong> Clique em "Pedir" para iniciar um novo pedido de desbloqueio.',
         ]}
       />
