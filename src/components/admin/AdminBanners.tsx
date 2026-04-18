@@ -159,6 +159,16 @@ export const AdminBanners = () => {
   const handleSave = async () => {
     if (!editing) return;
     setSaving(true);
+
+    // If editing existing banner and image_url changed, delete the old one from bucket
+    let oldImageToDelete: string | null = null;
+    if (editing.id) {
+      const original = banners.find(b => b.id === editing.id);
+      if (original && original.image_url && original.image_url !== editing.image_url) {
+        oldImageToDelete = original.image_url;
+      }
+    }
+
     const payload = {
       type: editing.type!,
       position: editing.position ?? 1,
@@ -182,9 +192,28 @@ export const AdminBanners = () => {
       toast.error('Erro ao salvar: ' + error.message);
     } else {
       toast.success('Banner salvo!');
+      if (oldImageToDelete) await deleteOldImage(oldImageToDelete);
       setEditing(null);
       load();
     }
+  };
+
+  const toggleEnabled = async (b: BannerRow) => {
+    const { error } = await supabase.from('banners').update({ enabled: !b.enabled }).eq('id', b.id);
+    if (error) toast.error('Erro ao atualizar');
+    else { toast.success(b.enabled ? 'Desativado' : 'Ativado'); load(); }
+  };
+
+  const move = async (b: BannerRow, dir: -1 | 1) => {
+    const sorted = [...filtered].sort((a, c) => a.position - c.position);
+    const idx = sorted.findIndex(x => x.id === b.id);
+    const swap = sorted[idx + dir];
+    if (!swap) return;
+    await Promise.all([
+      supabase.from('banners').update({ position: swap.position }).eq('id', b.id),
+      supabase.from('banners').update({ position: b.position }).eq('id', swap.id),
+    ]);
+    load();
   };
 
   const toggleEnabled = async (b: BannerRow) => {
