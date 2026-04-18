@@ -217,7 +217,7 @@ const BannerSlideContent = ({
 const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBanners>[0]; index: number }) => {
   const navigate = useNavigate();
   const autoplay = useRef(
-    Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true, playDirection: 'backward' })
+    Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
   );
 
   const slides = cat.slides;
@@ -244,7 +244,7 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
       transition={{ duration: 0.55, delay: index * 0.08, ease: 'easeOut' }}
     >
       <Carousel
-        opts={{ loop: true, align: 'start' }}
+        opts={{ loop: true, align: 'start', direction: 'rtl' }}
         plugins={[autoplay.current]}
         className="w-full"
       >
