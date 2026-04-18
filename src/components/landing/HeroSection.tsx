@@ -51,13 +51,13 @@ const HeroSection = () => {
           <motion.div
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
-            className="inline-flex items-center gap-2.5 bg-white/[0.05] border border-white/[0.08] rounded-full px-5 py-2 mb-7"
+            className="inline-flex items-center gap-2.5 bg-foreground/[0.05] dark:bg-white/[0.05] border border-foreground/[0.1] dark:border-white/[0.08] rounded-full px-5 py-2 mb-7"
           >
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute h-full w-full rounded-full bg-success opacity-60" />
               <span className="relative rounded-full h-2 w-2 bg-success" />
             </span>
-            <span className="text-[11px] font-semibold text-white/60 tracking-widest uppercase">{t('hero.platformBadge')}</span>
+            <span className="text-[11px] font-semibold text-foreground/70 dark:text-white/60 tracking-widest uppercase">{t('hero.platformBadge')}</span>
           </motion.div>
 
           {/* Headline */}
@@ -65,7 +65,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="font-heading text-[2.2rem] md:text-[3.2rem] font-extrabold text-white leading-[1.08] tracking-tight"
+            className="font-heading text-[2.2rem] md:text-[3.2rem] font-extrabold text-foreground dark:text-white leading-[1.08] tracking-tight"
           >
             {t('hero.unlock')}{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-primary/80 to-primary/60">
@@ -77,7 +77,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="mt-5 text-sm md:text-[15px] text-white/40 max-w-md mx-auto leading-relaxed"
+            className="mt-5 text-sm md:text-[15px] text-muted-foreground dark:text-white/40 max-w-md mx-auto leading-relaxed"
           >
             {t('hero.subtitle')}
           </motion.p>
@@ -127,7 +127,7 @@ const HeroSection = () => {
               { icon: Lock, text: t('hero.dataProtected') },
               { icon: Zap, text: t('hero.fastDelivery') },
             ].map((item, i) => (
-              <div key={i} className="flex items-center gap-2 text-white/20">
+              <div key={i} className="flex items-center gap-2 text-foreground/50 dark:text-white/20">
                 <item.icon className="h-3.5 w-3.5" />
                 <span className="text-[10px] font-medium tracking-wider uppercase">{item.text}</span>
               </div>
