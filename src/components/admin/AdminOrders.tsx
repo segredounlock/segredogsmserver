@@ -63,7 +63,8 @@ export const AdminOrders = ({ orders, ordersLoading, onRefresh }: AdminOrdersPro
       o.dhrufusion_order_id?.includes(search) ||
       o.id?.includes(search);
     const matchStatus = statusFilter === 'all' || o.status === statusFilter;
-    return matchSearch && matchStatus;
+    const matchType = typeFilter === 'all' || (o.order_type || 'imei') === typeFilter;
+    return matchSearch && matchStatus && matchType;
   });
 
   const handleViewDetails = async (order: any) => {
