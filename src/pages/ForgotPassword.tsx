@@ -37,12 +37,15 @@ const ForgotPassword = () => {
   return (
     <div className="min-h-screen flex flex-col bg-muted/30">
       <div className="flex items-center justify-between p-4">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
-            <Smartphone className="h-5 w-5 text-primary-foreground" />
-          </div>
-          <span className="font-heading text-lg font-bold">SEGREDO <span className="text-xs font-normal opacity-60">GSM SERVER</span></span>
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link to="/login" className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted transition-colors" aria-label="Voltar">
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+          <Link to="/" className="flex items-center gap-2">
+            <img src={logoSegredo} alt="Segredo GSM Server" className="h-9 w-auto object-contain" />
+            <span className="font-heading text-lg font-bold">SEGREDO <span className="text-xs font-normal opacity-60">GSM SERVER</span></span>
+          </Link>
+        </div>
         <div className="flex items-center gap-1">
           <LanguageToggle />
           <ThemeToggle />
