@@ -140,9 +140,10 @@ export const AdminServices = () => {
         </div>
       </div>
 
-      <div className="flex gap-3 text-sm text-muted-foreground">
+      <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
         <span>IMEI: <strong className="text-foreground">{imeiServices.length}</strong></span>
-        <span>Arquivo: <strong className="text-foreground">{fileServices.length}</strong></span>
+        <span>Servidor: <strong className="text-foreground">{serverServices.length}</strong></span>
+        <span>Aluguel: <strong className="text-foreground">{rentalServices.length}</strong></span>
         <span>Total: <strong className="text-foreground">{services.length}</strong></span>
       </div>
 
@@ -150,15 +151,19 @@ export const AdminServices = () => {
         <div className="space-y-3">{[...Array(6)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
       ) : (
         <Tabs defaultValue="imei">
-          <TabsList className="w-full grid grid-cols-2">
+          <TabsList className="w-full grid grid-cols-3">
             <TabsTrigger value="imei" className="gap-1.5 text-xs md:text-sm"><Smartphone className="h-4 w-4" />IMEI ({imeiServices.length})</TabsTrigger>
-            <TabsTrigger value="file" className="gap-1.5 text-xs md:text-sm"><FileText className="h-4 w-4" />Arquivo ({fileServices.length})</TabsTrigger>
+            <TabsTrigger value="server" className="gap-1.5 text-xs md:text-sm"><Server className="h-4 w-4" />Servidor ({serverServices.length})</TabsTrigger>
+            <TabsTrigger value="rental" className="gap-1.5 text-xs md:text-sm"><Wrench className="h-4 w-4" />Aluguel ({rentalServices.length})</TabsTrigger>
           </TabsList>
           <TabsContent value="imei" className="mt-4">
             <Card className="border-0 shadow-sm"><CardContent className="p-0"><ServiceTable services={imeiServices} /></CardContent></Card>
           </TabsContent>
-          <TabsContent value="file" className="mt-4">
-            <Card className="border-0 shadow-sm"><CardContent className="p-0"><ServiceTable services={fileServices} /></CardContent></Card>
+          <TabsContent value="server" className="mt-4">
+            <Card className="border-0 shadow-sm"><CardContent className="p-0"><ServiceTable services={serverServices} /></CardContent></Card>
+          </TabsContent>
+          <TabsContent value="rental" className="mt-4">
+            <Card className="border-0 shadow-sm"><CardContent className="p-0"><ServiceTable services={rentalServices} /></CardContent></Card>
           </TabsContent>
         </Tabs>
       )}
