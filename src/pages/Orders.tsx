@@ -116,7 +116,7 @@ const Orders = () => {
           title="Meus Pedidos"
           color="blue"
           lines={[
-            '📦 <strong>Acompanhe:</strong> Veja o status dos seus pedidos IMEI, Servidor e Remoto em tempo real.',
+            '📦 <strong>Acompanhe:</strong> Veja o status dos seus pedidos IMEI, Servidor e Aluguel em tempo real.',
             '👁️ <strong>Detalhes:</strong> Clique em um pedido para ver resultado e informações completas.',
           ]}
         />
@@ -137,7 +137,7 @@ const Orders = () => {
             </TabsTrigger>
             <TabsTrigger value="remote" className="text-[11px] md:text-sm gap-1 px-1 py-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
               <Wifi className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">Remotos</span>
+              <span className="truncate">Aluguel</span>
             </TabsTrigger>
           </TabsList>
         </Tabs>
