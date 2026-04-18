@@ -35,16 +35,6 @@ const PromoBannersCarousel = () => {
       aria-label="Promoções em destaque"
     >
       <div className="container">
-        {/* Live ticker above banner */}
-        <div className="mb-3 flex items-center gap-2 rounded-xl border border-border/40 bg-card/60 backdrop-blur-sm px-3 py-1.5 shadow-sm">
-          <div className="flex items-center gap-1.5 shrink-0 pr-2 border-r border-border/40">
-            <Smartphone className="h-4 w-4 text-primary animate-pulse drop-shadow-[0_0_4px_hsl(var(--primary)/0.6)]" />
-            <span className="text-[11px] text-primary font-bold uppercase tracking-wider">Live</span>
-          </div>
-          <div className="flex-1 min-w-0 -my-1.5">
-            <LiveTickerBar />
-          </div>
-        </div>
         <Carousel
           opts={{ loop: true, align: 'start' }}
           plugins={[autoplay.current]}
