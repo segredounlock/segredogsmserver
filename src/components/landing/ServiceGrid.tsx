@@ -159,43 +159,15 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.45, delay: index * 0.08 }}
-      whileHover={{ y: -4 }}
-      className="relative overflow-hidden rounded-2xl aspect-[1200/540] text-left w-full group"
+      className="block w-full overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
+      aria-label={cat.title}
     >
       <img
         src={cat.image}
         alt={cat.title}
-        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
         loading="lazy"
+        className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
       />
-      <div className="absolute inset-0 bg-black/55 group-hover:bg-black/45 transition-colors duration-500" />
-      <div
-        className="absolute inset-0 opacity-20 group-hover:opacity-30 transition-opacity"
-        style={{ background: `linear-gradient(to top, hsl(${cat.accentHsl} / 0.6), transparent 50%)` }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-
-      {/* Icon */}
-      <div className="absolute top-4 right-4 z-10">
-        <div
-          className="h-9 w-9 rounded-lg flex items-center justify-center backdrop-blur-md border border-white/10"
-          style={{ background: `hsl(${cat.accentHsl} / 0.15)` }}
-        >
-          <cat.icon className="h-4 w-4 text-white/80" />
-        </div>
-      </div>
-
-      {/* Content */}
-      <div className="relative z-10 h-full flex flex-col justify-end p-5">
-        <h3 className="font-heading text-lg md:text-xl font-bold text-white tracking-tight">
-          {cat.title}
-        </h3>
-        <p className="text-[10px] text-white/45 mt-1 leading-relaxed">{cat.desc}</p>
-        <div className="mt-3 inline-flex items-center gap-2 text-[10px] font-bold tracking-wide text-white/60 group-hover:text-white transition-colors uppercase">
-          <span>{cat.cta || 'View All'}</span>
-          <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
-        </div>
-      </div>
     </motion.button>
   );
 };
