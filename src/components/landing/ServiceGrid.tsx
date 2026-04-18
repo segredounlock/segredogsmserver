@@ -155,6 +155,68 @@ const ServiceCardItem = ({ service, onClick }: { service: ServiceCard; onClick: 
   );
 };
 
+/* ─── Banner slide visual (image + overlay with title/desc/cta/icon) ─── */
+const BannerSlideContent = ({
+  slide,
+  cat,
+  onClick,
+}: {
+  slide: BannerSlide;
+  cat: ReturnType<typeof getCategoryBanners>[0];
+  onClick: () => void;
+}) => {
+  const title = slide.title || cat.title;
+  const desc = slide.desc || cat.desc;
+  const Icon = cat.icon;
+
+  return (
+    <button
+      onClick={onClick}
+      className="relative block w-full overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
+      aria-label={title}
+    >
+      <img
+        src={slide.image}
+        alt={title}
+        loading="lazy"
+        className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
+      />
+      {/* Subtle bottom gradient for legibility */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
+      <div
+        className="absolute inset-0 opacity-30 group-hover:opacity-40 transition-opacity pointer-events-none"
+        style={{ background: `linear-gradient(to top, hsl(${cat.accentHsl} / 0.45), transparent 55%)` }}
+      />
+
+      {/* Icon top-right */}
+      <div className="absolute top-3 right-3 md:top-4 md:right-4 z-10">
+        <div
+          className="h-8 w-8 md:h-9 md:w-9 rounded-lg flex items-center justify-center backdrop-blur-md border border-white/10"
+          style={{ background: `hsl(${cat.accentHsl} / 0.18)` }}
+        >
+          <Icon className="h-3.5 w-3.5 md:h-4 md:w-4 text-white/90" />
+        </div>
+      </div>
+
+      {/* Bottom content */}
+      <div className="absolute inset-x-0 bottom-0 z-10 p-3 md:p-5">
+        <h3 className="font-heading text-base md:text-xl font-bold text-white tracking-tight drop-shadow-lg">
+          {title}
+        </h3>
+        {desc && (
+          <p className="hidden md:block text-[11px] md:text-xs text-white/70 mt-1 leading-relaxed line-clamp-2">
+            {desc}
+          </p>
+        )}
+        <div className="mt-2 md:mt-3 inline-flex items-center gap-2 text-[10px] md:text-[11px] font-bold tracking-wide text-white/80 group-hover:text-white transition-colors uppercase">
+          <span>{cat.cta || 'Ver tudo'}</span>
+          <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
+        </div>
+      </div>
+    </button>
+  );
+};
+
 /* ─── Category Banner (carousel when multiple slides) ─── */
 const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBanners>[0]; index: number }) => {
   const navigate = useNavigate();
@@ -164,30 +226,20 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
 
   const slides = cat.slides;
 
-  // Single slide → render plain image (no carousel overhead)
   if (slides.length === 1) {
     const s = slides[0];
     return (
-      <motion.button
-        onClick={() => navigate(s.link || '/login')}
+      <motion.div
         initial={{ opacity: 0, y: 25 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.45, delay: index * 0.08 }}
-        className="block w-full overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
-        aria-label={s.title || cat.title}
       >
-        <img
-          src={s.image}
-          alt={s.title || cat.title}
-          loading="lazy"
-          className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
-        />
-      </motion.button>
+        <BannerSlideContent slide={s} cat={cat} onClick={() => navigate(s.link || '/login')} />
+      </motion.div>
     );
   }
 
-  // Multiple slides → auto-rotating carousel
   return (
     <motion.div
       initial={{ opacity: 0, y: 25 }}
@@ -203,18 +255,7 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
         <CarouselContent>
           {slides.map((s, i) => (
             <CarouselItem key={i}>
-              <button
-                onClick={() => navigate(s.link || '/login')}
-                className="block w-full overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
-                aria-label={s.title || cat.title}
-              >
-                <img
-                  src={s.image}
-                  alt={s.title || cat.title}
-                  loading="lazy"
-                  className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
-                />
-              </button>
+              <BannerSlideContent slide={s} cat={cat} onClick={() => navigate(s.link || '/login')} />
             </CarouselItem>
           ))}
         </CarouselContent>
