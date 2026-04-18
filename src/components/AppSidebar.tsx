@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, Smartphone, Package, ShieldCheck, PlusCircle, LogOut, Wallet,
-  LifeBuoy, History, User, ChevronLeft, ChevronRight,
+  LifeBuoy, History, User, ChevronLeft, ChevronRight, Heart,
 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { ProfileAvatar } from '@/components/ProfileAvatar';
@@ -41,6 +41,7 @@ export function AppSidebar() {
     { titleKey: 'sidebar.dashboard', url: '/', icon: LayoutDashboard, color: 'text-red-500' },
     { titleKey: 'sidebar.services', url: '/services', icon: Smartphone, color: 'text-blue-400' },
     { titleKey: 'sidebar.orders', url: '/orders', icon: Package, color: 'text-amber-400' },
+    { titleKey: 'tab.favorites', url: '/favorites', icon: Heart, color: 'text-pink-500' },
   ];
 
   const financeItems: MenuItem[] = [
@@ -165,8 +166,8 @@ export function AppSidebar() {
         {/* Nav sections */}
         <nav className="flex-1 space-y-4 overflow-y-auto">
           {renderSection(t('sidebar.main'), mainItems, 0)}
-          {renderSection(t('sidebar.financial'), financeItems, 3)}
-          {renderSection(t('sidebar.account'), accountItems, 5)}
+          {renderSection(t('sidebar.financial'), financeItems, 4)}
+          {renderSection(t('sidebar.account'), accountItems, 6)}
 
           {/* New order */}
           <div className="space-y-1">
