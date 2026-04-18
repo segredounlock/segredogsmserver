@@ -1,31 +1,31 @@
 
 
-Plano: rodar lint e reportar violações.
+Plano: criar diagrama ER (Mermaid `erDiagram`) do schema.
 
 ## O que fazer
 
-Em modo default (após aprovação), executar:
+1. **Criar `docs/db-schema-diagram.mmd`** com `erDiagram` cobrindo as tabelas principais:
+   - `profiles` (1:1 com auth user)
+   - `user_balances` (1:1 user)
+   - `balance_transactions` (N:1 user)
+   - `user_roles` (N:1 user, enum app_role)
+   - `orders` (N:1 user, N:1 service via `service_id` text)
+   - `services` (N:1 `api_connections`)
+   - `cached_services` (N:1 `api_connections`)
+   - `favorite_services` (N:1 user)
+   - `api_connections`
+   - `audit_trail`, `system_logs` (logs — incluir simplificado)
 
-```bash
-npx eslint . --format=compact 2>&1 | tee /tmp/lint.log
-```
+2. **Inserir bloco `mermaid` em `docs/documentacao-sistema.md`** na seção "🗃️ Banco de Dados (Tabelas)" — logo no início, antes da listagem textual existente.
 
-Filtrar saída por:
-- `import/no-restricted-paths` — violações cross-feature (features importando entre si)
-- `shared/` importando de `features/` ou `layout/`
+3. **Atualizar `mem://index.md`** com referência ao novo diagrama.
 
-## Análise esperada
+## Notas técnicas
+- O schema **não tem foreign keys reais** entre orders↔users, orders↔services, etc. (apenas `services.connection_id → api_connections.id` e as views). Vou modelar relacionamentos **lógicos** (via `user_id`/`service_id`) com cardinalidade, deixando claro em comentário que são lógicos, não FK físicas.
+- Sem mudanças em código TS ou no banco. Apenas docs.
 
-Já fizemos a migração de barrels e movemos 2 arquivos para resolver violações conhecidas (`AnimatedIcons` → `shared/`, `PageSkeleton` → `app/`). A última verificação reportou zero violações de `no-restricted-paths`. Esta rodada confirma o estado atual e captura qualquer regressão que tenha entrado depois.
-
-## Entrega
-
-Para cada violação encontrada (se houver):
-- Arquivo + linha
-- Import problemático
-- Correção sugerida (mover para `shared/`, usar barrel, ou inverter dependência)
-
-Se zero violações: confirmo que a arquitetura está limpa e a regra ESLint está ativa protegendo contra regressões futuras.
-
-Sem alterações de código nesta etapa — apenas relatório. Se aparecer violação, abro plano separado para corrigir.
+## Arquivos
+- `docs/db-schema-diagram.mmd` (novo)
+- `docs/documentacao-sistema.md` (insere mermaid)
+- `.lovable/memory/index.md` (referência)
 
