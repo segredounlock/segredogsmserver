@@ -54,9 +54,9 @@ export const Header = () => {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
       <div className="container flex h-16 items-center justify-between">
-        <Link to="/" className="flex items-center gap-2">
-          <img src={logoSegredo} alt="Segredo Unlocker" className="h-10 w-auto object-contain" />
-          <span className="font-heading text-xl font-bold tracking-tight hidden sm:inline">SEGREDO <span className="text-xs font-normal opacity-60">GSM SERVER</span></span>
+        <Link to="/" className="flex flex-col leading-none">
+          <span className="font-heading text-lg font-bold tracking-tight shimmer-letters">SEGREDO</span>
+          <span className="text-[10px] uppercase tracking-widest text-muted-foreground mt-0.5">GSM Server</span>
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
