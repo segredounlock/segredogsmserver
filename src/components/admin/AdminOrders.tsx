@@ -40,6 +40,7 @@ export const AdminOrders = ({ orders, ordersLoading, onRefresh }: AdminOrdersPro
   const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'imei' | 'file' | 'remote'>('all');
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [dhruDetails, setDhruDetails] = useState<any>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
