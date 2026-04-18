@@ -147,6 +147,27 @@ export const AdminOrders = ({ orders, ordersLoading, onRefresh }: AdminOrdersPro
         ))}
       </div>
 
+      {/* Type filter tabs */}
+      <div className="grid grid-cols-4 gap-1 p-1 bg-muted/40 rounded-lg">
+        {([
+          { v: 'all',    label: 'Todos',    Icon: Package },
+          { v: 'imei',   label: 'IMEI',     Icon: Smartphone },
+          { v: 'file',   label: 'Servidor', Icon: Server },
+          { v: 'remote', label: 'Aluguel',  Icon: Wifi },
+        ] as const).map(({ v, label, Icon }) => (
+          <button
+            key={v}
+            onClick={() => setTypeFilter(v)}
+            className={`flex items-center justify-center gap-1.5 py-2 rounded-md text-xs font-medium transition-all ${
+              typeFilter === v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            <span className="truncate">{label}</span>
+          </button>
+        ))}
+      </div>
+
       {/* Search */}
       <div className="relative">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
