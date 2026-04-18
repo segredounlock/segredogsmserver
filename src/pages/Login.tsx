@@ -93,9 +93,9 @@ const Login = () => {
           <Link to="/" className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted transition-colors" aria-label="Voltar">
             <ArrowLeft className="h-5 w-5" />
           </Link>
-          <Link to="/" className="flex items-center gap-2">
-            <img src={logoSegredo} alt="Segredo GSM Server" className="h-9 w-auto object-contain" />
-            <span className="font-heading text-lg font-bold">SEGREDO <span className="text-xs font-normal opacity-60">GSM SERVER</span></span>
+          <Link to="/" className="flex flex-col leading-none">
+            <span className="font-heading text-lg font-bold tracking-tight shimmer-letters">SEGREDO</span>
+            <span className="text-[10px] uppercase tracking-widest text-muted-foreground mt-0.5">GSM Server</span>
           </Link>
         </div>
         <div className="flex items-center gap-1">
