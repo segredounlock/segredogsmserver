@@ -1,4 +1,6 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
+import Autoplay from 'embla-carousel-autoplay';
+import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -44,40 +46,45 @@ const getGradient = (name: string) => {
   return gradients[hash % gradients.length];
 };
 
-/* Category banner definitions - uses translation keys, with optional admin overrides */
+/* Category banner definitions - uses translation keys, with optional admin overrides (multiple slides allowed per category) */
+type BannerSlide = { image: string; title?: string; desc?: string; link?: string };
+
 const getCategoryBanners = (
   t: (key: any) => string,
-  overrides: Record<string, { image?: string; title?: string; desc?: string; link?: string }> = {}
+  overrides: Record<string, BannerSlide[]> = {}
 ) => [
   {
     key: 'imei',
-    title: overrides.imei?.title || t('cat.imeiTitle'),
-    desc: overrides.imei?.desc || t('cat.imeiDesc'),
+    title: t('cat.imeiTitle'),
+    desc: t('cat.imeiDesc'),
     cta: t('serviceGrid.seeAll'),
-    image: overrides.imei?.image || bannerImei,
-    link: overrides.imei?.link || '/login',
+    slides: overrides.imei && overrides.imei.length > 0
+      ? overrides.imei
+      : [{ image: bannerImei, title: t('cat.imeiTitle'), desc: t('cat.imeiDesc'), link: '/login' }],
     icon: Smartphone,
     accentHsl: '0 85% 55%',
     filter: (s: ServiceCard) => s.service_type === 'imei',
   },
   {
     key: 'file',
-    title: overrides.file?.title || t('cat.serverTitle'),
-    desc: overrides.file?.desc || t('cat.serverDesc'),
+    title: t('cat.serverTitle'),
+    desc: t('cat.serverDesc'),
     cta: t('serviceGrid.seeAll'),
-    image: overrides.file?.image || bannerServer,
-    link: overrides.file?.link || '/login',
+    slides: overrides.file && overrides.file.length > 0
+      ? overrides.file
+      : [{ image: bannerServer, title: t('cat.serverTitle'), desc: t('cat.serverDesc'), link: '/login' }],
     icon: Server,
     accentHsl: '142 76% 36%',
     filter: (s: ServiceCard) => s.service_type === 'file',
   },
   {
     key: 'tools',
-    title: overrides.tools?.title || t('cat.toolsTitle'),
-    desc: overrides.tools?.desc || t('cat.toolsDesc'),
+    title: t('cat.toolsTitle'),
+    desc: t('cat.toolsDesc'),
     cta: t('serviceGrid.seeAll'),
-    image: overrides.tools?.image || bannerTools,
-    link: overrides.tools?.link || '/login',
+    slides: overrides.tools && overrides.tools.length > 0
+      ? overrides.tools
+      : [{ image: bannerTools, title: t('cat.toolsTitle'), desc: t('cat.toolsDesc'), link: '/login' }],
     icon: Wrench,
     accentHsl: '38 92% 50%',
     filter: (s: ServiceCard) => s.service_type !== 'imei' && s.service_type !== 'file',
@@ -148,27 +155,71 @@ const ServiceCardItem = ({ service, onClick }: { service: ServiceCard; onClick: 
   );
 };
 
-/* ─── Category Banner ─── */
+/* ─── Category Banner (carousel when multiple slides) ─── */
 const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBanners>[0]; index: number }) => {
   const navigate = useNavigate();
+  const autoplay = useRef(
+    Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
+  );
 
+  const slides = cat.slides;
+
+  // Single slide → render plain image (no carousel overhead)
+  if (slides.length === 1) {
+    const s = slides[0];
+    return (
+      <motion.button
+        onClick={() => navigate(s.link || '/login')}
+        initial={{ opacity: 0, y: 25 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.45, delay: index * 0.08 }}
+        className="block w-full overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
+        aria-label={s.title || cat.title}
+      >
+        <img
+          src={s.image}
+          alt={s.title || cat.title}
+          loading="lazy"
+          className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
+        />
+      </motion.button>
+    );
+  }
+
+  // Multiple slides → auto-rotating carousel
   return (
-    <motion.button
-      onClick={() => navigate(cat.link || '/login')}
+    <motion.div
       initial={{ opacity: 0, y: 25 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.45, delay: index * 0.08 }}
-      className="block w-full overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
-      aria-label={cat.title}
     >
-      <img
-        src={cat.image}
-        alt={cat.title}
-        loading="lazy"
-        className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
-      />
-    </motion.button>
+      <Carousel
+        opts={{ loop: true, align: 'start' }}
+        plugins={[autoplay.current]}
+        className="w-full"
+      >
+        <CarouselContent>
+          {slides.map((s, i) => (
+            <CarouselItem key={i}>
+              <button
+                onClick={() => navigate(s.link || '/login')}
+                className="block w-full overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
+                aria-label={s.title || cat.title}
+              >
+                <img
+                  src={s.image}
+                  alt={s.title || cat.title}
+                  loading="lazy"
+                  className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
+                />
+              </button>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+      </Carousel>
+    </motion.div>
   );
 };
 
@@ -186,18 +237,46 @@ const ServiceGrid = () => {
         .eq('type', 'category_banner')
         .eq('enabled', true)
         .order('position');
-      const map: Record<string, { image?: string; title?: string; desc?: string; link?: string }> = {};
-      const keys = ['imei', 'file', 'tools'];
-      (data || []).forEach((b, i) => {
-        const key = keys[i];
-        if (!key) return;
-        map[key] = {
-          image: b.image_url || undefined,
+
+      // Detect category by link content (admin instruction: link /services?cat=imei|file|tools)
+      const detectKey = (link: string | null | undefined): 'imei' | 'file' | 'tools' | null => {
+        if (!link) return null;
+        const l = link.toLowerCase();
+        if (l.includes('cat=imei') || l.includes('/imei')) return 'imei';
+        if (l.includes('cat=file') || l.includes('cat=server') || l.includes('/server') || l.includes('/file')) return 'file';
+        if (l.includes('cat=tools') || l.includes('/tools')) return 'tools';
+        return null;
+      };
+
+      const map: Record<string, BannerSlide[]> = { imei: [], file: [], tools: [] };
+      const orphans: typeof data = [];
+      (data || []).forEach(b => {
+        if (!b.image_url) return;
+        const key = detectKey(b.link);
+        const slide: BannerSlide = {
+          image: b.image_url,
           title: b.title || undefined,
           desc: b.subtitle || undefined,
           link: b.link || undefined,
         };
+        if (key) map[key].push(slide);
+        else orphans.push(b);
       });
+
+      // Backwards-compat: banners without a recognized category link → fill empty slots in order imei, file, tools
+      const fallbackKeys: Array<'imei' | 'file' | 'tools'> = ['imei', 'file', 'tools'];
+      orphans?.forEach(b => {
+        const slot = fallbackKeys.find(k => map[k].length === 0);
+        if (slot) {
+          map[slot].push({
+            image: b.image_url!,
+            title: b.title || undefined,
+            desc: b.subtitle || undefined,
+            link: b.link || undefined,
+          });
+        }
+      });
+
       return map;
     },
   });
