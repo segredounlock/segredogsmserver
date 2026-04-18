@@ -89,7 +89,7 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-muted/30">
-      <div className="flex items-center justify-between p-4">
+      <div className="flex items-center justify-between p-4" style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 1rem)' }}>
         <div className="flex items-center gap-3">
           <Link to="/" className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-muted transition-colors" aria-label="Voltar">
             <ArrowLeft className="h-5 w-5" />
