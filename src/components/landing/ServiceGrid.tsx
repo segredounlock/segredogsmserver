@@ -355,8 +355,11 @@ const ServiceGrid = () => {
   }
 
   return (
-    <div className="pt-2 md:pt-4 pb-8 md:pb-14">
-      <div className="container space-y-10 md:space-y-14">
+    <div className="relative pt-2 md:pt-4 pb-8 md:pb-14 overflow-hidden">
+      {/* Side fade shadows so edges don't look glued (matches hero) */}
+      <div className="absolute inset-y-0 left-0 w-16 md:w-32 bg-gradient-to-r from-black/80 via-black/30 to-transparent pointer-events-none z-[1]" />
+      <div className="absolute inset-y-0 right-0 w-16 md:w-32 bg-gradient-to-l from-black/80 via-black/30 to-transparent pointer-events-none z-[1]" />
+      <div className="container relative z-[2] space-y-10 md:space-y-14">
         {/* Each category: banner + 3 cards below */}
         {groupedCategories.map((cat, catIdx) => (
           <section key={cat.key}>
