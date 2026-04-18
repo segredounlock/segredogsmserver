@@ -12,6 +12,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Package, Eye, LogIn, Loader2, Clock, Zap, Smartphone, Server, Wifi, History } from 'lucide-react';
+
+const typeMeta: Record<string, { label: string; icon: typeof Smartphone; className: string }> = {
+  imei:   { label: 'IMEI',     icon: Smartphone, className: 'bg-primary/10 text-primary border-primary/20' },
+  file:   { label: 'Servidor', icon: Server,     className: 'bg-purple-500/10 text-purple-400 border-purple-500/20' },
+  remote: { label: 'Aluguel',  icon: Wifi,       className: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' },
+};
+
+const getTypeMeta = (type: string) => typeMeta[type] || typeMeta.imei;
 import { InfoCard } from '@/components/ui/info-card';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
