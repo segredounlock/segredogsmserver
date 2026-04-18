@@ -166,8 +166,8 @@ export function AppSidebar() {
         {/* Nav sections */}
         <nav className="flex-1 space-y-4 overflow-y-auto">
           {renderSection(t('sidebar.main'), mainItems, 0)}
-          {renderSection(t('sidebar.financial'), financeItems, 3)}
-          {renderSection(t('sidebar.account'), accountItems, 5)}
+          {renderSection(t('sidebar.financial'), financeItems, 4)}
+          {renderSection(t('sidebar.account'), accountItems, 6)}
 
           {/* New order */}
           <div className="space-y-1">
