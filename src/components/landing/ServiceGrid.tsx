@@ -419,7 +419,7 @@ const ServiceGrid = () => {
     return categoryBanners.map(cat => ({
       ...cat,
       services: services.filter(cat.filter).slice(0, 9),
-    }));
+    })).filter(cat => cat.services.length > 0);
   }, [services, categoryBanners]);
 
   if (isLoading) {
