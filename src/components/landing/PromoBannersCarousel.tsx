@@ -52,7 +52,7 @@ const PromoBannersCarousel = () => {
                     src={slide.image}
                     alt={slide.alt}
                     loading="lazy"
-                    className="w-full h-auto object-cover aspect-[1907/470] transition-transform duration-700 group-hover:scale-[1.02]"
+                    className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
                   />
                 </button>
               </CarouselItem>
