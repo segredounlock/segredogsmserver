@@ -332,11 +332,13 @@ export const AdminBanners = () => {
                 </Label>
                 <div className="flex items-center gap-3">
                   <div className="w-32 h-20 rounded-md overflow-hidden bg-muted flex items-center justify-center shrink-0">
-                    {editing.image_url ? (
-                      <img src={editing.image_url} alt="preview" className="w-full h-full object-cover" />
-                    ) : (
-                      <ImageIcon className="h-6 w-6 text-muted-foreground/40" />
-                    )}
+                    {(() => {
+                      const fallback = editing.type === 'category_banner' ? categoryFallback(editing.position ?? 0) : null;
+                      const src = editing.image_url || fallback;
+                      return src
+                        ? <img src={src} alt="preview" className="w-full h-full object-cover" />
+                        : <ImageIcon className="h-6 w-6 text-muted-foreground/40" />;
+                    })()}
                   </div>
                   <div className="flex-1 space-y-2">
                     <input
