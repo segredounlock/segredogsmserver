@@ -316,6 +316,43 @@ const ServiceGrid = () => {
     },
   });
 
+  // Mini column banners (above each service column)
+  const { data: columnBanners = { imei: [], file: [], tools: [] } as Record<'imei' | 'file' | 'tools', BannerSlide[]> } = useQuery({
+    queryKey: ['column-banners'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('banners')
+        .select('image_url, title, subtitle, link, position')
+        .eq('type', 'column_banner')
+        .eq('enabled', true)
+        .order('position');
+
+      const detectKey = (link: string | null | undefined): 'imei' | 'file' | 'tools' | null => {
+        if (!link) return null;
+        const l = link.toLowerCase();
+        if (l.includes('cat=imei') || l.includes('/imei')) return 'imei';
+        if (l.includes('cat=file') || l.includes('cat=server') || l.includes('/server') || l.includes('/file')) return 'file';
+        if (l.includes('cat=tools') || l.includes('/tools')) return 'tools';
+        return null;
+      };
+
+      const map: Record<'imei' | 'file' | 'tools', BannerSlide[]> = { imei: [], file: [], tools: [] };
+      (data || []).forEach(b => {
+        if (!b.image_url) return;
+        const key = detectKey(b.link);
+        if (key) {
+          map[key].push({
+            image: b.image_url,
+            title: b.title || undefined,
+            desc: b.subtitle || undefined,
+            link: b.link || undefined,
+          });
+        }
+      });
+      return map;
+    },
+  });
+
   const categoryBanners = useMemo(() => getCategoryBanners(t, bannerOverrides), [t, bannerOverrides]);
 
   const { data: services = [], isLoading } = useQuery({
