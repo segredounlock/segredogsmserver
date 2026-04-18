@@ -6,7 +6,8 @@ import { LanguageToggle } from '@/components/LanguageToggle';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
-import { Menu, Smartphone } from 'lucide-react';
+import { Menu } from 'lucide-react';
+import logoSegredo from '@/assets/logo-segredo-unlocker.png';
 import { cn } from '@/lib/utils';
 
 export const Header = () => {
@@ -54,10 +55,8 @@ export const Header = () => {
     <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
       <div className="container flex h-16 items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary">
-            <Smartphone className="h-5 w-5 text-primary-foreground" />
-          </div>
-          <span className="font-heading text-xl font-bold tracking-tight">SEGREDO <span className="text-xs font-normal opacity-60">GSM SERVER</span></span>
+          <img src={logoSegredo} alt="Segredo Unlocker" className="h-10 w-auto object-contain" />
+          <span className="font-heading text-xl font-bold tracking-tight hidden sm:inline">SEGREDO <span className="text-xs font-normal opacity-60">UNLOCKER</span></span>
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
