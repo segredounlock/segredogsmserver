@@ -172,14 +172,14 @@ const BannerSlideContent = ({
   return (
     <button
       onClick={onClick}
-      className="relative block w-full overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
+      className="relative block w-full aspect-[21/9] md:aspect-[24/7] overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
       aria-label={title}
     >
       <img
         src={slide.image}
         alt={title}
         loading="lazy"
-        className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
       />
       {/* Subtle bottom gradient for legibility */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
