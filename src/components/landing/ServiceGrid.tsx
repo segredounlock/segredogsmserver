@@ -49,6 +49,14 @@ const getGradient = (name: string) => {
 /* Category banner definitions - uses translation keys, with optional admin overrides (multiple slides allowed per category) */
 type BannerSlide = { image: string; title?: string; desc?: string; link?: string };
 
+const IMEI_GROUPS = [
+  'Apple iPhone Unlock', 'Apple Info & Check', 'Samsung Unlock', 'Samsung FRP',
+  'Xiaomi Services', 'Huawei / Honor', 'LG & Google', 'Motorola Unlock',
+  'Desbloqueio Internacional', 'Consultas IMEI',
+];
+const SERVER_GROUPS = ['iCloud Remove', 'Bypass iOS'];
+const RENTAL_GROUPS = ['Aluguel de Ferramentas', 'Ferramentas & Ativações'];
+
 const getCategoryBanners = (
   t: (key: any) => string,
   overrides: Record<string, BannerSlide[]> = {}
@@ -63,7 +71,7 @@ const getCategoryBanners = (
       : [{ image: bannerImei, title: t('cat.imeiTitle'), desc: t('cat.imeiDesc'), link: '/login' }],
     icon: Smartphone,
     accentHsl: '0 85% 55%',
-    filter: (s: ServiceCard) => s.service_type === 'imei',
+    filter: (s: ServiceCard) => s.service_type === 'imei' && IMEI_GROUPS.includes(s.group_name || ''),
   },
   {
     key: 'file',
@@ -75,7 +83,7 @@ const getCategoryBanners = (
       : [{ image: bannerServer, title: t('cat.serverTitle'), desc: t('cat.serverDesc'), link: '/login' }],
     icon: Server,
     accentHsl: '142 76% 36%',
-    filter: (s: ServiceCard) => s.service_type === 'file',
+    filter: (s: ServiceCard) => s.service_type === 'file' || SERVER_GROUPS.includes(s.group_name || ''),
   },
   {
     key: 'tools',
@@ -87,7 +95,7 @@ const getCategoryBanners = (
       : [{ image: bannerTools, title: t('cat.toolsTitle'), desc: t('cat.toolsDesc'), link: '/login' }],
     icon: Wrench,
     accentHsl: '38 92% 50%',
-    filter: (s: ServiceCard) => s.service_type !== 'imei' && s.service_type !== 'file',
+    filter: (s: ServiceCard) => RENTAL_GROUPS.includes(s.group_name || ''),
   },
 ];
 
