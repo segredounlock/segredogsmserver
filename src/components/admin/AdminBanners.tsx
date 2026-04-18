@@ -1,16 +1,21 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Info, Zap, Flag, MessageCircle, Monitor, Save, ChevronDown, X } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import {
+  Image as ImageIcon, Flag, MessageCircle, Monitor, Save, X, Plus, Trash2,
+  Upload, Loader2, ArrowUp, ArrowDown, Pencil, Calendar, Users, ExternalLink,
+} from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
-import { motion, AnimatePresence } from 'framer-motion';
+import { InfoCard } from '@/components/ui/info-card';
 
-type BannerType = 'banner' | 'popup' | 'slide';
+type BannerType = 'hero_carousel' | 'banner' | 'popup' | 'slide';
 
 interface BannerRow {
   id: string;
@@ -20,299 +25,432 @@ interface BannerRow {
   subtitle: string;
   link: string;
   icon_url: string | null;
+  image_url: string | null;
+  cta_text: string | null;
   enabled: boolean;
   accent_color: string;
+  start_date: string | null;
+  end_date: string | null;
+  target_audience: string;
 }
 
-const colorOptions = [
+const TYPE_META: Record<BannerType, { label: string; icon: typeof Flag; size: string; description: string }> = {
+  hero_carousel: { label: 'Hero Carrossel', icon: ImageIcon, size: '1280×320', description: 'Banner grande do carrossel principal da home' },
+  banner: { label: 'Banner Topo', icon: Flag, size: '1200×120', description: 'Faixa fina no topo das páginas' },
+  popup: { label: 'Pop-up Central', icon: MessageCircle, size: '600×600', description: 'Modal centralizado de boas-vindas' },
+  slide: { label: 'Slide Animado', icon: Monitor, size: '1280×200', description: 'Carrossel rotativo discreto' },
+};
+
+const COLORS = [
+  { value: 'green', bg: 'bg-emerald-500' },
+  { value: 'red', bg: 'bg-red-500' },
   { value: 'yellow', bg: 'bg-yellow-500' },
-  { value: 'cyan', bg: 'bg-cyan-400' },
-  { value: 'green', bg: 'bg-emerald-400' },
-  { value: 'red', bg: 'bg-red-400' },
-  { value: 'purple', bg: 'bg-purple-400' },
+  { value: 'cyan', bg: 'bg-cyan-500' },
+  { value: 'purple', bg: 'bg-purple-500' },
+  { value: 'pink', bg: 'bg-pink-500' },
 ];
 
-const MAX_BANNERS = 3;
+const AUDIENCES = [
+  { value: 'all', label: 'Todos' },
+  { value: 'logged_in', label: 'Logados' },
+  { value: 'guests', label: 'Visitantes' },
+];
 
-const bannerTypeLabels: Record<BannerType, { label: string; icon: typeof Flag }> = {
-  banner: { label: 'Banner Topo', icon: Flag },
-  popup: { label: 'Pop-up Central', icon: MessageCircle },
-  slide: { label: 'Slide Animado', icon: Monitor },
-};
+const emptyBanner = (type: BannerType, position: number): Partial<BannerRow> => ({
+  type,
+  position,
+  title: 'Novo banner',
+  subtitle: '',
+  link: '/services',
+  cta_text: 'Saiba mais',
+  enabled: false,
+  accent_color: 'red',
+  target_audience: 'all',
+  image_url: null,
+  icon_url: null,
+  start_date: null,
+  end_date: null,
+});
 
 export const AdminBanners = () => {
   const [banners, setBanners] = useState<BannerRow[]>([]);
-  const [openBanners, setOpenBanners] = useState<Set<string>>(new Set());
-  const [saving, setSaving] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<BannerType>('hero_carousel');
+  const [editing, setEditing] = useState<Partial<BannerRow> | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    loadBanners();
-  }, []);
-
-  const loadBanners = async () => {
-    const { data, error } = await supabase
-      .from('banners')
-      .select('*')
-      .order('position');
-    if (data) {
-      setBanners(data as BannerRow[]);
-      if (data.length > 0) setOpenBanners(new Set([data[0].id]));
-    }
+  const load = async () => {
+    setLoading(true);
+    const { data, error } = await supabase.from('banners').select('*').order('position');
     if (error) toast.error('Erro ao carregar banners');
+    else setBanners((data as BannerRow[]) || []);
+    setLoading(false);
   };
 
-  const handleSave = async (banner: BannerRow) => {
-    setSaving(banner.id);
-    const { error } = await supabase
-      .from('banners')
-      .update({
-        type: banner.type,
-        title: banner.title,
-        subtitle: banner.subtitle,
-        link: banner.link,
-        icon_url: banner.icon_url,
-        enabled: banner.enabled,
-        accent_color: banner.accent_color,
-      })
-      .eq('id', banner.id);
+  useEffect(() => { load(); }, []);
 
-    setSaving(null);
+  const filtered = banners.filter(b => b.type === activeTab);
+
+  const openNew = () => {
+    setEditing(emptyBanner(activeTab, filtered.length + 1));
+  };
+
+  const handleUpload = async (file: File) => {
+    setUploading(true);
+    try {
+      const ext = file.name.split('.').pop();
+      const path = `${activeTab}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
+      const { error } = await supabase.storage.from('banners').upload(path, file, { upsert: false });
+      if (error) throw error;
+      const { data } = supabase.storage.from('banners').getPublicUrl(path);
+      setEditing(prev => prev ? { ...prev, image_url: data.publicUrl } : prev);
+      toast.success('Imagem enviada!');
+    } catch (err: any) {
+      toast.error(err.message || 'Falha no upload');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleSave = async () => {
+    if (!editing) return;
+    setSaving(true);
+    const payload = {
+      type: editing.type!,
+      position: editing.position ?? 1,
+      title: editing.title || '',
+      subtitle: editing.subtitle || '',
+      link: editing.link || '',
+      cta_text: editing.cta_text || null,
+      icon_url: editing.icon_url || null,
+      image_url: editing.image_url || null,
+      enabled: editing.enabled ?? false,
+      accent_color: editing.accent_color || 'red',
+      target_audience: editing.target_audience || 'all',
+      start_date: editing.start_date || null,
+      end_date: editing.end_date || null,
+    };
+    const { error } = editing.id
+      ? await supabase.from('banners').update(payload).eq('id', editing.id)
+      : await supabase.from('banners').insert(payload);
+    setSaving(false);
     if (error) {
-      toast.error('Erro ao salvar banner');
+      toast.error('Erro ao salvar: ' + error.message);
     } else {
-      toast.success('Banner salvo com sucesso!');
+      toast.success('Banner salvo!');
+      setEditing(null);
+      load();
     }
   };
 
-  const addBanner = async () => {
-    if (banners.length >= MAX_BANNERS) {
-      toast.error(`Máximo de ${MAX_BANNERS} banners`);
-      return;
-    }
-    const { data, error } = await supabase
-      .from('banners')
-      .insert({ position: banners.length + 1, type: 'banner', title: 'Novo Banner', subtitle: 'Subtítulo...' })
-      .select()
-      .single();
-
-    if (data) {
-      setBanners(prev => [...prev, data as BannerRow]);
-      setOpenBanners(prev => new Set(prev).add(data.id));
-    }
-    if (error) toast.error('Erro ao criar banner');
+  const toggleEnabled = async (b: BannerRow) => {
+    const { error } = await supabase.from('banners').update({ enabled: !b.enabled }).eq('id', b.id);
+    if (error) toast.error('Erro ao atualizar');
+    else { toast.success(b.enabled ? 'Desativado' : 'Ativado'); load(); }
   };
 
-  const removeBanner = async (id: string) => {
-    const { error } = await supabase.from('banners').delete().eq('id', id);
-    if (!error) {
-      setBanners(prev => prev.filter(b => b.id !== id));
-      toast.success('Banner removido');
-    } else {
-      toast.error('Erro ao remover');
-    }
+  const move = async (b: BannerRow, dir: -1 | 1) => {
+    const sorted = [...filtered].sort((a, c) => a.position - c.position);
+    const idx = sorted.findIndex(x => x.id === b.id);
+    const swap = sorted[idx + dir];
+    if (!swap) return;
+    await Promise.all([
+      supabase.from('banners').update({ position: swap.position }).eq('id', b.id),
+      supabase.from('banners').update({ position: b.position }).eq('id', swap.id),
+    ]);
+    load();
   };
 
-  const update = (id: string, field: keyof BannerRow, value: any) => {
-    setBanners(prev => prev.map(b => b.id === id ? { ...b, [field]: value } : b));
-  };
-
-  const toggleOpen = (id: string) => {
-    setOpenBanners(prev => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
+  const duplicate = async (b: BannerRow) => {
+    const { id, ...rest } = b;
+    const { error } = await supabase.from('banners').insert({
+      ...rest,
+      title: b.title + ' (cópia)',
+      enabled: false,
+      position: filtered.length + 1,
     });
+    if (error) toast.error('Erro ao duplicar');
+    else { toast.success('Banner duplicado'); load(); }
+  };
+
+  const remove = async (b: BannerRow) => {
+    if (!confirm(`Excluir banner "${b.title}"?`)) return;
+    const { error } = await supabase.from('banners').delete().eq('id', b.id);
+    if (error) toast.error('Erro ao excluir');
+    else { toast.success('Banner excluído'); load(); }
   };
 
   return (
     <div className="space-y-6">
-      {/* Info card */}
-      <Card className="border-emerald-500/20 bg-emerald-500/5">
-        <CardContent className="p-4">
-          <div className="flex items-start gap-2">
-            <Info className="h-4 w-4 text-emerald-400 mt-0.5 shrink-0" />
-            <div>
-              <p className="text-sm font-semibold text-emerald-400">Banners Promocionais</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                <Zap className="inline h-3 w-3 mr-1" />
-                <strong>Tipos:</strong> Banner (estático), Popup (modal central) e Slide (carrossel rotativo).
-              </p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h2 className="font-heading text-xl font-bold flex items-center gap-2">
-          <Zap className="h-5 w-5 text-warning" />
-          🚩 Banners Promocionais
-        </h2>
-        <span className="text-sm text-muted-foreground">Máx. {MAX_BANNERS} banners</span>
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h1 className="font-heading text-2xl font-bold md:text-3xl flex items-center gap-2">
+            🚩 Central de Banners
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Gerencie todos os banners promocionais do site em um só lugar
+          </p>
+        </div>
+        <Button onClick={openNew} className="gap-2">
+          <Plus className="h-4 w-4" /> Adicionar Banner
+        </Button>
       </div>
 
-      {/* Banner list */}
-      <div className="space-y-4">
-        <AnimatePresence>
-          {banners.map((banner, i) => {
-            const isOpen = openBanners.has(banner.id);
-            const TypeIcon = bannerTypeLabels[(banner.type as BannerType) || 'banner']?.icon || Flag;
+      <InfoCard
+        title="Tipos de Banner"
+        color="purple"
+        lines={[
+          '🖼️ <strong>Hero Carrossel (1280×320):</strong> banner grande no topo da home',
+          '🚩 <strong>Banner Topo (1200×120):</strong> faixa fina de aviso',
+          '💬 <strong>Pop-up (600×600):</strong> modal central de boas-vindas',
+          '🎞️ <strong>Slide (1280×200):</strong> carrossel rotativo discreto',
+        ]}
+      />
 
+      <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as BannerType)}>
+        <TabsList className="w-full justify-start overflow-x-auto h-auto flex-wrap">
+          {(Object.keys(TYPE_META) as BannerType[]).map(t => {
+            const Icon = TYPE_META[t].icon;
+            const count = banners.filter(b => b.type === t).length;
             return (
-              <motion.div
-                key={banner.id}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, height: 0 }}
-              >
-                <Card className="border-0 shadow-card overflow-hidden">
-                  {/* Header */}
-                  <button
-                    onClick={() => toggleOpen(banner.id)}
-                    className="flex items-center justify-between w-full p-4 text-left hover:bg-muted/30 transition-colors"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/15">
-                        <TypeIcon className="h-4 w-4 text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-bold">
-                          Banner {i + 1} — {bannerTypeLabels[(banner.type as BannerType) || 'banner']?.label}
-                        </p>
-                        <p className="text-xs text-muted-foreground truncate max-w-[300px]">
-                          {banner.title || 'Sem título'}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <Badge className={`text-[10px] ${banner.enabled ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-muted text-muted-foreground'}`}>
-                        👁 {banner.enabled ? 'On' : 'Off'}
-                      </Badge>
-                      <ChevronDown className={`h-4 w-4 text-muted-foreground transition-transform ${isOpen ? 'rotate-180' : ''}`} />
-                    </div>
-                  </button>
-
-                  {/* Content */}
-                  {isOpen && (
-                    <CardContent className="pt-0 pb-4 px-4 space-y-4 border-t border-border/50">
-                      {/* Type selector */}
-                      <div className="space-y-2 pt-3">
-                        <Label className="text-xs font-semibold">Tipo do Banner</Label>
-                        <div className="grid grid-cols-3 gap-2">
-                          {(['banner', 'popup', 'slide'] as BannerType[]).map(type => {
-                            const { label, icon: TIcon } = bannerTypeLabels[type];
-                            const active = banner.type === type;
-                            return (
-                              <button
-                                key={type}
-                                onClick={() => update(banner.id, 'type', type)}
-                                className={`flex items-center justify-center gap-2 py-2.5 rounded-lg text-xs font-medium transition-all ${
-                                  active ? 'bg-emerald-500 text-white shadow-lg' : 'bg-muted/50 text-muted-foreground hover:bg-muted'
-                                }`}
-                              >
-                                <TIcon className="h-3.5 w-3.5" />
-                                {label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Title */}
-                      <div className="space-y-2">
-                        <Label className="text-xs font-semibold">📝 Título</Label>
-                        <Input
-                          value={banner.title}
-                          onChange={(e) => update(banner.id, 'title', e.target.value)}
-                          placeholder="Título do banner"
-                          className="bg-muted/50 border-0"
-                        />
-                      </div>
-
-                      {/* Subtitle */}
-                      <div className="space-y-2">
-                        <Label className="text-xs font-semibold">📋 Subtítulo</Label>
-                        <Input
-                          value={banner.subtitle}
-                          onChange={(e) => update(banner.id, 'subtitle', e.target.value)}
-                          placeholder="Subtítulo do banner"
-                          className="bg-muted/50 border-0"
-                        />
-                      </div>
-
-                      {/* Link */}
-                      <div className="space-y-2">
-                        <Label className="text-xs font-semibold">🔗 Link</Label>
-                        <Input
-                          value={banner.link}
-                          onChange={(e) => update(banner.id, 'link', e.target.value)}
-                          placeholder="https://..."
-                          className="bg-muted/50 border-0"
-                        />
-                      </div>
-
-                      {/* Icon URL */}
-                      <div className="space-y-2">
-                        <Label className="text-xs font-semibold">🖼️ URL do Ícone (opcional)</Label>
-                        <Input
-                          value={banner.icon_url || ''}
-                          onChange={(e) => update(banner.id, 'icon_url', e.target.value || null)}
-                          placeholder="https://... (imagem do ícone)"
-                          className="bg-muted/50 border-0"
-                        />
-                      </div>
-
-                      {/* Accent Color */}
-                      <div className="space-y-2">
-                        <Label className="text-xs font-semibold">🎨 Cor do Banner</Label>
-                        <div className="flex gap-2">
-                          {colorOptions.map(c => (
-                            <button
-                              key={c.value}
-                              onClick={() => update(banner.id, 'accent_color', c.value)}
-                              className={`h-8 w-8 rounded-full transition-all ${c.bg} ${
-                                banner.accent_color === c.value ? 'ring-2 ring-white/50 scale-110' : 'opacity-60 hover:opacity-80'
-                              }`}
-                            />
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* On/Off + Delete */}
-                      <div className="flex items-center justify-between pt-2 border-t border-border/30">
-                        <div className="flex items-center gap-2">
-                          <Switch checked={banner.enabled} onCheckedChange={(v) => update(banner.id, 'enabled', v)} />
-                          <Label className="text-xs">{banner.enabled ? 'Ativo' : 'Desativado'}</Label>
-                        </div>
-                        <Button variant="ghost" size="sm" onClick={() => removeBanner(banner.id)} className="text-destructive text-xs gap-1">
-                          <X className="h-3 w-3" /> Remover
-                        </Button>
-                      </div>
-
-                      {/* Save */}
-                      <Button
-                        onClick={() => handleSave(banner)}
-                        disabled={saving === banner.id}
-                        className="w-full gap-2 bg-emerald-500 hover:bg-emerald-600 text-white"
-                      >
-                        <Save className="h-4 w-4" />
-                        {saving === banner.id ? 'Salvando...' : 'Salvar Banner'}
-                      </Button>
-                    </CardContent>
-                  )}
-                </Card>
-              </motion.div>
+              <TabsTrigger key={t} value={t} className="gap-1.5 text-xs">
+                <Icon className="h-3.5 w-3.5" /> {TYPE_META[t].label}
+                {count > 0 && <Badge variant="secondary" className="ml-1 h-4 px-1.5 text-[10px]">{count}</Badge>}
+              </TabsTrigger>
             );
           })}
-        </AnimatePresence>
-      </div>
+        </TabsList>
 
-      {/* Add button */}
-      {banners.length < MAX_BANNERS && (
-        <Button variant="outline" onClick={addBanner} className="w-full gap-2 border-dashed">
-          + Adicionar Banner ({banners.length}/{MAX_BANNERS})
-        </Button>
-      )}
+        {(Object.keys(TYPE_META) as BannerType[]).map(t => (
+          <TabsContent key={t} value={t} className="space-y-3 mt-4">
+            <Card className="border-dashed border-primary/30 bg-primary/5">
+              <CardContent className="p-3 text-xs text-muted-foreground flex items-center justify-between flex-wrap gap-2">
+                <span>{TYPE_META[t].description}</span>
+                <Badge variant="outline" className="text-[10px]">Tamanho ideal: {TYPE_META[t].size}</Badge>
+              </CardContent>
+            </Card>
+
+            {loading ? (
+              <div className="flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>
+            ) : filtered.length === 0 ? (
+              <Card className="border-dashed">
+                <CardContent className="p-10 text-center text-muted-foreground">
+                  <ImageIcon className="h-10 w-10 mx-auto mb-3 opacity-30" />
+                  <p className="text-sm">Nenhum banner deste tipo</p>
+                  <Button onClick={openNew} variant="outline" size="sm" className="mt-4 gap-2">
+                    <Plus className="h-3 w-3" /> Criar primeiro
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              filtered.sort((a, b) => a.position - b.position).map((b, i) => (
+                <Card key={b.id} className="overflow-hidden">
+                  <CardContent className="p-3 flex items-center gap-3">
+                    <div className="w-24 h-16 shrink-0 rounded-md overflow-hidden bg-muted flex items-center justify-center">
+                      {b.image_url ? (
+                        <img src={b.image_url} alt={b.title} className="w-full h-full object-cover" />
+                      ) : b.icon_url ? (
+                        <img src={b.icon_url} alt={b.title} className="w-10 h-10 object-contain" />
+                      ) : (
+                        <ImageIcon className="h-6 w-6 text-muted-foreground/50" />
+                      )}
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="text-sm font-semibold truncate">{b.title || 'Sem título'}</p>
+                        <Badge variant={b.enabled ? 'default' : 'secondary'} className="text-[10px] h-4">
+                          {b.enabled ? 'Ativo' : 'Inativo'}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground truncate">{b.subtitle || '—'}</p>
+                      <div className="flex items-center gap-2 mt-1 text-[10px] text-muted-foreground">
+                        <ExternalLink className="h-2.5 w-2.5" /> {b.link || '/'}
+                        {b.start_date && <><Calendar className="h-2.5 w-2.5 ml-2" /> agendado</>}
+                        {b.target_audience !== 'all' && <><Users className="h-2.5 w-2.5 ml-2" /> {AUDIENCES.find(a => a.value === b.target_audience)?.label}</>}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1 shrink-0">
+                      <Switch checked={b.enabled} onCheckedChange={() => toggleEnabled(b)} />
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => move(b, -1)} disabled={i === 0}>
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => move(b, 1)} disabled={i === filtered.length - 1}>
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setEditing(b)}>
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => duplicate(b)} title="Duplicar">
+                        <Plus className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => remove(b)}>
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))
+            )}
+          </TabsContent>
+        ))}
+      </Tabs>
+
+      {/* Edit/Create dialog */}
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              {editing?.id ? <Pencil className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+              {editing?.id ? 'Editar Banner' : 'Novo Banner'} —{' '}
+              {editing && TYPE_META[editing.type as BannerType]?.label}
+            </DialogTitle>
+          </DialogHeader>
+
+          {editing && (
+            <div className="space-y-4 py-2">
+              {/* Image upload */}
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold">
+                  🖼️ Imagem do Banner <span className="text-muted-foreground">({TYPE_META[editing.type as BannerType]?.size})</span>
+                </Label>
+                <div className="flex items-center gap-3">
+                  <div className="w-32 h-20 rounded-md overflow-hidden bg-muted flex items-center justify-center shrink-0">
+                    {editing.image_url ? (
+                      <img src={editing.image_url} alt="preview" className="w-full h-full object-cover" />
+                    ) : (
+                      <ImageIcon className="h-6 w-6 text-muted-foreground/40" />
+                    )}
+                  </div>
+                  <div className="flex-1 space-y-2">
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      hidden
+                      onChange={(e) => { const f = e.target.files?.[0]; if (f) handleUpload(f); }}
+                    />
+                    <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()} disabled={uploading} className="gap-2 w-full">
+                      {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                      {uploading ? 'Enviando...' : 'Enviar imagem'}
+                    </Button>
+                    <Input
+                      placeholder="ou cole uma URL"
+                      value={editing.image_url || ''}
+                      onChange={(e) => setEditing({ ...editing, image_url: e.target.value || null })}
+                      className="text-xs h-8"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Título</Label>
+                  <Input value={editing.title || ''} onChange={(e) => setEditing({ ...editing, title: e.target.value })} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold">Texto do botão (CTA)</Label>
+                  <Input value={editing.cta_text || ''} onChange={(e) => setEditing({ ...editing, cta_text: e.target.value })} placeholder="Saiba mais" />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Subtítulo</Label>
+                <Input value={editing.subtitle || ''} onChange={(e) => setEditing({ ...editing, subtitle: e.target.value })} />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">Link de destino</Label>
+                <Input value={editing.link || ''} onChange={(e) => setEditing({ ...editing, link: e.target.value })} placeholder="/services ou https://..." />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold">URL do ícone (opcional)</Label>
+                <Input value={editing.icon_url || ''} onChange={(e) => setEditing({ ...editing, icon_url: e.target.value || null })} placeholder="128×128 PNG transparente" />
+              </div>
+
+              {/* Color */}
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold">Cor de destaque</Label>
+                <div className="flex gap-2">
+                  {COLORS.map(c => (
+                    <button
+                      key={c.value}
+                      type="button"
+                      onClick={() => setEditing({ ...editing, accent_color: c.value })}
+                      className={`h-8 w-8 rounded-full ${c.bg} transition-all ${
+                        editing.accent_color === c.value ? 'ring-2 ring-offset-2 ring-offset-background ring-foreground scale-110' : 'opacity-60 hover:opacity-100'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Audience */}
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold flex items-center gap-1"><Users className="h-3 w-3" /> Público-alvo</Label>
+                <div className="grid grid-cols-3 gap-2">
+                  {AUDIENCES.map(a => (
+                    <button
+                      key={a.value}
+                      type="button"
+                      onClick={() => setEditing({ ...editing, target_audience: a.value })}
+                      className={`py-2 rounded-lg text-xs font-medium transition-all ${
+                        editing.target_audience === a.value ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/70'
+                      }`}
+                    >
+                      {a.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Schedule */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold flex items-center gap-1"><Calendar className="h-3 w-3" /> Início</Label>
+                  <Input
+                    type="datetime-local"
+                    value={editing.start_date ? editing.start_date.slice(0, 16) : ''}
+                    onChange={(e) => setEditing({ ...editing, start_date: e.target.value ? new Date(e.target.value).toISOString() : null })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold flex items-center gap-1"><Calendar className="h-3 w-3" /> Fim</Label>
+                  <Input
+                    type="datetime-local"
+                    value={editing.end_date ? editing.end_date.slice(0, 16) : ''}
+                    onChange={(e) => setEditing({ ...editing, end_date: e.target.value ? new Date(e.target.value).toISOString() : null })}
+                  />
+                </div>
+              </div>
+
+              {/* Enabled */}
+              <div className="flex items-center justify-between p-3 rounded-lg border border-border/50">
+                <div>
+                  <p className="text-sm font-medium">Banner ativo</p>
+                  <p className="text-[10px] text-muted-foreground">Visível para os usuários no site</p>
+                </div>
+                <Switch checked={editing.enabled || false} onCheckedChange={(v) => setEditing({ ...editing, enabled: v })} />
+              </div>
+            </div>
+          )}
+
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setEditing(null)}>
+              <X className="h-4 w-4" /> Cancelar
+            </Button>
+            <Button onClick={handleSave} disabled={saving} className="gap-2">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              {saving ? 'Salvando...' : 'Salvar Banner'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

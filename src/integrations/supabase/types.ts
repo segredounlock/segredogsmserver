@@ -192,12 +192,17 @@ export type Database = {
         Row: {
           accent_color: string
           created_at: string | null
+          cta_text: string | null
           enabled: boolean
+          end_date: string | null
           icon_url: string | null
           id: string
+          image_url: string | null
           link: string
           position: number
+          start_date: string | null
           subtitle: string
+          target_audience: string
           title: string
           type: string
           updated_at: string | null
@@ -205,12 +210,17 @@ export type Database = {
         Insert: {
           accent_color?: string
           created_at?: string | null
+          cta_text?: string | null
           enabled?: boolean
+          end_date?: string | null
           icon_url?: string | null
           id?: string
+          image_url?: string | null
           link?: string
           position?: number
+          start_date?: string | null
           subtitle?: string
+          target_audience?: string
           title?: string
           type?: string
           updated_at?: string | null
@@ -218,12 +228,17 @@ export type Database = {
         Update: {
           accent_color?: string
           created_at?: string | null
+          cta_text?: string | null
           enabled?: boolean
+          end_date?: string | null
           icon_url?: string | null
           id?: string
+          image_url?: string | null
           link?: string
           position?: number
+          start_date?: string | null
           subtitle?: string
+          target_audience?: string
           title?: string
           type?: string
           updated_at?: string | null
