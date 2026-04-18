@@ -237,18 +237,46 @@ const ServiceGrid = () => {
         .eq('type', 'category_banner')
         .eq('enabled', true)
         .order('position');
-      const map: Record<string, { image?: string; title?: string; desc?: string; link?: string }> = {};
-      const keys = ['imei', 'file', 'tools'];
-      (data || []).forEach((b, i) => {
-        const key = keys[i];
-        if (!key) return;
-        map[key] = {
-          image: b.image_url || undefined,
+
+      // Detect category by link content (admin instruction: link /services?cat=imei|file|tools)
+      const detectKey = (link: string | null | undefined): 'imei' | 'file' | 'tools' | null => {
+        if (!link) return null;
+        const l = link.toLowerCase();
+        if (l.includes('cat=imei') || l.includes('/imei')) return 'imei';
+        if (l.includes('cat=file') || l.includes('cat=server') || l.includes('/server') || l.includes('/file')) return 'file';
+        if (l.includes('cat=tools') || l.includes('/tools')) return 'tools';
+        return null;
+      };
+
+      const map: Record<string, BannerSlide[]> = { imei: [], file: [], tools: [] };
+      const orphans: typeof data = [];
+      (data || []).forEach(b => {
+        if (!b.image_url) return;
+        const key = detectKey(b.link);
+        const slide: BannerSlide = {
+          image: b.image_url,
           title: b.title || undefined,
           desc: b.subtitle || undefined,
           link: b.link || undefined,
         };
+        if (key) map[key].push(slide);
+        else orphans.push(b);
       });
+
+      // Backwards-compat: banners without a recognized category link → fill empty slots in order imei, file, tools
+      const fallbackKeys: Array<'imei' | 'file' | 'tools'> = ['imei', 'file', 'tools'];
+      orphans?.forEach(b => {
+        const slot = fallbackKeys.find(k => map[k].length === 0);
+        if (slot) {
+          map[slot].push({
+            image: b.image_url!,
+            title: b.title || undefined,
+            desc: b.subtitle || undefined,
+            link: b.link || undefined,
+          });
+        }
+      });
+
       return map;
     },
   });
