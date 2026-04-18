@@ -188,15 +188,7 @@ const BannerSlideContent = ({
         style={{ background: `linear-gradient(to top, hsl(${cat.accentHsl} / 0.45), transparent 55%)` }}
       />
 
-      {/* Icon top-right */}
-      <div className="absolute top-3 right-3 md:top-4 md:right-4 z-10">
-        <div
-          className="h-8 w-8 md:h-9 md:w-9 rounded-lg flex items-center justify-center backdrop-blur-md border border-white/10"
-          style={{ background: `hsl(${cat.accentHsl} / 0.18)` }}
-        >
-          <Icon className="h-3.5 w-3.5 md:h-4 md:w-4 text-white/90" />
-        </div>
-      </div>
+      {/* Icon removed per request */}
 
       {/* Bottom content */}
       <div className="absolute inset-x-0 bottom-0 z-10 p-3 md:p-5">
