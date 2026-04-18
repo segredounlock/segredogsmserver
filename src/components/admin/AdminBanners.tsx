@@ -14,6 +14,18 @@ import {
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { InfoCard } from '@/components/ui/info-card';
+import bannerImei from '@/assets/banner-imei.jpg';
+import bannerServer from '@/assets/banner-server.jpg';
+import bannerTools from '@/assets/banner-tools.jpg';
+
+// Fallback images shown in admin thumbnail when category_banner has no custom image_url.
+// Order matches the position used in ServiceGrid: 1=imei, 2=file/server, 3=tools.
+const categoryFallback = (position: number): string | null => {
+  if (position === 1) return bannerImei;
+  if (position === 2) return bannerServer;
+  if (position === 3) return bannerTools;
+  return null;
+};
 
 type BannerType = 'hero_carousel' | 'category_banner' | 'banner' | 'popup' | 'slide';
 
@@ -250,13 +262,13 @@ export const AdminBanners = () => {
                 <Card key={b.id} className="overflow-hidden">
                   <CardContent className="p-3 flex items-center gap-3">
                     <div className="w-24 h-16 shrink-0 rounded-md overflow-hidden bg-muted flex items-center justify-center">
-                      {b.image_url ? (
-                        <img src={b.image_url} alt={b.title} className="w-full h-full object-cover" />
-                      ) : b.icon_url ? (
-                        <img src={b.icon_url} alt={b.title} className="w-10 h-10 object-contain" />
-                      ) : (
-                        <ImageIcon className="h-6 w-6 text-muted-foreground/50" />
-                      )}
+                      {(() => {
+                        const fallback = b.type === 'category_banner' ? categoryFallback(b.position) : null;
+                        const src = b.image_url || fallback;
+                        if (src) return <img src={src} alt={b.title} className="w-full h-full object-cover" />;
+                        if (b.icon_url) return <img src={b.icon_url} alt={b.title} className="w-10 h-10 object-contain" />;
+                        return <ImageIcon className="h-6 w-6 text-muted-foreground/50" />;
+                      })()}
                     </div>
 
                     <div className="flex-1 min-w-0">
@@ -320,11 +332,13 @@ export const AdminBanners = () => {
                 </Label>
                 <div className="flex items-center gap-3">
                   <div className="w-32 h-20 rounded-md overflow-hidden bg-muted flex items-center justify-center shrink-0">
-                    {editing.image_url ? (
-                      <img src={editing.image_url} alt="preview" className="w-full h-full object-cover" />
-                    ) : (
-                      <ImageIcon className="h-6 w-6 text-muted-foreground/40" />
-                    )}
+                    {(() => {
+                      const fallback = editing.type === 'category_banner' ? categoryFallback(editing.position ?? 0) : null;
+                      const src = editing.image_url || fallback;
+                      return src
+                        ? <img src={src} alt="preview" className="w-full h-full object-cover" />
+                        : <ImageIcon className="h-6 w-6 text-muted-foreground/40" />;
+                    })()}
                   </div>
                   <div className="flex-1 space-y-2">
                     <input
