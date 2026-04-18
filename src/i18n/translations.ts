@@ -466,9 +466,9 @@ export const translations = {
     'cat.serverTitle': 'Server & Activation',
     'cat.serverDesc': 'FRP Remove, iCloud, activation and professional server services',
     'cat.serverCta': 'Explore',
-    'cat.toolsTitle': 'Tools & Credits',
-    'cat.toolsDesc': 'Credits, rental and professional tools for technicians',
-    'cat.toolsCta': 'Access',
+    'cat.toolsTitle': 'Rental',
+    'cat.toolsDesc': 'Tool rental, credits and remote activations for technicians',
+    'cat.toolsCta': 'Rent now',
     'cat.servicesCount': 'services',
 
     // Benefits / About
@@ -971,9 +971,9 @@ export const translations = {
     'cat.serverTitle': 'Servidor & Ativação',
     'cat.serverDesc': 'FRP Remove, iCloud, ativação e serviços de servidor profissional',
     'cat.serverCta': 'Explorar',
-    'cat.toolsTitle': 'Ferramentas & Créditos',
-    'cat.toolsDesc': 'Créditos, aluguel e ferramentas profissionais para técnicos',
-    'cat.toolsCta': 'Acessar',
+    'cat.toolsTitle': 'Aluguel',
+    'cat.toolsDesc': 'Aluguel de ferramentas, créditos e ativações remotas para técnicos',
+    'cat.toolsCta': 'Alugar agora',
     'cat.servicesCount': 'serviços',
 
     // Benefits / About

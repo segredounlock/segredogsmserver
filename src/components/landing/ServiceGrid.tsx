@@ -172,7 +172,7 @@ const BannerSlideContent = ({
   return (
     <button
       onClick={onClick}
-      className="relative block w-full aspect-[21/9] md:aspect-[24/7] overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
+      className="relative block w-full aspect-[16/9] lg:aspect-[16/8] overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
       aria-label={title}
     >
       <img
@@ -340,7 +340,7 @@ const ServiceGrid = () => {
   const groupedCategories = useMemo(() => {
     return categoryBanners.map(cat => ({
       ...cat,
-      services: services.filter(cat.filter).slice(0, 3),
+      services: services.filter(cat.filter).slice(0, 6),
     })).filter(cat => cat.services.length > 0);
   }, [services, categoryBanners]);
 
@@ -358,29 +358,31 @@ const ServiceGrid = () => {
 
   return (
     <div className="pt-2 md:pt-4 pb-8 md:pb-14">
-      <div className="container space-y-10 md:space-y-14">
-        {/* Each category: banner + 3 cards below */}
-        {groupedCategories.map((cat, catIdx) => (
-          <section key={cat.key}>
-            {/* Category Banner */}
-            <CategoryBanner cat={cat} index={catIdx} />
+      <div className="container">
+        {/* 3 columns side-by-side: each column = banner on top + list of services below */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 md:gap-6">
+          {groupedCategories.map((cat, catIdx) => (
+            <section key={cat.key} className="flex flex-col gap-3">
+              {/* Category Banner (compact) */}
+              <CategoryBanner cat={cat} index={catIdx} />
 
-            {/* Service cards below banner */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4">
-              {cat.services.map((s, i) => (
-                <motion.div
-                  key={s.id}
-                  initial={{ opacity: 0, y: 15 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-20px' }}
-                  transition={{ duration: 0.3, delay: Math.min(i * 0.06, 0.2) }}
-                >
-                  <ServiceCardItem service={s} onClick={handleOrder} />
-                </motion.div>
-              ))}
-            </div>
-          </section>
-        ))}
+              {/* Service cards stacked vertically */}
+              <div className="flex flex-col gap-2">
+                {cat.services.map((s, i) => (
+                  <motion.div
+                    key={s.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-20px' }}
+                    transition={{ duration: 0.3, delay: Math.min(i * 0.05, 0.2) }}
+                  >
+                    <ServiceCardItem service={s} onClick={handleOrder} />
+                  </motion.div>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
 
         {/* View all CTA */}
         {services.length > 9 && (
@@ -388,7 +390,7 @@ const ServiceGrid = () => {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-center pt-4"
+            className="text-center pt-8"
           >
             <Button
               variant="outline"
