@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Search, Smartphone, FileText, Loader2, AlertTriangle, RefreshCw } from 'lucide-react';
+import { Search, Smartphone, FileText, Loader2, AlertTriangle, RefreshCw, Server, Wrench } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -56,7 +56,18 @@ export const AdminServices = () => {
 
   const connMap = Object.fromEntries(connections.map(c => [c.id, c.name]));
 
-  const imeiServices = services.filter(s => s.service_type === 'imei');
+  // Mesma classificação por group_name usada na landing
+  const IMEI_GROUPS = [
+    'Apple iPhone Unlock', 'Apple Info & Check', 'Samsung Unlock', 'Samsung FRP',
+    'Xiaomi Services', 'Huawei / Honor', 'LG & Google', 'Motorola Unlock',
+    'Desbloqueio Internacional', 'Consultas IMEI',
+  ];
+  const SERVER_GROUPS = ['iCloud Remove', 'Bypass iOS'];
+  const RENTAL_GROUPS = ['Aluguel de Ferramentas', 'Ferramentas & Ativações'];
+
+  const imeiServices = services.filter(s => s.service_type === 'imei' && IMEI_GROUPS.includes(s.group_name || ''));
+  const serverServices = services.filter(s => s.service_type === 'file' || SERVER_GROUPS.includes(s.group_name || ''));
+  const rentalServices = services.filter(s => RENTAL_GROUPS.includes(s.group_name || ''));
   const fileServices = services.filter(s => s.service_type === 'file');
 
   const filterServices = (list: CachedService[]) =>
@@ -129,9 +140,10 @@ export const AdminServices = () => {
         </div>
       </div>
 
-      <div className="flex gap-3 text-sm text-muted-foreground">
+      <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
         <span>IMEI: <strong className="text-foreground">{imeiServices.length}</strong></span>
-        <span>Arquivo: <strong className="text-foreground">{fileServices.length}</strong></span>
+        <span>Servidor: <strong className="text-foreground">{serverServices.length}</strong></span>
+        <span>Aluguel: <strong className="text-foreground">{rentalServices.length}</strong></span>
         <span>Total: <strong className="text-foreground">{services.length}</strong></span>
       </div>
 
@@ -139,15 +151,19 @@ export const AdminServices = () => {
         <div className="space-y-3">{[...Array(6)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
       ) : (
         <Tabs defaultValue="imei">
-          <TabsList className="w-full grid grid-cols-2">
+          <TabsList className="w-full grid grid-cols-3">
             <TabsTrigger value="imei" className="gap-1.5 text-xs md:text-sm"><Smartphone className="h-4 w-4" />IMEI ({imeiServices.length})</TabsTrigger>
-            <TabsTrigger value="file" className="gap-1.5 text-xs md:text-sm"><FileText className="h-4 w-4" />Arquivo ({fileServices.length})</TabsTrigger>
+            <TabsTrigger value="server" className="gap-1.5 text-xs md:text-sm"><Server className="h-4 w-4" />Servidor ({serverServices.length})</TabsTrigger>
+            <TabsTrigger value="rental" className="gap-1.5 text-xs md:text-sm"><Wrench className="h-4 w-4" />Aluguel ({rentalServices.length})</TabsTrigger>
           </TabsList>
           <TabsContent value="imei" className="mt-4">
             <Card className="border-0 shadow-sm"><CardContent className="p-0"><ServiceTable services={imeiServices} /></CardContent></Card>
           </TabsContent>
-          <TabsContent value="file" className="mt-4">
-            <Card className="border-0 shadow-sm"><CardContent className="p-0"><ServiceTable services={fileServices} /></CardContent></Card>
+          <TabsContent value="server" className="mt-4">
+            <Card className="border-0 shadow-sm"><CardContent className="p-0"><ServiceTable services={serverServices} /></CardContent></Card>
+          </TabsContent>
+          <TabsContent value="rental" className="mt-4">
+            <Card className="border-0 shadow-sm"><CardContent className="p-0"><ServiceTable services={rentalServices} /></CardContent></Card>
           </TabsContent>
         </Tabs>
       )}
