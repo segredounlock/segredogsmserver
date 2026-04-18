@@ -270,11 +270,14 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
 /* ─── Mini column banner carousel (above each service column) ─── */
 const ColumnBannerCarousel = ({ slides }: { slides: BannerSlide[] }) => {
   const navigate = useNavigate();
+  const [brokenImages, setBrokenImages] = useState<Set<string>>(new Set());
   const autoplay = useRef(
     Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
   );
 
-  if (slides.length === 0) return null;
+  const validSlides = slides.filter(s => !brokenImages.has(s.image));
+
+  if (validSlides.length === 0) return null;
 
   const renderSlide = (s: BannerSlide) => (
     <button
@@ -286,20 +289,21 @@ const ColumnBannerCarousel = ({ slides }: { slides: BannerSlide[] }) => {
         src={s.image}
         alt={s.title || 'Banner'}
         loading="lazy"
+        onError={() => setBrokenImages(prev => new Set(prev).add(s.image))}
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
       />
     </button>
   );
 
-  if (slides.length === 1) {
-    return <div className="mb-3">{renderSlide(slides[0])}</div>;
+  if (validSlides.length === 1) {
+    return <div className="mb-3">{renderSlide(validSlides[0])}</div>;
   }
 
   return (
     <div className="mb-3">
       <Carousel opts={{ loop: true, align: 'start' }} plugins={[autoplay.current]} className="w-full">
         <CarouselContent>
-          {slides.map((s, i) => (
+          {validSlides.map((s, i) => (
             <CarouselItem key={i}>{renderSlide(s)}</CarouselItem>
           ))}
         </CarouselContent>
