@@ -155,27 +155,71 @@ const ServiceCardItem = ({ service, onClick }: { service: ServiceCard; onClick: 
   );
 };
 
-/* ─── Category Banner ─── */
+/* ─── Category Banner (carousel when multiple slides) ─── */
 const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBanners>[0]; index: number }) => {
   const navigate = useNavigate();
+  const autoplay = useRef(
+    Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
+  );
 
+  const slides = cat.slides;
+
+  // Single slide → render plain image (no carousel overhead)
+  if (slides.length === 1) {
+    const s = slides[0];
+    return (
+      <motion.button
+        onClick={() => navigate(s.link || '/login')}
+        initial={{ opacity: 0, y: 25 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.45, delay: index * 0.08 }}
+        className="block w-full overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
+        aria-label={s.title || cat.title}
+      >
+        <img
+          src={s.image}
+          alt={s.title || cat.title}
+          loading="lazy"
+          className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
+        />
+      </motion.button>
+    );
+  }
+
+  // Multiple slides → auto-rotating carousel
   return (
-    <motion.button
-      onClick={() => navigate(cat.link || '/login')}
+    <motion.div
       initial={{ opacity: 0, y: 25 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.45, delay: index * 0.08 }}
-      className="block w-full overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
-      aria-label={cat.title}
     >
-      <img
-        src={cat.image}
-        alt={cat.title}
-        loading="lazy"
-        className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
-      />
-    </motion.button>
+      <Carousel
+        opts={{ loop: true, align: 'start' }}
+        plugins={[autoplay.current]}
+        className="w-full"
+      >
+        <CarouselContent>
+          {slides.map((s, i) => (
+            <CarouselItem key={i}>
+              <button
+                onClick={() => navigate(s.link || '/login')}
+                className="block w-full overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
+                aria-label={s.title || cat.title}
+              >
+                <img
+                  src={s.image}
+                  alt={s.title || cat.title}
+                  loading="lazy"
+                  className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
+                />
+              </button>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+      </Carousel>
+    </motion.div>
   );
 };
 
