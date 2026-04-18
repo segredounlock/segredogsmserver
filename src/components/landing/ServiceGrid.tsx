@@ -44,34 +44,40 @@ const getGradient = (name: string) => {
   return gradients[hash % gradients.length];
 };
 
-/* Category banner definitions - uses translation keys */
-const getCategoryBanners = (t: (key: any) => string) => [
+/* Category banner definitions - uses translation keys, with optional admin overrides */
+const getCategoryBanners = (
+  t: (key: any) => string,
+  overrides: Record<string, { image?: string; title?: string; desc?: string; link?: string }> = {}
+) => [
   {
     key: 'imei',
-    title: t('cat.imeiTitle'),
-    desc: t('cat.imeiDesc'),
+    title: overrides.imei?.title || t('cat.imeiTitle'),
+    desc: overrides.imei?.desc || t('cat.imeiDesc'),
     cta: t('serviceGrid.seeAll'),
-    image: bannerImei,
+    image: overrides.imei?.image || bannerImei,
+    link: overrides.imei?.link || '/login',
     icon: Smartphone,
     accentHsl: '0 85% 55%',
     filter: (s: ServiceCard) => s.service_type === 'imei',
   },
   {
     key: 'file',
-    title: t('cat.serverTitle'),
-    desc: t('cat.serverDesc'),
+    title: overrides.file?.title || t('cat.serverTitle'),
+    desc: overrides.file?.desc || t('cat.serverDesc'),
     cta: t('serviceGrid.seeAll'),
-    image: bannerServer,
+    image: overrides.file?.image || bannerServer,
+    link: overrides.file?.link || '/login',
     icon: Server,
     accentHsl: '142 76% 36%',
     filter: (s: ServiceCard) => s.service_type === 'file',
   },
   {
     key: 'tools',
-    title: t('cat.toolsTitle'),
-    desc: t('cat.toolsDesc'),
+    title: overrides.tools?.title || t('cat.toolsTitle'),
+    desc: overrides.tools?.desc || t('cat.toolsDesc'),
     cta: t('serviceGrid.seeAll'),
-    image: bannerTools,
+    image: overrides.tools?.image || bannerTools,
+    link: overrides.tools?.link || '/login',
     icon: Wrench,
     accentHsl: '38 92% 50%',
     filter: (s: ServiceCard) => s.service_type !== 'imei' && s.service_type !== 'file',
@@ -148,7 +154,7 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
 
   return (
     <motion.button
-      onClick={() => navigate('/login')}
+      onClick={() => navigate(cat.link || '/login')}
       initial={{ opacity: 0, y: 25 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -199,7 +205,32 @@ const ServiceGrid = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
 
-  const categoryBanners = useMemo(() => getCategoryBanners(t), [t]);
+  const { data: bannerOverrides = {} } = useQuery({
+    queryKey: ['category-banners'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('banners')
+        .select('image_url, title, subtitle, link, position')
+        .eq('type', 'category_banner')
+        .eq('enabled', true)
+        .order('position');
+      const map: Record<string, { image?: string; title?: string; desc?: string; link?: string }> = {};
+      const keys = ['imei', 'file', 'tools'];
+      (data || []).forEach((b, i) => {
+        const key = keys[i];
+        if (!key) return;
+        map[key] = {
+          image: b.image_url || undefined,
+          title: b.title || undefined,
+          desc: b.subtitle || undefined,
+          link: b.link || undefined,
+        };
+      });
+      return map;
+    },
+  });
+
+  const categoryBanners = useMemo(() => getCategoryBanners(t, bannerOverrides), [t, bannerOverrides]);
 
   const { data: services = [], isLoading } = useQuery({
     queryKey: ['public-services'],

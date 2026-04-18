@@ -9,13 +9,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import {
   Image as ImageIcon, Flag, MessageCircle, Monitor, Save, X, Plus, Trash2,
-  Upload, Loader2, ArrowUp, ArrowDown, Pencil, Calendar, Users, ExternalLink,
+  Upload, Loader2, ArrowUp, ArrowDown, Pencil, Calendar, Users, ExternalLink, LayoutGrid,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { InfoCard } from '@/components/ui/info-card';
 
-type BannerType = 'hero_carousel' | 'banner' | 'popup' | 'slide';
+type BannerType = 'hero_carousel' | 'category_banner' | 'banner' | 'popup' | 'slide';
 
 interface BannerRow {
   id: string;
@@ -36,6 +36,7 @@ interface BannerRow {
 
 const TYPE_META: Record<BannerType, { label: string; icon: typeof Flag; size: string; description: string }> = {
   hero_carousel: { label: 'Hero Carrossel', icon: ImageIcon, size: '1280×320', description: 'Banner grande do carrossel principal da home' },
+  category_banner: { label: 'Banner Categoria', icon: LayoutGrid, size: '1200×540', description: 'Banner de categoria na landing (IMEI / Servidor / Ferramentas) — use link /services?cat=imei|file|tools' },
   banner: { label: 'Banner Topo', icon: Flag, size: '1200×120', description: 'Faixa fina no topo das páginas' },
   popup: { label: 'Pop-up Central', icon: MessageCircle, size: '600×600', description: 'Modal centralizado de boas-vindas' },
   slide: { label: 'Slide Animado', icon: Monitor, size: '1280×200', description: 'Carrossel rotativo discreto' },
