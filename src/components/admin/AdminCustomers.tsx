@@ -58,6 +58,7 @@ export const AdminCustomers = () => {
   const [balanceType, setBalanceType] = useState<'credit' | 'debit'>('credit');
   const [balanceDesc, setBalanceDesc] = useState('');
   const [showFilters, setShowFilters] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<{ id: string; name: string } | null>(null);
 
   // ── Queries ──
   const { data: profiles = [], isLoading } = useQuery({
