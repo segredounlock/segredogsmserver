@@ -205,6 +205,8 @@ const BannerSlideContent = ({
           <ArrowRight className="h-3 w-3 group-hover:translate-x-1 transition-transform" />
         </div>
       </div>
+      {/* Red glowing divider line at the bottom of the banner */}
+      <div className="absolute bottom-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent shadow-[0_0_8px_hsl(var(--primary))] z-20 pointer-events-none" />
     </button>
   );
 };
