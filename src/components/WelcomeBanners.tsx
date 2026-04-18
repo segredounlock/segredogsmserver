@@ -12,6 +12,7 @@ export interface BannerRow {
   subtitle: string;
   link: string;
   icon_url: string | null;
+  image_url: string | null;
   enabled: boolean;
   accent_color: string;
 }
@@ -62,7 +63,7 @@ export const WelcomeBanners = () => {
               title: b.title,
               subtitle: b.subtitle,
               link: b.link || undefined,
-              icon_url: b.icon_url || undefined,
+              icon_url: b.icon_url || b.image_url || undefined,
               accentColor: b.accent_color,
             }))}
             onDismiss={dismiss}
@@ -75,7 +76,7 @@ export const WelcomeBanners = () => {
             title={b.title}
             subtitle={b.subtitle}
             link={b.link || undefined}
-            icon_url={b.icon_url || undefined}
+            icon_url={b.icon_url || b.image_url || undefined}
             accentColor={b.accent_color}
             visible
             onClose={() => dismiss(b.id)}
@@ -88,7 +89,7 @@ export const WelcomeBanners = () => {
           title={popupBanners[0].title}
           subtitle={popupBanners[0].subtitle}
           link={popupBanners[0].link || undefined}
-          icon_url={popupBanners[0].icon_url || undefined}
+          icon_url={popupBanners[0].icon_url || popupBanners[0].image_url || undefined}
           accentColor={popupBanners[0].accent_color}
           visible
           onClose={() => dismiss(popupBanners[0].id)}
