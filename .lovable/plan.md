@@ -1,34 +1,56 @@
 
-## Migração de imports para barrel files
 
-Vou varrer o projeto e trocar imports profundos em features por imports via barrel.
+Plano: adicionar diagrama Mermaid de camadas à documentação.
 
-### Escopo
-Trocar imports do tipo:
-- `@/features/auth/hooks/useAuth` → `@/features/auth`
-- `@/features/auth/components/ProtectedRoute` → `@/features/auth`
-- `@/features/services/hooks/useFavorites` → `@/features/services`
-- `@/features/orders/lib/order-utils` → `@/features/orders`
-- `@/features/admin/components/AdminDashboard` → `@/features/admin`
-- (e assim por diante para `account`, `banners`, `landing`, `support`, `voice`, `wallet`)
+## O que fazer
 
-### O que NÃO migrar
-1. **Imports internos da própria feature** — ex: dentro de `features/auth/pages/Login.tsx` continua usando `../hooks/useAuth` ou caminho relativo. Feature não importa o próprio barrel (causa ciclo).
-2. **`src/app/routes.tsx`** — usa `lazy(() => import(...))` para code-splitting. Importar via barrel quebra o split (puxa a feature inteira no chunk). **Mantém imports diretos das pages.**
-3. **`shared/`, `layout/`, `integrations/`** — não têm barrels de feature, ficam como estão.
-4. **Tipos re-exportados** — verificar se cada símbolo usado está exposto no `index.ts`; se faltar, adicionar export antes de migrar.
+1. **Criar `docs/architecture-diagram.mmd`** com o diagrama Mermaid mostrando as camadas e suas dependências permitidas:
+   - `app/` (topo) → bootstrap, providers, routes
+   - `features/` → 10 domínios (auth, admin, services, orders, wallet, account, support, voice, banners, landing)
+   - `layout/` → shells globais
+   - `shared/` → UI primitives, hooks, lib, i18n
+   - `integrations/` → supabase, lovable
+   - Setas indicando direção de dependência permitida (sempre top → down)
+   - Indicação visual de que features NÃO se importam entre si (regra ESLint)
 
-### Passos
-1. Listar todos os imports `@/features/<x>/...` profundos via `code--search_files`.
-2. Para cada feature, conferir o `index.ts` e adicionar exports faltantes se necessário.
-3. Aplicar substituição arquivo por arquivo (excluindo os casos acima).
-4. Agrupar imports duplicados da mesma feature em uma linha só.
-5. Validar com lint/typecheck que nada quebrou.
+2. **Inserir o diagrama em `docs/documentacao-sistema.md`** numa nova seção "🏛️ Camadas de Arquitetura" logo após "📁 Estrutura de Arquivos". O diagrama vai inline em bloco ```` ```mermaid ```` (renderiza no GitHub/preview de markdown) e também referencia o `.mmd` standalone.
 
-### Detalhe técnico
-Cuidado com `lazy()` em `routes.tsx` — barrels viram um único chunk e perdem o lazy loading por página. Por isso **routes.tsx fica de fora** explicitamente.
+3. **Atualizar `mem://index.md`** adicionando linha em Memories apontando para o diagrama como referência.
 
-### Resultado esperado
-- Imports mais curtos e consistentes em ~40-60 arquivos consumidores.
-- Code-splitting preservado.
-- Zero mudança de comportamento; lint deve passar.
+## Estrutura do diagrama (preview)
+
+```text
+┌─────────────────────────────────────┐
+│              app/                   │  bootstrap
+└────────────┬────────────────────────┘
+             ▼
+┌─────────────────────────────────────┐
+│           features/                 │  domínios (isolados entre si)
+│  auth · admin · services · orders   │
+│  wallet · account · support · voice │
+│  banners · landing                  │
+└────┬─────────────────┬──────────────┘
+     ▼                 ▼
+┌─────────┐      ┌──────────────┐
+│ layout/ │ ───▶ │   shared/    │  primitivos
+└────┬────┘      └──────┬───────┘
+     └──────┬───────────┘
+            ▼
+   ┌──────────────────┐
+   │  integrations/   │  supabase, lovable
+   └──────────────────┘
+```
+
+Regras visuais codificadas no diagrama:
+- Setas sólidas = imports permitidos
+- Linha tracejada com X = cross-feature proibido (enforced via ESLint `no-restricted-paths`)
+- `shared/` não pode importar de `features/` ou `layout/`
+
+## Arquivos afetados
+
+- `docs/architecture-diagram.mmd` (novo)
+- `docs/documentacao-sistema.md` (insere seção)
+- `mem://index.md` (adiciona referência na lista Memories)
+
+Sem mudanças em código TS/TSX, sem impacto em build.
+
