@@ -1,27 +1,22 @@
 
-User quer que a vinheta lateral fixa da página (`src/pages/Index.tsx`) tenha a mesma largura proporcional do banner de cima (PromoBannersCarousel / hero). Atualmente está `w-16 md:w-32`. O conteúdo principal usa `container` (max-width ~1280px centralizado), então a "borda" lateral fora do container no viewport de 1334px é bem estreita (~27px cada lado). Mas o usuário quer que o sombreado lateral cubra exatamente até onde o banner começa.
+User aponta que a "linha vermelha" inferior sumiu. Olhando a screenshot (image-207), há uma linha vertical vermelha visível na borda direita da tela — provavelmente a barra de scroll customizada ou um elemento decorativo. Mas o "de baixo" sugere que era uma linha horizontal vermelha que existia antes (separador entre hero e próxima seção) e agora desapareceu.
 
-Olhando o hero: o banner ocupa o `container` (max-w padrão Tailwind). A vinheta deve ir da borda da viewport até a borda do container. Em telas grandes isso é dinâmico.
+Preciso investigar onde estava essa linha vermelha. Vou procurar no HeroSection e Index por elementos com cor primary/red/destructive que sejam linhas (h-px, h-0.5, border-t, divider).
 
-## Solução
+## Investigação necessária
 
-Trocar `w-16 md:w-32` por uma largura calculada com `calc((100vw - 1280px) / 2)` com mínimo, para a sombra terminar exatamente onde o banner começa.
+1. Ler `src/components/landing/HeroSection.tsx` — procurar pela linha divider que existia
+2. Verificar se a vinheta lateral fixa nova (`z-[5]`) está cobrindo essa linha
+3. Verificar `PromoBannersCarousel` e área entre hero/services
 
-### Mudança em `src/pages/Index.tsx`
+## Hipótese principal
 
-```tsx
-<div 
-  className="fixed inset-y-0 left-0 bg-gradient-to-r from-black/70 via-black/20 to-transparent pointer-events-none z-[5]" 
-  style={{ width: 'max(4rem, calc((100vw - 1280px) / 2 + 2rem))' }}
-/>
-<div 
-  className="fixed inset-y-0 right-0 bg-gradient-to-l from-black/70 via-black/20 to-transparent pointer-events-none z-[5]" 
-  style={{ width: 'max(4rem, calc((100vw - 1280px) / 2 + 2rem))' }}
-/>
-```
+A vinheta lateral fixa adicionada com `z-[5]` em `Index.tsx` está sobrepondo a linha divisória vermelha/primária do hero (que provavelmente fica com z-index menor ou normal). O fade preto cobre as pontas da linha, fazendo parecer que sumiu — ou a linha foi acidentalmente removida em alguma edição anterior.
 
-- `1280px` = max-width do container Tailwind padrão
-- `+ 2rem` = pequena sobreposição pra fade suave entrar levemente sobre o banner
-- `max(4rem, ...)` = mínimo de 64px em telas pequenas (mobile)
+## Plano
 
-Resultado: a sombra lateral cobre exatamente o espaço entre a borda da tela e o banner, em qualquer tamanho de viewport.
+1. Investigar `HeroSection.tsx` e arquivos relacionados pra localizar a linha vermelha original
+2. Se ela existe mas está coberta: reduzir z-index da vinheta OU aumentar z-index da linha
+3. Se foi removida: re-adicionar como `<div className="absolute inset-x-0 bottom-0 h-px bg-primary/60" />` no final do hero
+
+Vou apresentar o plano após confirmar com leitura do código.
