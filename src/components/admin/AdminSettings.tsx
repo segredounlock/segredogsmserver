@@ -8,7 +8,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Save, Settings, Send, Mail, Wrench, Shield, X, Lock, LockOpen } from 'lucide-react';
 import { toast } from 'sonner';
-import { AdminBanners } from './AdminBanners';
 import { InfoCard } from '@/components/ui/info-card';
 
 export const AdminSettings = () => {
@@ -131,12 +130,6 @@ export const AdminSettings = () => {
             </CardContent>
           </Card>
 
-          {/* Banners de boas-vindas */}
-          <Card className="border-0 shadow-sm">
-            <CardContent className="p-5">
-              <AdminBanners />
-            </CardContent>
-          </Card>
         </TabsContent>
 
         <TabsContent value="telegram" className="mt-4">

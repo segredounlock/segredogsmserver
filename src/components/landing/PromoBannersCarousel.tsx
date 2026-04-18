@@ -1,9 +1,10 @@
-import { useRef } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import Autoplay from 'embla-carousel-autoplay';
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import BrandsMarquee from '@/components/landing/BrandsMarquee';
+import { supabase } from '@/integrations/supabase/client';
 import promo1 from '@/assets/promo-banner-1.jpeg';
 import promo2 from '@/assets/promo-banner-2.webp';
 
@@ -13,16 +14,36 @@ interface PromoSlide {
   link: string;
 }
 
-const slides: PromoSlide[] = [
+const fallbackSlides: PromoSlide[] = [
   { image: promo1, alt: 'Entrega Super Rápida - Alugue sua Box', link: '/services' },
   { image: promo2, alt: 'Remova Conta Xiaomi - Clique em IMEI', link: '/services' },
 ];
 
 const PromoBannersCarousel = () => {
   const navigate = useNavigate();
+  const [slides, setSlides] = useState<PromoSlide[]>(fallbackSlides);
   const autoplay = useRef(
     Autoplay({ delay: 4500, stopOnInteraction: false, stopOnMouseEnter: true })
   );
+
+  useEffect(() => {
+    supabase
+      .from('banners')
+      .select('image_url, title, link')
+      .eq('type', 'hero_carousel')
+      .eq('enabled', true)
+      .order('position')
+      .then(({ data }) => {
+        const fromDb = (data || [])
+          .filter(b => !!b.image_url)
+          .map(b => ({
+            image: b.image_url as string,
+            alt: b.title || 'Promoção',
+            link: b.link || '/services',
+          }));
+        if (fromDb.length > 0) setSlides(fromDb);
+      });
+  }, []);
 
   return (
     <motion.section
