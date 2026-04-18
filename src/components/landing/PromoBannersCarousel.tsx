@@ -34,7 +34,7 @@ const PromoBannersCarousel = () => {
     >
       <div className="container">
         <Carousel
-          opts={{ loop: true, align: 'start', watchDrag: false }}
+          opts={{ loop: true, align: 'start' }}
           plugins={[autoplay.current]}
           className="w-full"
         >
