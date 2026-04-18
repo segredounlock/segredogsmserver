@@ -1,0 +1,125 @@
+import { formatDateBR } from '@/shared/lib/brazil-time';
+import { DashboardLayout } from '@/layout/DashboardLayout';
+import { Card, CardContent } from '@/shared/components/ui/card';
+import { Wallet, History, ArrowDownLeft, ArrowUpRight, RefreshCw, DollarSign } from 'lucide-react';
+import { InfoCard } from '@/shared/components/ui/info-card';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Skeleton } from '@/shared/components/ui/skeleton';
+import { Badge } from '@/shared/components/ui/badge';
+import { mockTransactions } from '@/shared/lib/mockData';
+import { useLanguage } from '@/shared/i18n/LanguageContext';
+
+const Balance = () => {
+  const { user } = useAuth();
+  const { t } = useLanguage();
+
+  const typeConfig: Record<string, { label: string; icon: typeof ArrowDownLeft; color: string; bgColor: string }> = {
+    credit: { label: t('balance.credit'), icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
+    deposit: { label: t('balance.deposit'), icon: ArrowDownLeft, color: 'text-emerald-400', bgColor: 'bg-emerald-500/20' },
+    debit: { label: t('balance.debit'), icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
+    purchase: { label: t('balance.purchase'), icon: ArrowUpRight, color: 'text-red-400', bgColor: 'bg-red-500/20' },
+    refund: { label: t('balance.refund'), icon: RefreshCw, color: 'text-blue-400', bgColor: 'bg-blue-500/20' },
+  };
+
+  const { data: balance, isLoading: balLoading } = useQuery({
+    queryKey: ['user-balance', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('user_balances').select('*').eq('user_id', user!.id).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const { data: transactions = [], isLoading: txLoading } = useQuery({
+    queryKey: ['user-transactions', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('balance_transactions').select('*').eq('user_id', user!.id).order('created_at', { ascending: false }).limit(20);
+      if (error) throw error;
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const displayBalance = balance?.balance ?? 125.50;
+  const displayTx = transactions.length > 0 ? transactions : mockTransactions;
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-5 md:space-y-8">
+        <div>
+          <h1 className="font-heading text-2xl font-bold md:text-3xl">{t('balance.title')}</h1>
+          <p className="text-sm md:text-base text-muted-foreground mt-1">{t('balance.subtitle')}</p>
+        </div>
+        <InfoCard title={t('balance.infoTitle')} color="emerald" lines={[t('balance.infoLine1'), t('balance.infoLine2')]} />
+
+        <div className="grid gap-4 grid-cols-2">
+          <Card className="border-0 shadow-sm">
+            <CardContent className="flex items-center gap-4 p-5 md:p-7">
+              <div className="flex h-12 w-12 md:h-16 md:w-16 shrink-0 items-center justify-center rounded-xl bg-success/12">
+                <Wallet className="h-6 w-6 md:h-8 md:w-8 text-success" />
+              </div>
+              <div className="min-w-0">
+                {balLoading ? <Skeleton className="h-8 w-28" /> : (
+                  <p className="font-heading text-xl md:text-4xl font-bold truncate">R$ {Number(displayBalance).toFixed(2)}</p>
+                )}
+                <p className="text-xs md:text-sm text-muted-foreground mt-1">{t('balance.available')}</p>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="border-0 shadow-sm">
+            <CardContent className="flex items-center gap-4 p-5 md:p-7">
+              <div className="flex h-12 w-12 md:h-16 md:w-16 shrink-0 items-center justify-center rounded-xl bg-primary/12">
+                <History className="h-6 w-6 md:h-8 md:w-8 text-primary" />
+              </div>
+              <div>
+                <p className="font-heading text-xl md:text-4xl font-bold">{displayTx.length}</p>
+                <p className="text-xs md:text-sm text-muted-foreground mt-1">{t('balance.transactions')}</p>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card className="border-0 shadow-sm">
+          <CardContent className="p-5 md:p-7">
+            <h3 className="font-heading text-lg md:text-xl font-semibold mb-4 md:mb-5">{t('balance.history')}</h3>
+            {txLoading ? (
+              <div className="space-y-3">{[...Array(3)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}</div>
+            ) : (
+              <div className="space-y-3">
+                {displayTx.map((tx) => {
+                  const config = typeConfig[tx.type] || { label: tx.type, icon: DollarSign, color: 'text-muted-foreground', bgColor: 'bg-muted' };
+                  const IconComp = config.icon;
+                  const isPositive = tx.type === 'deposit' || tx.type === 'credit' || tx.type === 'refund';
+                  return (
+                    <div key={tx.id} className="flex items-center gap-4 p-4 rounded-xl bg-card/50 border border-border/50">
+                      <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${config.bgColor}`}>
+                        <IconComp className={`h-5 w-5 ${config.color}`} />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <Badge variant="outline" className={`text-xs shrink-0 px-2 py-0.5 ${config.color} border-current/20`}>{config.label}</Badge>
+                            <span className="text-sm md:text-base truncate">{tx.description || '—'}</span>
+                          </div>
+                          <span className={`font-mono text-sm md:text-base font-bold shrink-0 ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
+                            {isPositive ? '+' : ''}R$ {Math.abs(Number(tx.amount)).toFixed(2)}
+                          </span>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-1">{formatDateBR(tx.created_at)}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </DashboardLayout>
+  );
+};
+
+export default Balance;
