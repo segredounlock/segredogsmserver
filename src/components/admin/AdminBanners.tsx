@@ -27,7 +27,7 @@ const categoryFallback = (position: number): string | null => {
   return null;
 };
 
-type BannerType = 'hero_carousel' | 'category_banner' | 'banner' | 'popup' | 'slide';
+type BannerType = 'hero_carousel' | 'category_banner' | 'column_banner' | 'banner' | 'popup' | 'slide';
 
 interface BannerRow {
   id: string;
