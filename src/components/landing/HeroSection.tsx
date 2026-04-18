@@ -39,6 +39,7 @@ const HeroSection = () => {
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_120%_80%_at_10%_20%,hsl(0_85%_55%/0.12),transparent_55%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_95%_80%,hsl(250_76%_50%/0.06),transparent_55%)]" />
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent px-0 py-0 mx-0 my-0" />
+      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
 
       <div className="container relative z-10">
         <div className="max-w-2xl mx-auto text-center">
