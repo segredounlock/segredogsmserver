@@ -110,9 +110,35 @@ export const AdminBanners = () => {
     setEditing(emptyBanner(activeTab, filtered.length + 1));
   };
 
+  // Extract storage path from a public banners URL, or null if URL is external/invalid
+  const extractBannerPath = (url: string | null | undefined): string | null => {
+    if (!url) return null;
+    const marker = '/storage/v1/object/public/banners/';
+    const idx = url.indexOf(marker);
+    if (idx === -1) return null;
+    return url.slice(idx + marker.length).split('?')[0];
+  };
+
+  const deleteOldImage = async (oldUrl: string | null | undefined) => {
+    const oldPath = extractBannerPath(oldUrl);
+    if (!oldPath) return false;
+    try {
+      const { error } = await supabase.storage.from('banners').remove([oldPath]);
+      if (error) {
+        console.warn('[banners] failed to delete old image:', error.message);
+        return false;
+      }
+      return true;
+    } catch (e) {
+      console.warn('[banners] delete old image threw:', e);
+      return false;
+    }
+  };
+
   const handleUpload = async (file: File) => {
     setUploading(true);
     try {
+      const oldUrl = editing?.image_url;
       const ext = file.name.split('.').pop();
       const path = `${activeTab}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
       const { error } = await supabase.storage.from('banners').upload(path, file, { upsert: false });
@@ -120,6 +146,9 @@ export const AdminBanners = () => {
       const { data } = supabase.storage.from('banners').getPublicUrl(path);
       setEditing(prev => prev ? { ...prev, image_url: data.publicUrl } : prev);
       toast.success('Imagem enviada!');
+      // Best-effort: remove old image from bucket so storage doesn't bloat
+      const removed = await deleteOldImage(oldUrl);
+      if (removed) toast.success('Imagem antiga removida do armazenamento');
     } catch (err: any) {
       toast.error(err.message || 'Falha no upload');
     } finally {
@@ -130,6 +159,16 @@ export const AdminBanners = () => {
   const handleSave = async () => {
     if (!editing) return;
     setSaving(true);
+
+    // If editing existing banner and image_url changed, delete the old one from bucket
+    let oldImageToDelete: string | null = null;
+    if (editing.id) {
+      const original = banners.find(b => b.id === editing.id);
+      if (original && original.image_url && original.image_url !== editing.image_url) {
+        oldImageToDelete = original.image_url;
+      }
+    }
+
     const payload = {
       type: editing.type!,
       position: editing.position ?? 1,
@@ -153,6 +192,7 @@ export const AdminBanners = () => {
       toast.error('Erro ao salvar: ' + error.message);
     } else {
       toast.success('Banner salvo!');
+      if (oldImageToDelete) await deleteOldImage(oldImageToDelete);
       setEditing(null);
       load();
     }
@@ -175,7 +215,6 @@ export const AdminBanners = () => {
     ]);
     load();
   };
-
   const duplicate = async (b: BannerRow) => {
     const { id, ...rest } = b;
     const { error } = await supabase.from('banners').insert({
@@ -192,7 +231,12 @@ export const AdminBanners = () => {
     if (!confirm(`Excluir banner "${b.title}"?`)) return;
     const { error } = await supabase.from('banners').delete().eq('id', b.id);
     if (error) toast.error('Erro ao excluir');
-    else { toast.success('Banner excluído'); load(); }
+    else {
+      // Best-effort: also delete its image from the bucket
+      await deleteOldImage(b.image_url);
+      toast.success('Banner excluído');
+      load();
+    }
   };
 
   return (
@@ -336,7 +380,13 @@ export const AdminBanners = () => {
                       const fallback = editing.type === 'category_banner' ? categoryFallback(editing.position ?? 0) : null;
                       const src = editing.image_url || fallback;
                       return src
-                        ? <img src={src} alt="preview" className="w-full h-full object-cover" />
+                        ? <img
+                            key={src}
+                            src={src}
+                            alt="preview"
+                            className="w-full h-full object-cover"
+                            onError={() => toast.error('Falha ao carregar imagem — verifique a URL')}
+                          />
                         : <ImageIcon className="h-6 w-6 text-muted-foreground/40" />;
                     })()}
                   </div>
