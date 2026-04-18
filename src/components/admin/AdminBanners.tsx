@@ -262,13 +262,13 @@ export const AdminBanners = () => {
                 <Card key={b.id} className="overflow-hidden">
                   <CardContent className="p-3 flex items-center gap-3">
                     <div className="w-24 h-16 shrink-0 rounded-md overflow-hidden bg-muted flex items-center justify-center">
-                      {b.image_url ? (
-                        <img src={b.image_url} alt={b.title} className="w-full h-full object-cover" />
-                      ) : b.icon_url ? (
-                        <img src={b.icon_url} alt={b.title} className="w-10 h-10 object-contain" />
-                      ) : (
-                        <ImageIcon className="h-6 w-6 text-muted-foreground/50" />
-                      )}
+                      {(() => {
+                        const fallback = b.type === 'category_banner' ? categoryFallback(b.position) : null;
+                        const src = b.image_url || fallback;
+                        if (src) return <img src={src} alt={b.title} className="w-full h-full object-cover" />;
+                        if (b.icon_url) return <img src={b.icon_url} alt={b.title} className="w-10 h-10 object-contain" />;
+                        return <ImageIcon className="h-6 w-6 text-muted-foreground/50" />;
+                      })()}
                     </div>
 
                     <div className="flex-1 min-w-0">
