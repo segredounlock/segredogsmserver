@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Button } from '@/shared/components/ui/button';
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';

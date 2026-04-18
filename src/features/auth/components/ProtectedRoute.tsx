@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Loader2 } from 'lucide-react';
-import { TermsAcceptance } from '@/components/TermsAcceptance';
+import { TermsAcceptance } from '@/features/auth/components/TermsAcceptance';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;

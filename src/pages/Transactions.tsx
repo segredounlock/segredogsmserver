@@ -1,7 +1,7 @@
 import { formatDateBR } from '@/shared/lib/brazil-time';
 import { DashboardLayout } from '@/layout/DashboardLayout';
 import { Card, CardContent } from '@/shared/components/ui/card';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Badge } from '@/shared/components/ui/badge';

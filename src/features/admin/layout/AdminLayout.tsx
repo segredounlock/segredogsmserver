@@ -1,8 +1,8 @@
-import { AdminSidebar } from '@/components/AdminSidebar';
+import { AdminSidebar } from '@/features/admin/layout/AdminSidebar';
 import { NotificationBell } from '@/components/NotificationBell';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { LanguageToggle } from '@/shared/components/LanguageToggle';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { ProfileAvatar } from '@/shared/components/ProfileAvatar';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';

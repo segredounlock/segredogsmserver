@@ -4,7 +4,7 @@ import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { Button } from '@/shared/components/ui/button';
 import { motion } from 'framer-motion';
 import { Zap, Shield, Headphones, DollarSign, ArrowRight, CheckCircle, Smartphone, Users, Globe2, Star, Clock } from 'lucide-react';
-import { AnimatedSignalBars } from '@/components/animated/AnimatedIcons';
+import { AnimatedSignalBars } from '@/features/admin/components/animated/AnimatedIcons';
 
 const BenefitsSection = React.forwardRef<HTMLDivElement>((_, ref) => {
   const { t } = useLanguage();

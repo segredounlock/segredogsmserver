@@ -8,7 +8,7 @@ import { Search, Settings, LogOut, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '@/shared/components/ui/input';
 import { Button } from '@/shared/components/ui/button';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { getDisplayName, getUserInitials } from '@/shared/lib/user-utils';
 import { motion } from 'framer-motion';

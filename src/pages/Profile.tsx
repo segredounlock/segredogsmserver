@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { ReauthDialog } from '@/components/ReauthDialog';
+import { ReauthDialog } from '@/features/auth/components/ReauthDialog';
 import { Layout } from '@/layout/Layout';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { Card, CardContent } from '@/shared/components/ui/card';
 import { Input } from '@/shared/components/ui/input';

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardLayout } from '@/layout/DashboardLayout';
 import { Layout } from '@/layout/Layout';
 import { Button } from '@/shared/components/ui/button';
