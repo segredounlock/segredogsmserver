@@ -232,23 +232,25 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
 
         {/* Mobile header */}
         <header className="sticky top-0 z-40 md:hidden bg-card/95 backdrop-blur-xl border-b border-border/50" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
-          <div className="flex items-center gap-3 px-4 py-3">
+          <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2 px-4 py-3">
             <button onClick={() => navigate('/')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted/50">
               <ArrowLeft className="h-4 w-4 text-muted-foreground" />
             </button>
-            <div className="flex-1 min-w-0 flex flex-col">
+            <div className="flex flex-col items-center justify-center min-w-0">
               <span className="font-heading text-base font-bold tracking-tight leading-none shimmer-letters">SEGREDO</span>
               <span className="text-[9px] uppercase tracking-[0.2em] text-red-500 font-bold mt-0.5">GSM • ADMIN</span>
             </div>
-            <NotificationBell />
-            <button onClick={() => navigate('/admin/account')} aria-label="Minha conta">
-              <Avatar className="h-9 w-9 ring-2 ring-red-500/30 hover:ring-red-500/60 transition-all">
-                {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName} />}
-                <AvatarFallback className="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs font-bold">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <NotificationBell />
+              <button onClick={() => navigate('/admin/account')} aria-label="Minha conta">
+                <Avatar className="h-9 w-9 ring-2 ring-red-500/30 hover:ring-red-500/60 transition-all">
+                  {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName} />}
+                  <AvatarFallback className="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs font-bold">
+                    {initials}
+                  </AvatarFallback>
+                </Avatar>
+              </button>
+            </div>
           </div>
         </header>
 
