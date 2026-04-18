@@ -56,7 +56,7 @@ export const Header = () => {
       <div className="container flex h-16 items-center justify-between">
         <Link to="/" className="flex items-center gap-2">
           <img src={logoSegredo} alt="Segredo Unlocker" className="h-10 w-auto object-contain" />
-          <span className="font-heading text-xl font-bold tracking-tight hidden sm:inline">SEGREDO <span className="text-xs font-normal opacity-60">UNLOCKER</span></span>
+          <span className="font-heading text-xl font-bold tracking-tight hidden sm:inline">SEGREDO <span className="text-xs font-normal opacity-60">GSM SERVER</span></span>
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
