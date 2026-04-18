@@ -216,11 +216,18 @@ const BannerSlideContent = ({
 /* ─── Category Banner (carousel when multiple slides) ─── */
 const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBanners>[0]; index: number }) => {
   const navigate = useNavigate();
-  const autoplay = useRef(
-    Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
-  );
+  const [api, setApi] = useState<any>(null);
 
   const slides = cat.slides;
+
+  // Auto-scroll para a esquerda → direita (scrollPrev a cada 5s)
+  useEffect(() => {
+    if (!api || slides.length <= 1) return;
+    const interval = setInterval(() => {
+      api.scrollPrev();
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [api, slides.length]);
 
   if (slides.length === 1) {
     const s = slides[0];
@@ -244,8 +251,8 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
       transition={{ duration: 0.55, delay: index * 0.08, ease: 'easeOut' }}
     >
       <Carousel
-        opts={{ loop: true, align: 'start', direction: 'rtl' }}
-        plugins={[autoplay.current]}
+        setApi={setApi}
+        opts={{ loop: true, align: 'start' }}
         className="w-full"
       >
         <CarouselContent>
