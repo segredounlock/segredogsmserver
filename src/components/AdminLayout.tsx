@@ -225,9 +225,9 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
             <button onClick={() => navigate('/')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted/50">
               <ArrowLeft className="h-4 w-4 text-muted-foreground" />
             </button>
-            <div className="flex-1 min-w-0">
-              <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Painel</p>
-              <p className="text-sm font-heading font-bold">Administrador</p>
+            <div className="flex-1 min-w-0 flex flex-col">
+              <span className="font-heading text-base font-bold tracking-tight leading-none shimmer-letters">SEGREDO</span>
+              <span className="text-[9px] uppercase tracking-[0.2em] text-red-500 font-bold mt-0.5">GSM • ADMIN</span>
             </div>
             <NotificationBell />
             <Avatar className="h-9 w-9 ring-2 ring-red-500/30">
