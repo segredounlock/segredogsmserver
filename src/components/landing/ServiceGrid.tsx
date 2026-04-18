@@ -160,7 +160,7 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
       viewport={{ once: true }}
       transition={{ duration: 0.45, delay: index * 0.08 }}
       whileHover={{ y: -4 }}
-      className="relative overflow-hidden rounded-2xl h-[160px] md:h-[180px] text-left w-full group"
+      className="relative overflow-hidden rounded-2xl aspect-[1200/540] text-left w-full group"
     >
       <img
         src={cat.image}
