@@ -1,0 +1,41 @@
+%% Segredo GSM Server - Fluxo de Pedido IMEI
+%% sequenceDiagram: usuario -> frontend -> edge function -> PHP -> DhruFusion
+sequenceDiagram
+    autonumber
+    actor U as Usuario
+    participant FE as Frontend (PlaceOrder.tsx)
+    participant EF as Edge Function (dhrufusion-orders)
+    participant DB as Lovable Cloud (Postgres)
+    participant PHP as PHP Backend (api/index.php)
+    participant DHRU as DhruFusion API
+
+    U->>FE: Escolhe servico + digita IMEI
+    FE->>FE: Valida IMEI (15 digitos + Luhn)
+    FE->>EF: POST /dhrufusion-orders (JWT + serviceId + imei)
+    EF->>DB: Valida JWT do usuario
+    EF->>DB: RPC adjust_balance (lock + debito)
+    DB-->>EF: balance_after / OK
+    EF->>DB: INSERT orders (status=pending)
+    EF->>PHP: POST /place_order (Bearer PROVIDER_BACKEND_TOKEN)
+    PHP->>PHP: Rate limit + validacao
+    PHP->>DHRU: POST place_imei_order (credenciais fornecedor)
+    DHRU-->>PHP: { order_id, status }
+    PHP-->>EF: { order_id }
+    EF->>DB: UPDATE orders (dhrufusion_order_id, status=processing)
+    EF->>DB: INSERT system_logs (response_time_ms)
+    EF-->>FE: 200 OK { orderId }
+    FE-->>U: Toast sucesso + redireciona /orders
+
+    Note over EF,DHRU: Em caso de erro do fornecedor:<br/>EF chama adjust_balance (refund) e marca status=rejected
+
+    rect rgb(240, 240, 250)
+    Note over DB,DHRU: Cron Job (polling periodico)
+    participant CRON as Edge cron-jobs
+    CRON->>DB: SELECT orders WHERE status=processing
+    CRON->>PHP: GET /get_imei_orders_details
+    PHP->>DHRU: Consulta status
+    DHRU-->>PHP: { status, result }
+    PHP-->>CRON: { status, result }
+    CRON->>DB: UPDATE orders (status, result)
+    CRON->>DB: Se rejected: adjust_balance (refund)
+    end
