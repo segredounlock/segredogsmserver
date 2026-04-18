@@ -154,7 +154,7 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
 
   return (
     <motion.button
-      onClick={() => navigate('/login')}
+      onClick={() => navigate(cat.link || '/login')}
       initial={{ opacity: 0, y: 25 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -205,7 +205,32 @@ const ServiceGrid = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
 
-  const categoryBanners = useMemo(() => getCategoryBanners(t), [t]);
+  const { data: bannerOverrides = {} } = useQuery({
+    queryKey: ['category-banners'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('banners')
+        .select('image_url, title, subtitle, link, position')
+        .eq('type', 'category_banner')
+        .eq('enabled', true)
+        .order('position');
+      const map: Record<string, { image?: string; title?: string; desc?: string; link?: string }> = {};
+      const keys = ['imei', 'file', 'tools'];
+      (data || []).forEach((b, i) => {
+        const key = keys[i];
+        if (!key) return;
+        map[key] = {
+          image: b.image_url || undefined,
+          title: b.title || undefined,
+          desc: b.subtitle || undefined,
+          link: b.link || undefined,
+        };
+      });
+      return map;
+    },
+  });
+
+  const categoryBanners = useMemo(() => getCategoryBanners(t, bannerOverrides), [t, bannerOverrides]);
 
   const { data: services = [], isLoading } = useQuery({
     queryKey: ['public-services'],
