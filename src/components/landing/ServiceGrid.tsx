@@ -445,13 +445,20 @@ const ServiceGrid = () => {
           cat.services.forEach((s, i) => cols[i % 3].push(s));
           // Distribute mini-banners across 3 columns (one slide per column when there are >=3,
           // else show all available in column 1)
+          // Cada coluna recebe seu próprio mini-banner (replicando quando há menos slides que colunas)
           const bannersPerCol: BannerSlide[][] = [[], [], []];
-          if (colSlides.length === 1) bannersPerCol[0] = colSlides;
-          else if (colSlides.length === 2) { bannersPerCol[0] = [colSlides[0]]; bannersPerCol[1] = [colSlides[1]]; }
-          else if (colSlides.length >= 3) {
+          if (colSlides.length === 1) {
+            bannersPerCol[0] = colSlides;
+            bannersPerCol[1] = colSlides;
+            bannersPerCol[2] = colSlides;
+          } else if (colSlides.length === 2) {
             bannersPerCol[0] = [colSlides[0]];
             bannersPerCol[1] = [colSlides[1]];
-            bannersPerCol[2] = colSlides.slice(2); // remaining as carousel in col 3
+            bannersPerCol[2] = [colSlides[0]];
+          } else if (colSlides.length >= 3) {
+            bannersPerCol[0] = [colSlides[0]];
+            bannersPerCol[1] = [colSlides[1]];
+            bannersPerCol[2] = colSlides.slice(2);
           }
 
           return (
