@@ -40,6 +40,7 @@ export const AdminOrders = ({ orders, ordersLoading, onRefresh }: AdminOrdersPro
   const { toast } = useToast();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [typeFilter, setTypeFilter] = useState<'all' | 'imei' | 'file' | 'remote'>('all');
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [dhruDetails, setDhruDetails] = useState<any>(null);
   const [loadingDetails, setLoadingDetails] = useState(false);
@@ -62,7 +63,8 @@ export const AdminOrders = ({ orders, ordersLoading, onRefresh }: AdminOrdersPro
       o.dhrufusion_order_id?.includes(search) ||
       o.id?.includes(search);
     const matchStatus = statusFilter === 'all' || o.status === statusFilter;
-    return matchSearch && matchStatus;
+    const matchType = typeFilter === 'all' || (o.order_type || 'imei') === typeFilter;
+    return matchSearch && matchStatus && matchType;
   });
 
   const handleViewDetails = async (order: any) => {
@@ -141,6 +143,27 @@ export const AdminOrders = ({ orders, ordersLoading, onRefresh }: AdminOrdersPro
             </div>
             <span className="text-lg font-bold">{s.value}</span>
             <span className="text-[10px] text-muted-foreground leading-tight">{s.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Type filter tabs */}
+      <div className="grid grid-cols-4 gap-1 p-1 bg-muted/40 rounded-lg">
+        {([
+          { v: 'all',    label: 'Todos',    Icon: Package },
+          { v: 'imei',   label: 'IMEI',     Icon: Smartphone },
+          { v: 'file',   label: 'Servidor', Icon: Server },
+          { v: 'remote', label: 'Aluguel',  Icon: Wifi },
+        ] as const).map(({ v, label, Icon }) => (
+          <button
+            key={v}
+            onClick={() => setTypeFilter(v)}
+            className={`flex items-center justify-center gap-1.5 py-2 rounded-md text-xs font-medium transition-all ${
+              typeFilter === v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <Icon className="h-3.5 w-3.5" />
+            <span className="truncate">{label}</span>
           </button>
         ))}
       </div>
