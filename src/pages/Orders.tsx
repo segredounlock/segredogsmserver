@@ -212,7 +212,10 @@ const Orders = () => {
 
             {/* Mobile card list */}
             <div className="md:hidden space-y-2">
-              {displayOrders.map((order) => (
+              {displayOrders.map((order) => {
+                const tm = getTypeMeta(order.order_type);
+                const TIcon = tm.icon;
+                return (
                 <Card key={order.id} className={`border-0 shadow-sm ${
                   order.status === 'completed' ? 'bg-success/5 border-l-2 border-l-success/40' :
                   order.status === 'processing' ? 'bg-warning/5 border-l-2 border-l-warning/40' :
@@ -234,11 +237,15 @@ const Orders = () => {
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="text-xs font-medium truncate">{order.service_name}</p>
-                        <div className="flex items-center justify-between mt-0.5">
-                          <span className="text-[10px] text-muted-foreground">{new Date(order.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                        <div className="flex items-center gap-1.5 mt-1 flex-wrap">
+                          <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 gap-0.5 shrink-0 ${tm.className}`}>
+                            <TIcon className="h-2.5 w-2.5" />
+                            {tm.label}
+                          </Badge>
                           <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 shrink-0 ${statusColors[order.status] || ''}`}>
                             {statusLabels[order.status] || order.status}
                           </Badge>
+                          <span className="text-[10px] text-muted-foreground ml-auto">{new Date(order.created_at).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
                       </div>
                     </div>
