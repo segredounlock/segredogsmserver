@@ -10,9 +10,10 @@ import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/hooks/use-toast';
 import { translateAuthError } from '@/lib/authErrors';
 import { lovable } from '@/integrations/lovable/index';
-import { Smartphone, Eye, EyeOff, CheckCircle2, XCircle, UserPlus } from 'lucide-react';
+import { Eye, EyeOff, CheckCircle2, XCircle, UserPlus, ArrowLeft } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import logoSegredo from '@/assets/logo-segredo-unlocker.png';
 
 const passwordChecks = (pw: string, lang: string) => [
   { label: lang === 'pt-BR' ? 'Mínimo 8 caracteres' : 'At least 8 characters', ok: pw.length >= 8 },
