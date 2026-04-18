@@ -393,8 +393,8 @@ import PromoBannersCarousel from '@/components/landing/PromoBannersCarousel';
 const LandingPage = () => {
   return (
     <Layout>
-      <HeroSection />
       <PromoBannersCarousel />
+      <HeroSection />
       <ServiceGrid />
       <BenefitsSection />
     </Layout>
