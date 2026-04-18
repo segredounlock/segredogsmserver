@@ -163,6 +163,7 @@ const Orders = () => {
                       <tr className="border-b border-border/50">
                         <th className="text-left p-4 text-sm text-muted-foreground font-medium">ID</th>
                         <th className="text-left p-4 text-sm text-muted-foreground font-medium">Serviço</th>
+                        <th className="text-left p-4 text-sm text-muted-foreground font-medium">Tipo</th>
                         <th className="text-left p-4 text-sm text-muted-foreground font-medium">IMEI</th>
                         <th className="text-left p-4 text-sm text-muted-foreground font-medium">Status</th>
                         <th className="text-left p-4 text-sm text-muted-foreground font-medium">Data</th>
@@ -170,7 +171,10 @@ const Orders = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {displayOrders.map((order) => (
+                      {displayOrders.map((order) => {
+                        const tm = getTypeMeta(order.order_type);
+                        const TIcon = tm.icon;
+                        return (
                         <tr key={order.id} className={`border-b border-border/30 hover:bg-muted/30 ${
                           order.status === 'completed' ? 'bg-success/5' :
                           order.status === 'processing' ? 'bg-warning/5' :
@@ -179,6 +183,12 @@ const Orders = () => {
                         }`}>
                           <td className="p-4 font-mono text-sm">{order.dhrufusion_order_id || order.id.slice(0, 8)}</td>
                           <td className="p-4 font-medium text-sm max-w-[250px] truncate">{order.service_name}</td>
+                          <td className="p-4">
+                            <Badge variant="outline" className={`text-[11px] gap-1 ${tm.className}`}>
+                              <TIcon className="h-3 w-3" />
+                              {tm.label}
+                            </Badge>
+                          </td>
                           <td className="p-4 font-mono text-sm">{order.imei || '—'}</td>
                           <td className="p-4">
                             <Badge variant="outline" className={`text-xs ${statusColors[order.status] || ''}`}>
@@ -192,7 +202,8 @@ const Orders = () => {
                             </Button>
                           </td>
                         </tr>
-                      ))}
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
