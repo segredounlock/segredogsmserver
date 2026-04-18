@@ -1,0 +1,181 @@
+%% Segredo GSM Server - Schema do Banco (ER Diagram)
+%% Nota: a maioria dos relacionamentos sao LOGICOS (via user_id / service_id / connection_id),
+%% nao FKs fisicas. Apenas services.connection_id e cached_services.connection_id
+%% possuem FK real para api_connections.id.
+
+erDiagram
+    AUTH_USERS ||--|| PROFILES : "user_id"
+    AUTH_USERS ||--|| USER_BALANCES : "user_id"
+    AUTH_USERS ||--o{ USER_ROLES : "user_id"
+    AUTH_USERS ||--o{ ORDERS : "user_id"
+    AUTH_USERS ||--o{ BALANCE_TRANSACTIONS : "user_id"
+    AUTH_USERS ||--o{ FAVORITE_SERVICES : "user_id"
+    AUTH_USERS ||--o{ AI_CONVERSATIONS : "user_id"
+    AUTH_USERS ||--o{ AI_TASKS : "user_id"
+
+    API_CONNECTIONS ||--o{ SERVICES : "connection_id (FK)"
+    API_CONNECTIONS ||--o{ CACHED_SERVICES : "connection_id (FK)"
+
+    SERVICES ||--o{ ORDERS : "service_id (logico)"
+    SERVICES ||--o{ FAVORITE_SERVICES : "service_external_id (logico)"
+
+    AUTH_USERS {
+        uuid id PK
+        text email
+    }
+
+    PROFILES {
+        uuid id PK
+        uuid user_id UK
+        text display_name
+        text email
+        text phone
+        text avatar_url
+        text badge
+        timestamptz terms_accepted_at
+    }
+
+    USER_ROLES {
+        uuid id PK
+        uuid user_id
+        app_role role "admin|user|reseller"
+    }
+
+    USER_BALANCES {
+        uuid id PK
+        uuid user_id UK
+        numeric balance
+        text currency "USD"
+    }
+
+    BALANCE_TRANSACTIONS {
+        uuid id PK
+        uuid user_id
+        text type "credit|debit|refund"
+        numeric amount
+        numeric balance_before
+        numeric balance_after
+        text reference_id
+        text description
+    }
+
+    ORDERS {
+        uuid id PK
+        uuid user_id
+        text service_id
+        text service_name
+        text order_type "imei|file"
+        text status "pending|processing|success|rejected|refunded"
+        text imei
+        text dhrufusion_order_id
+        text result
+        jsonb extra_fields
+    }
+
+    SERVICES {
+        uuid id PK
+        uuid connection_id FK
+        text external_id
+        text name
+        text service_type
+        text category
+        text group_name
+        numeric credit "custo interno"
+        numeric sell_price
+        text image_url
+        boolean is_active
+        jsonb extra_data
+    }
+
+    CACHED_SERVICES {
+        uuid id PK
+        uuid connection_id FK
+        text external_id
+        text name
+        text service_type
+        text category
+        text group_name
+        numeric credit
+        timestamptz synced_at
+        jsonb extra_data
+    }
+
+    FAVORITE_SERVICES {
+        uuid id PK
+        uuid user_id
+        text service_external_id
+        text service_name
+        text service_type
+        numeric credit
+        jsonb extra_data
+    }
+
+    API_CONNECTIONS {
+        uuid id PK
+        text name
+        text api_url
+        text username
+        text api_key
+        boolean is_active
+        timestamptz last_sync_at
+        text last_error
+    }
+
+    AI_CONVERSATIONS {
+        uuid id PK
+        uuid user_id
+        text role "user|assistant"
+        text content
+        jsonb metadata
+    }
+
+    AI_TASKS {
+        uuid id PK
+        uuid user_id
+        text title
+        text description
+        text status
+        text priority
+        timestamptz due_date
+    }
+
+    AUDIT_TRAIL {
+        uuid id PK
+        text entity
+        text entity_id
+        text change_type
+        uuid changed_by
+        jsonb before_value
+        jsonb after_value
+        text description
+    }
+
+    SYSTEM_LOGS {
+        uuid id PK
+        uuid user_id
+        text action_type
+        text entity
+        text entity_id
+        text status
+        text error_category
+        text error_message
+        integer response_time_ms
+        jsonb request_payload
+        jsonb response_payload
+    }
+
+    BANNERS {
+        uuid id PK
+        text type "slide|popup|promo"
+        text title
+        text subtitle
+        text link
+        text cta_text
+        text image_url
+        text accent_color
+        integer position
+        text target_audience
+        boolean enabled
+        timestamptz start_date
+        timestamptz end_date
+    }
