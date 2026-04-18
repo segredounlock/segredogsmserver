@@ -38,7 +38,7 @@ const HeroSection = () => {
       <div className={`absolute inset-0 ${heroBanner?.image_url ? 'bg-black/70' : 'bg-background dark:bg-[#050208]'}`} />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_95%_80%,hsl(250_76%_50%/0.06),transparent_55%)]" />
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent px-0 py-0 mx-0 my-0" />
-      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent mb-0 px-0 py-0 ml-0 mr-0" />
 
       <div className="container relative z-10">
         <div className="max-w-2xl mx-auto text-center">
