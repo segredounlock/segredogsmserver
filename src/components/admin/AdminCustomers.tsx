@@ -274,245 +274,288 @@ export const AdminCustomers = () => {
   const startItem = (page - 1) * ITEMS_PER_PAGE + 1;
   const endItem = Math.min(page * ITEMS_PER_PAGE, processedProfiles.length);
 
+  const hasActiveFilters = !!(search || filterRole !== 'all');
+  const totalOrders = Object.values(orderCounts as Record<string, number>).reduce((s, n) => s + n, 0);
+
   return (
     <div className="space-y-5">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="font-heading text-2xl font-bold md:text-3xl">Gestão de Usuários</h1>
-          <p className="text-sm text-muted-foreground mt-1">Gerencie usuários e seus acessos</p>
+          <p className="text-sm text-muted-foreground mt-1">Gerencie usuários, saldos, funções e selos</p>
         </div>
       </div>
 
       {/* Stats cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <Card className="border-0 bg-card/80">
+        <Card className="border-0 bg-card/80 relative overflow-hidden">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Users className="h-4 w-4" />
-                Total Usuários
+            <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+              <div className="h-7 w-7 rounded-lg bg-primary/15 flex items-center justify-center">
+                <Users className="h-3.5 w-3.5 text-primary" />
               </div>
-              <MoreVertical className="h-3.5 w-3.5 text-muted-foreground/50" />
+              Total Usuários
             </div>
-            <p className="text-3xl font-bold">{profiles.length.toLocaleString('pt-BR')}</p>
-            <Users className="h-12 w-12 text-muted-foreground/10 absolute bottom-2 right-2" />
+            <p className="text-2xl md:text-3xl font-bold">{profiles.length.toLocaleString('pt-BR')}</p>
+            {recentlyAdded > 0 && (
+              <p className="text-[11px] text-emerald-400 mt-1 flex items-center gap-1">
+                <TrendingUp className="h-3 w-3" /> +{recentlyAdded} em 30 dias
+              </p>
+            )}
           </CardContent>
         </Card>
+
         <Card className="border-0 bg-card/80">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <UserCheck className="h-4 w-4" />
-                Com Funções
+            <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+              <div className="h-7 w-7 rounded-lg bg-red-500/15 flex items-center justify-center">
+                <Shield className="h-3.5 w-3.5 text-red-400" />
               </div>
-              <MoreVertical className="h-3.5 w-3.5 text-muted-foreground/50" />
+              Admins / Revend.
             </div>
-            <p className="text-3xl font-bold">{roles.length.toLocaleString('pt-BR')}</p>
+            <p className="text-2xl md:text-3xl font-bold">
+              {adminCount}
+              <span className="text-muted-foreground/60 mx-1.5 text-xl">/</span>
+              <span className="text-amber-400">{resellerCount}</span>
+            </p>
+            <p className="text-[11px] text-muted-foreground mt-1">Equipe & parceiros</p>
           </CardContent>
         </Card>
+
         <Card className="border-0 bg-card/80">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <UserPlus className="h-4 w-4" />
-                Novos (30 dias)
+            <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+              <div className="h-7 w-7 rounded-lg bg-emerald-500/15 flex items-center justify-center">
+                <DollarSign className="h-3.5 w-3.5 text-emerald-400" />
               </div>
-              <MoreVertical className="h-3.5 w-3.5 text-muted-foreground/50" />
+              Saldo Total
             </div>
-            <p className="text-3xl font-bold">{recentlyAdded}</p>
+            <p className="text-2xl md:text-3xl font-bold font-mono text-emerald-400">
+              R$ {totalBalance.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            </p>
+            <p className="text-[11px] text-muted-foreground mt-1">Saldo da plataforma</p>
           </CardContent>
         </Card>
+
         <Card className="border-0 bg-card/80">
           <CardContent className="p-4">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <Clock className="h-4 w-4" />
-                Saldo Total
+            <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2">
+              <div className="h-7 w-7 rounded-lg bg-amber-500/15 flex items-center justify-center">
+                <Package className="h-3.5 w-3.5 text-amber-400" />
               </div>
-              <MoreVertical className="h-3.5 w-3.5 text-muted-foreground/50" />
+              Pedidos Totais
             </div>
-            <p className="text-3xl font-bold font-mono">R$ {totalBalance.toFixed(0)}</p>
+            <p className="text-2xl md:text-3xl font-bold">{totalOrders.toLocaleString('pt-BR')}</p>
+            <p className="text-[11px] text-muted-foreground mt-1">Acumulado geral</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Search & Filters */}
+      {/* Search + Sort + Filters */}
       <Card className="border-0 bg-card/80">
-        <CardContent className="p-4 space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div>
-              <Label className="text-xs font-semibold mb-1.5 block">Buscar</Label>
-              <Input placeholder="Buscar usuários..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="bg-muted/50 border-border/50" />
+        <CardContent className="p-3 md:p-4 space-y-3">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="relative flex-1">
+              <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Buscar por nome, email ou telefone..."
+                value={search}
+                onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+                className="bg-muted/50 border-border/50 pl-9"
+              />
             </div>
-            <div>
-              <Label className="text-xs font-semibold mb-1.5 block">Email</Label>
-              <Input placeholder="Filtrar por email" value={emailFilter} onChange={(e) => { setEmailFilter(e.target.value); setPage(1); }} className="bg-muted/50 border-border/50" />
-            </div>
-            <div>
-              <Label className="text-xs font-semibold mb-1.5 block">Telefone</Label>
-              <Input placeholder="Filtrar por telefone" value={phoneFilter} onChange={(e) => { setPhoneFilter(e.target.value); setPage(1); }} className="bg-muted/50 border-border/50" />
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <Label className="text-xs font-semibold mb-1.5 block">Nome</Label>
-              <Input placeholder="Buscar por nome" value={nameFilter} onChange={(e) => { setNameFilter(e.target.value); setPage(1); }} className="bg-muted/50 border-border/50" />
-            </div>
-            <div className="flex items-end gap-2">
-              <Select value={filterRole} onValueChange={(v) => { setFilterRole(v); setPage(1); }}>
-                <SelectTrigger className="bg-muted/50 border-border/50 flex-1">
-                  <SelectValue placeholder="Filtrar função" />
+            <div className="flex gap-2">
+              <Select value={`${sortBy}:${sortDir}`} onValueChange={(v) => {
+                const [col, dir] = v.split(':') as [typeof sortBy, typeof sortDir];
+                setSortBy(col); setSortDir(dir);
+              }}>
+                <SelectTrigger className="bg-muted/50 border-border/50 flex-1 sm:w-[200px] sm:flex-none">
+                  <ArrowUpDown className="h-3.5 w-3.5 mr-1 text-muted-foreground" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Todas funções</SelectItem>
-                  <SelectItem value="admin">Admin</SelectItem>
-                  <SelectItem value="reseller">Revendedor</SelectItem>
-                  <SelectItem value="user">Usuário</SelectItem>
+                  <SelectItem value="date:desc">Mais recentes</SelectItem>
+                  <SelectItem value="date:asc">Mais antigos</SelectItem>
+                  <SelectItem value="name:asc">Nome A-Z</SelectItem>
+                  <SelectItem value="name:desc">Nome Z-A</SelectItem>
+                  <SelectItem value="balance:desc">Maior saldo</SelectItem>
+                  <SelectItem value="balance:asc">Menor saldo</SelectItem>
+                  <SelectItem value="orders:desc">Mais pedidos</SelectItem>
+                  <SelectItem value="orders:asc">Menos pedidos</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" size="sm" className="gap-1.5 shrink-0" onClick={() => setPage(1)}>
-                <Search className="h-3.5 w-3.5" /> Filtrar
-              </Button>
-              <Button variant="ghost" size="sm" className="gap-1.5 shrink-0 text-muted-foreground" onClick={resetFilters}>
-                <RotateCcw className="h-3.5 w-3.5" /> Limpar
+              <Button
+                variant={showFilters || filterRole !== 'all' ? 'default' : 'outline'}
+                size="sm"
+                className="gap-1.5 shrink-0"
+                onClick={() => setShowFilters(s => !s)}
+              >
+                <UserCog className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Filtros</span>
+                {filterRole !== 'all' && <Badge variant="secondary" className="h-4 px-1 text-[10px]">1</Badge>}
               </Button>
             </div>
           </div>
-        </CardContent>
-      </Card>
 
-      {/* Table */}
-      <Card className="border-0 shadow-sm">
-        <CardContent className="p-0">
-          {isLoading ? (
-            <div className="p-4 space-y-3">
-              {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}
-            </div>
-          ) : paginatedProfiles.length === 0 ? (
-            <p className="text-muted-foreground text-center py-12">Nenhum usuário encontrado.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow className="border-b border-border/30">
-                    <TableHead className="font-semibold text-foreground">
-                      <button onClick={() => handleSort('name')} className="flex items-center gap-1 hover:text-primary transition-colors">
-                        Nome <ArrowUpDown className="h-3 w-3" />
-                      </button>
-                    </TableHead>
-                    <TableHead className="hidden md:table-cell font-semibold text-foreground">Email</TableHead>
-                    <TableHead className="hidden lg:table-cell font-semibold text-foreground">Telefone</TableHead>
-                    <TableHead className="hidden sm:table-cell font-semibold text-foreground">
-                      <button onClick={() => handleSort('date')} className="flex items-center gap-1 hover:text-primary transition-colors">
-                        Data Cadastro <ArrowUpDown className="h-3 w-3" />
-                      </button>
-                    </TableHead>
-                    <TableHead className="font-semibold text-foreground text-right">Ações</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {paginatedProfiles.map((profile) => {
-                    const userRoles = getRoles(profile.user_id);
-                    const primaryRole = userRoles[0] || 'user';
-                    const roleConfig = roleBadgeMap[primaryRole] || roleBadgeMap.user;
-                    return (
-                      <TableRow key={profile.id} className="hover:bg-muted/20 border-b border-border/20">
-                        <TableCell>
-                          <div className="flex items-center gap-3">
-                            <ProfileAvatar
-                              src={(profile as any).avatar_url}
-                              fallback={(profile.display_name || 'U').slice(0, 1).toUpperCase()}
-                              className="h-9 w-9 shrink-0"
-                              fallbackClassName="bg-muted text-muted-foreground text-xs font-bold"
-                            />
-                            <div className="min-w-0">
-                              <p className="font-semibold text-sm truncate flex items-center gap-1.5">
-                                {profile.display_name || '—'}
-                                <VerificationBadge badge={(profile as any).badge as BadgeType} size="sm" />
-                              </p>
-                              <Badge variant={roleConfig.variant} className="text-[10px] mt-0.5 px-1.5 py-0">
-                                {roleConfig.label}
-                              </Badge>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground hidden md:table-cell">
-                          {profile.email || '—'}
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground hidden lg:table-cell">
-                          {(profile as any).phone || '—'}
-                        </TableCell>
-                        <TableCell className="text-sm text-muted-foreground hidden sm:table-cell whitespace-nowrap">
-                          {formatDateBR(profile.created_at)}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="h-7 px-2 text-xs gap-1 text-muted-foreground hover:text-foreground"
-                              onClick={() => setSelectedUser(profile.user_id)}
-                            >
-                              <Eye className="h-3.5 w-3.5" /> View
-                            </Button>
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <Button variant="ghost" size="icon" className="h-7 w-7">
-                                  <MoreVertical className="h-4 w-4" />
-                                </Button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="end">
-                                <DropdownMenuItem onClick={() => setSelectedUser(profile.user_id)}>
-                                  <Pencil className="h-4 w-4 mr-2" /> Editar
-                                </DropdownMenuItem>
-                                <DropdownMenuItem onClick={() => setSelectedUser(profile.user_id)}>
-                                  <UserCog className="h-4 w-4 mr-2" /> Atribuir Funções
-                                </DropdownMenuItem>
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-
-          {/* Pagination */}
-          {totalPages > 0 && (
-            <div className="flex items-center justify-between px-4 py-3 border-t border-border/30">
-              <p className="text-xs text-muted-foreground">
-                Mostrando {startItem} a {endItem} de {processedProfiles.length} resultados
-              </p>
-              <div className="flex items-center gap-1">
-                <Button variant="ghost" size="sm" className="text-xs" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
-                  Previous
-                </Button>
-                {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                  const pageNum = i + 1;
-                  return (
-                    <Button
-                      key={pageNum}
-                      variant={page === pageNum ? 'default' : 'ghost'}
-                      size="sm"
-                      className={`h-8 w-8 text-xs ${page === pageNum ? 'bg-primary text-primary-foreground' : ''}`}
-                      onClick={() => setPage(pageNum)}
-                    >
-                      {pageNum}
-                    </Button>
-                  );
-                })}
-                <Button variant="ghost" size="sm" className="text-xs" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>
-                  Next
-                </Button>
+          {showFilters && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t border-border/30">
+              <div>
+                <Label className="text-[11px] font-semibold mb-1 block text-muted-foreground">Função</Label>
+                <Select value={filterRole} onValueChange={(v) => { setFilterRole(v); setPage(1); }}>
+                  <SelectTrigger className="bg-muted/50 border-border/50">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todas as funções</SelectItem>
+                    <SelectItem value="admin">Admin</SelectItem>
+                    <SelectItem value="reseller">Revendedor</SelectItem>
+                    <SelectItem value="user">Usuário</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
             </div>
           )}
+
+          {hasActiveFilters && (
+            <div className="flex items-center justify-between pt-1">
+              <p className="text-xs text-muted-foreground">
+                {processedProfiles.length} resultado{processedProfiles.length !== 1 ? 's' : ''} encontrado{processedProfiles.length !== 1 ? 's' : ''}
+              </p>
+              <Button variant="ghost" size="sm" className="gap-1.5 h-7 text-xs text-muted-foreground" onClick={resetFilters}>
+                <RotateCcw className="h-3 w-3" /> Limpar
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
+
+      {/* User cards grid */}
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-xl" />)}
+        </div>
+      ) : paginatedProfiles.length === 0 ? (
+        <Card className="border-0 bg-card/80">
+          <CardContent className="p-12 text-center">
+            <Users className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
+            <p className="text-muted-foreground">Nenhum usuário encontrado.</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {paginatedProfiles.map((profile) => {
+            const userRoles = getRoles(profile.user_id);
+            const primaryRole = userRoles[0] || 'user';
+            const roleConfig = roleBadgeMap[primaryRole] || roleBadgeMap.user;
+            const userBalance = getBalance(profile.user_id);
+            const userOrderCount = (orderCounts as any)[profile.user_id] || 0;
+            const isAdmin = primaryRole === 'admin';
+            const isReseller = primaryRole === 'reseller';
+
+            return (
+              <Card
+                key={profile.id}
+                className="border border-border/40 bg-card/80 hover:border-primary/40 hover:shadow-md transition-all cursor-pointer group"
+                onClick={() => setSelectedUser(profile.user_id)}
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-start gap-3">
+                    <ProfileAvatar
+                      src={(profile as any).avatar_url}
+                      fallback={(profile.display_name || 'U').slice(0, 1).toUpperCase()}
+                      className="h-11 w-11 shrink-0 ring-2 ring-border/30"
+                      fallbackClassName="bg-muted text-muted-foreground text-sm font-bold"
+                    />
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <p className="font-semibold text-sm truncate flex items-center gap-1.5">
+                            {profile.display_name || 'Sem nome'}
+                            <VerificationBadge badge={(profile as any).badge as BadgeType} size="sm" />
+                          </p>
+                          <p className="text-xs text-muted-foreground truncate">{profile.email || '—'}</p>
+                        </div>
+
+                        <div className="text-right shrink-0">
+                          <p className="font-mono font-bold text-sm text-emerald-400">
+                            R$ {Number(userBalance).toFixed(2)}
+                          </p>
+                          <p className="text-[11px] text-muted-foreground flex items-center justify-end gap-1">
+                            <Package className="h-3 w-3" /> {userOrderCount} ped.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 mt-2.5">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <Badge
+                            variant="outline"
+                            className={`text-[10px] px-1.5 py-0 h-5 gap-1 border-0 ${
+                              isAdmin ? 'bg-red-500/15 text-red-400'
+                              : isReseller ? 'bg-amber-500/15 text-amber-400'
+                              : 'bg-muted/60 text-muted-foreground'
+                            }`}
+                          >
+                            {isAdmin ? <Crown className="h-2.5 w-2.5" /> : <UserCheck className="h-2.5 w-2.5" />}
+                            {roleConfig.label}
+                          </Badge>
+                          <span className="text-[11px] text-muted-foreground/70 truncate">
+                            · {formatDateBR(profile.created_at)}
+                          </span>
+                        </div>
+
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                            <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0 -mr-1 opacity-60 group-hover:opacity-100">
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                            <DropdownMenuItem onClick={() => setSelectedUser(profile.user_id)}>
+                              <Eye className="h-4 w-4 mr-2" /> Ver detalhes
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setSelectedUser(profile.user_id)}>
+                              <Wallet className="h-4 w-4 mr-2" /> Ajustar saldo
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setSelectedUser(profile.user_id)}>
+                              <UserCog className="h-4 w-4 mr-2" /> Mudar função
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => setSelectedUser(profile.user_id)}>
+                              <Star className="h-4 w-4 mr-2" /> Trocar selo
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+          <p className="text-xs text-muted-foreground">
+            Mostrando <span className="font-semibold text-foreground">{startItem}</span> a <span className="font-semibold text-foreground">{endItem}</span> de <span className="font-semibold text-foreground">{processedProfiles.length}</span> resultados
+          </p>
+          <div className="flex items-center gap-1">
+            <Button variant="outline" size="sm" className="h-8 gap-1" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>
+              <ChevronLeft className="h-3.5 w-3.5" /> Anterior
+            </Button>
+            <div className="px-3 text-xs text-muted-foreground">
+              Página <span className="font-semibold text-foreground">{page}</span> de <span className="font-semibold text-foreground">{totalPages}</span>
+            </div>
+            <Button variant="outline" size="sm" className="h-8 gap-1" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)}>
+              Próxima <ChevronRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* ── User Detail Dialog ── */}
       <Dialog open={!!selectedUser} onOpenChange={(open) => !open && setSelectedUser(null)}>
