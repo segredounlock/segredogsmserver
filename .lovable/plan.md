@@ -1,43 +1,16 @@
 
-## Pergunta: ao enviar nova imagem do banner, o Supabase sobrescreve ou acumula?
+User wants a fade/shadow in the middle (vertical) of the hero — currently has only side fades (left/right). Looking at the screenshot, the hero banner shows a hard bottom edge where it meets the dark page background. The "middle" likely refers to the bottom transition zone between hero and the category banner section below.
 
-### Resposta direta
-Preciso verificar o código do upload no admin (`AdminBanners.tsx`) pra dar resposta exata, mas pelo padrão do projeto, **hoje muito provavelmente NÃO sobrescreve** — cada upload gera um nome novo (timestamp/uuid) e a imagem antiga **fica órfã no bucket** ocupando espaço.
+Plan: Add a bottom vertical fade gradient to HeroSection so it blends smoothly into the page below, matching the side-fade treatment already in place.
 
-Você quer mudar pra **sobrescrever** (substituir o arquivo antigo no mesmo path). Vou confirmar lendo o código e implementar.
+## Change
+File: `src/components/landing/HeroSection.tsx`
 
-## Investigação necessária
-1. Ler `src/components/admin/AdminBanners.tsx` — ver como o upload monta o `path` e se usa `upsert: true`.
-2. Confirmar bucket `banners` (já existe, público).
-
-## Alteração proposta
-
-No upload do banner, mudar de:
-```ts
-// padrão atual (provável):
-const path = `${Date.now()}-${file.name}`;
-supabase.storage.from('banners').upload(path, file);
+Add a bottom gradient overlay (similar pattern to the side fades):
+```tsx
+<div className="absolute inset-x-0 bottom-0 h-24 md:h-32 bg-gradient-to-t from-background dark:from-[#050208] via-black/40 to-transparent pointer-events-none z-[1]" />
 ```
 
-Para:
-```ts
-// novo: path estável por banner + upsert
-const path = `category/${bannerId}.${ext}`;  // ou slug fixo se for banner novo
-supabase.storage.from('banners').upload(path, file, {
-  upsert: true,
-  cacheControl: '3600',
-});
-```
+This sits above the background image but below content (z-[1]), fading the bottom of the hero into the page background color so the seam disappears.
 
-### Comportamento resultante
-- **Mesmo banner editado** → arquivo antigo é **substituído** no mesmo path. Sem lixo acumulado. ✅
-- **URL pública continua igual** → mas o navegador pode cachear a imagem antiga. Solução: adicionar `?v=${Date.now()}` na URL salva no banco pra forçar refresh.
-- **Banner novo** (sem id ainda) → gera path único uma vez e reutiliza nas próximas edições daquele banner.
-
-### Bonus (limpeza retroativa)
-Posso adicionar um botão "Limpar imagens órfãs" no admin que lista arquivos no bucket sem referência em `banners.image_url` e deleta. Opcional.
-
-## Arquivo a editar
-- `src/components/admin/AdminBanners.tsx` — função de upload de imagem
-
-Sem mudanças de schema, sem migrações.
+Keeps existing side fades and the thin primary-colored divider line intact.
