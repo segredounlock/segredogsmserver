@@ -65,7 +65,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="font-heading text-[2.2rem] md:text-[3.2rem] font-extrabold text-white leading-[1.08] tracking-tight"
+            className="font-heading text-[2.2rem] md:text-[3.2rem] font-extrabold text-foreground dark:text-white leading-[1.08] tracking-tight"
           >
             {t('hero.unlock')}{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-primary/80 to-primary/60">
