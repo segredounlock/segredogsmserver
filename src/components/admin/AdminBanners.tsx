@@ -380,7 +380,13 @@ export const AdminBanners = () => {
                       const fallback = editing.type === 'category_banner' ? categoryFallback(editing.position ?? 0) : null;
                       const src = editing.image_url || fallback;
                       return src
-                        ? <img src={src} alt="preview" className="w-full h-full object-cover" />
+                        ? <img
+                            key={src}
+                            src={src}
+                            alt="preview"
+                            className="w-full h-full object-cover"
+                            onError={() => toast.error('Falha ao carregar imagem — verifique a URL')}
+                          />
                         : <ImageIcon className="h-6 w-6 text-muted-foreground/40" />;
                     })()}
                   </div>
