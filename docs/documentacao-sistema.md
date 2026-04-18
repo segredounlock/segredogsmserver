@@ -424,7 +424,41 @@ Versão standalone do diagrama: [`architecture-diagram.mmd`](./architecture-diag
    - Notificação aparece em NotificationBell
 ```
 
-### Estados possíveis de `orders.status`
+### Diagrama de sequência (Mermaid)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Usuário
+    participant FE as Frontend (PlaceOrder.tsx)
+    participant EF as Edge Function (dhrufusion-orders)
+    participant DB as Lovable Cloud (Postgres)
+    participant PHP as PHP Backend (api/index.php)
+    participant DHRU as DhruFusion API
+
+    U->>FE: Escolhe serviço + digita IMEI
+    FE->>FE: Valida IMEI (15 dígitos + Luhn)
+    FE->>EF: POST /dhrufusion-orders (JWT + serviceId + imei)
+    EF->>DB: Valida JWT do usuário
+    EF->>DB: RPC adjust_balance (lock + débito)
+    DB-->>EF: balance_after / OK
+    EF->>DB: INSERT orders (status=pending)
+    EF->>PHP: POST /place_order (Bearer PROVIDER_BACKEND_TOKEN)
+    PHP->>PHP: Rate limit + validação
+    PHP->>DHRU: POST place_imei_order (credenciais fornecedor)
+    DHRU-->>PHP: { order_id, status }
+    PHP-->>EF: { order_id }
+    EF->>DB: UPDATE orders (dhrufusion_order_id, status=processing)
+    EF->>DB: INSERT system_logs (response_time_ms)
+    EF-->>FE: 200 OK { orderId }
+    FE-->>U: Toast sucesso + redireciona /orders
+
+    Note over EF,DHRU: Em caso de erro do fornecedor:<br/>EF chama adjust_balance (refund) e marca status=rejected
+```
+
+Versão standalone: [`order-flow-diagram.mmd`](./order-flow-diagram.mmd) (inclui também o ciclo de polling do cron `cron-jobs`).
+
+
 - `pending` — criado localmente, aguardando envio ao fornecedor
 - `processing` — enviado, aguardando resultado
 - `success` — concluído com `result` preenchido (código de desbloqueio)

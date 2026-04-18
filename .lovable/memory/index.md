@@ -14,3 +14,4 @@ Feature-folder architecture: app → features → layout → shared → integrat
 - [DhruFusion API](mem://reference/dhrufusion-api) — PHP IMEI unlock API, needs URL + username + API key
 - [App structure](mem://features/app-structure) — Landing, Services, Orders, Admin, Login, Signup pages with Layout
 - [Architecture diagram](docs/architecture-diagram.mmd) — Mermaid das camadas (app/features/layout/shared/integrations) e regra cross-feature
+- [Order flow diagram](docs/order-flow-diagram.mmd) — sequenceDiagram do pedido IMEI (usuário → edge → PHP → DhruFusion + cron polling)
