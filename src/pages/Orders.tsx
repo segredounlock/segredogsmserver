@@ -116,7 +116,7 @@ const Orders = () => {
           title="Meus Pedidos"
           color="blue"
           lines={[
-            '📦 <strong>Acompanhe:</strong> Veja o status dos seus pedidos IMEI, Servidor e Remoto em tempo real.',
+            '📦 <strong>Acompanhe:</strong> Veja o status dos seus pedidos IMEI, Servidor e Aluguel em tempo real.',
             '👁️ <strong>Detalhes:</strong> Clique em um pedido para ver resultado e informações completas.',
           ]}
         />
