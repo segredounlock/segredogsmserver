@@ -231,7 +231,12 @@ export const AdminBanners = () => {
     if (!confirm(`Excluir banner "${b.title}"?`)) return;
     const { error } = await supabase.from('banners').delete().eq('id', b.id);
     if (error) toast.error('Erro ao excluir');
-    else { toast.success('Banner excluído'); load(); }
+    else {
+      // Best-effort: also delete its image from the bucket
+      await deleteOldImage(b.image_url);
+      toast.success('Banner excluído');
+      load();
+    }
   };
 
   return (
