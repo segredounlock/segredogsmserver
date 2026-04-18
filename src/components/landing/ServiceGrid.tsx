@@ -172,7 +172,7 @@ const BannerSlideContent = ({
   return (
     <button
       onClick={onClick}
-      className="relative block w-full max-w-3xl mx-auto overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
+      className="relative block w-full overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
       aria-label={title}
     >
       <img
