@@ -177,17 +177,17 @@ export function AdminSidebar() {
             animate={{ opacity: 1, y: 0 }}
             className="glass-card rounded-xl p-3 space-y-2 rgb-border"
           >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <ProfileAvatar src={avatarUrl} fallback={initials} className="h-9 w-9 shrink-0 ring-2 ring-red-500/30" fallbackClassName="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs font-bold" />
-                <div className="flex flex-col min-w-0">
+            <div className="flex items-center gap-2">
+              <ProfileAvatar src={avatarUrl} fallback={initials} className="h-9 w-9 shrink-0 ring-2 ring-red-500/30" fallbackClassName="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs font-bold" />
+              <div className="flex flex-col min-w-0 flex-1">
+                <div className="flex items-center gap-1.5 min-w-0">
                   <span className="text-sm font-bold truncate">{user?.user_metadata?.full_name || 'Admin'}</span>
-                  <span className="text-[10px] text-muted-foreground truncate">{user?.email || 'admin@email.com'}</span>
+                  <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 shrink-0 leading-none">
+                    Admin
+                  </span>
                 </div>
+                <span className="text-[10px] text-muted-foreground truncate">{user?.email || 'admin@email.com'}</span>
               </div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 shrink-0">
-                Admin
-              </span>
             </div>
           </motion.div>
         )}
