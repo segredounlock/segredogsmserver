@@ -196,12 +196,9 @@ export const AdminOrders = ({ orders, ordersLoading, onRefresh }: AdminOrdersPro
                         <Hash className="h-3 w-3" />
                         {order.dhrufusion_order_id || order.id.slice(0, 8)}
                       </span>
-                      <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-5 gap-1">
-                        {order.order_type === 'file' ? (
-                          <><FileText className="h-3 w-3" /> Arquivo</>
-                        ) : (
-                          <><Smartphone className="h-3 w-3" /> IMEI</>
-                        )}
+                      <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-5 gap-1 ${getTypeMeta(order.order_type).className}`}>
+                        {(() => { const TIcon = getTypeMeta(order.order_type).icon; return <TIcon className="h-3 w-3" />; })()}
+                        {getTypeMeta(order.order_type).label}
                       </Badge>
                     </div>
 
