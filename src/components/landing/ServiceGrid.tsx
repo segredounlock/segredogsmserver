@@ -46,40 +46,45 @@ const getGradient = (name: string) => {
   return gradients[hash % gradients.length];
 };
 
-/* Category banner definitions - uses translation keys, with optional admin overrides */
+/* Category banner definitions - uses translation keys, with optional admin overrides (multiple slides allowed per category) */
+type BannerSlide = { image: string; title?: string; desc?: string; link?: string };
+
 const getCategoryBanners = (
   t: (key: any) => string,
-  overrides: Record<string, { image?: string; title?: string; desc?: string; link?: string }> = {}
+  overrides: Record<string, BannerSlide[]> = {}
 ) => [
   {
     key: 'imei',
-    title: overrides.imei?.title || t('cat.imeiTitle'),
-    desc: overrides.imei?.desc || t('cat.imeiDesc'),
+    title: t('cat.imeiTitle'),
+    desc: t('cat.imeiDesc'),
     cta: t('serviceGrid.seeAll'),
-    image: overrides.imei?.image || bannerImei,
-    link: overrides.imei?.link || '/login',
+    slides: overrides.imei && overrides.imei.length > 0
+      ? overrides.imei
+      : [{ image: bannerImei, title: t('cat.imeiTitle'), desc: t('cat.imeiDesc'), link: '/login' }],
     icon: Smartphone,
     accentHsl: '0 85% 55%',
     filter: (s: ServiceCard) => s.service_type === 'imei',
   },
   {
     key: 'file',
-    title: overrides.file?.title || t('cat.serverTitle'),
-    desc: overrides.file?.desc || t('cat.serverDesc'),
+    title: t('cat.serverTitle'),
+    desc: t('cat.serverDesc'),
     cta: t('serviceGrid.seeAll'),
-    image: overrides.file?.image || bannerServer,
-    link: overrides.file?.link || '/login',
+    slides: overrides.file && overrides.file.length > 0
+      ? overrides.file
+      : [{ image: bannerServer, title: t('cat.serverTitle'), desc: t('cat.serverDesc'), link: '/login' }],
     icon: Server,
     accentHsl: '142 76% 36%',
     filter: (s: ServiceCard) => s.service_type === 'file',
   },
   {
     key: 'tools',
-    title: overrides.tools?.title || t('cat.toolsTitle'),
-    desc: overrides.tools?.desc || t('cat.toolsDesc'),
+    title: t('cat.toolsTitle'),
+    desc: t('cat.toolsDesc'),
     cta: t('serviceGrid.seeAll'),
-    image: overrides.tools?.image || bannerTools,
-    link: overrides.tools?.link || '/login',
+    slides: overrides.tools && overrides.tools.length > 0
+      ? overrides.tools
+      : [{ image: bannerTools, title: t('cat.toolsTitle'), desc: t('cat.toolsDesc'), link: '/login' }],
     icon: Wrench,
     accentHsl: '38 92% 50%',
     filter: (s: ServiceCard) => s.service_type !== 'imei' && s.service_type !== 'file',
