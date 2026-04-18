@@ -3,7 +3,7 @@ import { NotificationBell } from '@/components/NotificationBell';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { useAuth } from '@/hooks/useAuth';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ProfileAvatar } from '@/components/ProfileAvatar';
 import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getGreeting, formatFullDateBR, formatTimeBR } from '@/lib/brazil-time';
@@ -220,12 +220,12 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
             <ThemeToggle />
             <NotificationBell />
             <button onClick={() => navigate('/admin/account')} aria-label="Minha conta">
-              <Avatar className="h-8 w-8 ml-1 ring-1 ring-red-500/30 hover:ring-red-500/60 transition-all">
-                {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName} />}
-                <AvatarFallback className="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
+              <ProfileAvatar
+                src={avatarUrl}
+                fallback={initials}
+                className="h-8 w-8 ml-1 ring-1 ring-red-500/30 hover:ring-red-500/60 transition-all"
+                fallbackClassName="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs"
+              />
             </button>
           </div>
         </header>
@@ -243,12 +243,12 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
             <div className="flex items-center gap-2 shrink-0">
               <NotificationBell />
               <button onClick={() => navigate('/admin/account')} aria-label="Minha conta">
-                <Avatar className="h-9 w-9 ring-2 ring-red-500/30 hover:ring-red-500/60 transition-all">
-                  {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName} />}
-                  <AvatarFallback className="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs font-bold">
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
+                <ProfileAvatar
+                  src={avatarUrl}
+                  fallback={initials}
+                  className="h-9 w-9 ring-2 ring-red-500/30 hover:ring-red-500/60 transition-all"
+                  fallbackClassName="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs font-bold"
+                />
               </button>
             </div>
           </div>
