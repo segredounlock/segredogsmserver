@@ -14,6 +14,7 @@ import { lovable } from '@/integrations/lovable/index';
 import { Eye, EyeOff, Shield, Loader2, ArrowLeft } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import { InstallAppButton } from '@/components/InstallAppButton';
 import logoSegredo from '@/assets/logo-segredo-unlocker.png';
 
 const MAX_ATTEMPTS = 5;
@@ -214,6 +215,11 @@ const Login = () => {
                 <Link to="/signup" className="text-primary hover:underline">{t('auth.signup.link')}</Link>
               </p>
             </form>
+
+            {/* Install App */}
+            <div className="mt-6 pt-5 border-t border-border/50">
+              <InstallAppButton />
+            </div>
           </CardContent>
         </Card>
       </div>

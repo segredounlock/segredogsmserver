@@ -204,10 +204,10 @@ export const BottomTabBar = () => {
                       </svg>
                       <div className={`absolute inset-2.5 rounded-full flex items-center justify-center
                         ${active ? 'bg-primary shadow-glow' : 'bg-primary/20 border border-primary/30'}`}>
-                        <tab.icon className={`h-7 w-7 ${active ? 'text-primary-foreground' : tab.color}`} />
+                        <tab.icon className={`h-8 w-8 ${active ? 'text-primary-foreground' : tab.color}`} />
                       </div>
                     </div>
-                    <span className={`text-[11px] font-bold mt-0.5 ${active ? 'text-primary' : tab.color}`}>
+                    <span className={`text-[12px] font-bold mt-1 tracking-tight ${active ? 'text-primary' : tab.color}`}>
                       {t(tab.labelKey as any)}
                     </span>
                   </motion.button>
@@ -219,18 +219,18 @@ export const BottomTabBar = () => {
                 <motion.button
                   key={tab.url}
                   onClick={() => navigate(tab.url)}
-                  className={`flex flex-col items-center justify-center gap-1 flex-1 h-full tap-highlight-transparent
-                    ${active ? '' : 'opacity-50'}`}
+                  className={`flex flex-col items-center justify-center gap-1.5 flex-1 h-full tap-highlight-transparent
+                    ${active ? '' : 'opacity-60'}`}
                   whileTap={{ scale: 0.9 }}
                 >
-                  <FloatingMenuIcon icon={tab.icon} color={tab.color} isActive={active} index={i} size="h-7 w-7" />
-                  <span className={`text-[11px] font-medium ${active ? tab.color : 'text-muted-foreground'}`}>
+                  <FloatingMenuIcon icon={tab.icon} color={tab.color} isActive={active} index={i} size="h-8 w-8" />
+                  <span className={`text-[12px] font-semibold tracking-tight ${active ? tab.color : 'text-muted-foreground'}`}>
                     {t(tab.labelKey as any)}
                   </span>
                   {active && (
                     <motion.div
                       layoutId="nav-dot"
-                      className="w-1.5 h-1.5 rounded-full mt-0.5"
+                      className="w-1.5 h-1.5 rounded-full"
                       style={{ backgroundColor: getGlowSolid(tab.color) }}
                       transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                     />
@@ -242,10 +242,10 @@ export const BottomTabBar = () => {
             {/* More button */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className="flex flex-col items-center justify-center gap-1 flex-1 h-full opacity-50 tap-highlight-transparent"
+              className="flex flex-col items-center justify-center gap-1.5 flex-1 h-full opacity-60 tap-highlight-transparent"
             >
-              {menuOpen ? <X className="h-7 w-7 text-muted-foreground" /> : <MoreHorizontal className="h-7 w-7 text-muted-foreground" />}
-              <span className="text-[11px] font-medium text-muted-foreground">{t('tab.more')}</span>
+              {menuOpen ? <X className="h-8 w-8 text-muted-foreground" /> : <MoreHorizontal className="h-8 w-8 text-muted-foreground" />}
+              <span className="text-[12px] font-semibold tracking-tight text-muted-foreground">{t('tab.more')}</span>
             </button>
           </div>
         </div>
