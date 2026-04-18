@@ -8,9 +8,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { translateAuthError } from '@/lib/authErrors';
-import { Smartphone, ArrowLeft, Mail, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, Mail, CheckCircle2 } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import logoSegredo from '@/assets/logo-segredo-unlocker.png';
 
 const ForgotPassword = () => {
   const { t, language } = useLanguage();
