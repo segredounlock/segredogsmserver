@@ -1,29 +1,43 @@
 
-## Solução: Espelhar o topo na transição inferior da Hero
+## Pergunta: ao enviar nova imagem do banner, o Supabase sobrescreve ou acumula?
 
-Você escolheu a Opção D — deixar a parte de baixo da Hero exatamente igual ao topo: só a linha "sabre de luz", sem nenhum glow vermelho na transição com a BenefitsSection.
+### Resposta direta
+Preciso verificar o código do upload no admin (`AdminBanners.tsx`) pra dar resposta exata, mas pelo padrão do projeto, **hoje muito provavelmente NÃO sobrescreve** — cada upload gera um nome novo (timestamp/uuid) e a imagem antiga **fica órfã no bucket** ocupando espaço.
 
-## O que vou alterar
+Você quer mudar pra **sobrescrever** (substituir o arquivo antigo no mesmo path). Vou confirmar lendo o código e implementar.
 
-Arquivo único: `src/components/landing/HeroSection.tsx`
+## Investigação necessária
+1. Ler `src/components/admin/AdminBanners.tsx` — ver como o upload monta o `path` e se usa `upsert: true`.
+2. Confirmar bucket `banners` (já existe, público).
 
-1. **Remover o glow vermelho radial** que hoje vaza pra cima/baixo (`radial-gradient ... hsl(0 85% 55% ...)`).
-2. **Manter o glow roxo sutil** do canto direito (não causa o problema vermelho).
-3. **Remover o fade preto inferior** (`h-20 bg-gradient-to-t from-background`) — ele cria uma "saia preta" antes do vermelho da próxima seção, que é justamente o que quebra o padrão do topo.
-4. **Manter as duas linhas sabre de luz** (top e bottom) já existentes — elas viram o único elemento de transição, espelhadas.
+## Alteração proposta
 
-Resultado: topo e base da Hero ficam visualmente idênticos — fundo preto limpo + linha sabre de luz fina. A transição pra BenefitsSection vermelha vira: preto → sabre → vermelho, sem manchas nem fades.
-
-## Detalhes técnicos
-
-```tsx
-// REMOVER estas duas linhas:
-<div className="absolute inset-0 bg-[radial-gradient(ellipse_120%_80%_at_10%_20%,hsl(0_85%_55%/0.12),transparent_55%)]" />
-<div className="absolute bottom-0 inset-x-0 h-20 bg-gradient-to-t from-background to-transparent" />
-
-// MANTER:
-- Background image + overlay preto
-- Glow roxo sutil do canto direito
-- Sabre de luz no topo
-- Sabre de luz embaixo
+No upload do banner, mudar de:
+```ts
+// padrão atual (provável):
+const path = `${Date.now()}-${file.name}`;
+supabase.storage.from('banners').upload(path, file);
 ```
+
+Para:
+```ts
+// novo: path estável por banner + upsert
+const path = `category/${bannerId}.${ext}`;  // ou slug fixo se for banner novo
+supabase.storage.from('banners').upload(path, file, {
+  upsert: true,
+  cacheControl: '3600',
+});
+```
+
+### Comportamento resultante
+- **Mesmo banner editado** → arquivo antigo é **substituído** no mesmo path. Sem lixo acumulado. ✅
+- **URL pública continua igual** → mas o navegador pode cachear a imagem antiga. Solução: adicionar `?v=${Date.now()}` na URL salva no banco pra forçar refresh.
+- **Banner novo** (sem id ainda) → gera path único uma vez e reutiliza nas próximas edições daquele banner.
+
+### Bonus (limpeza retroativa)
+Posso adicionar um botão "Limpar imagens órfãs" no admin que lista arquivos no bucket sem referência em `banners.image_url` e deleta. Opcional.
+
+## Arquivo a editar
+- `src/components/admin/AdminBanners.tsx` — função de upload de imagem
+
+Sem mudanças de schema, sem migrações.
