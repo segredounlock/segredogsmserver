@@ -232,13 +232,13 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
 
         {/* Mobile header */}
         <header className="sticky top-0 z-40 md:hidden bg-card/95 backdrop-blur-xl border-b border-border/50" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
-          <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2 px-4 py-3">
+          <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2 px-[16px] py-[12px]">
             <button onClick={() => navigate('/')} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted/50">
               <ArrowLeft className="h-4 w-4 text-muted-foreground" />
             </button>
-            <div className="flex flex-col items-center justify-center min-w-0">
-              <span className="font-heading text-base font-bold tracking-tight leading-none shimmer-letters">SEGREDO</span>
-              <span className="text-[9px] uppercase tracking-[0.2em] text-red-500 font-bold mt-0.5">GSM • ADMIN</span>
+            <div className="flex-col min-w-0 flex items-center justify-center my-0 mx-0 px-0 py-0 pb-0 pr-0 mb-0 mt-[5px]">
+              <span className="font-heading text-base font-bold tracking-tight leading-none shimmer-letters px-0 mx-0 ml-[30px] my-0">SEGREDO</span>
+              <span className="text-[9px] uppercase tracking-[0.2em] text-red-500 font-bold pl-0 pt-0 mx-[31px] px-px py-px pb-0 pr-0 mb-0 mr-0 ml-[30px] my-0 mt-0">GSM • ADMIN</span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <NotificationBell />
