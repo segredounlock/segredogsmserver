@@ -141,7 +141,7 @@ const AdminBottomTabBar = () => {
 
               <div className="px-4 pb-8">
                 <button
-                  onClick={async () => { setMenuOpen(false); await signOut(); navigate('/login'); }}
+                  onClick={async () => { setMenuOpen(false); await signOut(); }}
                   className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-destructive/30 bg-destructive/5 text-destructive font-medium text-sm hover:bg-destructive/10 active:scale-95 transition-all"
                 >
                   <LogOut className="h-4 w-4" />
