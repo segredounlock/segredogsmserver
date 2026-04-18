@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Flag } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
-import { getColorClasses } from '@/lib/banner-colors';
+import { getColorClasses } from '@/features/banners/lib/banner-colors';
 
 interface PopupBannerProps {
   title?: string;

@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/shared/components/ui/card';
 import { Button } from '@/shared/components/ui/button';
 import { Badge } from '@/shared/components/ui/badge';
 import { Heart, Smartphone, Star, Loader2 } from 'lucide-react';
-import { useFavorites } from '@/hooks/useFavorites';
+import { useFavorites } from '@/features/services/hooks/useFavorites';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { InfoCard } from '@/shared/components/ui/info-card';
 

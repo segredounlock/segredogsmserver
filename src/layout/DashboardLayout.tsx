@@ -1,6 +1,6 @@
-import { LiveTickerBar } from '@/components/LiveTickerBar';
+import { LiveTickerBar } from '@/features/landing/components/LiveTickerBar';
 import { FloatingSupportButton } from '@/layout/FloatingSupportButton';
-import { NotificationBell } from '@/components/NotificationBell';
+import { NotificationBell } from '@/features/account/components/NotificationBell';
 import { LanguageToggle } from '@/shared/components/LanguageToggle';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { ProfileAvatar } from '@/shared/components/ProfileAvatar';

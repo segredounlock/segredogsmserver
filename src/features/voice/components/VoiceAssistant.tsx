@@ -6,8 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Bot, X, Mic, MicOff, Loader2 } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { useToast } from '@/shared/hooks/use-toast';
-import { VoiceWaveform } from '@/components/voice/VoiceWaveform';
-import { VoiceTranscript } from '@/components/voice/VoiceTranscript';
+import { VoiceWaveform } from '@/features/voice/components/VoiceWaveform';
+import { VoiceTranscript } from '@/features/voice/components/VoiceTranscript';
 
 type SessionStatus = 'idle' | 'connecting' | 'connected' | 'error';
 

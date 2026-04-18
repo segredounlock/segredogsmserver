@@ -6,7 +6,7 @@ import { Alert, AlertDescription } from '@/shared/components/ui/alert';
 import { RefreshCw, AlertTriangle, Server, Key, DollarSign, Globe, Loader2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { parseDhruFusionError } from '@/lib/dhrufusionErrors';
+import { parseDhruFusionError } from '@/features/orders/lib/dhrufusionErrors';
 
 interface ConnectionAccount {
   connectionId: string;

@@ -13,11 +13,11 @@ import { Badge } from '@/shared/components/ui/badge';
 import { Search, Smartphone, Server, Upload, Loader2, AlertTriangle, ChevronDown, ChevronRight, Tag, Package, Wifi, Heart } from 'lucide-react';
 import { InfoCard } from '@/shared/components/ui/info-card';
 import { HelpTooltip } from '@/shared/components/HelpTooltip';
-import { CategoryCarousel } from '@/components/CategoryCarousel';
+import { CategoryCarousel } from '@/features/services/components/CategoryCarousel';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { extractBrand, extractBrandsFromServices } from '@/lib/service-categories';
-import { useFavorites } from '@/hooks/useFavorites';
+import { extractBrand, extractBrandsFromServices } from '@/features/services/lib/service-categories';
+import { useFavorites } from '@/features/services/hooks/useFavorites';
 
 interface CachedService {
   id: string;

@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { formatDateBR } from '@/shared/lib/brazil-time';
-import { statusColors, statusLabels } from '@/lib/order-utils';
+import { statusColors, statusLabels } from '@/features/orders/lib/order-utils';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Badge } from '@/shared/components/ui/badge';

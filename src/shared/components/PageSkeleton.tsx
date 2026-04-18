@@ -1,8 +1,8 @@
 import { useLocation } from 'react-router-dom';
-import { DashboardSkeleton } from '@/components/skeletons/DashboardSkeleton';
-import { ServicesSkeleton } from '@/components/skeletons/ServicesSkeleton';
-import { OrdersSkeleton } from '@/components/skeletons/OrdersSkeleton';
-import { AuthSkeleton } from '@/components/skeletons/AuthSkeleton';
+import { DashboardSkeleton } from '@/features/wallet/components/skeletons/DashboardSkeleton';
+import { ServicesSkeleton } from '@/features/services/components/skeletons/ServicesSkeleton';
+import { OrdersSkeleton } from '@/features/orders/components/skeletons/OrdersSkeleton';
+import { AuthSkeleton } from '@/features/services/components/skeletons/AuthSkeleton';
 
 export const PageSkeleton = () => {
   // Try to detect route for contextual skeleton

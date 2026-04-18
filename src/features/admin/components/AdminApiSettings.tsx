@@ -17,7 +17,7 @@ import {
 import { useToast } from '@/shared/hooks/use-toast';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { parseDhruFusionError } from '@/lib/dhrufusionErrors';
+import { parseDhruFusionError } from '@/features/orders/lib/dhrufusionErrors';
 
 interface Connection {
   id: string;

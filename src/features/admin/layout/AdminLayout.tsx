@@ -1,5 +1,5 @@
 import { AdminSidebar } from '@/features/admin/layout/AdminSidebar';
-import { NotificationBell } from '@/components/NotificationBell';
+import { NotificationBell } from '@/features/account/components/NotificationBell';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { LanguageToggle } from '@/shared/components/LanguageToggle';
 import { useAuth } from '@/features/auth/hooks/useAuth';

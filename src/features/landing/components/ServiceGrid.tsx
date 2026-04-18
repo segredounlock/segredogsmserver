@@ -49,7 +49,7 @@ const getGradient = (name: string) => {
 /* Category banner definitions - uses translation keys, with optional admin overrides (multiple slides allowed per category) */
 type BannerSlide = { image: string; title?: string; desc?: string; link?: string };
 
-import { classifyService } from '@/lib/service-classifier';
+import { classifyService } from '@/features/services/lib/service-classifier';
 
 const getCategoryBanners = (
   t: (key: any) => string,

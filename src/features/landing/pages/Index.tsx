@@ -1,12 +1,12 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { getGreeting, formatDateBR, formatDateTimeBR, formatWeekdayShort } from '@/shared/lib/brazil-time';
-import { statusColors } from '@/lib/order-utils';
+import { statusColors } from '@/features/orders/lib/order-utils';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { getDisplayName } from '@/shared/lib/user-utils';
 import { DashboardLayout } from '@/layout/DashboardLayout';
-import { WelcomeBanners } from '@/components/WelcomeBanners';
+import { WelcomeBanners } from '@/features/landing/components/WelcomeBanners';
 import { AnimatedCounter } from '@/shared/components/AnimatedCounter';
 import { Card, CardContent } from '@/shared/components/ui/card';
 import { Button } from '@/shared/components/ui/button';
@@ -385,10 +385,10 @@ const Index = () => {
 
 /* ─── Landing page for unauthenticated visitors ─── */
 import { Layout } from '@/layout/Layout';
-import HeroSection from '@/components/landing/HeroSection';
-import ServiceGrid from '@/components/landing/ServiceGrid';
-import BenefitsSection from '@/components/landing/BenefitsSection';
-import PromoBannersCarousel from '@/components/landing/PromoBannersCarousel';
+import HeroSection from '@/features/landing/components/HeroSection';
+import ServiceGrid from '@/features/landing/components/ServiceGrid';
+import BenefitsSection from '@/features/landing/components/BenefitsSection';
+import PromoBannersCarousel from '@/features/landing/components/PromoBannersCarousel';
 
 const LandingPage = () => {
   return (

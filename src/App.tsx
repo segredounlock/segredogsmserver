@@ -11,7 +11,7 @@ import { ProtectedRoute } from "@/features/auth/components/ProtectedRoute";
 import { BottomTabBar } from "@/layout/BottomTabBar";
 import { PageSkeleton } from "@/shared/components/PageSkeleton";
 import { ChunkErrorBoundary } from "@/shared/components/ChunkErrorBoundary";
-import { AIAssistant } from "@/components/AIAssistant";
+import { AIAssistant } from "@/features/voice/components/AIAssistant";
 
 // Lazy-loaded pages
 const Index = lazy(() => import("./pages/Index"));
