@@ -616,7 +616,6 @@ export type Database = {
           connection_id: string | null
           created_at: string | null
           external_id: string | null
-          extra_data: Json | null
           group_name: string | null
           id: string | null
           image_url: string | null
@@ -631,7 +630,6 @@ export type Database = {
           connection_id?: string | null
           created_at?: string | null
           external_id?: string | null
-          extra_data?: Json | null
           group_name?: string | null
           id?: string | null
           image_url?: string | null
@@ -646,7 +644,6 @@ export type Database = {
           connection_id?: string | null
           created_at?: string | null
           external_id?: string | null
-          extra_data?: Json | null
           group_name?: string | null
           id?: string | null
           image_url?: string | null
