@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
-import { Smartphone } from 'lucide-react';
+import logoSegredo from '@/assets/logo-segredo-unlocker.png';
 
 export const Footer = React.forwardRef<HTMLElement>((_, ref) => {
   const { t } = useLanguage();

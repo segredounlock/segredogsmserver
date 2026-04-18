@@ -6,7 +6,8 @@ import { LanguageToggle } from '@/components/LanguageToggle';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
-import { Menu, Smartphone } from 'lucide-react';
+import { Menu } from 'lucide-react';
+import logoSegredo from '@/assets/logo-segredo-unlocker.png';
 import { cn } from '@/lib/utils';
 
 export const Header = () => {
