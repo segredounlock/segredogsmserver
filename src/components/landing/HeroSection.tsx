@@ -26,7 +26,7 @@ const HeroSection = () => {
   });
 
   return (
-    <section className="relative overflow-hidden py-16 md:py-24">
+    <section className="relative overflow-hidden pt-16 md:pt-24 pb-6 md:pb-8">
       {/* Background image (admin-configurable) */}
       {heroBanner?.image_url && (
         <div
