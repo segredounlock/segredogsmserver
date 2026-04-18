@@ -51,7 +51,7 @@ const PromoBannersCarousel = () => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
-      className="pt-6 pb-2 md:pt-10 md:pb-3"
+      className="relative pt-6 pb-2 md:pt-10 md:pb-3"
       aria-label="Promoções em destaque"
     >
       <div className="container space-y-3">
