@@ -323,18 +323,60 @@ export const AdminDashboard = ({ orders, ordersLoading }: AdminDashboardProps) =
               <p className="text-sm text-muted-foreground text-center py-8">Sem atividades registradas</p>
             ) : (
               <div className="divide-y divide-border/40">
-                {recentLogs.map((log) => (
-                  <div key={log.id} className="px-5 py-3">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <Badge variant={log.status === 'success' ? 'default' : 'destructive'} className="text-[10px] px-1.5 py-0">
-                        {log.status}
-                      </Badge>
-                      <span className="text-xs font-medium truncate">{log.action_type}</span>
+                {recentLogs.map((log) => {
+                  const statusMap: Record<string, { label: string; cls: string }> = {
+                    success: { label: 'Sucesso', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
+                    SUCCESS: { label: 'Sucesso', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
+                    error: { label: 'Erro', cls: 'bg-red-500/15 text-red-400 border-red-500/30' },
+                    ERROR: { label: 'Erro', cls: 'bg-red-500/15 text-red-400 border-red-500/30' },
+                    partial: { label: 'Parcial', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
+                    PARTIAL: { label: 'Parcial', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
+                    pending: { label: 'Pendente', cls: 'bg-blue-500/15 text-blue-400 border-blue-500/30' },
+                  };
+                  const actionMap: Record<string, string> = {
+                    LOGIN: '🔐 Entrou no sistema',
+                    LOGOUT: '🚪 Saiu do sistema',
+                    SIGNUP: '✨ Novo cadastro',
+                    PASSWORD_RESET: '🔑 Redefiniu senha',
+                    ORDER_CREATE: '🛒 Criou pedido',
+                    ORDER_UPDATE: '📝 Atualizou pedido',
+                    ORDER_CANCEL: '❌ Cancelou pedido',
+                    BALANCE_CREDIT: '💰 Saldo adicionado',
+                    BALANCE_DEBIT: '💸 Saldo debitado',
+                    CRON_SYNC_SERVICES: '🔄 Sincronização de serviços',
+                    CRON_SYNC_ORDERS: '🔄 Sincronização de pedidos',
+                    API_CALL: '📡 Chamada de API',
+                    SETTINGS_UPDATE: '⚙️ Configuração alterada',
+                  };
+                  const entityMap: Record<string, string> = {
+                    auth: 'Autenticação',
+                    cron: 'Tarefa agendada',
+                    order: 'Pedido',
+                    user: 'Usuário',
+                    balance: 'Saldo',
+                    api: 'Integração',
+                    service: 'Serviço',
+                    banner: 'Banner',
+                    settings: 'Configurações',
+                  };
+                  const st = statusMap[log.status] || { label: log.status, cls: 'bg-muted text-muted-foreground' };
+                  const actionLabel = actionMap[log.action_type] || log.action_type.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+                  const entityLabel = entityMap[log.entity?.toLowerCase()] || log.entity;
+                  return (
+                    <div key={log.id} className="px-5 py-3">
+                      <div className="flex items-center gap-2 mb-1">
+                        <Badge variant="outline" className={`text-[10px] px-1.5 py-0 ${st.cls}`}>
+                          {st.label}
+                        </Badge>
+                        <span className="text-xs font-semibold truncate">{actionLabel}</span>
+                      </div>
+                      <p className="text-[11px] text-muted-foreground truncate">
+                        {entityLabel}{log.entity_id ? ` • #${log.entity_id.slice(0, 8)}` : ''}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground/70 mt-0.5">{formatDateBR(log.created_at)}</p>
                     </div>
-                    <p className="text-[11px] text-muted-foreground truncate">{log.entity} {log.entity_id ? `#${log.entity_id.slice(0, 8)}` : ''}</p>
-                    <p className="text-[10px] text-muted-foreground/70 mt-0.5">{formatDateBR(log.created_at)}</p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </CardContent>
