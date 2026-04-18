@@ -258,6 +258,47 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
   );
 };
 
+/* ─── Mini column banner carousel (above each service column) ─── */
+const ColumnBannerCarousel = ({ slides }: { slides: BannerSlide[] }) => {
+  const navigate = useNavigate();
+  const autoplay = useRef(
+    Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
+  );
+
+  if (slides.length === 0) return null;
+
+  const renderSlide = (s: BannerSlide) => (
+    <button
+      onClick={() => navigate(s.link || '/login')}
+      className="relative block w-full aspect-[2/1] overflow-hidden rounded-xl border border-border/40 shadow-card group"
+      aria-label={s.title || 'Banner'}
+    >
+      <img
+        src={s.image}
+        alt={s.title || 'Banner'}
+        loading="lazy"
+        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+      />
+    </button>
+  );
+
+  if (slides.length === 1) {
+    return <div className="mb-3">{renderSlide(slides[0])}</div>;
+  }
+
+  return (
+    <div className="mb-3">
+      <Carousel opts={{ loop: true, align: 'start' }} plugins={[autoplay.current]} className="w-full">
+        <CarouselContent>
+          {slides.map((s, i) => (
+            <CarouselItem key={i}>{renderSlide(s)}</CarouselItem>
+          ))}
+        </CarouselContent>
+      </Carousel>
+    </div>
+  );
+};
+
 /* ─── Main: Banner → Cards grouped ─── */
 const ServiceGrid = () => {
   const navigate = useNavigate();
@@ -316,6 +357,43 @@ const ServiceGrid = () => {
     },
   });
 
+  // Mini column banners (above each service column)
+  const { data: columnBanners = { imei: [], file: [], tools: [] } as Record<'imei' | 'file' | 'tools', BannerSlide[]> } = useQuery({
+    queryKey: ['column-banners'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('banners')
+        .select('image_url, title, subtitle, link, position')
+        .eq('type', 'column_banner')
+        .eq('enabled', true)
+        .order('position');
+
+      const detectKey = (link: string | null | undefined): 'imei' | 'file' | 'tools' | null => {
+        if (!link) return null;
+        const l = link.toLowerCase();
+        if (l.includes('cat=imei') || l.includes('/imei')) return 'imei';
+        if (l.includes('cat=file') || l.includes('cat=server') || l.includes('/server') || l.includes('/file')) return 'file';
+        if (l.includes('cat=tools') || l.includes('/tools')) return 'tools';
+        return null;
+      };
+
+      const map: Record<'imei' | 'file' | 'tools', BannerSlide[]> = { imei: [], file: [], tools: [] };
+      (data || []).forEach(b => {
+        if (!b.image_url) return;
+        const key = detectKey(b.link);
+        if (key) {
+          map[key].push({
+            image: b.image_url,
+            title: b.title || undefined,
+            desc: b.subtitle || undefined,
+            link: b.link || undefined,
+          });
+        }
+      });
+      return map;
+    },
+  });
+
   const categoryBanners = useMemo(() => getCategoryBanners(t, bannerOverrides), [t, bannerOverrides]);
 
   const { data: services = [], isLoading } = useQuery({
@@ -359,28 +437,52 @@ const ServiceGrid = () => {
   return (
     <div className="pt-2 md:pt-4 pb-8 md:pb-14">
       <div className="container space-y-10 md:space-y-14">
-        {/* Each category: full-width banner + service list grouped in columns below */}
-        {groupedCategories.map((cat, catIdx) => (
-          <section key={cat.key} className="space-y-4">
-            {/* Full-width Category Banner */}
-            <CategoryBanner cat={cat} index={catIdx} />
+        {/* Each category: full-width banner + 3 columns (each with optional mini-banner on top) */}
+        {groupedCategories.map((cat, catIdx) => {
+          const colSlides = columnBanners[cat.key as 'imei' | 'file' | 'tools'] || [];
+          // Split services into 3 column groups
+          const cols: ServiceCard[][] = [[], [], []];
+          cat.services.forEach((s, i) => cols[i % 3].push(s));
+          // Distribute mini-banners across 3 columns (one slide per column when there are >=3,
+          // else show all available in column 1)
+          const bannersPerCol: BannerSlide[][] = [[], [], []];
+          if (colSlides.length === 1) bannersPerCol[0] = colSlides;
+          else if (colSlides.length === 2) { bannersPerCol[0] = [colSlides[0]]; bannersPerCol[1] = [colSlides[1]]; }
+          else if (colSlides.length >= 3) {
+            bannersPerCol[0] = [colSlides[0]];
+            bannersPerCol[1] = [colSlides[1]];
+            bannersPerCol[2] = colSlides.slice(2); // remaining as carousel in col 3
+          }
 
-            {/* Service cards in 3 columns below the banner */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {cat.services.map((s, i) => (
-                <motion.div
-                  key={s.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-20px' }}
-                  transition={{ duration: 0.3, delay: Math.min(i * 0.05, 0.2) }}
-                >
-                  <ServiceCardItem service={s} onClick={handleOrder} />
-                </motion.div>
-              ))}
-            </div>
-          </section>
-        ))}
+          return (
+            <section key={cat.key} className="space-y-4">
+              {/* Full-width Category Banner */}
+              <CategoryBanner cat={cat} index={catIdx} />
+
+              {/* 3 columns: each with optional mini-banner on top + services list */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {cols.map((colServices, colIdx) => (
+                  <div key={colIdx} className="flex flex-col gap-3">
+                    {bannersPerCol[colIdx].length > 0 && (
+                      <ColumnBannerCarousel slides={bannersPerCol[colIdx]} />
+                    )}
+                    {colServices.map((s, i) => (
+                      <motion.div
+                        key={s.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: '-20px' }}
+                        transition={{ duration: 0.3, delay: Math.min(i * 0.05, 0.2) }}
+                      >
+                        <ServiceCardItem service={s} onClick={handleOrder} />
+                      </motion.div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
 
         {/* View all CTA */}
         {services.length > 9 && (
