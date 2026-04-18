@@ -1,6 +1,7 @@
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { getCategoryIcon } from '@/lib/category-icons';
 
 interface CategoryItem {
   name: string;
@@ -99,6 +100,7 @@ export const CategoryCarousel = ({ categories, selected, onSelect }: CategoryCar
           {categories.map((cat, i) => {
             const color = categoryColors[i % categoryColors.length];
             const isSelected = selected === cat.name;
+            const iconImg = getCategoryIcon(cat.name);
             return (
               <motion.button
                 key={cat.name}
@@ -111,11 +113,24 @@ export const CategoryCarousel = ({ categories, selected, onSelect }: CategoryCar
                     : 'border-border/30 bg-card hover:border-border/60'
                 }`}
               >
-                <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${color.bg} shadow-lg`}>
-                  <span className={`text-sm font-bold ${color.text}`}>
-                    {getInitials(cat.name)}
-                  </span>
-                </div>
+                {iconImg ? (
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-card/50 overflow-hidden shadow-lg">
+                    <img
+                      src={iconImg}
+                      alt={cat.name}
+                      loading="lazy"
+                      width={48}
+                      height={48}
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${color.bg} shadow-lg`}>
+                    <span className={`text-sm font-bold ${color.text}`}>
+                      {getInitials(cat.name)}
+                    </span>
+                  </div>
+                )}
                 <span className={`text-xs font-medium text-center leading-tight line-clamp-2 ${
                   isSelected ? 'text-primary' : ''
                 }`}>
