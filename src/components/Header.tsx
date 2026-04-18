@@ -90,7 +90,11 @@ export const Header = () => {
             </SheetTrigger>
             <SheetContent side="right" className="w-72">
               <SheetTitle className="sr-only">Menu</SheetTitle>
-              <div className="flex flex-col gap-4 pt-8">
+              <Link to="/" onClick={() => setOpen(false)} className="flex flex-col leading-none pt-2">
+                <span className="font-heading text-lg font-bold tracking-tight shimmer-letters">SEGREDO</span>
+                <span className="text-[10px] uppercase tracking-widest text-muted-foreground mt-0.5">GSM Server</span>
+              </Link>
+              <div className="flex flex-col gap-4 pt-6">
                 <NavLinks mobile />
                 <div className="border-t pt-4 flex flex-col gap-2">
                   {!isLoggedIn ? (
