@@ -52,7 +52,7 @@ export const Header = () => {
   );
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
       <div className="container flex h-16 items-center justify-between">
         <Link to="/" className="flex flex-col leading-none">
           <span className="font-heading text-lg font-bold tracking-tight shimmer-letters">SEGREDO</span>
