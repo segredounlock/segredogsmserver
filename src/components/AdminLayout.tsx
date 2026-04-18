@@ -75,6 +75,7 @@ const quickActions: AdminTab[] = [
 const AdminBottomTabBar = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isActive = (url: string) =>
