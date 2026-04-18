@@ -29,23 +29,56 @@
 
 ---
 
-## 📁 Estrutura de Arquivos
+## 📁 Estrutura de Arquivos (Arquitetura por Domínio)
+
+A partir da v1.5.0 adotamos **feature-folders híbridas**: cada feature autocontida (`pages/` + `components/` + `hooks/` + `lib/`), com `shared/`, `layout/` e `app/` globais.
 
 ### Frontend (`src/`)
-| Pasta | Descrição |
-|-------|-----------|
-| `src/pages/` | Index, Login, Signup, ForgotPassword, ResetPassword, Services, Orders, PlaceOrder, Balance, Transactions, Profile, Support, Help, Favorites, Admin, Terms, NotFound |
-| `src/components/` | Layout, Header, BottomTabBar, AdminLayout, AdminSidebar, AppSidebar, AIAssistant (Luna), VoiceAssistant, HelpTooltip, PageSkeleton, ProtectedRoute, FloatingMenuIcon, FloatingSupportButton, ProfileAvatar, NotificationBell, ThemeToggle, LanguageToggle, **InstallAppButton** |
-| `src/components/admin/` | Dashboard, Services, Orders, Customers, Settings, ApiSettings, AISettings, Logs, Security, Banners, CronJobs, Diagnostics, Financeiro, Transacoes, Reports, Gateways, Account |
-| `src/components/landing/` | HeroSection, ServiceGrid, BenefitsSection, BrandsMarquee, CategoryBanners, PromoBannersCarousel |
-| `src/components/banners/` | PopupBanner, PromoBanner, SlideBanner |
-| `src/components/skeletons/` | AuthSkeleton, DashboardSkeleton, OrdersSkeleton, ServicesSkeleton |
-| `src/components/voice/` | VoiceTranscript, VoiceWaveform |
-| `src/components/ui/` | shadcn/ui (Button, Card, Dialog, Sheet, Toast, etc.) |
-| `src/hooks/` | useAuth, useToast, useMobile, useFavorites, **usePWAInstall** |
-| `src/i18n/` | Sistema bilíngue PT-BR/EN com LanguageContext + localStorage |
-| `src/lib/` | brazil-time, mockData, order-utils, service-categories, service-classifier, user-utils, banner-colors, glow-utils, dhrufusionErrors, authErrors, category-icons |
-| `src/integrations/supabase/` | Client e types auto-gerados (NÃO EDITAR) |
+
+#### `src/app/` — Bootstrap & Router
+| Arquivo | Descrição |
+|---------|-----------|
+| `App.tsx` | Composição final (providers + router + layout) |
+| `routes.tsx` | `AppRoutes` com lazy imports por feature |
+| `providers.tsx` | `AppProviders`: QueryClient + LanguageProvider + TooltipProvider + Toaster |
+
+#### `src/shared/` — Cross-cutting (usado por todas as features)
+| Pasta | Conteúdo |
+|-------|----------|
+| `components/ui/` | shadcn/ui (Button, Card, Dialog, Sheet, Toast, etc.) |
+| `components/` | ChunkErrorBoundary, PageSkeleton, PageTransition, ProfileAvatar, ThemeToggle, LanguageToggle, NavLink, FloatingMenuIcon, AnimatedCounter, VerificationBadge, HelpTooltip |
+| `hooks/` | use-mobile, use-toast |
+| `lib/` | utils, brazil-time, glow-utils, user-utils, mockData |
+| `i18n/` | LanguageContext + translations (PT-BR / EN, persistido em localStorage) |
+
+#### `src/layout/` — Shells globais (Customer)
+DashboardLayout, Layout, Header, Footer, BottomTabBar, AppSidebar, FloatingSupportButton.
+
+#### `src/features/` — Domínios funcionais
+| Feature | Conteúdo |
+|---------|----------|
+| `auth/` | **pages**: Login, Signup, ForgotPassword, ResetPassword. **components**: ProtectedRoute, ReauthDialog, TermsAcceptance, InstallAppButton. **hooks**: useAuth, usePWAInstall. **lib**: authErrors |
+| `landing/` | **pages**: Index. **components**: HeroSection, BenefitsSection, BrandsMarquee, CategoryBanners, PromoBannersCarousel, ServiceGrid, LiveTickerBar, WelcomeBanners |
+| `services/` | **pages**: Services, Favorites. **components**: CategoryCarousel, skeletons. **hooks**: useFavorites. **lib**: service-categories, service-classifier, category-icons |
+| `orders/` | **pages**: Orders, PlaceOrder. **components**: OrdersSkeleton. **lib**: order-utils, dhrufusionErrors |
+| `wallet/` | **pages**: Balance, Transactions. **components**: DashboardSkeleton |
+| `account/` | **pages**: Profile. **components**: NotificationBell |
+| `support/` | **pages**: Support, Help, Terms |
+| `voice/` | **components**: AIAssistant (Luna), VoiceAssistant, VoiceTranscript, VoiceWaveform |
+| `banners/` | **components**: PopupBanner, PromoBanner, SlideBanner. **lib**: banner-colors |
+| `admin/` | **pages**: Admin. **layout**: AdminLayout, AdminSidebar. **components**: AdminDashboard, AdminServices, AdminOrders, AdminCustomers, AdminSettings, AdminApiSettings, AdminAISettings, AdminLogs, AdminSecurity, AdminBanners, AdminCronJobs, AdminDiagnostics, AdminFinanceiro, AdminTransacoes, AdminReports, AdminGateways, AdminAccount, AdminPlaceholder + `animated/` icons |
+
+#### `src/pages/` — Apenas `NotFound.tsx` (404 global)
+
+#### `src/integrations/supabase/` — Cliente + types (NÃO EDITAR — auto-gerado)
+
+### Convenções de import
+- `@/shared/...`   — primitivos UI, hooks/lib globais, i18n
+- `@/layout/...`   — shells de página
+- `@/features/<dominio>/...` — código específico do domínio
+- `@/app/...`      — bootstrap, providers, rotas
+- `@/integrations/supabase/{client,types}` — cliente DB
+
 
 ### Backend (Edge Functions — `supabase/functions/`)
 | Função | Descrição |
