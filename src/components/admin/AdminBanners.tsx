@@ -454,7 +454,7 @@ export const AdminBanners = () => {
                 <Input value={editing.subtitle || ''} onChange={(e) => setEditing({ ...editing, subtitle: e.target.value })} />
               </div>
 
-              {editing.type === 'category_banner' && (
+              {(editing.type === 'category_banner' || editing.type === 'column_banner') && (
                 <div className="space-y-2">
                   <Label className="text-xs font-semibold flex items-center gap-1">
                     <LayoutGrid className="h-3 w-3" /> Categoria de destino
