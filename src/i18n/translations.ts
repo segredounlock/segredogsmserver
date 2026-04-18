@@ -466,9 +466,9 @@ export const translations = {
     'cat.serverTitle': 'Server & Activation',
     'cat.serverDesc': 'FRP Remove, iCloud, activation and professional server services',
     'cat.serverCta': 'Explore',
-    'cat.toolsTitle': 'Tools & Credits',
-    'cat.toolsDesc': 'Credits, rental and professional tools for technicians',
-    'cat.toolsCta': 'Access',
+    'cat.toolsTitle': 'Rental',
+    'cat.toolsDesc': 'Tool rental, credits and remote activations for technicians',
+    'cat.toolsCta': 'Rent now',
     'cat.servicesCount': 'services',
 
     // Benefits / About
