@@ -319,13 +319,17 @@ const ServiceGrid = () => {
   const { data: services = [], isLoading } = useQuery({
     queryKey: ['public-services'],
     queryFn: async () => {
+      // Use the public-safe view (excludes extra_data and wholesale credit)
       const { data, error } = await supabase
-        .from('services')
-        .select('id, name, credit, sell_price, group_name, service_type, extra_data, image_url')
-        .eq('is_active', true)
+        .from('services_public' as any)
+        .select('id, name, sell_price, group_name, service_type, image_url')
         .order('created_at', { ascending: false });
       if (error) throw error;
-      return (data || []) as ServiceCard[];
+      return ((data || []) as any[]).map(s => ({
+        ...s,
+        credit: null,
+        extra_data: null,
+      })) as ServiceCard[];
     },
   });
 
