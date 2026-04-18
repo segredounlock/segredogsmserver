@@ -903,6 +903,42 @@ export const AdminCustomers = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* ── Delete confirmation ── */}
+      <AlertDialog open={!!userToDelete} onOpenChange={(open) => !open && setUserToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <div className="h-9 w-9 rounded-full bg-red-500/15 flex items-center justify-center">
+                <AlertTriangle className="h-5 w-5 text-red-400" />
+              </div>
+              Excluir usuário?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="pt-2">
+              Tem certeza que deseja excluir <span className="font-semibold text-foreground">{userToDelete?.name}</span>?
+              <br />
+              Esta ação <span className="font-semibold text-red-400">não pode ser desfeita</span>. O perfil, saldo, funções e favoritos serão removidos permanentemente.
+              <br />
+              <span className="text-xs text-muted-foreground/80 block mt-2">
+                Os pedidos e transações antigas serão preservados para fins de auditoria.
+              </span>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteUserMutation.isPending}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-500 hover:bg-red-600 text-white"
+              disabled={deleteUserMutation.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                if (userToDelete) deleteUserMutation.mutate(userToDelete.id);
+              }}
+            >
+              {deleteUserMutation.isPending ? 'Excluindo...' : 'Sim, excluir'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
