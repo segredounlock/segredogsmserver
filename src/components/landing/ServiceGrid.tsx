@@ -172,7 +172,7 @@ const BannerSlideContent = ({
   return (
     <button
       onClick={onClick}
-      className="relative block w-full aspect-[21/9] md:aspect-[24/7] overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
+      className="relative block w-full aspect-[16/9] lg:aspect-[16/8] overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
       aria-label={title}
     >
       <img
