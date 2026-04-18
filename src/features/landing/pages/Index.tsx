@@ -12,7 +12,7 @@ import { Card, CardContent } from '@/shared/components/ui/card';
 import { Button } from '@/shared/components/ui/button';
 import { Badge } from '@/shared/components/ui/badge';
 import { Users, DollarSign, Eye, ArrowRight, Wallet, Store, Zap, Clock, Star, Calendar, Ticket } from 'lucide-react';
-import { AnimatedPackage, AnimatedShoppingBag, AnimatedWallet, AnimatedTrophy } from '@/features/admin/components/animated/AnimatedIcons';
+import { AnimatedPackage, AnimatedShoppingBag, AnimatedWallet, AnimatedTrophy } from '@/shared/components/animated/AnimatedIcons';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
