@@ -13,7 +13,7 @@ import {
   LayoutDashboard, Smartphone, ShoppingCart, Users, MessageSquare, HelpCircle,
   CreditCard, Settings, Megaphone, X, MoreHorizontal, Wallet, BarChart3, Activity,
   Bell, Bot, AppWindow, Store, Ticket, FileText, Crown, Shield, Key, PieChart, User,
-  ArrowLeft, Stethoscope, Clock,
+  ArrowLeft, Stethoscope, Clock, LogOut,
 } from 'lucide-react';
 import { FloatingMenuIcon, FloatingGridIcon } from '@/components/FloatingMenuIcon';
 import { getDisplayName, getUserInitials } from '@/lib/user-utils';
@@ -75,6 +75,7 @@ const quickActions: AdminTab[] = [
 const AdminBottomTabBar = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { signOut } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isActive = (url: string) =>
@@ -115,7 +116,7 @@ const AdminBottomTabBar = () => {
                 </button>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 px-4 pb-8">
+              <div className="grid grid-cols-3 gap-2 px-4 pb-4">
                 {adminGridItems.map((item, index) => {
                   const active = isActive(item.url);
                   return (
@@ -136,6 +137,16 @@ const AdminBottomTabBar = () => {
                     </button>
                   );
                 })}
+              </div>
+
+              <div className="px-4 pb-8">
+                <button
+                  onClick={async () => { setMenuOpen(false); await signOut(); navigate('/login'); }}
+                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-destructive/30 bg-destructive/5 text-destructive font-medium text-sm hover:bg-destructive/10 active:scale-95 transition-all"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Sair da conta
+                </button>
               </div>
             </motion.div>
           </>
@@ -187,7 +198,7 @@ const AdminBottomTabBar = () => {
 };
 
 export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
