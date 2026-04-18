@@ -24,7 +24,7 @@ const BrandsMarquee = () => {
                 alt=""
                 draggable={false}
                 loading="lazy"
-                className="h-16 md:h-24 w-auto object-contain pr-12 opacity-95"
+                className="h-12 md:h-16 w-auto object-contain pr-12 opacity-95"
               />
             ))}
           </div>
