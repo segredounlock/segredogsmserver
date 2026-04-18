@@ -139,16 +139,41 @@ export const AdminBanners = () => {
     setUploading(true);
     try {
       const oldUrl = editing?.image_url;
-      const ext = file.name.split('.').pop();
-      const path = `${activeTab}/${Date.now()}-${Math.random().toString(36).slice(2)}.${ext}`;
-      const { error } = await supabase.storage.from('banners').upload(path, file, { upsert: false });
+      const oldPath = extractBannerPath(oldUrl);
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+
+      // Stable path per banner: reuse the same file path so new uploads OVERWRITE the old one.
+      // - Existing banner: derive stable id from old path (if it follows the new convention) or banner id.
+      // - New banner (no id yet): generate a stable random id once and reuse on subsequent edits.
+      let stableId: string;
+      if (editing?.id) {
+        stableId = editing.id;
+      } else if (oldPath) {
+        // Try to extract previous stable id from old path "<tab>/<id>.<ext>"
+        const base = oldPath.split('/').pop()?.split('.')[0];
+        stableId = base || `new-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      } else {
+        stableId = `new-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      }
+
+      const path = `${activeTab}/${stableId}.${ext}`;
+
+      // Upsert: replaces the file at the same path if it exists (no orphans).
+      const { error } = await supabase.storage
+        .from('banners')
+        .upload(path, file, { upsert: true, cacheControl: '3600', contentType: file.type });
       if (error) throw error;
+
+      // If extension changed (e.g. .jpg → .png), the old file lives at a different path — clean it up.
+      if (oldPath && oldPath !== path) {
+        await deleteOldImage(oldUrl);
+      }
+
       const { data } = supabase.storage.from('banners').getPublicUrl(path);
-      setEditing(prev => prev ? { ...prev, image_url: data.publicUrl } : prev);
-      toast.success('Imagem enviada!');
-      // Best-effort: remove old image from bucket so storage doesn't bloat
-      const removed = await deleteOldImage(oldUrl);
-      if (removed) toast.success('Imagem antiga removida do armazenamento');
+      // Cache-buster so the browser refetches the new image even though the URL path is the same.
+      const bustedUrl = `${data.publicUrl}?v=${Date.now()}`;
+      setEditing(prev => prev ? { ...prev, image_url: bustedUrl } : prev);
+      toast.success('Imagem enviada e substituída!');
     } catch (err: any) {
       toast.error(err.message || 'Falha no upload');
     } finally {
