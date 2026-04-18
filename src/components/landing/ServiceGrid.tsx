@@ -258,6 +258,47 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
   );
 };
 
+/* ─── Mini column banner carousel (above each service column) ─── */
+const ColumnBannerCarousel = ({ slides }: { slides: BannerSlide[] }) => {
+  const navigate = useNavigate();
+  const autoplay = useRef(
+    Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
+  );
+
+  if (slides.length === 0) return null;
+
+  const renderSlide = (s: BannerSlide) => (
+    <button
+      onClick={() => navigate(s.link || '/login')}
+      className="relative block w-full aspect-[2/1] overflow-hidden rounded-xl border border-border/40 shadow-card group"
+      aria-label={s.title || 'Banner'}
+    >
+      <img
+        src={s.image}
+        alt={s.title || 'Banner'}
+        loading="lazy"
+        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+      />
+    </button>
+  );
+
+  if (slides.length === 1) {
+    return <div className="mb-3">{renderSlide(slides[0])}</div>;
+  }
+
+  return (
+    <div className="mb-3">
+      <Carousel opts={{ loop: true, align: 'start' }} plugins={[autoplay.current]} className="w-full">
+        <CarouselContent>
+          {slides.map((s, i) => (
+            <CarouselItem key={i}>{renderSlide(s)}</CarouselItem>
+          ))}
+        </CarouselContent>
+      </Carousel>
+    </div>
+  );
+};
+
 /* ─── Main: Banner → Cards grouped ─── */
 const ServiceGrid = () => {
   const navigate = useNavigate();
