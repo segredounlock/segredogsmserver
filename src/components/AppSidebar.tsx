@@ -41,6 +41,7 @@ export function AppSidebar() {
     { titleKey: 'sidebar.dashboard', url: '/', icon: LayoutDashboard, color: 'text-red-500' },
     { titleKey: 'sidebar.services', url: '/services', icon: Smartphone, color: 'text-blue-400' },
     { titleKey: 'sidebar.orders', url: '/orders', icon: Package, color: 'text-amber-400' },
+    { titleKey: 'tab.favorites', url: '/favorites', icon: Heart, color: 'text-pink-500' },
   ];
 
   const financeItems: MenuItem[] = [
