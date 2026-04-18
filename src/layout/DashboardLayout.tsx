@@ -12,7 +12,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { getDisplayName, getUserInitials } from '@/shared/lib/user-utils';
 import { motion } from 'framer-motion';
-import { AppSidebar } from '@/components/AppSidebar';
+import { AppSidebar } from '@/layout/AppSidebar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/shared/components/ui/dropdown-menu';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
