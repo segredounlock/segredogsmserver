@@ -244,7 +244,7 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
       transition={{ duration: 0.55, delay: index * 0.08, ease: 'easeOut' }}
     >
       <Carousel
-        opts={{ loop: true, align: 'start', direction: 'rtl' }}
+        opts={{ loop: true, align: 'start' }}
         plugins={[autoplay.current]}
         className="w-full"
       >
