@@ -27,7 +27,7 @@ import {
 } from '@/shared/components/ui/alert-dialog';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/features/auth';
 import { toast } from 'sonner';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { VerificationBadge, BADGE_CONFIG, BadgeType } from '@/shared/components/VerificationBadge';

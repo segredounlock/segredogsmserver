@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '../hooks/useAuth';
 import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Input } from '@/shared/components/ui/input';
@@ -9,12 +9,12 @@ import { Label } from '@/shared/components/ui/label';
 import { Separator } from '@/shared/components/ui/separator';
 import { Checkbox } from '@/shared/components/ui/checkbox';
 import { useToast } from '@/shared/hooks/use-toast';
-import { translateAuthError } from '@/features/auth/lib/authErrors';
+import { translateAuthError } from '../lib/authErrors';
 import { lovable } from '@/integrations/lovable/index';
 import { Eye, EyeOff, Shield, Loader2, ArrowLeft } from 'lucide-react';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { LanguageToggle } from '@/shared/components/LanguageToggle';
-import { InstallAppButton } from '@/features/auth/components/InstallAppButton';
+import { InstallAppButton } from '../components/InstallAppButton';
 import logoSegredo from '@/assets/logo-segredo-unlocker.png';
 
 const MAX_ATTEMPTS = 5;

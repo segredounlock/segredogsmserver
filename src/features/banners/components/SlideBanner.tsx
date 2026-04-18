@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ChevronLeft, ChevronRight, ExternalLink, Send } from 'lucide-react';
-import { getColorClasses } from '@/features/banners/lib/banner-colors';
+import { getColorClasses } from '../lib/banner-colors';
 
 interface SlideItem {
   id: string;
