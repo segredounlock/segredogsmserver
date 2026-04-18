@@ -1,56 +1,29 @@
 
-## Pedido
+## Solução: Espelhar o topo na transição inferior da Hero
 
-1. Quando admin envia nova imagem para um banner, **substituir** a anterior (não acumular lixo no storage).
-2. Verificar o carregamento da imagem (preview no editor parece estar quebrado/vazio na screenshot).
+Você escolheu a Opção D — deixar a parte de baixo da Hero exatamente igual ao topo: só a linha "sabre de luz", sem nenhum glow vermelho na transição com a BenefitsSection.
 
-## Diagnóstico
+## O que vou alterar
 
-**Problema 1 — acúmulo no storage:**
-Em `AdminBanners.tsx` `handleUpload()`:
-- Path gerado: `${activeTab}/${Date.now()}-${random}.${ext}` → cada upload cria arquivo novo
-- `upsert: false` → nunca sobrescreve
-- Imagem antiga continua no bucket `banners` para sempre
+Arquivo único: `src/components/landing/HeroSection.tsx`
 
-**Problema 2 — preview vazio:**
-Na screenshot, a miniatura está cinza vazia mas o campo URL tem uma URL válida do Supabase. Provavelmente:
-- A imagem foi salva no banco mas o componente não recarrega o preview ao abrir o editor de um banner já existente, OU
-- A URL no campo é longa e o preview depende de `editing.image_url` que está sendo lido corretamente — preciso ver se há erro de carregamento (CORS / 404 / bucket privado)
-- Bucket `banners` é público (confirmado no contexto), então deve carregar
+1. **Remover o glow vermelho radial** que hoje vaza pra cima/baixo (`radial-gradient ... hsl(0 85% 55% ...)`).
+2. **Manter o glow roxo sutil** do canto direito (não causa o problema vermelho).
+3. **Remover o fade preto inferior** (`h-20 bg-gradient-to-t from-background`) — ele cria uma "saia preta" antes do vermelho da próxima seção, que é justamente o que quebra o padrão do topo.
+4. **Manter as duas linhas sabre de luz** (top e bottom) já existentes — elas viram o único elemento de transição, espelhadas.
 
-Provavelmente o preview está tentando carregar mas falha silenciosamente. Vou adicionar `onError` no `<img>` para fallback visível.
+Resultado: topo e base da Hero ficam visualmente idênticos — fundo preto limpo + linha sabre de luz fina. A transição pra BenefitsSection vermelha vira: preto → sabre → vermelho, sem manchas nem fades.
 
-## Solução
+## Detalhes técnicos
 
-### 1. Substituir imagem ao enviar nova (em `AdminBanners.tsx`)
+```tsx
+// REMOVER estas duas linhas:
+<div className="absolute inset-0 bg-[radial-gradient(ellipse_120%_80%_at_10%_20%,hsl(0_85%_55%/0.12),transparent_55%)]" />
+<div className="absolute bottom-0 inset-x-0 h-20 bg-gradient-to-t from-background to-transparent" />
 
-Modificar `handleUpload()`:
-- **Antes** de fazer upload da nova imagem, se `editing.image_url` existe e é uma URL do bucket `banners`, extrair o path e deletar via `supabase.storage.from('banners').remove([oldPath])`
-- Manter path novo com timestamp (evita cache stale do CDN)
-- Helper para extrair path da URL pública: split em `/storage/v1/object/public/banners/`
-
-Também ao **deletar um banner** (`remove()`), apagar a imagem do storage junto.
-
-Também ao **salvar** com URL diferente (caso usuário cole URL nova manualmente), apagar a antiga.
-
-### 2. Melhorar feedback de carregamento da imagem
-
-No preview do editor (`<img>` da imagem do banner):
-- Adicionar `onError` que limpa o src e mostra ícone fallback + toast de erro
-- Adicionar `onLoad` opcional para confirmar que carregou
-- Adicionar `key={editing.image_url}` para forçar re-render quando URL muda
-
-### 3. Mensagens
-
-- Toast "Imagem antiga removida" quando substituir
-- Toast "Falha ao carregar imagem — verifique a URL" quando `onError` dispara
-
-## Arquivos
-
-- `src/components/admin/AdminBanners.tsx` — único arquivo afetado
-
-## Notas
-
-- Apenas deletar do storage se a URL pertence ao bucket `banners` (URLs externas coladas pelo usuário não devem ser tocadas)
-- Erros de delete não bloqueiam o upload (best-effort, log no console)
-- Fallback estático de categoria (`banner-imei.jpg` etc) NUNCA é deletado pois é asset bundleado
+// MANTER:
+- Background image + overlay preto
+- Glow roxo sutil do canto direito
+- Sabre de luz no topo
+- Sabre de luz embaixo
+```
