@@ -215,25 +215,6 @@ export const AdminBanners = () => {
     ]);
     load();
   };
-
-  const toggleEnabled = async (b: BannerRow) => {
-    const { error } = await supabase.from('banners').update({ enabled: !b.enabled }).eq('id', b.id);
-    if (error) toast.error('Erro ao atualizar');
-    else { toast.success(b.enabled ? 'Desativado' : 'Ativado'); load(); }
-  };
-
-  const move = async (b: BannerRow, dir: -1 | 1) => {
-    const sorted = [...filtered].sort((a, c) => a.position - c.position);
-    const idx = sorted.findIndex(x => x.id === b.id);
-    const swap = sorted[idx + dir];
-    if (!swap) return;
-    await Promise.all([
-      supabase.from('banners').update({ position: swap.position }).eq('id', b.id),
-      supabase.from('banners').update({ position: b.position }).eq('id', swap.id),
-    ]);
-    load();
-  };
-
   const duplicate = async (b: BannerRow) => {
     const { id, ...rest } = b;
     const { error } = await supabase.from('banners').insert({
