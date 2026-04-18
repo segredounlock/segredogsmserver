@@ -8,7 +8,7 @@ const HeroSection = () => {
   const { t } = useLanguage();
 
   return (
-    <section className="relative overflow-hidden py-16 md:py-24">
+    <section className="relative overflow-hidden pt-6 pb-16 md:pt-8 md:pb-24">
       {/* Background */}
       <div className="absolute inset-0 bg-background dark:bg-[#050208]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_120%_80%_at_10%_20%,hsl(0_85%_55%/0.12),transparent_55%)]" />
