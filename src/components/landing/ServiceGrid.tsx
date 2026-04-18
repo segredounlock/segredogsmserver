@@ -172,14 +172,14 @@ const BannerSlideContent = ({
   return (
     <button
       onClick={onClick}
-      className="relative block w-full overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
+      className="relative block w-full max-w-3xl mx-auto overflow-hidden rounded-2xl border border-border/40 shadow-card group text-left"
       aria-label={title}
     >
       <img
         src={slide.image}
         alt={title}
         loading="lazy"
-        className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
+        className="w-full h-auto md:max-h-[280px] object-cover transition-transform duration-700 group-hover:scale-[1.02]"
       />
       {/* Subtle bottom gradient for legibility */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
@@ -222,10 +222,10 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
     const s = slides[0];
     return (
       <motion.div
-        initial={{ opacity: 0, y: 25 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, x: 60 }}
+        whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.45, delay: index * 0.08 }}
+        transition={{ duration: 0.55, delay: index * 0.08, ease: 'easeOut' }}
       >
         <BannerSlideContent slide={s} cat={cat} onClick={() => navigate(s.link || '/login')} />
       </motion.div>
@@ -234,10 +234,10 @@ const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBann
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 25 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, x: 60 }}
+      whileInView={{ opacity: 1, x: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.45, delay: index * 0.08 }}
+      transition={{ duration: 0.55, delay: index * 0.08, ease: 'easeOut' }}
     >
       <Carousel
         opts={{ loop: true, align: 'start' }}
