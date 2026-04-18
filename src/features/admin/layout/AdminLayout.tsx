@@ -1,4 +1,4 @@
-import { AdminSidebar } from '@/features/admin/layout/AdminSidebar';
+import { AdminSidebar } from './AdminSidebar';
 import { NotificationBell } from '@/features/account';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { LanguageToggle } from '@/shared/components/LanguageToggle';

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Download, Smartphone, Share, Plus, X, Check } from 'lucide-react';
 import { Button } from '@/shared/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/shared/components/ui/dialog';
-import { usePWAInstall } from '@/features/auth/hooks/usePWAInstall';
+import { usePWAInstall } from '../hooks/usePWAInstall';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { useToast } from '@/shared/hooks/use-toast';
 import { motion } from 'framer-motion';

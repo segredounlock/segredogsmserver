@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '../hooks/useAuth';
 import { Button } from '@/shared/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/shared/components/ui/card';
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { useToast } from '@/shared/hooks/use-toast';
-import { translateAuthError } from '@/features/auth/lib/authErrors';
+import { translateAuthError } from '../lib/authErrors';
 import { ArrowLeft, Mail, CheckCircle2 } from 'lucide-react';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { LanguageToggle } from '@/shared/components/LanguageToggle';

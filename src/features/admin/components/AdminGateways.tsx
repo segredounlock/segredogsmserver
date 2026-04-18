@@ -16,7 +16,7 @@ import {
   AnimatedPushyPay,
   AnimatedPayPix,
   AnimatedMisticPay,
-} from '@/features/admin/components/animated/AnimatedGatewayIcons';
+} from './animated/AnimatedGatewayIcons';
 
 interface Gateway {
   id: string;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Send } from 'lucide-react';
-import { getColorClasses } from '@/features/banners/lib/banner-colors';
+import { getColorClasses } from '../lib/banner-colors';
 
 interface PromoBannerProps {
   title?: string;

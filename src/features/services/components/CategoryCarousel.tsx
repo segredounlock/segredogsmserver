@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { getCategoryIcon } from '@/features/services/lib/category-icons';
+import { getCategoryIcon } from '../lib/category-icons';
 
 interface CategoryItem {
   name: string;

@@ -3,7 +3,7 @@ import Autoplay from 'embla-carousel-autoplay';
 import { Carousel, CarouselContent, CarouselItem } from '@/shared/components/ui/carousel';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import BrandsMarquee from '@/features/landing/components/BrandsMarquee';
+import BrandsMarquee from './BrandsMarquee';
 import { supabase } from '@/integrations/supabase/client';
 import promo1 from '@/assets/promo-banner-1.jpeg';
 import promo2 from '@/assets/promo-banner-2.webp';
