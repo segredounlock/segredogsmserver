@@ -428,6 +428,38 @@ export const AdminBanners = () => {
                 <Input value={editing.subtitle || ''} onChange={(e) => setEditing({ ...editing, subtitle: e.target.value })} />
               </div>
 
+              {editing.type === 'category_banner' && (
+                <div className="space-y-2">
+                  <Label className="text-xs font-semibold flex items-center gap-1">
+                    <LayoutGrid className="h-3 w-3" /> Categoria de destino
+                  </Label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { key: 'imei', label: '📱 IMEI', link: '/services?cat=imei' },
+                      { key: 'file', label: '🖥️ Servidor', link: '/services?cat=file' },
+                      { key: 'tools', label: '🔧 Ferramentas', link: '/services?cat=tools' },
+                    ].map(c => {
+                      const active = editing.link === c.link;
+                      return (
+                        <button
+                          key={c.key}
+                          type="button"
+                          onClick={() => setEditing({ ...editing, link: c.link })}
+                          className={`py-2 rounded-lg text-xs font-medium transition-all ${
+                            active ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/70'
+                          }`}
+                        >
+                          {c.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[10px] text-muted-foreground">
+                    Múltiplos banners ativos na mesma categoria viram um carrossel automático na landing.
+                  </p>
+                </div>
+              )}
+
               <div className="space-y-1.5">
                 <Label className="text-xs font-semibold">Link de destino</Label>
                 <Input value={editing.link || ''} onChange={(e) => setEditing({ ...editing, link: e.target.value })} placeholder="/services ou https://..." />
