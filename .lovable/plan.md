@@ -1,22 +1,18 @@
 
-User aponta que a "linha vermelha" inferior sumiu. Olhando a screenshot (image-207), há uma linha vertical vermelha visível na borda direita da tela — provavelmente a barra de scroll customizada ou um elemento decorativo. Mas o "de baixo" sugere que era uma linha horizontal vermelha que existia antes (separador entre hero e próxima seção) e agora desapareceu.
+Usuário escolheu opção 3: desativar o fundo do hero e deixar só o gradiente escuro original.
 
-Preciso investigar onde estava essa linha vermelha. Vou procurar no HeroSection e Index por elementos com cor primary/red/destructive que sejam linhas (h-px, h-0.5, border-t, divider).
+## Mudança
 
-## Investigação necessária
+**Arquivo:** `src/components/landing/HeroSection.tsx`
 
-1. Ler `src/components/landing/HeroSection.tsx` — procurar pela linha divider que existia
-2. Verificar se a vinheta lateral fixa nova (`z-[5]`) está cobrindo essa linha
-3. Verificar `PromoBannersCarousel` e área entre hero/services
+Remover a query do `heroBanner` e o `<div>` de background-image. Manter apenas o overlay escuro (`bg-background dark:bg-[#050208]`) e o gradiente radial roxo já existentes.
 
-## Hipótese principal
+## Detalhes técnicos
 
-A vinheta lateral fixa adicionada com `z-[5]` em `Index.tsx` está sobrepondo a linha divisória vermelha/primária do hero (que provavelmente fica com z-index menor ou normal). O fade preto cobre as pontas da linha, fazendo parecer que sumiu — ou a linha foi acidentalmente removida em alguma edição anterior.
+- Remover `useQuery` do `heroBanner` e os imports `useQuery` / `supabase` se não forem mais usados no arquivo.
+- Remover o bloco `{heroBanner?.image_url && (<div ... />)}`.
+- Simplificar o overlay: trocar a expressão condicional por sempre `bg-background dark:bg-[#050208]`.
+- Manter intactos: gradiente radial, fades laterais, fade inferior e as duas linhas vermelhas (top/bottom).
+- O `PromoBannersCarousel` continua usando os banners do tipo `hero_carousel` normalmente — só o hero deixa de exibir imagem de fundo.
 
-## Plano
-
-1. Investigar `HeroSection.tsx` e arquivos relacionados pra localizar a linha vermelha original
-2. Se ela existe mas está coberta: reduzir z-index da vinheta OU aumentar z-index da linha
-3. Se foi removida: re-adicionar como `<div className="absolute inset-x-0 bottom-0 h-px bg-primary/60" />` no final do hero
-
-Vou apresentar o plano após confirmar com leitura do código.
+Resultado: hero volta ao visual escuro original, sem imagem de fundo, e o admin pode seguir cadastrando banners do tipo `hero_carousel` que aparecerão apenas no carrossel promocional abaixo.
