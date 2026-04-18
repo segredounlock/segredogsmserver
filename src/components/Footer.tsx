@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
-import logoSegredo from '@/assets/logo-segredo-unlocker.png';
 
 export const Footer = React.forwardRef<HTMLElement>((_, ref) => {
   const { t } = useLanguage();
@@ -11,7 +10,6 @@ export const Footer = React.forwardRef<HTMLElement>((_, ref) => {
       <div className="container py-8">
         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
           <div className="flex items-center gap-2">
-            <img src={logoSegredo} alt="Segredo Unlocker" className="h-9 w-auto object-contain" />
             <span className="font-heading text-lg font-bold">SEGREDO <span className="text-xs font-normal opacity-60">GSM SERVER</span></span>
           </div>
           <div className="flex items-center gap-6 text-sm text-muted-foreground">
