@@ -439,7 +439,7 @@ const ServiceGrid = () => {
       <div className="container space-y-10 md:space-y-14">
         {/* Each category: full-width banner + 3 columns (each with optional mini-banner on top) */}
         {groupedCategories.map((cat, catIdx) => {
-          const colSlides = columnBanners[cat.key as 'imei' | 'file' | 'tools'] || [];
+          const colSlides = cat.services.length > 0 ? (columnBanners[cat.key as 'imei' | 'file' | 'tools'] || []) : [];
           // Split services into 3 column groups
           const cols: ServiceCard[][] = [[], [], []];
           cat.services.forEach((s, i) => cols[i % 3].push(s));
