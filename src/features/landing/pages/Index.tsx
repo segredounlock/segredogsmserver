@@ -1,9 +1,9 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { getGreeting, formatDateBR, formatDateTimeBR, formatWeekdayShort } from '@/shared/lib/brazil-time';
-import { statusColors } from '@/features/orders/lib/order-utils';
+import { statusColors } from '@/features/orders';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/features/auth';
 import { getDisplayName } from '@/shared/lib/user-utils';
 import { DashboardLayout } from '@/layout/DashboardLayout';
 import { WelcomeBanners } from '@/features/landing/components/WelcomeBanners';

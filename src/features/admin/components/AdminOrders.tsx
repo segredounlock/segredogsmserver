@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { formatDateBR } from '@/shared/lib/brazil-time';
-import { statusColors, statusLabels } from '@/features/orders/lib/order-utils';
+import { statusColors, statusLabels } from '@/features/orders';
 import { mockOrders } from '@/shared/lib/mockData';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { Card, CardContent } from '@/shared/components/ui/card';

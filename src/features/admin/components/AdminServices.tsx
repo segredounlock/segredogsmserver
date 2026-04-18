@@ -13,7 +13,7 @@ import { Search, Smartphone, FileText, Loader2, AlertTriangle, RefreshCw, Server
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/shared/hooks/use-toast';
-import { classifyService } from '@/features/services/lib/service-classifier';
+import { classifyService } from '@/features/services';
 
 interface CachedService {
   id: string;

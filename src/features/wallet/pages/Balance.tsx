@@ -3,7 +3,7 @@ import { DashboardLayout } from '@/layout/DashboardLayout';
 import { Card, CardContent } from '@/shared/components/ui/card';
 import { Wallet, History, ArrowDownLeft, ArrowUpRight, RefreshCw, DollarSign } from 'lucide-react';
 import { InfoCard } from '@/shared/components/ui/info-card';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/features/auth';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/shared/components/ui/skeleton';

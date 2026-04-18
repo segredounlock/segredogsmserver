@@ -1,4 +1,4 @@
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/features/auth';
 import { AdminLayout } from '@/features/admin/layout/AdminLayout';
 import { Loader2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';

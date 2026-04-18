@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import { PromoBanner } from '@/features/banners/components/PromoBanner';
-import { PopupBanner } from '@/features/banners/components/PopupBanner';
-import { SlideBanner } from '@/features/banners/components/SlideBanner';
+import { PromoBanner } from '@/features/banners';
+import { PopupBanner } from '@/features/banners';
+import { SlideBanner } from '@/features/banners';
 
 export interface BannerRow {
   id: string;

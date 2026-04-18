@@ -1,6 +1,6 @@
-import { LiveTickerBar } from '@/features/landing/components/LiveTickerBar';
+import { LiveTickerBar } from '@/features/landing';
 import { FloatingSupportButton } from '@/layout/FloatingSupportButton';
-import { NotificationBell } from '@/features/account/components/NotificationBell';
+import { NotificationBell } from '@/features/account';
 import { LanguageToggle } from '@/shared/components/LanguageToggle';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { ProfileAvatar } from '@/shared/components/ProfileAvatar';
@@ -8,7 +8,7 @@ import { Search, Settings, LogOut, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Input } from '@/shared/components/ui/input';
 import { Button } from '@/shared/components/ui/button';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/features/auth';
 import { useLanguage } from '@/shared/i18n/LanguageContext';
 import { getDisplayName, getUserInitials } from '@/shared/lib/user-utils';
 import { motion } from 'framer-motion';

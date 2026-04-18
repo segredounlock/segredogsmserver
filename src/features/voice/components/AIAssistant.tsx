@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { ConversationProvider, useConversation } from '@elevenlabs/react';
-import { useAuth } from '@/features/auth/hooks/useAuth';
+import { useAuth } from '@/features/auth';
 import { supabase } from '@/integrations/supabase/client';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bot, X, Mic, MicOff, Send, Volume2, VolumeX, Loader2, Trash2, Square, MessageSquare, Radio } from 'lucide-react';
