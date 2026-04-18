@@ -40,6 +40,8 @@ const HeroSection = () => {
       {/* Side fade shadows so edges don't look glued */}
       <div className="absolute inset-y-0 left-0 w-16 md:w-32 bg-gradient-to-r from-black/80 via-black/30 to-transparent pointer-events-none z-[1]" />
       <div className="absolute inset-y-0 right-0 w-16 md:w-32 bg-gradient-to-l from-black/80 via-black/30 to-transparent pointer-events-none z-[1]" />
+      {/* Bottom fade to blend hero into page */}
+      <div className="absolute inset-x-0 bottom-0 h-24 md:h-32 bg-gradient-to-t from-background dark:from-[#050208] via-black/40 to-transparent pointer-events-none z-[1]" />
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent px-0 py-0 mx-0 my-0" />
       <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent mb-0 px-0 py-0 ml-0 mr-0" />
 
