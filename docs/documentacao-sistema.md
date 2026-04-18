@@ -176,6 +176,139 @@ Versão standalone do diagrama: [`architecture-diagram.mmd`](./architecture-diag
 
 ## 🗃️ Banco de Dados (Tabelas)
 
+### Diagrama ER (Mermaid)
+
+> Relacionamentos são em sua maioria **lógicos** (via `user_id` / `service_id` / `connection_id`). Apenas `services.connection_id` e `cached_services.connection_id` possuem FK física para `api_connections.id`.
+
+```mermaid
+erDiagram
+    AUTH_USERS ||--|| PROFILES : "user_id"
+    AUTH_USERS ||--|| USER_BALANCES : "user_id"
+    AUTH_USERS ||--o{ USER_ROLES : "user_id"
+    AUTH_USERS ||--o{ ORDERS : "user_id"
+    AUTH_USERS ||--o{ BALANCE_TRANSACTIONS : "user_id"
+    AUTH_USERS ||--o{ FAVORITE_SERVICES : "user_id"
+    AUTH_USERS ||--o{ AI_CONVERSATIONS : "user_id"
+    AUTH_USERS ||--o{ AI_TASKS : "user_id"
+
+    API_CONNECTIONS ||--o{ SERVICES : "connection_id (FK)"
+    API_CONNECTIONS ||--o{ CACHED_SERVICES : "connection_id (FK)"
+
+    SERVICES ||--o{ ORDERS : "service_id (lógico)"
+    SERVICES ||--o{ FAVORITE_SERVICES : "service_external_id (lógico)"
+
+    PROFILES {
+        uuid user_id UK
+        text display_name
+        text email
+        text phone
+        text avatar_url
+        text badge
+        timestamptz terms_accepted_at
+    }
+    USER_ROLES {
+        uuid user_id
+        app_role role "admin|user|reseller"
+    }
+    USER_BALANCES {
+        uuid user_id UK
+        numeric balance
+        text currency
+    }
+    BALANCE_TRANSACTIONS {
+        uuid user_id
+        text type "credit|debit|refund"
+        numeric amount
+        numeric balance_before
+        numeric balance_after
+        text reference_id
+    }
+    ORDERS {
+        uuid user_id
+        text service_id
+        text service_name
+        text order_type
+        text status "pending|processing|success|rejected|refunded"
+        text imei
+        text dhrufusion_order_id
+        text result
+        jsonb extra_fields
+    }
+    SERVICES {
+        uuid connection_id FK
+        text external_id
+        text name
+        text service_type
+        numeric credit "custo interno"
+        numeric sell_price
+        boolean is_active
+    }
+    CACHED_SERVICES {
+        uuid connection_id FK
+        text external_id
+        text name
+        numeric credit
+        timestamptz synced_at
+    }
+    FAVORITE_SERVICES {
+        uuid user_id
+        text service_external_id
+        text service_name
+        text service_type
+    }
+    API_CONNECTIONS {
+        text name
+        text api_url
+        text username
+        text api_key
+        boolean is_active
+        timestamptz last_sync_at
+    }
+    AI_CONVERSATIONS {
+        uuid user_id
+        text role
+        text content
+        jsonb metadata
+    }
+    AI_TASKS {
+        uuid user_id
+        text title
+        text status
+        text priority
+        timestamptz due_date
+    }
+    AUDIT_TRAIL {
+        text entity
+        text entity_id
+        text change_type
+        uuid changed_by
+        jsonb before_value
+        jsonb after_value
+    }
+    SYSTEM_LOGS {
+        uuid user_id
+        text action_type
+        text entity
+        text status
+        text error_category
+        integer response_time_ms
+    }
+    BANNERS {
+        text type "slide|popup|promo"
+        text title
+        text link
+        text image_url
+        integer position
+        boolean enabled
+        timestamptz start_date
+        timestamptz end_date
+    }
+```
+
+Versão standalone: [`db-schema-diagram.mmd`](./db-schema-diagram.mmd)
+
+### Tabelas
+
 | Tabela | Descrição | RLS |
 |--------|-----------|-----|
 | `profiles` | Dados do usuário (nome, email, telefone, avatar, badge, terms_accepted_at) | Próprio usuário + admin |

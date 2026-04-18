@@ -15,3 +15,4 @@ Feature-folder architecture: app → features → layout → shared → integrat
 - [App structure](mem://features/app-structure) — Landing, Services, Orders, Admin, Login, Signup pages with Layout
 - [Architecture diagram](docs/architecture-diagram.mmd) — Mermaid das camadas (app/features/layout/shared/integrations) e regra cross-feature
 - [Order flow diagram](docs/order-flow-diagram.mmd) — sequenceDiagram do pedido IMEI (usuário → edge → PHP → DhruFusion + cron polling)
+- [DB schema diagram](docs/db-schema-diagram.mmd) — erDiagram do schema (profiles, orders, services, balances, logs, FKs lógicas vs físicas)
