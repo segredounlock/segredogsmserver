@@ -127,7 +127,7 @@ const HeroSection = () => {
               { icon: Lock, text: t('hero.dataProtected') },
               { icon: Zap, text: t('hero.fastDelivery') },
             ].map((item, i) => (
-              <div key={i} className="flex items-center gap-2 text-white/20">
+              <div key={i} className="flex items-center gap-2 text-foreground/50 dark:text-white/20">
                 <item.icon className="h-3.5 w-3.5" />
                 <span className="text-[10px] font-medium tracking-wider uppercase">{item.text}</span>
               </div>
