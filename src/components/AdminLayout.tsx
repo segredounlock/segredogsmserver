@@ -3,11 +3,12 @@ import { NotificationBell } from '@/components/NotificationBell';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageToggle } from '@/components/LanguageToggle';
 import { useAuth } from '@/hooks/useAuth';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { useState } from 'react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { getGreeting, formatFullDateBR, formatTimeBR } from '@/lib/brazil-time';
 import { motion, AnimatePresence } from 'framer-motion';
+import { supabase } from '@/integrations/supabase/client';
 import {
   LayoutDashboard, Smartphone, ShoppingCart, Users, MessageSquare, HelpCircle,
   CreditCard, Settings, Megaphone, X, MoreHorizontal, Wallet, BarChart3, Activity,
@@ -189,12 +190,19 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
 
   const displayName = getDisplayName(user, 'Admin');
   const initials = getUserInitials(user, 'A');
   const greeting = getGreeting();
   const dateStr = formatFullDateBR();
   const timeStr = formatTimeBR();
+
+  useEffect(() => {
+    if (!user?.id) return;
+    supabase.from('profiles').select('avatar_url').eq('user_id', user.id).maybeSingle()
+      .then(({ data }) => { if (data?.avatar_url) setAvatarUrl(data.avatar_url); });
+  }, [user?.id]);
 
   return (
     <div className="h-screen flex w-full overflow-hidden">
