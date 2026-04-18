@@ -77,7 +77,7 @@ const HeroSection = () => {
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="mt-5 text-sm md:text-[15px] text-white/40 max-w-md mx-auto leading-relaxed"
+            className="mt-5 text-sm md:text-[15px] text-muted-foreground dark:text-white/40 max-w-md mx-auto leading-relaxed"
           >
             {t('hero.subtitle')}
           </motion.p>
