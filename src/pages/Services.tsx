@@ -246,7 +246,7 @@ const Services = () => {
         title="Serviços Disponíveis"
         color="emerald"
         lines={[
-          '📱 <strong>IMEI/Servidor/Remoto:</strong> Navegue pelas categorias para encontrar o serviço desejado.',
+          '📱 <strong>IMEI/Servidor/Aluguel:</strong> Navegue pelas categorias para encontrar o serviço desejado.',
           '🛒 <strong>Comprar:</strong> Clique em "Pedir" para iniciar um novo pedido de desbloqueio.',
         ]}
       />
@@ -347,7 +347,7 @@ const Services = () => {
             </TabsTrigger>
             <TabsTrigger value="remote" className="gap-1 text-[11px] md:text-sm px-1 py-2">
               <Wifi className="h-3.5 w-3.5 md:h-4 md:w-4 shrink-0" />
-              <span className="truncate">Remotos (0)</span>
+              <span className="truncate">Aluguel (0)</span>
             </TabsTrigger>
           </TabsList>
           <TabsContent value="all" className="mt-4">
