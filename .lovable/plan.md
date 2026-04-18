@@ -1,29 +1,27 @@
 
-User wants the page background (around the hero) to have the same lateral fade/shadow effect, so the dark zones on left/right match the visual width/proportion of where the banners end. Looking at image-206: the hero ends but the page background on the sides looks flat/hard — they want the lateral edge-fade effect extended to the page body so left/right edges of the whole page feel "shadowed" matching the banner widths.
+User quer que a vinheta lateral fixa da página (`src/pages/Index.tsx`) tenha a mesma largura proporcional do banner de cima (PromoBannersCarousel / hero). Atualmente está `w-16 md:w-32`. O conteúdo principal usa `container` (max-width ~1280px centralizado), então a "borda" lateral fora do container no viewport de 1334px é bem estreita (~27px cada lado). Mas o usuário quer que o sombreado lateral cubra exatamente até onde o banner começa.
 
-## Plan
+Olhando o hero: o banner ocupa o `container` (max-w padrão Tailwind). A vinheta deve ir da borda da viewport até a borda do container. Em telas grandes isso é dinâmico.
 
-Add a fixed lateral vignette/edge-fade to the page background (behind everything) on the landing page, so the left and right edges of the viewport have the same darkened gradient effect as the hero banner sides. Width matches the hero side-fades (`w-16 md:w-32`).
+## Solução
 
-### Change
-File: `src/pages/Index.tsx` — inside `LandingPage` component, wrap the `Layout` content with a fixed-position pair of gradient overlays:
+Trocar `w-16 md:w-32` por uma largura calculada com `calc((100vw - 1280px) / 2)` com mínimo, para a sombra terminar exatamente onde o banner começa.
+
+### Mudança em `src/pages/Index.tsx`
 
 ```tsx
-<Layout>
-  {/* Lateral page vignette — matches hero side-fade proportions */}
-  <div className="fixed inset-y-0 left-0 w-16 md:w-32 bg-gradient-to-r from-black/70 via-black/20 to-transparent pointer-events-none z-[5]" />
-  <div className="fixed inset-y-0 right-0 w-16 md:w-32 bg-gradient-to-l from-black/70 via-black/20 to-transparent pointer-events-none z-[5]" />
-  <PromoBannersCarousel />
-  <HeroSection />
-  <ServiceGrid />
-  <BenefitsSection />
-</Layout>
+<div 
+  className="fixed inset-y-0 left-0 bg-gradient-to-r from-black/70 via-black/20 to-transparent pointer-events-none z-[5]" 
+  style={{ width: 'max(4rem, calc((100vw - 1280px) / 2 + 2rem))' }}
+/>
+<div 
+  className="fixed inset-y-0 right-0 bg-gradient-to-l from-black/70 via-black/20 to-transparent pointer-events-none z-[5]" 
+  style={{ width: 'max(4rem, calc((100vw - 1280px) / 2 + 2rem))' }}
+/>
 ```
 
-- `fixed inset-y-0` — covers full viewport height, persists on scroll
-- `w-16 md:w-32` — same width as hero side fades (proportional match)
-- `from-black/70 → transparent` — slightly softer than hero (70 vs 80) so it doesn't compete
-- `z-[5]` — above page content background, below interactive elements (header z-50, modals higher)
-- `pointer-events-none` — never blocks clicks
+- `1280px` = max-width do container Tailwind padrão
+- `+ 2rem` = pequena sobreposição pra fade suave entrar levemente sobre o banner
+- `max(4rem, ...)` = mínimo de 64px em telas pequenas (mobile)
 
-This creates a continuous lateral shadow framing the entire landing page, matching the banner edge proportions.
+Resultado: a sombra lateral cobre exatamente o espaço entre a borda da tela e o banner, em qualquer tamanho de viewport.
