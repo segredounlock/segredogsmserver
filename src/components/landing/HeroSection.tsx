@@ -43,7 +43,7 @@ const HeroSection = () => {
       {/* Bottom fade to blend hero into page */}
       <div className="absolute inset-x-0 bottom-0 h-24 md:h-32 bg-gradient-to-t from-background dark:from-[#050208] via-black/40 to-transparent pointer-events-none z-[1]" />
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent px-0 py-0 mx-0 my-0" />
-      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent mb-0 px-0 py-0 ml-0 mr-0" />
+      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent z-[2]" />
 
       <div className="container relative z-10">
         <div className="max-w-2xl mx-auto text-center">
