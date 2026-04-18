@@ -48,7 +48,7 @@ interface BannerRow {
 
 const TYPE_META: Record<BannerType, { label: string; icon: typeof Flag; size: string; description: string }> = {
   hero_carousel: { label: 'Hero Carrossel', icon: ImageIcon, size: '1280×320', description: 'Banner grande do carrossel principal da home' },
-  category_banner: { label: 'Banner Categoria', icon: LayoutGrid, size: '1200×540', description: 'Banner de categoria na landing (IMEI / Servidor / Ferramentas) — use link /services?cat=imei|file|tools' },
+  category_banner: { label: 'Banner Categoria', icon: LayoutGrid, size: '1200×540', description: 'Banners exibidos na landing acima de cada grupo de serviços. Escolha a categoria (IMEI, Servidor ou Ferramentas) ao editar — vários banners na mesma categoria viram carrossel automático.' },
   banner: { label: 'Banner Topo', icon: Flag, size: '1200×120', description: 'Faixa fina no topo das páginas' },
   popup: { label: 'Pop-up Central', icon: MessageCircle, size: '600×600', description: 'Modal centralizado de boas-vindas' },
   slide: { label: 'Slide Animado', icon: Monitor, size: '1280×200', description: 'Carrossel rotativo discreto' },
