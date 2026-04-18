@@ -40,7 +40,7 @@ const callProviderBackend = async (endpoint: string, payload: Record<string, any
   const requestId = crypto.randomUUID();
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 35000);
+  const timeout = setTimeout(() => controller.abort(), 90000);
 
   try {
     console.info('[dhrufusion-account] Backend request', {
