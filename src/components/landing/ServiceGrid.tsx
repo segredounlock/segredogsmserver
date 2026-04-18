@@ -355,8 +355,8 @@ const ServiceGrid = () => {
   }
 
   return (
-    <div className="py-8 md:py-14">
-      <div className="container space-y-10 md:space-y-14 my-0 px-0 py-0 pb-0 pr-0 mx-[100px] mr-0 mb-0 ml-0">
+    <div className="pt-2 md:pt-4 pb-8 md:pb-14">
+      <div className="container space-y-10 md:space-y-14">
         {/* Each category: banner + 3 cards below */}
         {groupedCategories.map((cat, catIdx) => (
           <section key={cat.key}>
