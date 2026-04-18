@@ -198,7 +198,26 @@ export const AdminCustomers = () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] });
       toast.success('Foto de perfil atualizada');
     },
-    onError: (err: any) => toast.error('Erro ao enviar foto: ' + err.message),
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      // Delete dependent rows first (no cascade defined)
+      await supabase.from('user_roles').delete().eq('user_id', userId);
+      await supabase.from('user_balances').delete().eq('user_id', userId);
+      await supabase.from('favorite_services').delete().eq('user_id', userId);
+      const { error } = await supabase.from('profiles').delete().eq('user_id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'balances'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'roles'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'customer-order-counts'] });
+      setUserToDelete(null);
+      toast.success('Usuário excluído com sucesso');
+    },
+    onError: (err: any) => toast.error('Erro ao excluir usuário: ' + err.message),
   });
 
   // ── Helpers ──
