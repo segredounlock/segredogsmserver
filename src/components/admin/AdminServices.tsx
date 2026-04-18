@@ -13,6 +13,7 @@ import { Search, Smartphone, FileText, Loader2, AlertTriangle, RefreshCw, Server
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { classifyService } from '@/lib/service-classifier';
 
 interface CachedService {
   id: string;
@@ -56,19 +57,9 @@ export const AdminServices = () => {
 
   const connMap = Object.fromEntries(connections.map(c => [c.id, c.name]));
 
-  // Mesma classificação por group_name usada na landing
-  const IMEI_GROUPS = [
-    'Apple iPhone Unlock', 'Apple Info & Check', 'Samsung Unlock', 'Samsung FRP',
-    'Xiaomi Services', 'Huawei / Honor', 'LG & Google', 'Motorola Unlock',
-    'Desbloqueio Internacional', 'Consultas IMEI',
-  ];
-  const SERVER_GROUPS = ['iCloud Remove', 'Bypass iOS'];
-  const RENTAL_GROUPS = ['Aluguel de Ferramentas', 'Ferramentas & Ativações'];
-
-  const imeiServices = services.filter(s => s.service_type === 'imei' && IMEI_GROUPS.includes(s.group_name || ''));
-  const serverServices = services.filter(s => s.service_type === 'file' || SERVER_GROUPS.includes(s.group_name || ''));
-  const rentalServices = services.filter(s => RENTAL_GROUPS.includes(s.group_name || ''));
-  const fileServices = services.filter(s => s.service_type === 'file');
+  const imeiServices = services.filter(s => classifyService(s.group_name, s.name) === 'imei');
+  const serverServices = services.filter(s => classifyService(s.group_name, s.name) === 'server');
+  const rentalServices = services.filter(s => classifyService(s.group_name, s.name) === 'rental');
 
   const filterServices = (list: CachedService[]) =>
     list.filter(s =>
