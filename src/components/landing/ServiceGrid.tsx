@@ -179,7 +179,7 @@ const BannerSlideContent = ({
         src={slide.image}
         alt={title}
         loading="lazy"
-        className="w-full h-auto md:max-h-[280px] object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+        className="w-full h-auto object-contain transition-transform duration-700 group-hover:scale-[1.02]"
       />
       {/* Subtle bottom gradient for legibility */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
