@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { motion } from 'framer-motion';
-import { Zap, Shield, Headphones, DollarSign, ArrowRight, CheckCircle, Smartphone } from 'lucide-react';
+import { Zap, Shield, Headphones, DollarSign, ArrowRight, CheckCircle, Smartphone, Users, Globe2, Star, Clock } from 'lucide-react';
 import { AnimatedSignalBars } from '@/components/animated/AnimatedIcons';
 
 const BenefitsSection = React.forwardRef<HTMLDivElement>((_, ref) => {
@@ -94,23 +94,90 @@ const BenefitsSection = React.forwardRef<HTMLDivElement>((_, ref) => {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,255,255,0.1),transparent_50%)]" />
         <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
-        <div className="container relative z-10 py-16 md:py-20">
-          <div className="max-w-xl mx-auto text-center">
-            <motion.div initial={{ opacity: 0, y: 15 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-              <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+        <div className="container relative z-10 py-16 md:py-24">
+          <div className="max-w-5xl mx-auto">
+            {/* Heading */}
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center max-w-xl mx-auto"
+            >
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 mb-5">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                </span>
+                <span className="text-[11px] font-bold text-white uppercase tracking-wider">Online agora</span>
+              </div>
+              <h2 className="font-heading text-3xl md:text-4xl font-extrabold text-white tracking-tight">
                 {t('benefits.readyToUnlock')}
               </h2>
-              <p className="text-white/80 mt-4 mb-8 text-sm leading-relaxed max-w-md mx-auto">
+              <p className="text-white/80 mt-4 mb-10 text-sm md:text-base leading-relaxed max-w-md mx-auto">
                 {t('benefits.readyDesc')}
               </p>
             </motion.div>
 
+            {/* Stats grid */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.1 }}
+              className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-10"
+            >
+              {[
+                { icon: Users, value: '12K+', label: 'Clientes ativos' },
+                { icon: Smartphone, value: '850K+', label: 'Desbloqueios' },
+                { icon: Globe2, value: '60+', label: 'Países atendidos' },
+                { icon: Star, value: '4.9/5', label: 'Avaliação média' },
+              ].map((s, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: 0.15 + i * 0.06 }}
+                  className="rounded-xl bg-white/[0.08] border border-white/15 backdrop-blur-sm p-4 text-center hover:bg-white/[0.12] transition-colors"
+                >
+                  <s.icon className="h-5 w-5 text-white/80 mx-auto mb-2" />
+                  <div className="text-xl md:text-2xl font-extrabold text-white tabular-nums">{s.value}</div>
+                  <div className="text-[10px] md:text-[11px] text-white/70 font-semibold uppercase tracking-wide mt-0.5">{s.label}</div>
+                </motion.div>
+              ))}
+            </motion.div>
+
+            {/* Feature pills */}
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="flex flex-wrap items-center justify-center gap-2 mb-8"
+            >
+              {[
+                { icon: Zap, text: 'Entrega em minutos' },
+                { icon: Shield, text: '100% seguro' },
+                { icon: Clock, text: 'Suporte 24/7' },
+                { icon: DollarSign, text: 'Melhor preço' },
+              ].map((p, i) => (
+                <div
+                  key={i}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/15 text-white/90 text-xs font-semibold"
+                >
+                  <p.icon className="h-3.5 w-3.5" />
+                  {p.text}
+                </div>
+              ))}
+            </motion.div>
+
+            {/* CTAs */}
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.1 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-3"
+              transition={{ delay: 0.25 }}
+              className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto"
             >
               <Button
                 size="lg"
@@ -124,21 +191,22 @@ const BenefitsSection = React.forwardRef<HTMLDivElement>((_, ref) => {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-white/20 text-white hover:bg-white/10 px-10 h-12 rounded-xl text-sm w-full sm:w-auto"
+                className="border-white/30 bg-white/5 text-white hover:bg-white/15 hover:text-white px-10 h-12 rounded-xl text-sm w-full sm:w-auto"
                 asChild
               >
                 <Link to="/login">{t('benefits.doLogin')}</Link>
               </Button>
             </motion.div>
 
+            {/* Trust line */}
             <motion.div
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
-              transition={{ delay: 0.25 }}
+              transition={{ delay: 0.35 }}
               className="mt-8 flex items-center justify-center gap-6 flex-wrap"
             >
-              {[t('benefits.freeSignup'), t('benefits.noMonthlyFee'), `${t('landing.features.support.title')}`].map((text, i) => (
+              {[t('benefits.freeSignup'), t('benefits.noMonthlyFee'), t('landing.features.support.title')].map((text, i) => (
                 <div key={i} className="flex items-center gap-1.5 text-white/70">
                   <CheckCircle className="h-4 w-4" />
                   <span className="text-xs font-semibold">{text}</span>
