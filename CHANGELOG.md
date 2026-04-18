@@ -5,6 +5,30 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/) e o projeto ader
 
 ---
 
+## [1.5.0] — 2026-04
+
+### Refatorado — Arquitetura por Domínio
+Reorganização estrutural completa do `src/` adotando **feature-folders híbridas**:
+
+- **`src/app/`** — Bootstrap separado: `App.tsx` (composição), `routes.tsx` (lazy imports), `providers.tsx` (QueryClient + i18n + Tooltip + Toaster)
+- **`src/shared/`** — `components/ui/` (shadcn), `components/` (cross-cutting), `hooks/`, `lib/`, `i18n/`
+- **`src/layout/`** — Shells globais do Customer (Header, Footer, BottomTabBar, AppSidebar, DashboardLayout, Layout, FloatingSupportButton)
+- **`src/features/`** — 10 domínios autocontidos com `pages/` + `components/` + `hooks/` + `lib/`:
+  `auth`, `landing`, `services`, `orders`, `wallet`, `account`, `support`, `voice`, `banners`, `admin`
+- **`src/pages/`** — Apenas `NotFound.tsx` (404 global)
+
+### Migração
+- ~80 arquivos movidos
+- 1061 imports atualizados em massa (sem stubs / sem retrocompatibilidade)
+- `tsconfig` mantém alias único `@/*` → `src/*`
+- Build TypeScript limpo (zero erros)
+
+### Documentação
+- `README.md` — nova seção **Estrutura (Arquitetura por Domínio)** com convenções de import
+- `docs/documentacao-sistema.md` — seção dedicada à arquitetura
+
+---
+
 ## [1.4.0] — 2026-11
 
 ### Adicionado

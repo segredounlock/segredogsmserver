@@ -70,33 +70,71 @@ Configure em **Connectors → Lovable Cloud → Secrets**:
 
 ---
 
-## 📁 Estrutura
+## 📁 Estrutura (Arquitetura por Domínio)
+
+Adotamos arquitetura **híbrida feature-folders**: cada feature é autocontida (`pages/`, `components/`, `hooks/`, `lib/`), enquanto `shared/`, `layout/` e `app/` são globais.
 
 ```
 src/
-├── pages/              # Rotas (Index, Login, Services, Orders, Admin, ...)
-├── components/         # UI compartilhada (Header, BottomTabBar, InstallAppButton, ...)
-│   ├── admin/          # Painel administrativo
-│   ├── landing/        # Home pública
-│   ├── banners/        # Banners promocionais
-│   └── ui/             # shadcn/ui
-├── hooks/              # useAuth, usePWAInstall, useFavorites, ...
-├── i18n/               # Sistema bilíngue PT-BR / EN
-├── lib/                # Utilitários puros
-└── integrations/
-    └── supabase/       # Cliente + types (NÃO EDITAR)
+├── app/                       # Bootstrap & router
+│   ├── App.tsx                #   composição final
+│   ├── routes.tsx             #   AnimatedRoutes + lazy imports
+│   └── providers.tsx          #   QueryClient + i18n + Tooltip + Toaster
+│
+├── shared/                    # Cross-cutting (usado por todas as features)
+│   ├── components/ui/         #   shadcn/ui
+│   ├── components/            #   ChunkErrorBoundary, PageSkeleton, ProfileAvatar,
+│   │                          #   ThemeToggle, LanguageToggle, NavLink, etc
+│   ├── hooks/                 #   use-mobile, use-toast
+│   ├── lib/                   #   utils, brazil-time, glow-utils, user-utils
+│   └── i18n/                  #   LanguageContext + translations (PT-BR / EN)
+│
+├── layout/                    # Shells globais (Customer)
+│   ├── DashboardLayout.tsx    │   Layout.tsx          │   Header.tsx
+│   ├── Footer.tsx             │   BottomTabBar.tsx    │   AppSidebar.tsx
+│   └── FloatingSupportButton.tsx
+│
+├── features/                  # Domínios funcionais
+│   ├── auth/                  #   Login, Signup, Forgot/Reset, ProtectedRoute,
+│   │                          #   ReauthDialog, TermsAcceptance, InstallAppButton,
+│   │                          #   useAuth, usePWAInstall, authErrors
+│   ├── landing/               #   Index + Hero / Benefits / Brands / ServiceGrid / etc
+│   ├── services/              #   Services, Favorites, CategoryCarousel, useFavorites,
+│   │                          #   service-categories / classifier / icons
+│   ├── orders/                #   Orders, PlaceOrder, order-utils, dhrufusionErrors
+│   ├── wallet/                #   Balance, Transactions
+│   ├── account/               #   Profile, NotificationBell
+│   ├── support/               #   Support, Help, Terms
+│   ├── voice/                 #   AIAssistant, VoiceAssistant, Transcript, Waveform
+│   ├── banners/               #   Popup / Promo / Slide + banner-colors
+│   └── admin/                 #   Admin + AdminLayout/Sidebar + todos AdminXxx + animated/
+│
+├── pages/                     # APENAS NotFound (404 global)
+└── integrations/supabase/     # Cliente + types (NÃO EDITAR — auto-gerado)
 
 supabase/
-├── functions/          # Edge Functions (Deno)
-└── migrations/         # Migrações SQL (NÃO EDITAR — gerencie via tool)
+├── functions/                 # Edge Functions agrupadas funcionalmente:
+│   ├── dhrufusion-*           #   Provider DhruFusion (account, services, orders, sync)
+│   ├── ai-assistant           #   Luna IA
+│   ├── elevenlabs-tts         #   Voz Luna
+│   ├── voice-session-token    #   WebRTC token
+│   └── cron-jobs              #   Tarefas agendadas
+└── migrations/                # Migrações SQL (NÃO EDITAR — use o tool)
 
 php-backend/
-├── api/                # Proxy REST → DhruFusion
-└── admin/              # Painel admin PHP legado
+├── api/                       # Proxy REST → DhruFusion
+└── admin/                     # Painel admin PHP legado
 
 docs/
-└── documentacao-sistema.md   # Documentação técnica completa
+└── documentacao-sistema.md    # Documentação técnica completa
 ```
+
+### Convenções de import
+- `@/shared/...`   — UI primitivos, hooks/lib globais, i18n
+- `@/layout/...`   — shells de página (Header, Footer, sidebars)
+- `@/features/<dominio>/...` — código específico do domínio
+- `@/app/...`      — bootstrap, providers, rotas
+- `@/integrations/supabase/{client,types}` — cliente DB (auto-gerado)
 
 ---
 
