@@ -14,6 +14,18 @@ import {
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { InfoCard } from '@/components/ui/info-card';
+import bannerImei from '@/assets/banner-imei.jpg';
+import bannerServer from '@/assets/banner-server.jpg';
+import bannerTools from '@/assets/banner-tools.jpg';
+
+// Fallback images shown in admin thumbnail when category_banner has no custom image_url.
+// Order matches the position used in ServiceGrid: 1=imei, 2=file/server, 3=tools.
+const categoryFallback = (position: number): string | null => {
+  if (position === 1) return bannerImei;
+  if (position === 2) return bannerServer;
+  if (position === 3) return bannerTools;
+  return null;
+};
 
 type BannerType = 'hero_carousel' | 'category_banner' | 'banner' | 'popup' | 'slide';
 
