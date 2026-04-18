@@ -40,7 +40,7 @@ const callProviderBackend = async (endpoint: string, payload: Record<string, any
   const requestId = crypto.randomUUID();
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 35000);
+  const timeout = setTimeout(() => controller.abort(), 90000);
 
   try {
     console.info('[dhrufusion-account] Backend request', {
@@ -111,7 +111,7 @@ const callProviderBackend = async (endpoint: string, payload: Record<string, any
   } catch (err: any) {
     clearTimeout(timeout);
     if (err.name === 'AbortError') {
-      throw Object.assign(new Error('Timeout: backend não respondeu em 35s'), { errorCode: 'TIMEOUT_ERROR' });
+      throw Object.assign(new Error('O servidor do fornecedor demorou muito para responder (90s). Verifique se o IP do backend está liberado no DhruFusion.'), { errorCode: 'TIMEOUT_ERROR' });
     }
     throw err;
   }
