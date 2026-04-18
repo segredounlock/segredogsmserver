@@ -11,9 +11,10 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { translateAuthError } from '@/lib/authErrors';
 import { lovable } from '@/integrations/lovable/index';
-import { Smartphone, Eye, EyeOff, Shield, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Shield, Loader2, ArrowLeft } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageToggle } from '@/components/LanguageToggle';
+import logoSegredo from '@/assets/logo-segredo-unlocker.png';
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 60_000;
