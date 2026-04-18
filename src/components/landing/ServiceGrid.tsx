@@ -179,7 +179,7 @@ const BannerSlideContent = ({
         src={slide.image}
         alt={title}
         loading="lazy"
-        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.02] mt-0"
       />
       {/* Subtle bottom gradient for legibility */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent pointer-events-none" />
@@ -191,7 +191,7 @@ const BannerSlideContent = ({
       {/* Icon removed per request */}
 
       {/* Bottom content */}
-      <div className="absolute inset-x-0 bottom-0 z-10 p-3 md:p-5">
+      <div className="absolute inset-x-0 bottom-0 z-10 p-3 md:p-5 px-[20px]">
         <h3 className="font-heading text-base md:text-xl font-bold text-white tracking-tight drop-shadow-lg">
           {title}
         </h3>
@@ -356,7 +356,7 @@ const ServiceGrid = () => {
 
   return (
     <div className="py-8 md:py-14">
-      <div className="container space-y-10 md:space-y-14">
+      <div className="container space-y-10 md:space-y-14 my-0 px-0 py-0 pb-0 pr-0 mx-[100px] mr-0 mb-0 ml-0">
         {/* Each category: banner + 3 cards below */}
         {groupedCategories.map((cat, catIdx) => (
           <section key={cat.key}>
