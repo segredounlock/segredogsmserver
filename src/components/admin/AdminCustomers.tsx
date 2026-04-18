@@ -19,8 +19,12 @@ import {
 import {
   Search, Users, Eye, Shield, Wallet, Package, UserCog, DollarSign, TrendingUp, TrendingDown,
   Crown, ChevronLeft, ChevronRight, ArrowUpDown, Mail, Calendar, Hash, Phone,
-  MoreVertical, Pencil, Trash2, UserPlus, RotateCcw, Clock, UserCheck, Camera,
+  MoreVertical, Pencil, Trash2, UserPlus, RotateCcw, Clock, UserCheck, Camera, AlertTriangle,
 } from 'lucide-react';
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -54,6 +58,7 @@ export const AdminCustomers = () => {
   const [balanceType, setBalanceType] = useState<'credit' | 'debit'>('credit');
   const [balanceDesc, setBalanceDesc] = useState('');
   const [showFilters, setShowFilters] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<{ id: string; name: string } | null>(null);
 
   // ── Queries ──
   const { data: profiles = [], isLoading } = useQuery({
@@ -193,7 +198,26 @@ export const AdminCustomers = () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] });
       toast.success('Foto de perfil atualizada');
     },
-    onError: (err: any) => toast.error('Erro ao enviar foto: ' + err.message),
+  });
+
+  const deleteUserMutation = useMutation({
+    mutationFn: async (userId: string) => {
+      // Delete dependent rows first (no cascade defined)
+      await supabase.from('user_roles').delete().eq('user_id', userId);
+      await supabase.from('user_balances').delete().eq('user_id', userId);
+      await supabase.from('favorite_services').delete().eq('user_id', userId);
+      const { error } = await supabase.from('profiles').delete().eq('user_id', userId);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'customers'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'balances'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'roles'] });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'customer-order-counts'] });
+      setUserToDelete(null);
+      toast.success('Usuário excluído com sucesso');
+    },
+    onError: (err: any) => toast.error('Erro ao excluir usuário: ' + err.message),
   });
 
   // ── Helpers ──
@@ -524,6 +548,16 @@ export const AdminCustomers = () => {
                             </DropdownMenuItem>
                             <DropdownMenuItem onClick={() => setSelectedUser(profile.user_id)}>
                               <Star className="h-4 w-4 mr-2" /> Trocar selo
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="text-red-400 focus:text-red-400 focus:bg-red-500/10"
+                              disabled={profile.user_id === currentUser?.id}
+                              onClick={() => setUserToDelete({
+                                id: profile.user_id,
+                                name: profile.display_name || profile.email || 'usuário',
+                              })}
+                            >
+                              <Trash2 className="h-4 w-4 mr-2" /> Excluir usuário
                             </DropdownMenuItem>
                           </DropdownMenuContent>
                         </DropdownMenu>
@@ -869,6 +903,42 @@ export const AdminCustomers = () => {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* ── Delete confirmation ── */}
+      <AlertDialog open={!!userToDelete} onOpenChange={(open) => !open && setUserToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className="flex items-center gap-2">
+              <div className="h-9 w-9 rounded-full bg-red-500/15 flex items-center justify-center">
+                <AlertTriangle className="h-5 w-5 text-red-400" />
+              </div>
+              Excluir usuário?
+            </AlertDialogTitle>
+            <AlertDialogDescription className="pt-2">
+              Tem certeza que deseja excluir <span className="font-semibold text-foreground">{userToDelete?.name}</span>?
+              <br />
+              Esta ação <span className="font-semibold text-red-400">não pode ser desfeita</span>. O perfil, saldo, funções e favoritos serão removidos permanentemente.
+              <br />
+              <span className="text-xs text-muted-foreground/80 block mt-2">
+                Os pedidos e transações antigas serão preservados para fins de auditoria.
+              </span>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleteUserMutation.isPending}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-500 hover:bg-red-600 text-white"
+              disabled={deleteUserMutation.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                if (userToDelete) deleteUserMutation.mutate(userToDelete.id);
+              }}
+            >
+              {deleteUserMutation.isPending ? 'Excluindo...' : 'Sim, excluir'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
