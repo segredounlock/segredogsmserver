@@ -56,6 +56,29 @@ const stripEmoji = (str: string) =>
 
 const delay = (ms: number) => ms > 0 ? new Promise(r => setTimeout(r, ms)) : Promise.resolve();
 
+/**
+ * Strip sensitive provider account fields from extra_data before persisting.
+ * The DhruFusion API sometimes returns ACCOUNTINFO (email, balance, currency)
+ * embedded in service payloads — these MUST NEVER reach a row that may be
+ * read publicly. Also drops nested LIST/ACCOUNT trees that hold raw responses.
+ */
+const SENSITIVE_KEYS = new Set([
+  'ACCOUNTINFO', 'LIST', 'ACCOUNT', 'BALANCE',
+  'mail', 'email', 'creditraw', 'currency',
+  'API_KEY', 'APIKEY', 'apikey', 'api_key',
+  'USERNAME', 'username', 'PASSWORD', 'password',
+]);
+const sanitizeExtra = (obj: any): any => {
+  if (obj == null || typeof obj !== 'object') return obj;
+  if (Array.isArray(obj)) return obj.map(sanitizeExtra);
+  const out: Record<string, any> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (SENSITIVE_KEYS.has(k)) continue;
+    out[k] = sanitizeExtra(v);
+  }
+  return out;
+};
+
 const extractServices = (data: any): any[] => {
   const success = data?.SUCCESS;
   const entries = Array.isArray(success)
