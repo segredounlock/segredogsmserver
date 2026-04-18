@@ -81,6 +81,7 @@ const PromoBannersCarousel = () => {
           </CarouselContent>
         </Carousel>
       </div>
+      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent z-[2]" />
     </motion.section>
   );
 };
