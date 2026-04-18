@@ -56,7 +56,18 @@ export const AdminServices = () => {
 
   const connMap = Object.fromEntries(connections.map(c => [c.id, c.name]));
 
-  const imeiServices = services.filter(s => s.service_type === 'imei');
+  // Mesma classificação por group_name usada na landing
+  const IMEI_GROUPS = [
+    'Apple iPhone Unlock', 'Apple Info & Check', 'Samsung Unlock', 'Samsung FRP',
+    'Xiaomi Services', 'Huawei / Honor', 'LG & Google', 'Motorola Unlock',
+    'Desbloqueio Internacional', 'Consultas IMEI',
+  ];
+  const SERVER_GROUPS = ['iCloud Remove', 'Bypass iOS'];
+  const RENTAL_GROUPS = ['Aluguel de Ferramentas', 'Ferramentas & Ativações'];
+
+  const imeiServices = services.filter(s => s.service_type === 'imei' && IMEI_GROUPS.includes(s.group_name || ''));
+  const serverServices = services.filter(s => s.service_type === 'file' || SERVER_GROUPS.includes(s.group_name || ''));
+  const rentalServices = services.filter(s => RENTAL_GROUPS.includes(s.group_name || ''));
   const fileServices = services.filter(s => s.service_type === 'file');
 
   const filterServices = (list: CachedService[]) =>
