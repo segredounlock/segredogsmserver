@@ -418,8 +418,8 @@ const ServiceGrid = () => {
   const groupedCategories = useMemo(() => {
     return categoryBanners.map(cat => ({
       ...cat,
-      services: services.filter(cat.filter).slice(0, 9),
-    })).filter(cat => cat.services.length > 0);
+      services: services.filter(cat.filter).slice(0, 6),
+    }));
   }, [services, categoryBanners]);
 
   if (isLoading) {
