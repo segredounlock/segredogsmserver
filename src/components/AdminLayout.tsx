@@ -219,11 +219,14 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
             <LanguageToggle />
             <ThemeToggle />
             <NotificationBell />
-            <Avatar className="h-8 w-8 ml-1 ring-1 ring-red-500/30">
-              <AvatarFallback className="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
+            <button onClick={() => navigate('/admin/account')} aria-label="Minha conta">
+              <Avatar className="h-8 w-8 ml-1 ring-1 ring-red-500/30 hover:ring-red-500/60 transition-all">
+                {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName} />}
+                <AvatarFallback className="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+            </button>
           </div>
         </header>
 
@@ -238,11 +241,14 @@ export const AdminLayout = ({ children }: { children: React.ReactNode }) => {
               <span className="text-[9px] uppercase tracking-[0.2em] text-red-500 font-bold mt-0.5">GSM • ADMIN</span>
             </div>
             <NotificationBell />
-            <Avatar className="h-9 w-9 ring-2 ring-red-500/30">
-              <AvatarFallback className="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs font-bold">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
+            <button onClick={() => navigate('/admin/account')} aria-label="Minha conta">
+              <Avatar className="h-9 w-9 ring-2 ring-red-500/30 hover:ring-red-500/60 transition-all">
+                {avatarUrl && <AvatarImage src={avatarUrl} alt={displayName} />}
+                <AvatarFallback className="bg-gradient-to-br from-red-600 to-red-800 text-white text-xs font-bold">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+            </button>
           </div>
         </header>
 
