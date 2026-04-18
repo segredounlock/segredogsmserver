@@ -217,7 +217,7 @@ const BannerSlideContent = ({
 const CategoryBanner = ({ cat, index }: { cat: ReturnType<typeof getCategoryBanners>[0]; index: number }) => {
   const navigate = useNavigate();
   const autoplay = useRef(
-    Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true })
+    Autoplay({ delay: 5000, stopOnInteraction: false, stopOnMouseEnter: true, playDirection: 'backward' })
   );
 
   const slides = cat.slides;
