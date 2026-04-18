@@ -229,8 +229,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       // Force navigation even on error
     }
 
-    // Hard redirect to prevent back-navigation to authenticated pages
-    window.location.href = '/login';
+    // Hard redirect to landing page
+    window.location.href = '/';
   };
 
   const resetPassword = async (email: string) => {

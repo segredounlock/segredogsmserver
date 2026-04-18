@@ -39,7 +39,7 @@ export const DashboardLayout = ({ children }: { children: React.ReactNode }) => 
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    navigate('/login');
+    window.location.href = '/';
   };
 
   return (
