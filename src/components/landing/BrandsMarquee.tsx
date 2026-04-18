@@ -7,7 +7,7 @@ const images = [brandsRow1, brandsRow2, brandsRow3];
 const BrandsMarquee = () => {
   return (
     <div
-      className="relative overflow-hidden rounded-xl border border-border/40 bg-card/60 backdrop-blur-sm py-2"
+      className="relative overflow-hidden rounded-xl border border-border/40 bg-card/60 backdrop-blur-sm py-3 md:py-4"
       aria-label="Marcas e ferramentas suportadas"
       style={{
         maskImage: 'linear-gradient(to right, transparent, black 6%, black 94%, transparent)',
@@ -24,7 +24,7 @@ const BrandsMarquee = () => {
                 alt=""
                 draggable={false}
                 loading="lazy"
-                className="h-8 md:h-10 w-auto object-contain pr-10 opacity-90"
+                className="h-16 md:h-24 w-auto object-contain pr-12 opacity-95"
               />
             ))}
           </div>
