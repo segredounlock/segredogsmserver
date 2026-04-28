@@ -1,31 +1,73 @@
 
+## Problema
 
-Plano: criar diagrama ER (Mermaid `erDiagram`) do schema.
+No modal **Editar/Novo Banner** (`/admin/banners`) só existem duas opções:
+1. **Enviar imagem** (faz upload de um arquivo novo)
+2. **Colar uma URL**
 
-## O que fazer
+Não há como ver e reaproveitar imagens que já estão no bucket `banners` do storage. Isso obriga você a:
+- Reenviar a mesma arte várias vezes, OU
+- Sair do admin, abrir o storage, copiar URL, voltar e colar
 
-1. **Criar `docs/db-schema-diagram.mmd`** com `erDiagram` cobrindo as tabelas principais:
-   - `profiles` (1:1 com auth user)
-   - `user_balances` (1:1 user)
-   - `balance_transactions` (N:1 user)
-   - `user_roles` (N:1 user, enum app_role)
-   - `orders` (N:1 user, N:1 service via `service_id` text)
-   - `services` (N:1 `api_connections`)
-   - `cached_services` (N:1 `api_connections`)
-   - `favorite_services` (N:1 user)
-   - `api_connections`
-   - `audit_trail`, `system_logs` (logs — incluir simplificado)
+## Solução
 
-2. **Inserir bloco `mermaid` em `docs/documentacao-sistema.md`** na seção "🗃️ Banco de Dados (Tabelas)" — logo no início, antes da listagem textual existente.
+Adicionar um terceiro botão **"Escolher da galeria"** ao lado de "Enviar imagem", que abre um dialog mostrando **todas as imagens já existentes no bucket `banners`** em formato de grid de miniaturas. Clicar numa miniatura → preenche o `image_url` do banner em edição e fecha o dialog.
 
-3. **Atualizar `mem://index.md`** com referência ao novo diagrama.
+### Layout do novo botão (no editor)
 
-## Notas técnicas
-- O schema **não tem foreign keys reais** entre orders↔users, orders↔services, etc. (apenas `services.connection_id → api_connections.id` e as views). Vou modelar relacionamentos **lógicos** (via `user_id`/`service_id`) com cardinalidade, deixando claro em comentário que são lógicos, não FK físicas.
-- Sem mudanças em código TS ou no banco. Apenas docs.
+```text
+[ preview 32x20 ]   [ ⬆ Enviar imagem            ]
+                    [ 🖼 Escolher da galeria      ]   ← NOVO
+                    [ ou cole uma URL ............ ]
+```
 
-## Arquivos
-- `docs/db-schema-diagram.mmd` (novo)
-- `docs/documentacao-sistema.md` (insere mermaid)
-- `.lovable/memory/index.md` (referência)
+### Dialog "Galeria de Imagens"
 
+```text
+┌────────────────────────────────────────────────────┐
+│ Galeria de Imagens do Banner               [x]    │
+│ ┌────────────────────────────────────────────────┐ │
+│ │ 🔍 Buscar por nome de arquivo...               │ │
+│ └────────────────────────────────────────────────┘ │
+│  Filtrar por tipo: [Todos] [Slide] [Coluna] [Cat] │
+│                                                    │
+│  ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐ ┌──────┐    │
+│  │ img1 │ │ img2 │ │ img3 │ │ img4 │ │ img5 │    │
+│  │      │ │ ✓    │ │      │ │      │ │      │    │
+│  └──────┘ └──────┘ └──────┘ └──────┘ └──────┘    │
+│  banner1   banner2  ...                            │
+│                                                    │
+│  [Cancelar]              [Usar imagem selecionada] │
+└────────────────────────────────────────────────────┘
+```
+
+- Carrega via `supabase.storage.from('banners').list('', { limit: 200, sortBy: { column: 'created_at', order: 'desc' } })`
+- Para cada arquivo, monta a public URL com `getPublicUrl`
+- Filtro por nome (input de busca) e por subpasta/tipo (`slide_banner/`, `column_banner/`, `category_banner/`, `popup_banner/`, `promo_banner/`)
+- Marca visualmente a imagem que está sendo usada no banner atual (se `image_url` bater)
+- Hover na miniatura mostra nome do arquivo e data de upload
+- Botão "Usar imagem selecionada" → `setEditing({ ...editing, image_url: selectedUrl })`
+
+### Bônus de UX
+- Mostrar contador "X imagens disponíveis" no topo
+- Botão pequeno **🗑 Excluir do bucket** ao passar o mouse, para limpar imagens órfãs (com confirmação)
+- Loader durante o `list()`
+
+## Detalhes técnicos
+
+**Arquivos alterados:**
+- `src/features/admin/components/AdminBanners.tsx` — adicionar botão "Escolher da galeria" e estado para abrir/fechar dialog
+
+**Arquivo novo:**
+- `src/features/admin/components/BannerGalleryDialog.tsx` — componente isolado do dialog de galeria
+  - Props: `open`, `onClose`, `currentUrl`, `onSelect(url)`
+  - Internamente: `useQuery` para listar arquivos do bucket `banners` (recursivo nas subpastas conhecidas), filtros, grid responsivo (3-5 colunas), seleção visual
+
+**Storage:** O bucket `banners` já é público (as URLs `getPublicUrl` já funcionam — visto nos banners atuais), então **nenhuma migration ou alteração de RLS é necessária**.
+
+**Sem mudanças de schema** — só leitura de storage e atualização do campo `image_url` que já existe.
+
+## O que NÃO muda
+- Fluxo de upload novo continua igual
+- Colar URL manual continua funcionando
+- Lógica de exclusão da imagem antiga ao trocar (`deleteOldImage`) continua igual — se você selecionar da galeria uma imagem diferente, a anterior **não** será deletada (correto: pode estar em uso por outro banner)

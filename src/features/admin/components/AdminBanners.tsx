@@ -14,6 +14,7 @@ import {
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { InfoCard } from '@/shared/components/ui/info-card';
+import { BannerGalleryDialog } from './BannerGalleryDialog';
 import bannerImei from '@/assets/banner-imei.jpg';
 import bannerServer from '@/assets/banner-server.jpg';
 import bannerTools from '@/assets/banner-tools.jpg';
@@ -93,6 +94,7 @@ export const AdminBanners = () => {
   const [editing, setEditing] = useState<Partial<BannerRow> | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const load = async () => {
@@ -428,6 +430,17 @@ export const AdminBanners = () => {
                       {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
                       {uploading ? 'Enviando...' : 'Enviar imagem'}
                     </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setGalleryOpen(true)}
+                      disabled={uploading}
+                      className="gap-2 w-full"
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      Escolher da galeria
+                    </Button>
                     <Input
                       placeholder="ou cole uma URL"
                       value={editing.image_url || ''}
@@ -574,6 +587,13 @@ export const AdminBanners = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <BannerGalleryDialog
+        open={galleryOpen}
+        onClose={() => setGalleryOpen(false)}
+        currentUrl={editing?.image_url || null}
+        onSelect={(url) => setEditing(prev => prev ? { ...prev, image_url: url } : prev)}
+      />
     </div>
   );
 };
