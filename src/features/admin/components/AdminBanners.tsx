@@ -430,6 +430,17 @@ export const AdminBanners = () => {
                       {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
                       {uploading ? 'Enviando...' : 'Enviar imagem'}
                     </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setGalleryOpen(true)}
+                      disabled={uploading}
+                      className="gap-2 w-full"
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      Escolher da galeria
+                    </Button>
                     <Input
                       placeholder="ou cole uma URL"
                       value={editing.image_url || ''}
