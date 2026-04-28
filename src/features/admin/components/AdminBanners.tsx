@@ -587,6 +587,13 @@ export const AdminBanners = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <BannerGalleryDialog
+        open={galleryOpen}
+        onClose={() => setGalleryOpen(false)}
+        currentUrl={editing?.image_url || null}
+        onSelect={(url) => setEditing(prev => prev ? { ...prev, image_url: url } : prev)}
+      />
     </div>
   );
 };
