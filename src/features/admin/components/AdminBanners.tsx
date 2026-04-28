@@ -94,6 +94,7 @@ export const AdminBanners = () => {
   const [editing, setEditing] = useState<Partial<BannerRow> | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const load = async () => {
