@@ -14,6 +14,7 @@ import {
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { InfoCard } from '@/shared/components/ui/info-card';
+import { BannerGalleryDialog } from './BannerGalleryDialog';
 import bannerImei from '@/assets/banner-imei.jpg';
 import bannerServer from '@/assets/banner-server.jpg';
 import bannerTools from '@/assets/banner-tools.jpg';
