@@ -600,6 +600,67 @@ Versão standalone: [`order-flow-diagram.mmd`](./order-flow-diagram.mmd) (inclui
 
 ---
 
+## 🖼️ Galeria de Banners (v1.6.0)
+
+Componente: `src/features/admin/components/BannerGalleryDialog.tsx`
+
+### Propósito
+Permitir ao admin **reaproveitar imagens já enviadas** ao bucket `banners` no Supabase Storage, evitando re-uploads e duplicação de arquivos.
+
+### Funcionalidades
+| Recurso | Descrição |
+|---------|-----------|
+| Listagem | `supabase.storage.from('banners').list()` recursivo nas subpastas |
+| Filtro por pasta | `hero`, `category`, `column`, `popup`, raiz, etc. |
+| Busca | Por nome de arquivo (substring case-insensitive) |
+| Preview | Grid responsivo com `getPublicUrl` |
+| Seleção | Atualiza `image_url` do banner em edição |
+| Exclusão | Remove imagens órfãs do storage (cleanup) |
+
+### Integração em `AdminBanners.tsx`
+```tsx
+<Button variant="outline" onClick={() => setGalleryOpen(true)}>
+  <ImageIcon className="h-3.5 w-3.5" /> Escolher da galeria
+</Button>
+
+<BannerGalleryDialog
+  open={galleryOpen}
+  onClose={() => setGalleryOpen(false)}
+  currentUrl={editing?.image_url || null}
+  onSelect={(url) => setEditing(prev => prev ? { ...prev, image_url: url } : prev)}
+/>
+```
+
+### Convenção de subpastas no bucket `banners`
+- `hero/` — banners principais do topo (slide)
+- `category/` — banners de categorias (ServiceGrid)
+- `column/` — banners laterais
+- `popup/` — popups promocionais
+- `category_banner/` — legado (manter por compatibilidade)
+
+---
+
+## 🩺 Painel de Diagnóstico (Admin)
+
+Componente: `src/features/admin/components/AdminDiagnostics.tsx`
+
+Testa o pipeline completo de conexão **Frontend → Edge Function → PHP Backend → DhruFusion API** com métricas detalhadas.
+
+### Testes executados
+1. **Edge Function `dhrufusion-account`** — autenticação e reachability
+2. **Backend PHP via `dhrufusion-sync` (action: test)** — comunicação com IP fixo
+
+### Métricas coletadas
+- HTTP status code
+- Tempo de resposta (ms)
+- Request ID (rastreável em logs)
+- Detalhes de erro (`error_code`, `ip_issue`, `dhrufusion_error`)
+- Resposta JSON completa (collapsible)
+
+---
+
+
+
 ## 🔄 Melhorias Recentes (2026)
 
 ### UX & Mobile
