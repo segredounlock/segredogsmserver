@@ -24,12 +24,14 @@ export const ProfileAvatar = ({ src, fallback, className, fallbackClassName }: P
           loop
           muted
           playsInline
-          className="aspect-square h-full w-full object-cover"
+          className="absolute inset-0 aspect-square h-full w-full object-cover z-10"
         />
       ) : src ? (
         <AvatarImage src={src} alt={fallback} />
       ) : null}
-      <AvatarFallback className={fallbackClassName}>{fallback}</AvatarFallback>
+      {!isVideo && (
+        <AvatarFallback className={fallbackClassName}>{fallback}</AvatarFallback>
+      )}
     </Avatar>
   );
 };
