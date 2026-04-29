@@ -1,8 +1,11 @@
 # 🔓 Segredo GSM Server
 
-Plataforma completa de desbloqueio de celulares (IMEI / File / MEP) com painel de cliente bilíngue (PT-BR / EN), painel administrativo, assistente de IA (Luna) e PWA instalável.
+> **v1.6.0** · abril 2026
+
+Plataforma completa de desbloqueio de celulares (IMEI / File / MEP) com painel de cliente bilíngue (PT-BR / EN), painel administrativo, assistente de IA (Luna), galeria de banners reutilizáveis e PWA instalável.
 
 > 📚 **Documentação técnica completa:** [`docs/documentacao-sistema.md`](./docs/documentacao-sistema.md)
+> 📝 **Histórico de mudanças:** [`CHANGELOG.md`](./CHANGELOG.md)
 
 ---
 
