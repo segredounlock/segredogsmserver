@@ -663,6 +663,14 @@ Testa o pipeline completo de conexão **Frontend → Edge Function → PHP Backe
 
 ## 🔄 Melhorias Recentes (2026)
 
+### v1.6.0 — Galeria de Banners (abr/2026)
+- ✅ **`BannerGalleryDialog`** — reaproveitar imagens do bucket sem novo upload
+- ✅ **Filtro + busca** por subpasta e nome de arquivo
+- ✅ **Limpeza de órfãs** — exclusão direta de arquivos do storage
+- ✅ **Correção** do banner "Serviços IMEI" (imagem deletada → galeria)
+- ✅ **Mini banners** da home voltaram a renderizar
+
+
 ### UX & Mobile
 - ✅ **PWA completo** — instalável em iOS/Android/Desktop com fluxo guiado
 - ✅ **BottomTabBar otimizado** — ícones e labels maiores estilo app nativo
