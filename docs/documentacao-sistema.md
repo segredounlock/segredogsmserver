@@ -1,6 +1,6 @@
 # 📋 Segredo GSM Server — Documentação Técnica Completa
 
-Última atualização: novembro 2026
+Última atualização: 29 de abril de 2026 — v1.6.0
 
 ---
 
@@ -66,7 +66,7 @@ DashboardLayout, Layout, Header, Footer, BottomTabBar, AppSidebar, FloatingSuppo
 | `support/` | **pages**: Support, Help, Terms |
 | `voice/` | **components**: AIAssistant (Luna), VoiceAssistant, VoiceTranscript, VoiceWaveform |
 | `banners/` | **components**: PopupBanner, PromoBanner, SlideBanner. **lib**: banner-colors |
-| `admin/` | **pages**: Admin. **layout**: AdminLayout, AdminSidebar. **components**: AdminDashboard, AdminServices, AdminOrders, AdminCustomers, AdminSettings, AdminApiSettings, AdminAISettings, AdminLogs, AdminSecurity, AdminBanners, AdminCronJobs, AdminDiagnostics, AdminFinanceiro, AdminTransacoes, AdminReports, AdminGateways, AdminAccount, AdminPlaceholder + `animated/` icons |
+| `admin/` | **pages**: Admin. **layout**: AdminLayout, AdminSidebar. **components**: AdminDashboard, AdminServices, AdminOrders, AdminCustomers, AdminSettings, AdminApiSettings, AdminAISettings, AdminLogs, AdminSecurity, AdminBanners, **BannerGalleryDialog** (galeria de imagens reutilizáveis do bucket `banners`), AdminCronJobs, AdminDiagnostics (pipeline Frontend → Edge → PHP → DhruFusion), AdminFinanceiro, AdminTransacoes, AdminReports, AdminGateways, AdminAccount, AdminPlaceholder + `animated/` icons |
 
 #### `src/pages/` — Apenas `NotFound.tsx` (404 global)
 
@@ -600,7 +600,76 @@ Versão standalone: [`order-flow-diagram.mmd`](./order-flow-diagram.mmd) (inclui
 
 ---
 
+## 🖼️ Galeria de Banners (v1.6.0)
+
+Componente: `src/features/admin/components/BannerGalleryDialog.tsx`
+
+### Propósito
+Permitir ao admin **reaproveitar imagens já enviadas** ao bucket `banners` no Supabase Storage, evitando re-uploads e duplicação de arquivos.
+
+### Funcionalidades
+| Recurso | Descrição |
+|---------|-----------|
+| Listagem | `supabase.storage.from('banners').list()` recursivo nas subpastas |
+| Filtro por pasta | `hero`, `category`, `column`, `popup`, raiz, etc. |
+| Busca | Por nome de arquivo (substring case-insensitive) |
+| Preview | Grid responsivo com `getPublicUrl` |
+| Seleção | Atualiza `image_url` do banner em edição |
+| Exclusão | Remove imagens órfãs do storage (cleanup) |
+
+### Integração em `AdminBanners.tsx`
+```tsx
+<Button variant="outline" onClick={() => setGalleryOpen(true)}>
+  <ImageIcon className="h-3.5 w-3.5" /> Escolher da galeria
+</Button>
+
+<BannerGalleryDialog
+  open={galleryOpen}
+  onClose={() => setGalleryOpen(false)}
+  currentUrl={editing?.image_url || null}
+  onSelect={(url) => setEditing(prev => prev ? { ...prev, image_url: url } : prev)}
+/>
+```
+
+### Convenção de subpastas no bucket `banners`
+- `hero/` — banners principais do topo (slide)
+- `category/` — banners de categorias (ServiceGrid)
+- `column/` — banners laterais
+- `popup/` — popups promocionais
+- `category_banner/` — legado (manter por compatibilidade)
+
+---
+
+## 🩺 Painel de Diagnóstico (Admin)
+
+Componente: `src/features/admin/components/AdminDiagnostics.tsx`
+
+Testa o pipeline completo de conexão **Frontend → Edge Function → PHP Backend → DhruFusion API** com métricas detalhadas.
+
+### Testes executados
+1. **Edge Function `dhrufusion-account`** — autenticação e reachability
+2. **Backend PHP via `dhrufusion-sync` (action: test)** — comunicação com IP fixo
+
+### Métricas coletadas
+- HTTP status code
+- Tempo de resposta (ms)
+- Request ID (rastreável em logs)
+- Detalhes de erro (`error_code`, `ip_issue`, `dhrufusion_error`)
+- Resposta JSON completa (collapsible)
+
+---
+
+
+
 ## 🔄 Melhorias Recentes (2026)
+
+### v1.6.0 — Galeria de Banners (abr/2026)
+- ✅ **`BannerGalleryDialog`** — reaproveitar imagens do bucket sem novo upload
+- ✅ **Filtro + busca** por subpasta e nome de arquivo
+- ✅ **Limpeza de órfãs** — exclusão direta de arquivos do storage
+- ✅ **Correção** do banner "Serviços IMEI" (imagem deletada → galeria)
+- ✅ **Mini banners** da home voltaram a renderizar
+
 
 ### UX & Mobile
 - ✅ **PWA completo** — instalável em iOS/Android/Desktop com fluxo guiado

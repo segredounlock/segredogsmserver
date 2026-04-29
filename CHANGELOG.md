@@ -5,6 +5,31 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/) e o projeto ader
 
 ---
 
+## [1.6.0] — 2026-04-29
+
+### Adicionado — Galeria de Banners
+- **`BannerGalleryDialog`** (`src/features/admin/components/BannerGalleryDialog.tsx`)
+  - Lista todas as imagens já enviadas para o bucket `banners` no Supabase Storage
+  - Filtro por subpasta (`hero`, `category`, `column`, `popup`, etc.)
+  - Busca por nome de arquivo
+  - Preview em grid com seleção visual
+  - Exclusão de imagens órfãs (limpeza de storage)
+- **Botão "Escolher da galeria"** integrado ao editor de banner em `AdminBanners.tsx`
+  - Permite reaproveitar imagens existentes sem novo upload
+  - Atualiza `image_url` do banner em edição
+
+### Corrigido
+- **Banner "Serviços IMEI"** apontava para imagem deletada (`category_banner/0f707467-...png` → HTTP 400)
+  - Slot principal do `ServiceGrid` aparecia preto/vazio na home
+  - Solução: reaproveitar imagem já existente no bucket via galeria
+- **Mini banners da home** voltaram a renderizar após correção do fallback de imagens 404
+
+### Documentação
+- Documentação técnica atualizada para refletir nova ferramenta de galeria
+- Adicionado componente `AdminDiagnostics` à lista de componentes admin
+
+---
+
 ## [1.5.0] — 2026-04
 
 ### Refatorado — Arquitetura por Domínio
