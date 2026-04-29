@@ -1,6 +1,6 @@
 # 📋 Segredo GSM Server — Documentação Técnica Completa
 
-Última atualização: novembro 2026
+Última atualização: 29 de abril de 2026 — v1.6.0
 
 ---
 
@@ -66,7 +66,7 @@ DashboardLayout, Layout, Header, Footer, BottomTabBar, AppSidebar, FloatingSuppo
 | `support/` | **pages**: Support, Help, Terms |
 | `voice/` | **components**: AIAssistant (Luna), VoiceAssistant, VoiceTranscript, VoiceWaveform |
 | `banners/` | **components**: PopupBanner, PromoBanner, SlideBanner. **lib**: banner-colors |
-| `admin/` | **pages**: Admin. **layout**: AdminLayout, AdminSidebar. **components**: AdminDashboard, AdminServices, AdminOrders, AdminCustomers, AdminSettings, AdminApiSettings, AdminAISettings, AdminLogs, AdminSecurity, AdminBanners, AdminCronJobs, AdminDiagnostics, AdminFinanceiro, AdminTransacoes, AdminReports, AdminGateways, AdminAccount, AdminPlaceholder + `animated/` icons |
+| `admin/` | **pages**: Admin. **layout**: AdminLayout, AdminSidebar. **components**: AdminDashboard, AdminServices, AdminOrders, AdminCustomers, AdminSettings, AdminApiSettings, AdminAISettings, AdminLogs, AdminSecurity, AdminBanners, **BannerGalleryDialog** (galeria de imagens reutilizáveis do bucket `banners`), AdminCronJobs, AdminDiagnostics (pipeline Frontend → Edge → PHP → DhruFusion), AdminFinanceiro, AdminTransacoes, AdminReports, AdminGateways, AdminAccount, AdminPlaceholder + `animated/` icons |
 
 #### `src/pages/` — Apenas `NotFound.tsx` (404 global)
 
