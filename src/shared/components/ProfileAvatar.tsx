@@ -13,23 +13,40 @@ interface ProfileAvatarProps {
  * Avatar that supports image, GIF, and MP4 video sources.
  */
 export const ProfileAvatar = ({ src, fallback, className, fallbackClassName }: ProfileAvatarProps) => {
-  const isVideo = src && /\.(mp4|webm)/i.test(src.split('?')[0]);
+  const mediaSrc = typeof src === "string" && src.trim().length > 0 ? src : null;
+  const mediaPath = mediaSrc?.split("?")[0].toLowerCase() ?? "";
+  const isVideo = /\.(mp4|webm|ogg|mov|m4v)$/i.test(mediaPath);
+  const [videoReady, setVideoReady] = React.useState(false);
+  const [mediaError, setMediaError] = React.useState(false);
+
+  React.useEffect(() => {
+    setVideoReady(false);
+    setMediaError(false);
+  }, [mediaSrc]);
 
   return (
     <Avatar className={cn("relative overflow-hidden", className)}>
-      {isVideo ? (
+      {isVideo && mediaSrc && !mediaError ? (
         <video
-          src={src}
+          key={mediaSrc}
+          src={mediaSrc}
           autoPlay
           loop
           muted
           playsInline
-          className="absolute inset-0 aspect-square h-full w-full object-cover z-10"
+          preload="metadata"
+          onLoadedData={() => setVideoReady(true)}
+          onCanPlay={() => setVideoReady(true)}
+          onError={() => setMediaError(true)}
+          className={cn(
+            "absolute inset-0 z-10 aspect-square h-full w-full object-cover transition-opacity",
+            videoReady ? "opacity-100" : "opacity-0"
+          )}
         />
-      ) : src ? (
-        <AvatarImage src={src} alt={fallback} />
+      ) : mediaSrc && !mediaError ? (
+        <AvatarImage src={mediaSrc} alt={fallback} onError={() => setMediaError(true)} />
       ) : null}
-      {!isVideo && (
+      {(!isVideo || !mediaSrc || mediaError || !videoReady) && (
         <AvatarFallback className={fallbackClassName}>{fallback}</AvatarFallback>
       )}
     </Avatar>
