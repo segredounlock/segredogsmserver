@@ -16,13 +16,13 @@ export const ProfileAvatar = ({ src, fallback, className, fallbackClassName }: P
   const mediaSrc = typeof src === "string" && src.trim().length > 0 ? src : null;
   const mediaPath = mediaSrc?.split("?")[0].toLowerCase() ?? "";
   const isVideo = /\.(mp4|webm|ogg|mov|m4v)$/i.test(mediaPath);
-  const [videoReady, setVideoReady] = React.useState(false);
   const [mediaError, setMediaError] = React.useState(false);
 
   React.useEffect(() => {
-    setVideoReady(false);
     setMediaError(false);
   }, [mediaSrc]);
+
+  const showFallback = !mediaSrc || mediaError;
 
   return (
     <Avatar className={cn("relative overflow-hidden", className)}>
@@ -34,19 +34,14 @@ export const ProfileAvatar = ({ src, fallback, className, fallbackClassName }: P
           loop
           muted
           playsInline
-          preload="metadata"
-          onLoadedData={() => setVideoReady(true)}
-          onCanPlay={() => setVideoReady(true)}
+          preload="auto"
           onError={() => setMediaError(true)}
-          className={cn(
-            "absolute inset-0 z-10 aspect-square h-full w-full object-cover transition-opacity",
-            videoReady ? "opacity-100" : "opacity-0"
-          )}
+          className="absolute inset-0 z-10 aspect-square h-full w-full object-cover"
         />
       ) : mediaSrc && !mediaError ? (
         <AvatarImage src={mediaSrc} alt={fallback} onError={() => setMediaError(true)} />
       ) : null}
-      {(!isVideo || !mediaSrc || mediaError || !videoReady) && (
+      {showFallback && (
         <AvatarFallback className={fallbackClassName}>{fallback}</AvatarFallback>
       )}
     </Avatar>
