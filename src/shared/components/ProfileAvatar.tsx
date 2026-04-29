@@ -46,7 +46,7 @@ export const ProfileAvatar = ({ src, fallback, className, fallbackClassName }: P
       ) : mediaSrc && !mediaError ? (
         <AvatarImage src={mediaSrc} alt={fallback} onError={() => setMediaError(true)} />
       ) : null}
-      {(!mediaSrc || mediaError || isVideo && !videoReady) && (
+      {(!isVideo || !mediaSrc || mediaError || !videoReady) && (
         <AvatarFallback className={fallbackClassName}>{fallback}</AvatarFallback>
       )}
     </Avatar>
