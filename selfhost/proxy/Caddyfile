@@ -1,0 +1,33 @@
+{$CADDY_SITE_ADDRESS} {
+  encode zstd gzip
+
+  handle_path /selfhost-api/* {
+    reverse_proxy management:3000
+  }
+
+  handle /auth/v1/* {
+    reverse_proxy kong:8000
+  }
+
+  handle /rest/v1/* {
+    reverse_proxy kong:8000
+  }
+
+  handle /storage/v1/* {
+    reverse_proxy kong:8000
+  }
+
+  handle /functions/v1/* {
+    reverse_proxy kong:8000
+  }
+
+  handle {
+    reverse_proxy frontend:80
+  }
+
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy strict-origin-when-cross-origin
+    -Server
+  }
+}

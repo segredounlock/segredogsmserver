@@ -1,0 +1,223 @@
+name: segredo-gsm
+
+x-edge-environment: &edge-environment
+  SUPABASE_URL: ${SUPABASE_URL:-http://kong:8000}
+  SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+  SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:-}
+  SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+  DHRUFUSION_API_URL: ${DHRUFUSION_API_URL:-}
+  DHRUFUSION_USERNAME: ${DHRUFUSION_USERNAME:-}
+  DHRUFUSION_API_KEY: ${DHRUFUSION_API_KEY:-}
+  ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
+  ELEVENLABS_AGENT_ID: ${ELEVENLABS_AGENT_ID:-}
+  LOVABLE_API_KEY: ${LOVABLE_API_KEY:-}
+  PROVIDER_BACKEND_URL: ${PROVIDER_BACKEND_URL:-}
+  PROVIDER_BACKEND_TOKEN: ${PROVIDER_BACKEND_TOKEN:-}
+  TZ: America/Sao_Paulo
+
+x-edge-common: &edge-common
+  image: supabase/edge-runtime:v1.67.4
+  restart: unless-stopped
+  volumes:
+    - ${HOST_PROJECT_DIR}/supabase/functions:/home/deno/functions:ro
+  environment: *edge-environment
+
+services:
+  proxy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    depends_on: [frontend, management]
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      CADDY_SITE_ADDRESS: ${CADDY_SITE_ADDRESS:-:80}
+    volumes:
+      - ./proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  frontend:
+    build:
+      context: ${HOST_PROJECT_DIR}
+      dockerfile: Dockerfile
+      args:
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:-http://localhost}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:-}
+        VITE_SUPABASE_PROJECT_ID: ${VITE_SUPABASE_PROJECT_ID:-self-hosted}
+        VITE_SELFHOST_API_URL: /selfhost-api
+    restart: unless-stopped
+
+  management:
+    build:
+      context: ${HOST_PROJECT_DIR}
+      dockerfile: selfhost/management/Dockerfile
+    restart: unless-stopped
+    working_dir: ${HOST_PROJECT_DIR}
+    volumes:
+      - ${HOST_PROJECT_DIR}:${HOST_PROJECT_DIR}
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment: *edge-environment
+    environment:
+      HOST_PROJECT_DIR: ${HOST_PROJECT_DIR}
+      SUPABASE_URL: ${SUPABASE_URL:-http://kong:8000}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      INSTALL_TOKEN_HASH: ${INSTALL_TOKEN_HASH:-}
+      BACKUP_RETENTION: ${BACKUP_RETENTION:-7}
+      MANAGEMENT_PORT: 3000
+
+  db:
+    image: supabase/postgres:15.8.1.044
+    profiles: [internal]
+    restart: unless-stopped
+    command: postgres -c config_file=/etc/postgresql/postgresql.conf
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXP: 315360000
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ${POSTGRES_DB:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  auth:
+    image: supabase/gotrue:v2.177.0
+    profiles: [internal]
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${SITE_URL}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}
+      GOTRUE_SITE_URL: ${SITE_URL}
+      GOTRUE_URI_ALLOW_LIST: ${SITE_URL}/**
+      GOTRUE_DISABLE_SIGNUP: "false"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_FROM:-}
+      GOTRUE_MAILER_URLPATHS_INVITE: /reset-password
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /login
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /reset-password
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /profile
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: "true"
+      GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: 10
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9999/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  rest:
+    image: postgrest/postgrest:v12.2.8
+    profiles: [internal]
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}
+      PGRST_DB_SCHEMAS: public,storage,graphql_public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+      PGRST_APP_SETTINGS_JWT_SECRET: ${JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_EXP: 3600
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  storage:
+    image: supabase/storage-api:v1.22.17
+    profiles: [internal]
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+      rest: {condition: service_started}
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      POSTGREST_URL: http://rest:3000
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}
+      FILE_SIZE_LIMIT: 52428800
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: segredo-gsm
+      REGION: local
+      GLOBAL_S3_BUCKET: segredo-gsm
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes:
+      - storage-data:/var/lib/storage
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5000/status"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  kong:
+    image: kong:2.8.1
+    restart: unless-stopped
+    environment:
+      KONG_DATABASE: "off"
+      KONG_DECLARATIVE_CONFIG: /home/kong/kong.yml
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_PROXY_LISTEN: 0.0.0.0:8000
+      KONG_ADMIN_LISTEN: "off"
+      KONG_NGINX_PROXY_LARGE_CLIENT_HEADER_BUFFERS: 16 128k
+    volumes:
+      - ./kong/kong.yml:/home/kong/kong.yml:ro
+
+  edge-ai-assistant:
+    <<: *edge-common
+    command: ["start", "--main-service", "/home/deno/functions/ai-assistant", "--no-verify-jwt"]
+  edge-cron-jobs:
+    <<: *edge-common
+    command: ["start", "--main-service", "/home/deno/functions/cron-jobs", "--no-verify-jwt"]
+  edge-dhrufusion-account:
+    <<: *edge-common
+    command: ["start", "--main-service", "/home/deno/functions/dhrufusion-account", "--no-verify-jwt"]
+  edge-dhrufusion-orders:
+    <<: *edge-common
+    command: ["start", "--main-service", "/home/deno/functions/dhrufusion-orders", "--no-verify-jwt"]
+  edge-dhrufusion-services:
+    <<: *edge-common
+    command: ["start", "--main-service", "/home/deno/functions/dhrufusion-services", "--no-verify-jwt"]
+  edge-dhrufusion-sync:
+    <<: *edge-common
+    command: ["start", "--main-service", "/home/deno/functions/dhrufusion-sync", "--no-verify-jwt"]
+  edge-elevenlabs-tts:
+    <<: *edge-common
+    command: ["start", "--main-service", "/home/deno/functions/elevenlabs-tts", "--no-verify-jwt"]
+  edge-voice-session-token:
+    <<: *edge-common
+    command: ["start", "--main-service", "/home/deno/functions/voice-session-token", "--no-verify-jwt"]
+
+volumes:
+  db-data:
+  storage-data:
+  caddy-data:
+  caddy-config:

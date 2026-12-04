@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+SELFHOST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+PROJECT_DIR="$(cd "$SELFHOST_DIR/.." && pwd)"
+export SELFHOST_DIR PROJECT_DIR
+source "$SELFHOST_DIR/lib/common.sh"
+
+COMMAND="${1:-menu}"
+[[ $# -gt 0 ]] && shift || true
+
+case "$COMMAND" in
+  install) bash "$SELFHOST_DIR/lib/install.sh" "$@" ;;
+  bootstrap) bash "$SELFHOST_DIR/lib/install.sh" --bootstrap "$@" ;;
+  migrate) bash "$SELFHOST_DIR/lib/install.sh" --migrate "$@" ;;
+  backup) bash "$SELFHOST_DIR/lib/backup.sh" create "$@" ;;
+  restore) bash "$SELFHOST_DIR/lib/backup.sh" restore "$@" ;;
+  backups) bash "$SELFHOST_DIR/lib/backup.sh" list "$@" ;;
+  import) bash "$SELFHOST_DIR/lib/backup.sh" import "$@" ;;
+  schedule) bash "$SELFHOST_DIR/lib/backup.sh" schedule "$@" ;;
+  update) bash "$SELFHOST_DIR/lib/update.sh" "$@" ;;
+  config) bash "$SELFHOST_DIR/lib/config.sh" "$@" ;;
+  health) bash "$SELFHOST_DIR/lib/health.sh" "$@" ;;
+  logs) load_env; compose logs --tail="${1:-100}" ;;
+  restart) load_env; compose restart ;;
+  recover) bash "$SELFHOST_DIR/lib/backup.sh" recover "$@" ;;
+  menu) bash "$SELFHOST_DIR/lib/menu.sh" ;;
+  version) jq -cn --arg version "$VERSION" '{version:$version}' ;;
+  *) die "Comando desconhecido: $COMMAND" ;;
+esac

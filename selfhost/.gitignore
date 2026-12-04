@@ -1,0 +1,6 @@
+.env
+state/
+backups/
+updates/
+*.log
+*.tmp

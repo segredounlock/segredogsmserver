@@ -1,0 +1,46 @@
+_format_version: "2.1"
+_transform: true
+
+services:
+  - name: auth-v1
+    url: http://auth:9999/
+    routes:
+      - name: auth-v1-route
+        paths: [/auth/v1]
+        strip_path: true
+  - name: rest-v1
+    url: http://rest:3000/
+    routes:
+      - name: rest-v1-route
+        paths: [/rest/v1]
+        strip_path: true
+  - name: storage-v1
+    url: http://storage:5000/
+    routes:
+      - name: storage-v1-route
+        paths: [/storage/v1]
+        strip_path: true
+  - name: function-ai-assistant
+    url: http://edge-ai-assistant:9000/
+    routes: [{ name: function-ai-assistant-route, paths: [/functions/v1/ai-assistant], strip_path: true }]
+  - name: function-cron-jobs
+    url: http://edge-cron-jobs:9000/
+    routes: [{ name: function-cron-jobs-route, paths: [/functions/v1/cron-jobs], strip_path: true }]
+  - name: function-dhrufusion-account
+    url: http://edge-dhrufusion-account:9000/
+    routes: [{ name: function-dhrufusion-account-route, paths: [/functions/v1/dhrufusion-account], strip_path: true }]
+  - name: function-dhrufusion-orders
+    url: http://edge-dhrufusion-orders:9000/
+    routes: [{ name: function-dhrufusion-orders-route, paths: [/functions/v1/dhrufusion-orders], strip_path: true }]
+  - name: function-dhrufusion-services
+    url: http://edge-dhrufusion-services:9000/
+    routes: [{ name: function-dhrufusion-services-route, paths: [/functions/v1/dhrufusion-services], strip_path: true }]
+  - name: function-dhrufusion-sync
+    url: http://edge-dhrufusion-sync:9000/
+    routes: [{ name: function-dhrufusion-sync-route, paths: [/functions/v1/dhrufusion-sync], strip_path: true }]
+  - name: function-elevenlabs-tts
+    url: http://edge-elevenlabs-tts:9000/
+    routes: [{ name: function-elevenlabs-tts-route, paths: [/functions/v1/elevenlabs-tts], strip_path: true }]
+  - name: function-voice-session-token
+    url: http://edge-voice-session-token:9000/
+    routes: [{ name: function-voice-session-token-route, paths: [/functions/v1/voice-session-token], strip_path: true }]
