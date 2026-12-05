@@ -9,7 +9,7 @@ import { Label } from '@/shared/components/ui/label';
 import { Separator } from '@/shared/components/ui/separator';
 import { useToast } from '@/shared/hooks/use-toast';
 import { translateAuthError } from '../lib/authErrors';
-import { lovable } from '@/integrations/lovable/index';
+import { signInWithOAuthProvider } from '../lib/oauth';
 import { Eye, EyeOff, CheckCircle2, XCircle, UserPlus, ArrowLeft } from 'lucide-react';
 import { ThemeToggle } from '@/shared/components/ThemeToggle';
 import { LanguageToggle } from '@/shared/components/LanguageToggle';
@@ -70,7 +70,7 @@ const Signup = () => {
   };
 
   const handleOAuth = async (provider: 'google' | 'apple') => {
-    const { error } = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin });
+    const { error } = await signInWithOAuthProvider(provider);
     if (error) {
       toast({ title: t('common.error'), description: String(error), variant: 'destructive' });
     }

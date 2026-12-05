@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 source "$SELFHOST_DIR/lib/common.sh"
+source "$SELFHOST_DIR/lib/migrations.sh"
 
 verify_requirements() {
   require bash
@@ -39,57 +40,36 @@ bootstrap_web() {
   printf 'O token é temporário, não fica salvo em texto puro e deve ser guardado somente por você.\n'
 }
 
-apply_migrations() {
-  load_env
-  [[ "${DATABASE_MODE:-internal}" == "internal" ]] || {
-    log "Modo externo: as migrações devem ser aplicadas no PostgreSQL externo antes do uso."
-    return 0
-  }
-  log "Criando controle de migrações..."
-  run_psql <<'SQL'
-CREATE TABLE IF NOT EXISTS public.selfhost_schema_migrations (
-  filename text PRIMARY KEY,
-  checksum text NOT NULL,
-  applied_at timestamptz NOT NULL DEFAULT now()
-);
-GRANT SELECT ON public.selfhost_schema_migrations TO authenticated, service_role;
-SQL
-  local migration name checksum applied
-  for migration in "$PROJECT_DIR"/supabase/migrations/*.sql; do
-    [[ -s "$migration" ]] || continue
-    name="$(basename "$migration")"
-    checksum="$(sha256sum "$migration" | awk '{print $1}')"
-    applied="$(run_psql -Atc "SELECT 1 FROM public.selfhost_schema_migrations WHERE filename = '$name'")"
-    [[ "$applied" == "1" ]] && continue
-    log "Aplicando migração $name"
-    { printf 'BEGIN;\n'; cat "$migration"; printf '\nCOMMIT;\n'; } | run_psql
-    run_psql -c "INSERT INTO public.selfhost_schema_migrations(filename,checksum) VALUES ('$name','$checksum')"
-  done
-}
-
 read_config() {
   local file="$1"
   [[ -f "$file" ]] || die "Arquivo de configuração não encontrado."
-deploy_domain="$(jq -er '.domain | select(type=="string" and length>0)' "$file")"
+  deploy_domain="$(jq -er '.domain | select(type=="string" and length>0)' "$file")"
   DATABASE_MODE="$(jq -er '.databaseMode | select(.=="internal" or .=="external")' "$file")"
   ADMIN_NAME="$(jq -r '.adminName // ""' "$file")"
   ADMIN_EMAIL="$(jq -r '.adminEmail // ""' "$file")"
   ADMIN_PASSWORD="$(jq -r '.adminPassword // ""' "$file")"
-        install_mode="$(jq -r '.installMode // "clean"' "$file")"
+  install_mode="$(jq -r '.installMode // "clean"' "$file")"
   RESTORE_FILE="$(jq -r '.restoreFile // ""' "$file")"
   EXTERNAL_URL="$(jq -r '.publicSupabaseUrl // ""' "$file")"
   EXTERNAL_ANON="$(jq -r '.publishableKey // ""' "$file")"
   EXTERNAL_SERVICE="$(jq -r '.serviceRoleKey // ""' "$file")"
   UPDATE_REPOSITORY="$(jq -r '.updateRepository // ""' "$file")"
+  BACKUP_PASSPHRASE="$(jq -r '.backupPassphrase // ""' "$file")"
+  EXTERNAL_DATABASE_URL="$(jq -r '.externalDatabaseUrl // ""' "$file")"
 }
 
 prompt_config() {
   read -r -p "Domínio (ex.: painel.exemplo.com): " deploy_domain
-动感  read -r -p "Banco interno ou externo? [internal/external]: " DATABASE_MODE
+  read -r -p "Banco interno ou externo? [internal/external]: " DATABASE_MODE
   DATABASE_MODE="${DATABASE_MODE:-internal}"
   install_mode="clean"
   read -r -p "Restaurar um backup? Informe o caminho ou deixe vazio: " RESTORE_FILE
   [[ -n "$RESTORE_FILE" ]] && install_mode="restore"
+  BACKUP_PASSPHRASE=""
+  if [[ "$install_mode" == "restore" ]]; then
+    read -r -s -p "Senha do backup (vazio usa a chave deste servidor): " BACKUP_PASSPHRASE
+    printf '\n'
+  fi
   if [[ "$install_mode" == "clean" ]]; then
     read -r -p "Nome do primeiro administrador: " ADMIN_NAME
     read -r -p "E-mail do administrador: " ADMIN_EMAIL
@@ -162,6 +142,7 @@ write_configuration() {
   set_env SUPABASE_PUBLISHABLE_KEY "$anon_key"
   set_env SUPABASE_SERVICE_ROLE_KEY "$service_key"
   set_env UPDATE_REPOSITORY "$UPDATE_REPOSITORY"
+  set_env EXTERNAL_DATABASE_URL "${EXTERNAL_DATABASE_URL:-}"
   set_env BACKUP_SCHEDULE "disabled"
   set_env BACKUP_RETENTION "7"
 }
@@ -186,7 +167,8 @@ create_first_admin() {
     --arg url "$(env_value PUBLIC_SUPABASE_URL)" \
     --arg anon "$(env_value SUPABASE_ANON_KEY)" \
     --arg service "$(env_value SUPABASE_SERVICE_ROLE_KEY)" \
-    '{name:$name,email:$email,password:$password,supabaseUrl:$url,anonKey:$anon,serviceRoleKey:$service}' \
+    --arg databaseMode "$(env_value DATABASE_MODE internal)" \
+    '{name:$name,email:$email,password:$password,supabaseUrl:$url,anonKey:$anon,serviceRoleKey:$service,databaseMode:$databaseMode}' \
     | compose exec -T management node /app/admin.mjs
 }
 
@@ -208,7 +190,7 @@ main() {
   installed && die "O sistema já está instalado. Use a recuperação ou o atualizador."
   verify_requirements
   ensure_dirs
-  local config_file="" from_web=false install_mode="clean" RESTORE_FILE=""
+  local config_file="" from_web=false install_mode="clean" RESTORE_FILE="" BACKUP_PASSPHRASE=""
   local deploy_domain="" DATABASE_MODE="internal" ADMIN_NAME="" ADMIN_EMAIL="" ADMIN_PASSWORD=""
   local EXTERNAL_URL="" EXTERNAL_ANON="" EXTERNAL_SERVICE="" UPDATE_REPOSITORY=""
   while [[ $# -gt 0 ]]; do
@@ -221,17 +203,23 @@ main() {
   if [[ -n "$config_file" ]]; then read_config "$config_file"; else prompt_config; fi
   validate_config
   write_configuration
+  if [[ -n "$config_file" ]]; then
+    for key in DHRUFUSION_API_URL DHRUFUSION_USERNAME DHRUFUSION_API_KEY ELEVENLABS_API_KEY ELEVENLABS_API_KEY ELEVENLABS_AGENT_ID LOVABLE_API_KEY PROVIDER_BACKEND_URL PROVIDER_BACKEND_TOKEN SMTP_HOST SMTP_PORT SMTP_USER SMTP_PASS SMTP_FROM; do
+      value="$(jq -r --arg key "$key" '.integrations[$key] // ""' "$config_file")"
+      [[ -z "$value" ]] || set_env "$key" "$value"
+    done
+  fi
   start_stack "$from_web"
   if [[ "$DATABASE_MODE" == "internal" ]]; then
     log "Aguardando PostgreSQL..."
     for _ in {1..40}; do
       compose exec -T db pg_isready -U postgres >/dev/null 2>&1 && break
-      sleep报价 3
+      sleep 3
     done
     apply_migrations
   fi
   if [[ "$install_mode" == "restore" ]]; then
-    BACKUP_PASSPHRASE="$(backup_key)" bash "$SELFHOST_DIR/lib/backup.sh" restore --file "$RESTORE_FILE" --yes --during-install
+    BACKUP_PASSPHRASE="${BACKUP_PASSPHRASE:-$(backup_key)}" bash "$SELFHOST_DIR/lib/backup.sh" restore --file "$RESTORE_FILE" --yes --during-install
   else
     create_first_admin
   fi

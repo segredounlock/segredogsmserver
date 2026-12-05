@@ -62,8 +62,8 @@ services:
     volumes:
       - ${HOST_PROJECT_DIR}:${HOST_PROJECT_DIR}
       - /var/run/docker.sock:/var/run/docker.sock
-    environment: *edge-environment
     environment:
+      <<: *edge-environment
       HOST_PROJECT_DIR: ${HOST_PROJECT_DIR}
       SUPABASE_URL: ${SUPABASE_URL:-http://kong:8000}
       SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-}
