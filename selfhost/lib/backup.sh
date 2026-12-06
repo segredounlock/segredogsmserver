@@ -208,6 +208,8 @@ recover_installation() {
   BACKUP_PASSPHRASE="$(backup_key)" restore_backup --file "$id" --yes
 }
 
+[[ "${BASH_SOURCE[0]}" == "$0" ]] || return 0
+
 case "${1:-list}" in
   create) shift; create_backup "$@" ;;
   restore) shift; restore_backup "$@" ;;

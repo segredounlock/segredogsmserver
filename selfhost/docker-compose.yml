@@ -11,7 +11,10 @@ x-edge-environment: &edge-environment
   ELEVENLABS_API_KEY: ${ELEVENLABS_API_KEY:-}
   ELEVENLABS_AGENT_ID: ${ELEVENLABS_AGENT_ID:-}
   LOVABLE_API_KEY: ${LOVABLE_API_KEY:-}
-  PROVIDER_BACKEND_URL: ${PROVIDER_BACKEND_URL:-}
+  PROVIDER_BACKEND_URL: ${PROVIDER_BACKEND_URL:-http://provider/api/provider}
+  AI_GATEWAY_URL: ${AI_GATEWAY_URL:-}
+  AI_API_KEY: ${AI_API_KEY:-}
+  AI_MODEL: ${AI_MODEL:-}
   PROVIDER_BACKEND_TOKEN: ${PROVIDER_BACKEND_TOKEN:-}
   TZ: America/Sao_Paulo
 
@@ -51,6 +54,7 @@ services:
         VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:-}
         VITE_SUPABASE_PROJECT_ID: ${VITE_SUPABASE_PROJECT_ID:-self-hosted}
         VITE_SELFHOST_API_URL: /selfhost-api
+        VITE_SELFHOSTED: "true"
     restart: unless-stopped
 
   management:
@@ -71,6 +75,15 @@ services:
       INSTALL_TOKEN_HASH: ${INSTALL_TOKEN_HASH:-}
       BACKUP_RETENTION: ${BACKUP_RETENTION:-7}
       MANAGEMENT_PORT: 3000
+
+  provider:
+    build:
+      context: ${HOST_PROJECT_DIR}
+      dockerfile: selfhost/provider-php/Dockerfile
+    restart: unless-stopped
+    environment:
+      PROVIDER_TOKEN: ${PROVIDER_BACKEND_TOKEN:-}
+      ALLOWED_ORIGINS: ${SITE_URL:-*}
 
   db:
     image: supabase/postgres:15.8.1.044

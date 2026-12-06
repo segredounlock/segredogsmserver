@@ -63,6 +63,7 @@ export function AdminSidebar() {
   const sistemaItems: MenuItem[] = [
     { titleKey: 'adminSidebar.apiConnections', url: '/admin/api-settings', icon: Key, color: 'text-orange-400' },
     { titleKey: 'adminSidebar.diagnostics', url: '/admin/diagnostics', icon: Activity, color: 'text-emerald-400' },
+    { titleKey: 'adminSidebar.backups', url: '/admin/backups', icon: Package, color: 'text-sky-300' },
     { titleKey: 'adminSidebar.logs', url: '/admin/logs', icon: Activity, color: 'text-yellow-400' },
     { titleKey: 'adminSidebar.cronJobs', url: '/admin/cron-jobs', icon: Clock, color: 'text-cyan-400' },
     { titleKey: 'adminSidebar.security', url: '/admin/security', icon: Shield, color: 'text-red-400' },

@@ -14,6 +14,7 @@ import {
   CreditCard, Settings, Megaphone, X, MoreHorizontal, Wallet, BarChart3, Activity,
   Bell, Bot, AppWindow, Store, Ticket, FileText, Crown, Shield, Key, PieChart, User,
   ArrowLeft, Stethoscope, Clock, LogOut,
+  Archive,
 } from 'lucide-react';
 import { FloatingMenuIcon, FloatingGridIcon } from '@/shared/components/FloatingMenuIcon';
 import { getDisplayName, getUserInitials } from '@/shared/lib/user-utils';
@@ -46,6 +47,7 @@ const adminGridItems: AdminTab[] = [
   { label: 'Suporte', icon: HelpCircle, url: '/admin/support', color: 'text-pink-400' },
   { label: 'API', icon: Key, url: '/admin/api-settings', color: 'text-orange-400' },
   { label: 'Diagnóstico', icon: Stethoscope, url: '/admin/diagnostics', color: 'text-emerald-400' },
+  { label: 'Backup', icon: Archive, url: '/admin/backups', color: 'text-sky-300' },
   { label: 'Logs', icon: Activity, url: '/admin/logs', color: 'text-yellow-400' },
   { label: 'Cron Jobs', icon: Clock, url: '/admin/cron-jobs', color: 'text-cyan-400' },
   { label: 'Segurança', icon: Shield, url: '/admin/security', color: 'text-red-400' },

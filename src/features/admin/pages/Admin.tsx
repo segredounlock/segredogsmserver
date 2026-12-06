@@ -22,6 +22,7 @@ import { AdminSettings } from '../components/AdminSettings';
 import { AdminCronJobs } from '../components/AdminCronJobs';
 import { AdminDiagnostics } from '../components/AdminDiagnostics';
 import { AdminAISettings } from '../components/AdminAISettings';
+import { AdminBackups } from '@/features/selfhost/components/AdminBackups';
 
 const Admin = () => {
   const { user, isAdmin, loading: authLoading } = useAuth();
@@ -77,6 +78,7 @@ const Admin = () => {
         <Route path="reports" element={<AdminReports />} />
         <Route path="api-settings" element={<AdminApiSettings />} />
         <Route path="diagnostics" element={<AdminDiagnostics />} />
+        <Route path="backups" element={<AdminBackups />} />
         <Route path="security" element={<AdminSecurity />} />
         <Route path="banners" element={<AdminBanners />} />
         <Route path="ai-assistant" element={<AdminAISettings />} />

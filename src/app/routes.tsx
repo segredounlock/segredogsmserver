@@ -21,6 +21,7 @@ const Help = lazy(() => import("@/features/support/pages/Help"));
 const Terms = lazy(() => import("@/features/support/pages/Terms"));
 const Admin = lazy(() => import("@/features/admin/pages/Admin"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
+const Install = lazy(() => import("@/features/selfhost/pages/Install"));
 
 export const AppRoutes = () => {
   const location = useLocation();
@@ -33,6 +34,7 @@ export const AppRoutes = () => {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/termos" element={<Terms />} />
+        <Route path="/install" element={<Install />} />
 
         {/* Protected — customer */}
         <Route path="/" element={<Index />} />
