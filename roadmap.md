@@ -10,5 +10,6 @@
 - [x] Atualizador por GitHub com backup, migrações, teste e reversão.
 - [x] Alternativas para login social e IA fora da Lovable.
 - [ ] Teste completo em uma VPS real com Docker (o ambiente daqui não tem Docker) — aguarda servidor do usuário.
-- [ ] Repositório GitHub de atualizações — usuário vai informar depois.
+- [x] Repositório GitHub preenchido no pacote: `segredounlock/segredogsmserver`.
+- [ ] Publicar o primeiro pacote de atualização no GitHub — aguarda acesso do usuário; se privado, também precisa de acesso autenticado no atualizador.
 - [ ] Migração definitiva dos dados — só após teste e autorização do usuário.

@@ -55,7 +55,7 @@ const Install = () => {
   const [form, setForm] = useState({
     domain: '', databaseMode: 'internal', publicSupabaseUrl: '', publishableKey: '', serviceRoleKey: '',
     externalDatabaseUrl: '', installMode: 'clean', backupId: '', backupPassphrase: '',
-    adminName: '', adminEmail: '', adminPassword: '', updateRepository: '',
+    adminName: '', adminEmail: '', adminPassword: '', updateRepository: 'segredounlock/segredogsmserver',
   });
   const [integrations, setIntegrations] = useState<Record<string, string>>({});
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));

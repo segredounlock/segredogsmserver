@@ -22,7 +22,7 @@ O sistema atual na Lovable Cloud **continua funcionando** — nada aqui altera o
 
 ## Instalar
 ```bash
-git clone <seu-repositorio> segredo-gsm && cd segredo-gsm
+git clone https://github.com/segredounlock/segredogsmserver.git segredo-gsm && cd segredo-gsm
 bash install.sh
 ```
 Menu: 1 Instalar · 2 Restaurar backup · 3 Atualizar · 4 Configurações · 5 Criar backup ·
@@ -59,10 +59,20 @@ Modo **Supabase externo** também é suportado (escolha no instalador).
 4. Teste login, pedidos, saldos e imagens **antes** de apontar o domínio definitivo.
 
 ## Atualização
-Configure o repositório (`dono/repositorio`) no menu 4 ou no painel. Publique releases no GitHub
+O instalador já sugere `segredounlock/segredogsmserver` para atualizações. No terminal,
+pressione Enter para aceitar ou digite `nenhum` para desativar. No assistente Web,
+você pode alterar ou apagar o campo. Instalações existentes não são alteradas:
+configure o repositório no menu 4 ou no painel.
+
+A conexão Git da Lovable sincroniza o código; ela não publica pacotes de atualização.
+O repositório sozinho também não configura login Google/Apple nem o serviço de IA.
+Publique releases no GitHub
 com o arquivo gerado por `selfhost/bin/build-release.sh` (`.tar.gz` + `.tar.gz.sha256`).
 O atualizador confere o SHA-256, faz backup completo, aplica migrações, testa a saúde e
 volta tudo automaticamente se algo falhar.
+
+O atualizador atual consulta releases sem autenticação: um repositório privado precisa
+de suporte adicional para acesso autenticado antes de permitir atualizações no servidor.
 
 ## O que muda fora da Lovable
 | Recurso | Na Lovable | Independente |

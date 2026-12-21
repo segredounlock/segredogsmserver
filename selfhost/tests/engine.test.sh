@@ -70,4 +70,20 @@ if (validate_domain 'x;rm -rf /') 2>/dev/null; then fail "domínio inválido ace
 validate_domain painel.exemplo.com
 pass "validação de domínio"
 
+# 7. Configuração de instalação usa o repositório escolhido, respeitando alteração e desativação.
+source <(sed '$d' "$SELFHOST_DIR/lib/install.sh")
+config="$TMP/install.json"
+jq -n '{domain:"localhost",databaseMode:"internal"}' > "$config"
+read_config "$config"
+[[ "$UPDATE_REPOSITORY" == 'segredounlock/segredogsmserver' ]] || fail "repositório padrão incorreto"
+pass "instalação usa o repositório escolhido"
+jq -n '{domain:"localhost",databaseMode:"internal",updateRepository:"outro/projeto"}' > "$config"
+read_config "$config"
+[[ "$UPDATE_REPOSITORY" == 'outro/projeto' ]] || fail "sobrescreveu repositório personalizado"
+pass "repositório personalizado é preservado"
+jq -n '{domain:"localhost",databaseMode:"internal",updateRepository:""}' > "$config"
+read_config "$config"
+[[ -z "$UPDATE_REPOSITORY" ]] || fail "não permite desativar atualizações"
+pass "campo vazio desativa atualizações"
+
 echo "Todos os testes do motor passaram."

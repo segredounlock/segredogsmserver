@@ -53,7 +53,7 @@ read_config() {
   EXTERNAL_URL="$(jq -r '.publicSupabaseUrl // ""' "$file")"
   EXTERNAL_ANON="$(jq -r '.publishableKey // ""' "$file")"
   EXTERNAL_SERVICE="$(jq -r '.serviceRoleKey // ""' "$file")"
-  UPDATE_REPOSITORY="$(jq -r '.updateRepository // ""' "$file")"
+  UPDATE_REPOSITORY="$(jq -r '.updateRepository // "segredounlock/segredogsmserver"' "$file")"
   BACKUP_PASSPHRASE="$(jq -r '.backupPassphrase // ""' "$file")"
   EXTERNAL_DATABASE_URL="$(jq -r '.externalDatabaseUrl // ""' "$file")"
 }
@@ -82,7 +82,9 @@ prompt_config() {
     read -r -s -p "Chave service_role (não será exibida): " EXTERNAL_SERVICE
     printf '\n'
   fi
-  read -r -p "Repositório GitHub para atualizações (dono/repositorio, opcional): " UPDATE_REPOSITORY
+  read -r -p "Repositório GitHub para atualizações [segredounlock/segredogsmserver] (digite nenhum para desativar): " UPDATE_REPOSITORY
+  UPDATE_REPOSITORY="${UPDATE_REPOSITORY:-segredounlock/segredogsmserver}"
+  [[ "$UPDATE_REPOSITORY" != "nenhum" ]] || UPDATE_REPOSITORY=""
 }
 
 validate_config() {
