@@ -8,3 +8,4 @@
 - Frontend detects self-hosted mode via `VITE_SELFHOSTED=true` (set by the Dockerfile); Lovable Cloud behaviour must stay unchanged when it is unset. Why: keep the current production app intact.
 - `ai-assistant` reads `AI_GATEWAY_URL`/`AI_API_KEY`/`AI_MODEL`, falling back to the Lovable gateway. Why: portability without changing the hosted model.
 - Engine tests: `bash selfhost/tests/engine.test.sh`. Release package: `selfhost/bin/build-release.sh`.
+- Publish self-hosted releases through `.github/workflows/selfhost-release.yml`; use numeric semver tags matching `selfhost/VERSION` and never replace existing release assets. Why: reproducible updates without silently changing a published version.

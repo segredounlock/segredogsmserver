@@ -1,0 +1,42 @@
+name: Publicar pacote independente
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - selfhost/VERSION
+      - .github/workflows/selfhost-release.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pacote-independente
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Testar o motor
+        run: bash selfhost/tests/engine.test.sh && bash selfhost/tests/github.test.sh && bash selfhost/tests/release.test.sh
+      - name: Gerar pacote
+        run: bash selfhost/bin/build-release.sh
+      - name: Publicar versão sem sobrescrever anexos
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -Eeuo pipefail
+          version="$(cat selfhost/VERSION)"
+          package="dist-selfhost/segredo-gsm-$version.tar.gz"
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "A versão já existe. Altere selfhost/VERSION para publicar outra."
+            exit 0
+          fi
+          gh release create "$version" "$package" "$package.sha256" \
+            --target "$GITHUB_SHA" --title "Segredo GSM Server $version — instalação independente" \
+            --notes-file docs/portabilidade/versao-1.0.0.md

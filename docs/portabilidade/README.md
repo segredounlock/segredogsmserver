@@ -71,8 +71,41 @@ com o arquivo gerado por `selfhost/bin/build-release.sh` (`.tar.gz` + `.tar.gz.s
 O atualizador confere o SHA-256, faz backup completo, aplica migrações, testa a saúde e
 volta tudo automaticamente se algo falhar.
 
-O atualizador atual consulta releases sem autenticação: um repositório privado precisa
-de suporte adicional para acesso autenticado antes de permitir atualizações no servidor.
+## Publicar a primeira versão no GitHub
+A automação **Publicar pacote independente** gera e publica `1.0.0` com os dois anexos:
+`segredo-gsm-1.0.0.tar.gz` e `segredo-gsm-1.0.0.tar.gz.sha256`.
+Ela inicia quando este arquivo de automação ou `selfhost/VERSION` chega à branch `main`.
+Após a sincronização, acompanhe **GitHub → Actions → Publicar pacote independente**.
+Também pode executar manualmente por **Run workflow**. Depois confira **Releases → 1.0.0**.
+Se o GitHub pedir, habilite Actions para esse repositório; a execução usa a credencial
+temporária do próprio GitHub com permissão de escrita de conteúdo, sem chave pessoal.
+Uma versão existente não é sobrescrita: altere `selfhost/VERSION` antes da próxima publicação.
+As instruções da primeira versão estão em [versao-1.0.0.md](versao-1.0.0.md).
+
+## Repositório privado: acesso no servidor
+O repositório `segredounlock/segredogsmserver` foi verificado como **privado**.
+Não precisa torná-lo público. Para baixar os anexos manualmente, entre no GitHub
+com uma conta que tenha acesso ao repositório.
+
+Para atualizações automáticas, na sua conta GitHub:
+1. Abra **Settings → Developer settings → Personal access tokens → Fine-grained tokens**.
+2. Gere um token com validade definida e o proprietário `segredounlock`.
+3. Em **Repository access**, selecione apenas `segredogsmserver`.
+4. Em **Repository permissions**, conceda **Contents: Read-only**. Não precisa de escrita.
+5. No terminal do servidor, execute `bash install.sh`, escolha **4 (Configurações)**
+   e depois **6 (Acesso privado ao GitHub)**. Digite o token no campo oculto.
+
+A chave fica em `selfhost/.env` com permissão 600, no campo `UPDATE_GITHUB_TOKEN`.
+O motor lê esse arquivo diretamente; não precisa reiniciar os serviços para atualizar a chave.
+O token nunca deve ser colocado na URL, no Git, no chat ou nos anexos publicados.
+Para remover o acesso, repita o menu 4 → 6 e deixe o campo vazio.
+Para testar a consulta sem instalar nada: `selfhost/bin/segredo-gsm update --check`.
+Se der 401/404, confira acesso, validade do token e existência de uma versão publicada.
+Para clonar um repositório privado na instalação inicial, use uma chave SSH autorizada
+ou o GitHub CLI autenticado; não coloque o token no comando `git clone`.
+
+Referências: [tokens pessoais](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
+e [download de anexos e permissão de leitura](https://docs.github.com/en/rest/releases/assets).
 
 ## O que muda fora da Lovable
 | Recurso | Na Lovable | Independente |
@@ -89,3 +122,5 @@ de suporte adicional para acesso autenticado antes de permitir atualizações no
 
 ## Testes
 `bash selfhost/tests/engine.test.sh` — configuração, chaves, criptografia, integridade e compatibilidade.
+`bash selfhost/tests/github.test.sh` — acesso privado, download de anexos, bloqueio de caminhos
+inválidos e seleção exata do pacote, com simulação local sem credenciais reais.

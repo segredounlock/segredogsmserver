@@ -9,11 +9,13 @@ repository="${UPDATE_REPOSITORY:-}"
 require curl
 require jq
 require rsync
+source "$SELFHOST_DIR/lib/github.sh"
 
-release="$(curl -fsSL --max-time 30 -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$repository/releases/latest")"
+release="$(github_get "/repos/$repository/releases/latest")"
 tag="$(jq -er '.tag_name' "$release")"
-asset_url="$(jq -er '.assets[] | select(.name | endswith(".tar.gz")) | .browser_download_url' "$release" | head -n 1)"
-checksum_url="$(jq -er '.assets[] | select(.name | endswith(".tar.gz.sha256")) | .browser_download_url' "$release" | head -n 1)"
+[[ "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "Versão GitHub inválida."
+asset_id="$(github_asset_id "$release" "segredo-gsm-$tag.tar.gz")"
+checksum_id="$(github_asset_id "$release" "segredo-gsm-$tag.tar.gz.sha256")"
 
 if [[ "${1:-}" == "--check" ]]; then
   jq -cn --arg current "$VERSION" --arg latest "$tag" --arg repository "$repository" \
@@ -29,8 +31,8 @@ fi
 work="$(mktemp -d "$UPDATE_DIR/work.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 package="$work/update.tar.gz"
-curl -fsSL --max-time 300 "$asset_url" -o "$package"
-curl -fsSL --max-time 30 "$checksum_url" -o "$package.sha256"
+github_get "/repos/$repository/releases/assets/$asset_id" application/octet-stream > "$package"
+github_get "/repos/$repository/releases/assets/$checksum_id" application/octet-stream > "$package.sha256"
 expected="$(awk '{print $1}' "$package.sha256")"
 actual="$(sha256sum "$package" | awk '{print $1}')"
 [[ "$expected" == "$actual" ]] || die "A assinatura SHA-256 do pacote de atualização falhou."

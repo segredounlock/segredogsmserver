@@ -3,10 +3,13 @@ set -Eeuo pipefail
 source "$SELFHOST_DIR/lib/common.sh"
 load_env
 
-allowed='^(UPDATE_REPOSITORY|DHRUFUSION_API_URL|DHRUFUSION_USERNAME|DHRUFUSION_API_KEY|ELEVENLABS_API_KEY|ELEVENLABS_AGENT_ID|LOVABLE_API_KEY|AI_GATEWAY_URL|AI_API_KEY|AI_MODEL|PROVIDER_BACKEND_URL|PROVIDER_BACKEND_TOKEN|SMTP_HOST|SMTP_PORT|SMTP_USER|SMTP_PASS|SMTP_FROM)$'
+allowed='^(UPDATE_REPOSITORY|UPDATE_GITHUB_TOKEN|DHRUFUSION_API_URL|DHRUFUSION_USERNAME|DHRUFUSION_API_KEY|ELEVENLABS_API_KEY|ELEVENLABS_AGENT_ID|LOVABLE_API_KEY|AI_GATEWAY_URL|AI_API_KEY|AI_MODEL|PROVIDER_BACKEND_URL|PROVIDER_BACKEND_TOKEN|SMTP_HOST|SMTP_PORT|SMTP_USER|SMTP_PASS|SMTP_FROM)$'
 
 if [[ "${1:-}" == "--set" ]]; then
     [[ "$2" =~ $allowed ]] || die "Configuração não permitida: $2"
+  if [[ "$2" == UPDATE_GITHUB_TOKEN ]]; then
+    [[ "$3" =~ ^[A-Za-z0-9_]*$ ]] || die "Token GitHub inválido."
+  fi
   set_env "$2" "$3"
   log "Configuração $2 atualizada sem exibir seu valor."
   exit 0
@@ -19,6 +22,7 @@ Gerenciador de configurações (valores secretos nunca são exibidos):
 3. ElevenLabs
 4. Backend de fornecedor
 5. SMTP
+6. Acesso privado ao GitHub
 0. Voltar
 CONFIG
 read -r -p "Opção: " option
@@ -40,6 +44,12 @@ case "$option" in
     read -r -p "Usuário: " value; set_env SMTP_USER "$value"
     read -r -s -p "Senha: " value; printf '\n'; set_env SMTP_PASS "$value"
     read -r -p "Remetente: " value; set_env SMTP_FROM "$value" ;;
+  6)
+    read -r -s -p "Token GitHub de leitura (vazio remove): " value; printf '\n'
+    [[ "$value" =~ ^[A-Za-z0-9_]*$ ]] || die "Token GitHub inválido."
+    set_env UPDATE_GITHUB_TOKEN "$value"
+    log "Acesso privado salvo sem exibir a chave."
+    exit 0 ;;
   0) exit 0 ;;
   *) die "Opção inválida." ;;
 esac
