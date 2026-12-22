@@ -7,6 +7,7 @@ import { Badge } from '@/shared/components/ui/badge';
 import { Archive, Download, Loader2, RotateCcw, ShieldCheck, Upload, RefreshCw, CloudOff } from 'lucide-react';
 import { toast } from 'sonner';
 import { downloadBackup, isSelfHosted, selfhostRequest, type BackupRow } from '../lib/api';
+import { downloadCurrentData } from '../lib/data-export';
 
 const SCOPES = { full: 'Completo', database: 'Somente banco', files: 'Somente arquivos' } as const;
 const formatBytes = (b: number) => (b > 1e9 ? `${(b / 1e9).toFixed(2)} GB` : `${(b / 1e6).toFixed(1)} MB`);
@@ -18,6 +19,7 @@ export const AdminBackups = () => {
   const [schedule, setSchedule] = useState({ frequency: 'disabled', retention: 7 });
   const [update, setUpdate] = useState<{ current: string; latest: string; updateAvailable: boolean } | null>(null);
   const [repo, setRepo] = useState('');
+  const [exportProgress, setExportProgress] = useState('');
 
   const refresh = async () => {
     try {
@@ -35,18 +37,44 @@ export const AdminBackups = () => {
     setBusy(null);
   };
 
+  const dataExportCard = (
+    <Card>
+      <CardHeader>
+        <CardTitle className="font-heading">Baixar dados atuais</CardTitle>
+        <CardDescription>Clientes, pedidos, serviços, saldos e transações em um único arquivo JSON.</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <Button className="w-full sm:w-auto" disabled={!!busy} onClick={() => act('json', async () => {
+          try {
+            const total = await downloadCurrentData(setExportProgress);
+            toast.success(`Download iniciado: ${total} registros exportados.`);
+          } finally { setExportProgress(''); }
+        })}>
+          {busy === 'json' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+          {busy === 'json' ? 'Preparando arquivo…' : 'Baixar Dados Atuais (JSON)'}
+        </Button>
+        {exportProgress && <p role="status" className="text-sm text-muted-foreground">{exportProgress}</p>}
+        <p className="text-sm text-muted-foreground">Não inclui senhas, chaves ou fotos e vídeos; somente seus endereços quando presentes nos registros. Não substitui um backup completo para restauração. Os dados são lidos em sequência.</p>
+        <p className="text-sm text-muted-foreground">O arquivo contém dados pessoais e financeiros. Guarde-o em local seguro.</p>
+      </CardContent>
+    </Card>
+  );
+
   if (!isSelfHosted()) {
     return (
+      <div className="space-y-6">
+      {dataExportCard}
       <Card>
         <CardHeader>
           <CloudOff className="h-8 w-8 text-muted-foreground" />
           <CardTitle className="font-heading">Central de Backup</CardTitle>
           <CardDescription>
-            Disponível na instalação independente. Neste ambiente em nuvem, use a exportação de dados do painel do banco.
+            O backup completo para restauração está disponível na instalação independente. Aqui, use o botão acima para baixar os registros atuais.
             Para instalar no seu servidor, execute <code>bash install.sh</code> (veja docs/portabilidade/README.md).
           </CardDescription>
         </CardHeader>
       </Card>
+      </div>
     );
   }
 
@@ -56,6 +84,8 @@ export const AdminBackups = () => {
         <h1 className="font-heading text-2xl font-bold">Backup e Restauração</h1>
         <p className="text-sm text-muted-foreground">Backups criptografados com verificação de integridade SHA-256.</p>
       </div>
+
+      {dataExportCard}
 
       <Card>
         <CardHeader><CardTitle className="font-heading text-lg flex items-center gap-2"><Archive className="h-5 w-5" />Novo backup</CardTitle></CardHeader>

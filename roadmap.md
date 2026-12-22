@@ -1,5 +1,8 @@
 # Missão: Segredo GSM Server independente
 
+- [x] Adicionar download JSON na central de backup; seis testes passaram e navegador validou download, falha e celular com dados simulados.
+- [ ] Validar download JSON com os dados reais — aguarda o Lovable Cloud voltar a responder; tentativa de sessão retornou banco indisponível.
+
 - [x] Inventário de módulos, dados, integrações e dependências da nuvem.
 - [x] Motor único de instalação, backup, restauração, atualização e recuperação.
 - [x] Instalador SSH interativo (menu com 9 opções).
